@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MINHAJ AI</title>
+
+<style>
+:root{
+ --cyan:#00dfff;
+ --bg:#030a11;
+ --panel:#071522;
+ --text:#ffffff;
+ --muted:#8ba5b8;
+}
+*{
+ box-sizing:border-box;
+}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Arial,sans-serif;
+}
+button,input,textarea{
+ font:inherit;
+}
+.login-wrap{
+ min-height:100vh;
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:30px;
+ padding:35px;
+ align-items:center;
+ max-width:1250px;
+ margin:auto;
+}
+.login-visual{
+ text-align:center;
+}
+.login-visual img{
+ width:100%;
+ max-width:420px;
+ border-radius:25px;
+}
+.login-card{
+ background:var(--panel);
+ border:1px solid #12364b;
+ border-radius:22px;
+ padding:35px;
+ box-shadow:0 0 30px #00dfff18;
+}
+.brand{
+ color:var(--cyan);
+ font-size:28px;
+ font-weight:bold;
+ text-align:center;
+}
+.brand-sub{
+ color:var(--muted);
+ text-align:center;
+ margin:8px 0 25px;
+}
+.login-card h2{
+ text-align:center;
+}
+.login-card input{
+ width:100%;
+ padding:14px;
+ margin:10px 0;
+ border:1px solid #17445b;
+ border-radius:10px;
+ background:#030d17;
+ color:white;
+ outline:none;
+}
+.login-card button{
+ width:100%;
+ padding:14px;
+ margin-top:12px;
+ border:0;
+ border-radius:10px;
+ background:var(--cyan);
+ color:#001018;
+ font-weight:bold;
+ cursor:pointer;
+}
