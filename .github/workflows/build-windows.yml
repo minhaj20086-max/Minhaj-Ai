@@ -1,0 +1,45 @@
+minhaj20086-max
+minhaj20086-max
+Create build-windows.yml
+5371bdb
+ · 
+10 minutes ago
+name: Build Minhaj AI Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build Windows EXE
+        run: npm run build
+
+      - name: Upload EXE installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Minhaj-AI-Windows-EXE
+          path: dist/*.exe
+          if-no-files-found: error
+
+Code
+
+Blame
+0 lines (0 loc) · 1 Byte
