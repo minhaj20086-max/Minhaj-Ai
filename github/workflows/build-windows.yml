@@ -1,0 +1,64 @@
+name: MINHAJ AI - Windows Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  windows-build:
+    name: Build MINHAJ AI EXE
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check Project Files
+        run: |
+          dir
+          if (!(Test-Path "package.json")) {
+            throw "package.json পাওয়া যায়নি"
+          }
+          if (!(Test-Path "main.js")) {
+            throw "main.js পাওয়া যায়নি"
+          }
+          if (!(Test-Path "index.html")) {
+            throw "index.html পাওয়া যায়নি"
+          }
+        shell: pwsh
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Build Windows Application
+        run: npm run build
+
+      - name: Check EXE File
+        run: |
+          if (!(Test-Path "dist")) {
+            throw "dist folder তৈরি হয়নি"
+          }
+          Get-ChildItem dist -Recurse
+          $exe = Get-ChildItem dist -Filter "*.exe" -Recurse
+          if (!$exe) {
+            throw "কোনো EXE পাওয়া যায়নি"
+          }
+        shell: pwsh
+
+      - name: Upload MINHAJ AI EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: MINHAJ-AI-Windows-EXE
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
