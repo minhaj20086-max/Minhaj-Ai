@@ -5,32 +5,58 @@
   let voiceEnabled = true;
   let currentAudio = null;
   let currentAudioURL = null;
+  let selectedSpeaker = "";
 
   const spokenMessages = new WeakSet();
 
-  // Online Gemini Voice API
   const VOICE_API =
     "https://minhaj-ai.netlify.app/.netlify/functions/speak";
 
-  // Voice ON/OFF Button
-  const button = document.createElement("button");
-  button.textContent = "🔊 Voice ON";
+  // Voice controls
+  const panel = document.createElement("div");
 
-  Object.assign(button.style, {
+  Object.assign(panel.style, {
     position: "fixed",
     right: "20px",
     bottom: "20px",
     zIndex: "99999",
-    padding: "12px 18px",
-    borderRadius: "12px",
+    display: "flex",
+    flexDirection: "column",
+    gap: "8px",
+    padding: "12px",
+    background: "#071a2c",
+    border: "1px solid #00d9ff",
+    borderRadius: "12px"
+  });
+
+  const button = document.createElement("button");
+  button.textContent = "🔊 Voice ON";
+
+  const speakerSelect = document.createElement("select");
+  speakerSelect.innerHTML =
+    '<option value="">Default Computer Speaker</option>';
+
+  Object.assign(button.style, {
+    padding: "10px",
+    borderRadius: "8px",
     border: "1px solid #00d9ff",
     background: "#071a2c",
     color: "#00e5ff",
-    cursor: "pointer",
-    fontSize: "14px"
+    cursor: "pointer"
   });
 
-  document.body.appendChild(button);
+  Object.assign(speakerSelect.style, {
+    padding: "9px",
+    borderRadius: "8px",
+    background: "#102b40",
+    color: "#ffffff",
+    border: "1px solid #00d9ff",
+    maxWidth: "220px"
+  });
+
+  panel.appendChild(button);
+  panel.appendChild(speakerSelect);
+  document.body.appendChild(panel);
 
   button.onclick = () => {
     voiceEnabled = !voiceEnabled;
@@ -39,14 +65,59 @@
       ? "🔊 Voice ON"
       : "🔇 Voice OFF";
 
-    if (!voiceEnabled) {
-      stopSpeaking();
+    if (!voiceEnabled) stopSpeaking();
+  };
+
+  // Load available computer speakers
+  async function loadSpeakers() {
+    try {
+      if (!navigator.mediaDevices?.enumerateDevices) {
+        console.warn("Audio device listing unavailable");
+        return;
+      }
+
+      const devices =
+        await navigator.mediaDevices.enumerateDevices();
+
+      const speakers = devices.filter(
+        device => device.kind === "audiooutput"
+      );
+
+      speakerSelect.innerHTML =
+        '<option value="">Default Computer Speaker</option>';
+
+      speakers.forEach((device, index) => {
+        const option = document.createElement("option");
+
+        option.value = device.deviceId;
+        option.textContent =
+          device.label || "Speaker " + (index + 1);
+
+        speakerSelect.appendChild(option);
+      });
+
+      speakerSelect.value = selectedSpeaker;
+
+    } catch (error) {
+      console.error("Speaker detection error:", error);
+    }
+  }
+
+  speakerSelect.onchange = () => {
+    selectedSpeaker = speakerSelect.value;
+
+    if (currentAudio && currentAudio.setSinkId) {
+      currentAudio.setSinkId(selectedSpeaker)
+        .catch(error => {
+          console.error("Speaker selection error:", error);
+        });
     }
   };
 
   function stopSpeaking() {
     if (currentAudio) {
       currentAudio.pause();
+      currentAudio.src = "";
       currentAudio = null;
     }
 
@@ -56,7 +127,7 @@
     }
   }
 
-  // Gemini Bengali Voice
+  // Play AI voice through selected computer speaker
   async function speak(text) {
     if (!voiceEnabled || !text || !text.trim()) return;
 
@@ -74,7 +145,9 @@
       });
 
       if (!response.ok) {
-        throw new Error("Gemini Voice Server Error: " + response.status);
+        throw new Error(
+          "Gemini Voice Server Error: " + response.status
+        );
       }
 
       const audioBlob = await response.blob();
@@ -87,6 +160,14 @@
 
       currentAudioURL = URL.createObjectURL(audioBlob);
       currentAudio = new Audio(currentAudioURL);
+
+      // Select computer speaker
+      if (
+        selectedSpeaker &&
+        typeof currentAudio.setSinkId === "function"
+      ) {
+        await currentAudio.setSinkId(selectedSpeaker);
+      }
 
       currentAudio.onended = () => {
         stopSpeaking();
@@ -104,9 +185,9 @@
     }
   }
 
-  // Manually speak from other scripts
   window.minhajSpeak = speak;
   window.minhajStopSpeaking = stopSpeaking;
+  window.minhajLoadSpeakers = loadSpeakers;
 
   // Automatically read AI replies
   const observer = new MutationObserver((mutations) => {
@@ -122,7 +203,9 @@
           messages.push(node);
         }
 
-        messages.push(...node.querySelectorAll(".ai-message"));
+        messages.push(
+          ...node.querySelectorAll(".ai-message")
+        );
 
         for (const message of messages) {
           if (spokenMessages.has(message)) continue;
@@ -135,7 +218,9 @@
 
           if (
             text &&
-            !text.includes("AI response service will be connected")
+            !text.includes(
+              "AI response service will be connected"
+            )
           ) {
             speak(text);
           }
@@ -149,6 +234,15 @@
     subtree: true
   });
 
-  console.log("MINHAJ Online Gemini Voice Loaded");
+  loadSpeakers();
+
+  if (navigator.mediaDevices?.addEventListener) {
+    navigator.mediaDevices.addEventListener(
+      "devicechange",
+      loadSpeakers
+    );
+  }
+
+  console.log("MINHAJ Voice + Speaker Selection Ready");
 
 })();
