@@ -1,0 +1,43 @@
+name: Build MINHAJ AI for Windows
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - main
+    paths:
+      - '**'
+      - '.github/workflows/build-windows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Windows EXE
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout MINHAJ AI
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Build Windows Installer
+        run: npm run build -- --publish never
+
+      - name: Upload MINHAJ AI Installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: MINHAJ-AI-Windows-Installer
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
