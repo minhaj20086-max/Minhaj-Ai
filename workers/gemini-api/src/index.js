@@ -157,8 +157,12 @@ async function speak(body, env) {
   if (!text || text.length > 3000) {
     return { error: "লেখা খালি অথবা ৩,০০০ অক্ষরের বেশি।", status: 400 };
   }
+  const language = body.language === "en" ? "en" : "bn";
+  const instruction = language === "en"
+    ? "Speak naturally in English with a warm, friendly voice. Read exactly as written:\\n"
+    : "Speak naturally in Bengali with a warm, friendly voice. Read exactly as written:\\n";
   const data = await callGemini(env.GEMINI_TTS_MODEL || DEFAULT_TTS_MODEL, env.GEMINI_API_KEY, {
-    contents: [{ parts: [{ text: "Speak naturally in Bengali with a warm, friendly voice. Read exactly as written:\n" + text }] }],
+    contents: [{ parts: [{ text: instruction + text }] }],
     generationConfig: {
       responseModalities: ["AUDIO"],
       speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } }
