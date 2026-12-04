@@ -1,159 +1,20 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
-const path = require('path');
-const fs = require('fs');
-const { spawn } = require('child_process');
-
-let voiceServer = null;
-let mainWindow = null;
-
-function startVoiceServer() {
-  const serverPath = path.join(__dirname, 'server.py');
-  if (!fs.existsSync(serverPath)) {
-    console.warn('Optional server.py not found; external voice server was not started.');
-    return;
-  }
-  if (voiceServer) return;
-
-  const pythonCommand = process.platform === 'win32' ? 'python' : 'python3';
-  voiceServer = spawn(pythonCommand, [serverPath], {
-    cwd: __dirname,
-    stdio: 'inherit',
-    windowsHide: true
-  });
-
-  voiceServer.on('error', (error) => {
-    console.error('Python Voice Server Error:', error.message);
-    voiceServer = null;
-  });
-  voiceServer.on('exit', (code) => {
-    console.log('Voice Server stopped:', code);
-    voiceServer = null;
-  });
-}
-
-const allowedApps = {
-  calculator: 'calc.exe',
-  notepad: 'notepad.exe',
-  explorer: 'explorer.exe',
-  paint: 'mspaint.exe'
-};
-
-ipcMain.handle('computer:open-app', async (_event, name) => {
-  if (process.platform !== 'win32') return { ok: false, error: 'Windows only' };
-  const executable = allowedApps[name];
-  if (!executable) return { ok: false, error: 'App not allowed' };
-
-  return new Promise((resolve) => {
-    const child = spawn(executable, [], {
-      detached: true,
-      stdio: 'ignore',
-      windowsHide: false
-    });
-    child.once('spawn', () => {
-      child.unref();
-      resolve({ ok: true });
-    });
-    child.once('error', (error) => resolve({ ok: false, error: error.message }));
-  });
-});
-
-async function loadFeature(win, fileName) {
-  const filePath = path.join(__dirname, 'features', fileName);
-  if (!fs.existsSync(filePath)) {
-    console.warn('Feature file not found:', fileName);
-    return false;
-  }
-  try {
-    const code = fs.readFileSync(filePath, 'utf8');
-    await win.webContents.executeJavaScript(code);
-    console.log('Feature Loaded:', fileName);
-    return true;
-  } catch (error) {
-    console.error('Feature loading error:', fileName, error);
-    return false;
-  }
-}
-
-async function loadVoice(win) {
-  const voicePath = path.join(__dirname, 'voice.js');
-  if (!fs.existsSync(voicePath)) {
-    console.warn('voice.js not found');
-    return;
-  }
-  try {
-    await win.webContents.executeJavaScript(fs.readFileSync(voicePath, 'utf8'));
-    console.log('MINHAJ Voice Loaded');
-  } catch (error) {
-    console.error('Voice Loading Error:', error);
-  }
-}
-
-async function loadAllFeatures(win) {
-  if (!win || win.isDestroyed()) return;
-  await loadVoice(win);
-
-  const features = [
-    'smart-memory.js',
-    'memory-learning.js',
-    'gemini-chat.js',
-    'smart-chat.js',
-    'computer-control.js',
-    'voice-command.js',
-    'voice-conversation.js',
-    'natural-conversation.js'
-  ];
-
-  for (const fileName of features) {
-    if (!win || win.isDestroyed()) return;
-    await loadFeature(win, fileName);
-  }
-  console.log('MINHAJ AI Feature Loading Finished');
-}
-
-function createWindow() {
-  mainWindow = new BrowserWindow({
-    width: 1400,
-    height: 900,
-    minWidth: 900,
-    minHeight: 600,
-    title: 'MINHAJ AI',
-    backgroundColor: '#050b16',
-    autoHideMenuBar: true,
-    webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
-      nodeIntegration: false,
-      contextIsolation: true
-    }
-  });
-
-  mainWindow.loadFile(path.join(__dirname, 'index.html'))
-    .catch((error) => console.error('index.html Load Error:', error));
-
-  mainWindow.webContents.on('did-finish-load', () => {
-    loadAllFeatures(mainWindow);
-  });
-
-  mainWindow.on('closed', () => {
-    mainWindow = null;
-  });
-}
-
-app.whenReady().then(() => {
-  startVoiceServer();
-  createWindow();
-
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
-  });
-});
-
-app.on('before-quit', () => {
-  if (voiceServer && !voiceServer.killed) {
-    voiceServer.kill();
-    voiceServer = null;
-  }
-});
-
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
-});
+const { app, BrowserWindow, ipcMain, safeStorage } = require("electron");
+const path = require("path");
+const fs = require("fs");
+const GEMINI_CHAT_MODEL = "gemini-2.5-flash";
+const GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts";
+const API = "https://generativelanguage.googleapis.com/v1beta/models/";
+function settingsPath(){return path.join(app.getPath("userData"),"minhaj-secure-settings.json");}
+function readKey(){try{if(!safeStorage.isEncryptionAvailable())return "";const s=JSON.parse(fs.readFileSync(settingsPath(),"utf8"));return safeStorage.decryptString(Buffer.from(s.encryptedApiKey,"base64"));}catch(_){return "";}}
+function saveKey(key){if(!safeStorage.isEncryptionAvailable())throw new Error("এই কম্পিউটারে encrypted key storage পাওয়া যায়নি।");fs.mkdirSync(path.dirname(settingsPath()),{recursive:true});fs.writeFileSync(settingsPath(),JSON.stringify({encryptedApiKey:safeStorage.encryptString(key).toString("base64")}),{mode:0o600});}
+async function gemini(model,key,body){const r=await fetch(API+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error?.message||"Gemini API error "+r.status);return d;}
+function pcmToWav(base64,mime){const pcm=Buffer.from(base64,"base64");const rate=Number((mime||"").match(/rate=(\d+)/i)?.[1]||24000);const header=Buffer.alloc(44);header.write("RIFF",0);header.writeUInt32LE(36+pcm.length,4);header.write("WAVE",8);header.write("fmt ",12);header.writeUInt32LE(16,16);header.writeUInt16LE(1,20);header.writeUInt16LE(1,22);header.writeUInt32LE(rate,24);header.writeUInt32LE(rate*2,28);header.writeUInt16LE(2,32);header.writeUInt16LE(16,34);header.write("data",36);header.writeUInt32LE(pcm.length,40);return Buffer.concat([header,pcm]).toString("base64");}
+ipcMain.handle("settings:save-api-key",async(_e,v)=>{const k=String(v||"").trim();if(k.length<20||k.length>300)return{ok:false,error:"সঠিক Gemini API key দাও।"};try{saveKey(k);return{ok:true};}catch(e){return{ok:false,error:e.message};}});
+ipcMain.handle("settings:has-api-key",async()=>({configured:Boolean(readKey())}));
+ipcMain.handle("gemini:chat",async(_e,p={})=>{const key=readKey();if(!key)return{ok:false,error:"প্রথমে Settings থেকে Gemini API key সংরক্ষণ করো।"};const message=String(p.message||"").trim();if(!message||message.length>12000)return{ok:false,error:"বার্তাটি খালি অথবা অতিরিক্ত বড়।"};const memory=JSON.stringify(p.memory||{}).slice(0,12000);const system=String(p.systemPrompt||"তুমি MINHAJ AI, বন্ধুসুলভ বাংলা সহকারী।").slice(0,5000);const history=Array.isArray(p.history)?p.history.slice(-16):[];const contents=history.filter(x=>x&&["user","model"].includes(x.role)&&typeof x.content==="string").map(x=>({role:x.role,parts:[{text:x.content.slice(0,6000)}]}));contents.push({role:"user",parts:[{text:message}]});try{const d=await gemini(GEMINI_CHAT_MODEL,key,{systemInstruction:{parts:[{text:system+"\n\nব্যবহারকারীর স্মৃতি (প্রাসঙ্গিক হলে ব্যবহার করবে):\n"+memory}]},contents,generationConfig:{temperature:0.7,maxOutputTokens:2048}});const reply=d.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("").trim();if(!reply)throw new Error("Gemini কোনো উত্তর দেয়নি।");return{ok:true,reply};}catch(e){console.error(e);return{ok:false,error:e.message};}});
+ipcMain.handle("gemini:speak",async(_e,v)=>{const key=readKey();if(!key)return{ok:false,error:"ভয়েসের জন্য Settings-এ Gemini API key সংরক্ষণ করো।"};const text=String(v||"").trim();if(!text||text.length>3000)return{ok:false,error:"লেখা খালি অথবা ৩০০০ অক্ষরের বেশি।"};try{const d=await gemini(GEMINI_TTS_MODEL,key,{contents:[{parts:[{text:"Speak naturally in Bengali with a warm, friendly voice. Read exactly as written:\n"+text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:"Kore"}}}}});const a=d.candidates?.[0]?.content?.parts?.find(x=>x.inlineData?.data)?.inlineData;if(!a)throw new Error("Gemini অডিও দেয়নি।");return{ok:true,audioBase64:pcmToWav(a.data,a.mimeType)};}catch(e){console.error(e);return{ok:false,error:e.message};}});
+const allowed={calculator:"calc.exe",notepad:"notepad.exe",explorer:"explorer.exe",paint:"mspaint.exe"};
+ipcMain.handle("computer:open-app",async(_e,n)=>{if(process.platform!=="win32")return{ok:false,error:"Windows only"};const exe=allowed[n];if(!exe)return{ok:false,error:"App not allowed"};const{spawn}=require("child_process");return new Promise(resolve=>{const p=spawn(exe,[],{detached:true,stdio:"ignore"});p.once("spawn",()=>{p.unref();resolve({ok:true});});p.once("error",e=>resolve({ok:false,error:e.message}));});});
+function createWindow(){const win=new BrowserWindow({width:1400,height:900,minWidth:900,minHeight:650,title:"MINHAJ AI",backgroundColor:"#030a11",autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,"preload.js"),nodeIntegration:false,contextIsolation:true,sandbox:true}});win.loadFile(path.join(__dirname,"index.html"));}
+app.whenReady().then(()=>{createWindow();app.on("activate",()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
+app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit();});
