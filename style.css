@@ -122,3 +122,47 @@
 @keyframes scarfTailDrift{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(5px,3px) rotate(3deg)}}
 @keyframes cloakDrift{0%,100%{transform:skewX(0)}50%{transform:skewX(-1deg)}}
 @media(prefers-reduced-motion:reduce){#avatarStage[data-character="male"] .ai-portrait .male-hair-back,#avatarStage[data-character="male"] .ai-portrait .male-hair-lock,#avatarStage[data-character="male"] .ai-portrait .male-scarf,#avatarStage[data-character="male"] .ai-portrait .male-scarf-tail,#avatarStage[data-character="male"] .ai-portrait .male-cloak{animation:none!important}}
+
+
+/* First-launch onboarding and image attachments */
+.onboarding{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 15%,#0b3850ee,#02070df7 72%);backdrop-filter:blur(14px);overflow:auto}
+.onboarding.hidden{display:none}
+.onboarding-card{width:min(720px,100%);max-height:min(94vh,940px);overflow:auto;border:1px solid #1b7894;border-radius:24px;background:linear-gradient(150deg,#071b29,#030b13 72%);box-shadow:0 0 55px #00c8ff20;padding:clamp(18px,4vw,34px);color:#eafaff}
+.onboarding-top{display:flex;justify-content:space-between;color:#67eaff;font:700 11px monospace;letter-spacing:1.6px;margin-bottom:18px}
+.onboarding-character{display:flex;align-items:center;gap:16px;padding:12px 16px;border:1px solid #1d6076;border-radius:16px;background:#071722;margin-bottom:22px}
+.onboarding-character p,.onboarding-hint{color:#9dbbc8;font-size:13px;line-height:1.6;margin:5px 0 12px}
+.onboarding-avatar{width:86px;height:96px;flex:none;overflow:hidden;filter:drop-shadow(0 0 12px #27dfff66)}
+.onboarding-avatar .ai-portrait{width:100%;height:100%}
+#onboardingPages>section{display:none}
+#onboardingPages>section.active{display:block}
+#onboardingPages h2{font-size:clamp(21px,4vw,28px);margin:10px 0;color:#f2fdff}
+#onboardingPages label{display:block;font-size:13px;color:#a9d7e5;margin:14px 0 6px}
+#onboardingPages input:not([type=checkbox]),#onboardingPages textarea,#onboardingPages select{width:100%;background:#020c14;color:#fff;border:1px solid #20566b;border-radius:10px;padding:12px;font:inherit}
+#onboardingPages textarea{resize:vertical}
+#onboardingPages input:focus,#onboardingPages textarea:focus,#onboardingPages select:focus{outline:1px solid #26dfff;border-color:#26dfff}
+.onboarding-actions{display:flex;justify-content:space-between;gap:12px;margin-top:24px}
+.onboarding-actions button{min-width:120px}
+.onboarding-actions button:disabled{opacity:.35;cursor:not-allowed}
+.upload-photo{display:grid!important;place-items:center;min-height:84px;border:1px dashed #31bde1;border-radius:14px;background:#062131;color:#75eaff!important;font-weight:700;cursor:pointer}
+.onboard-photo-preview{display:block;max-width:180px;max-height:180px;object-fit:cover;border-radius:14px;border:1px solid #2b8ca7;margin:12px auto}
+.consent-line{display:flex!important;align-items:flex-start;gap:10px;line-height:1.6}
+.consent-line input{margin-top:4px;accent-color:#00cbed}
+.privacy-note{padding:12px;border-radius:12px;background:#09202d;border-left:3px solid #2ac9e8;color:#b6d0db;font-size:12px;line-height:1.7}
+.composer-main{display:flex;align-items:flex-end;gap:8px}
+.composer-main textarea{flex:1;min-width:0}
+.attach-image{min-width:42px;height:42px;font-size:24px;padding:0;border-radius:12px}
+.attachment-row{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.attachment-preview{width:82px;height:72px;object-fit:cover;border-radius:10px;border:1px solid #25b9d8}
+.attachment-row .hidden{display:none}
+.saved-memory-image{display:block;width:min(100%,260px);max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px}
+#onboardingCharacter[data-character="male"] .ai-portrait .portrait-body,
+#onboardingCharacter[data-character="male"] .ai-portrait .portrait-face,
+#onboardingCharacter[data-character="male"] .ai-portrait > .hair-back,
+#onboardingCharacter[data-character="male"] .ai-portrait > .hair-front,
+#onboardingCharacter[data-character="male"] .ai-portrait > .hair-ribbon,
+#onboardingCharacter[data-character="male"] .ai-portrait > path:not(.male-hologram *){opacity:0}
+#onboardingCharacter[data-character="male"] .ai-portrait .male-hologram{display:inline!important}
+#onboardingCharacter[data-character="male"] .ai-portrait .male-hair-back{transform-origin:50% 30%;animation:maleCurls 3.8s ease-in-out infinite}
+#onboardingCharacter[data-character="male"] .ai-portrait .male-hair-lock{transform-box:fill-box;transform-origin:50% 0;animation:maleLocks 3.1s ease-in-out infinite}
+#onboardingCharacter[data-character="male"] .ai-portrait .male-scarf{animation:scarfDrift 5.2s ease-in-out infinite}
+@media(max-width:600px){.onboarding{padding:8px}.onboarding-card{max-height:98vh;border-radius:17px;padding:16px}.onboarding-avatar{width:68px;height:80px}}
