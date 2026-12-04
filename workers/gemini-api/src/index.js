@@ -139,7 +139,12 @@ async function chat(body, env, user) {
   const contents = history
     .filter(item => item && ["user", "model"].includes(item.role) && typeof item.content === "string")
     .map(item => ({ role: item.role, parts: [{ text: item.content.slice(0, 6000) }] }));
-  contents.push({ role: "user", parts: [{ text: message }] });
+  const imageParts = (Array.isArray(body.images) ? body.images : [])
+    .filter(image => image && /^image\\/(jpeg|png|webp|gif)$/.test(image.mimeType || "") &&
+      typeof image.data === "string" && image.data.length <= 6500000)
+    .slice(0, 3)
+    .map(image => ({ inlineData: { mimeType: image.mimeType, data: image.data } }));
+  contents.push({ role: "user", parts: [...imageParts, { text: message || "এই ছবিটি বিশ্লেষণ করে বাংলায় বর্ণনা করো।" }] });
   const data = await callGemini(env.GEMINI_CHAT_MODEL || DEFAULT_CHAT_MODEL, env.GEMINI_API_KEY, {
     systemInstruction: {
       parts: [{ text: system + "\n\nব্যবহারকারীর স্মৃতি (প্রাসঙ্গিক হলে ব্যবহার করবে):\n" + memory }]
