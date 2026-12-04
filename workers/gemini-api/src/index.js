@@ -160,9 +160,11 @@ async function speak(body, env) {
   const language = body.language === "en" ? "en" : "bn";
   const gender = body.gender === "male" ? "male" : "female";
 
-  // User-selected ElevenLabs Nanachan voice for the female character.
-  if (gender === "female" && env.ELEVENLABS_API_KEY) {
-    const voiceId = "uyfkySFC5J00qZ6iLAdh";
+  // User-selected ElevenLabs voices: Nanachan for female, BuntyFunny Best friend for male.
+  if (env.ELEVENLABS_API_KEY) {
+    const voiceId = gender === "male"
+      ? "FZkK3TvQ0pjyDmT8fzIW"
+      : "uyfkySFC5J00qZ6iLAdh";
     const response = await fetch(
       "https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(voiceId) + "?output_format=mp3_44100_128",
       {
@@ -197,7 +199,7 @@ async function speak(body, env) {
     return { audioBase64: btoa(binary), audioMimeType: "audio/mpeg" };
   }
 
-  // Gemini remains the male voice and a fallback if the ElevenLabs secret is absent.
+  // Gemini TTS is the fallback if the ElevenLabs secret is absent.
   if (!env.GEMINI_API_KEY) throw new Error("Server Gemini API key is not configured.");
   const instruction = language === "en"
     ? "Speak naturally in English with a warm, friendly " + (gender === "male" ? "masculine" : "feminine") + " voice. Read exactly as written:\\n"
