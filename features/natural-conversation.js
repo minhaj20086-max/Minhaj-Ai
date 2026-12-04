@@ -3,7 +3,7 @@
   const Conversation = {
     history: [],
     settings: { language: "auto", personality: "friendly", maxHistory: 20 },
-    getLanguage() { return localStorage.getItem("minhajLanguageMode") || "auto"; },
+    getLanguage() { return localStorage.getItem("minhajLanguageMode") === "en" ? "en" : "bn"; },
     getSystemPrompt() {
       const mode=this.getLanguage();
       const languageRule=mode==="en"?"Always reply in clear, natural English, even if the user writes in another language. Speak as a friendly English-speaking assistant. Gently correct the user\u2019s English mistakes: briefly show the corrected word or sentence, give a short simple explanation only when useful, then answer their intended message naturally. Do not shame, overcorrect, or interrupt fluency; ignore casual slang and acceptable informal English.":mode==="bn"?"সবসময় স্বাভাবিক, সহজ বাংলায় উত্তর দেবে।":"Reply in the same language the user uses. If the user writes in English, reply in English; Bengali হলে বাংলায় উত্তর দাও. When the user is practising English, gently show a corrected version of clear English mistakes and then continue the conversation without shaming them.";
