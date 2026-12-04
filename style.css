@@ -58,3 +58,32 @@
  .world-summary p{font-size:16px}
  .world-footer{margin-top:26px}
 }
+
+/* MINHAJ AI cinematic character + rotating holographic planet */
+.globe-art{transform-style:preserve-3d}
+.globe-art svg{transform-origin:50% 50%;animation:globeSpin 32s linear infinite;backface-visibility:visible}
+.globe-art:after{content:"";position:absolute;inset:4%;border-radius:50%;pointer-events:none;background:linear-gradient(105deg,transparent 35%,#75f5ff12 49%,transparent 64%),radial-gradient(ellipse at 70% 50%,transparent 48%,#00dfff25 76%,#00dfff05 100%);box-shadow:inset -20px -4px 30px #000a,inset 12px 0 24px #00dfff20}
+@keyframes globeSpin{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
+.control-rail .nav{position:relative;min-height:58px;padding-left:16px;border-radius:12px;letter-spacing:2px}
+.control-rail .nav:nth-child(1) span{color:#35dfff}
+.control-rail .nav:nth-child(2) span{color:#55ef9b}
+.control-rail .nav:nth-child(3) span{color:#ff7180}
+.control-rail .nav:nth-child(4) span{color:#a8bac8}
+.control-rail .nav:after{content:"";position:absolute;left:100%;top:50%;width:clamp(14px,4vw,54px);height:1px;background:linear-gradient(90deg,currentColor,#00dfff66);opacity:.55}
+.avatar-halo.avatar-orb{width:min(360px,88%);aspect-ratio:1/1.04;border-radius:0;padding:0;overflow:visible;background:radial-gradient(ellipse at 50% 45%,#0a6a8650 0%,#05263a55 38%,transparent 72%);border:0;box-shadow:none;margin:22px auto 10px}
+.avatar-halo.avatar-orb:before{inset:4% 8%;border-radius:48% 48% 40% 40%;border-color:#35dcf355;animation:portraitAura 4s ease-in-out infinite}
+.avatar-halo.avatar-orb:after{inset:10% 0 0;border:0;border-top:1px solid #60eaff55;border-radius:50%;transform:none;animation:portraitScan 8s linear infinite}
+.ai-portrait{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 12px #2ddfff66)}
+.ai-portrait .hair-back{transform-origin:50% 35%;animation:hairSway 3.4s ease-in-out infinite}
+.ai-portrait .hair-front{transform-box:fill-box;transform-origin:50% 0;animation:hairLock 2.7s ease-in-out infinite}
+.ai-portrait .hair-two{animation-delay:-.8s}
+.ai-portrait .hair-three{animation-delay:-1.5s}
+.ai-portrait .hair-ribbon{stroke-dasharray:12 8;animation:ribbonFlow 2.5s linear infinite}
+.ai-portrait .ribbon-two{animation-delay:-1.2s}
+@keyframes hairSway{0%,100%{transform:translate(0,0) skewY(0deg)}50%{transform:translate(8px,3px) skewY(-3deg)}}
+@keyframes hairLock{0%,100%{transform:translateX(0) rotate(0)}50%{transform:translateX(5px) rotate(2deg)}}
+@keyframes ribbonFlow{to{stroke-dashoffset:-40}}
+@keyframes portraitAura{0%,100%{opacity:.45;filter:blur(0)}50%{opacity:.9;filter:blur(2px)}}
+@keyframes portraitScan{to{rotate:360deg}}
+@media(max-width:760px){.avatar-halo.avatar-orb{width:min(290px,82%);margin:12px auto 6px}.control-rail .nav:after{display:none}}
+@media(prefers-reduced-motion:reduce){.globe-art svg,.ai-portrait .hair-back,.ai-portrait .hair-front,.ai-portrait .hair-ribbon,.avatar-halo.avatar-orb:before,.avatar-halo.avatar-orb:after{animation:none!important}}
