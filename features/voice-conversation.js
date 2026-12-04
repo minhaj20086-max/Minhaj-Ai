@@ -1,61 +1,6 @@
 (function () {
-  if (window.MinHajVoiceConversation) return;
-
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  let recognition = null;
-  let listening = false;
-
-  const Voice = {
-    start(onResult, onStatus) {
-      if (!SpeechRecognition) {
-        onStatus?.("এই ব্রাউজারে Voice Recognition সমর্থিত নয়");
-        return;
-      }
-
-      if (listening) return;
-
-      recognition = new SpeechRecognition();
-      recognition.lang = "bn-BD";
-      recognition.continuous = false;
-      recognition.interimResults = false;
-
-      recognition.onstart = () => {
-        listening = true;
-        onStatus?.("শুনছি...");
-      };
-
-      recognition.onresult = (event) => {
-        const text = event.results[0][0].transcript;
-        onResult?.(text);
-      };
-
-      recognition.onerror = (event) => {
-        onStatus?.("Voice Error: " + event.error);
-      };
-
-      recognition.onend = () => {
-        listening = false;
-        onStatus?.("শোনা বন্ধ হয়েছে");
-      };
-
-      recognition.start();
-    },
-
-    stop() {
-      if (recognition && listening) {
-        recognition.stop();
-      }
-    },
-
-    isListening() {
-      return listening;
-    }
-  };
-
-  window.MinHajVoiceConversation = Voice;
-
-  console.log("MINHAJ Voice Conversation Loaded");
+ if(window.MinHajVoiceConversation)return;
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ let recognition=null,listening=false;
+ const Voice={start(onResult,onStatus){if(!SpeechRecognition){onStatus?.("Voice Recognition is not supported in this browser");return;}if(listening)return;recognition=new SpeechRecognition();const mode=localStorage.getItem("minhajLanguageMode")||"auto";recognition.lang=mode==="en"?"en-US":mode==="bn"?"bn-BD":(navigator.language||"en-US");recognition.continuous=false;recognition.interimResults=false;recognition.onstart=()=>{listening=true;onStatus?.(mode==="en"?"Listening...":"শুনছি...");};recognition.onresult=e=>onResult?.(e.results[0][0].transcript);recognition.onerror=e=>onStatus?.("Voice Error: "+e.error);recognition.onend=()=>{listening=false;onStatus?.(mode==="en"?"Stopped listening":"শোনা বন্ধ হয়েছে");};recognition.start();},stop(){if(recognition&&listening)recognition.stop();},isListening(){return listening;}};window.MinHajVoiceConversation=Voice;
 })();
