@@ -30,11 +30,23 @@
     save();
     return item.mood;
   }
+  function getCheckin() {
+    if (!state.enabled || !state.proactiveCheckins) return null;
+    const last = state.moments.at(-1);
+    if (!last || !["sad", "stressed"].includes(last.mood)) return null;
+    const previous = Date.parse(state.lastCheckinAt || 0);
+    if (Date.now() - previous < 24 * 60 * 60 * 1000) return null;
+    state.lastCheckinAt = new Date().toISOString();
+    save();
+    return last.mood === "sad"
+      ? "আজ কেমন আছো? আগের কথায় তোমার মন খারাপের ইঙ্গিত পেয়েছিলাম। বলতে ইচ্ছে করলে আমি শুনছি—কোনো চাপ নেই।"
+      : "আজ কেমন চলছে? আগেরবার তোমার কিছুটা চাপের কথা বলেছিলে। চাইলে আমরা একসাথে বিষয়গুলো গুছিয়ে নিতে পারি।";
+  }
   function getContext() {
     if (!state.enabled) return { enabled: false, moments: [] };
     return { enabled: true, latestMood: state.moments.at(-1)?.mood || null, moments: state.moments.slice(-4) };
   }
   function clear() { state.moments = []; save(); }
-  window.MINHAJ_EMOTIONAL = { learn, getContext, getSettings, setEnabled, setProactiveCheckins, clear };
+  window.MINHAJ_EMOTIONAL = { learn, getContext, getCheckin, getSettings, setEnabled, setProactiveCheckins, clear };
   console.log("MINHAJ Emotional Memory Ready");
 })();
