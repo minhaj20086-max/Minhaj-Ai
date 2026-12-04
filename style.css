@@ -99,3 +99,26 @@
 @keyframes maleHair{0%,100%{transform:translate(0,-38px) scaleY(.58) skewY(0deg)}50%{transform:translate(5px,-36px) scaleY(.58) skewY(-2deg)}}
 #avatarStage[data-character="male"] .ai-portrait .hair-back{animation-name:maleHair}
 @media(prefers-reduced-motion:reduce){.globe-art svg,.ai-portrait .hair-back,.ai-portrait .hair-front,.ai-portrait .hair-ribbon{animation:none!important}}
+
+
+/* Faceless white male hologram: softly moving curls and wrapped scarf */
+#avatarStage[data-character="male"] .ai-portrait .portrait-body,
+#avatarStage[data-character="male"] .ai-portrait .portrait-face,
+#avatarStage[data-character="male"] .ai-portrait > .hair-back,
+#avatarStage[data-character="male"] .ai-portrait > .hair-front,
+#avatarStage[data-character="male"] .ai-portrait > .hair-ribbon,
+#avatarStage[data-character="male"] .ai-portrait > path:not(.male-hologram *){opacity:0}
+#avatarStage[data-character="male"] .ai-portrait .male-hologram{display:inline!important}
+#avatarStage[data-character="male"] .ai-portrait .male-hair-back{transform-origin:50% 30%;animation:maleCurls 3.8s ease-in-out infinite}
+#avatarStage[data-character="male"] .ai-portrait .male-hair-lock{transform-box:fill-box;transform-origin:50% 0;animation:maleLocks 3.1s ease-in-out infinite}
+#avatarStage[data-character="male"] .ai-portrait .male-hair-lock.lock-two{animation-delay:-.9s}
+#avatarStage[data-character="male"] .ai-portrait .male-hair-lock.lock-three{animation-delay:-1.6s}
+#avatarStage[data-character="male"] .ai-portrait .male-scarf{transform-origin:50% 30%;animation:scarfDrift 5.2s ease-in-out infinite}
+#avatarStage[data-character="male"] .ai-portrait .male-scarf-tail{transform-origin:20% 20%;animation:scarfTailDrift 4.6s ease-in-out infinite}
+#avatarStage[data-character="male"] .ai-portrait .male-cloak{transform-origin:50% 15%;animation:cloakDrift 6s ease-in-out infinite}
+@keyframes maleCurls{0%,100%{transform:translate(0,0) skewY(0)}50%{transform:translate(5px,2px) skewY(-2deg)}}
+@keyframes maleLocks{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(4px,2px) rotate(2deg)}}
+@keyframes scarfDrift{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(-3px,2px) rotate(-1deg)}}
+@keyframes scarfTailDrift{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(5px,3px) rotate(3deg)}}
+@keyframes cloakDrift{0%,100%{transform:skewX(0)}50%{transform:skewX(-1deg)}}
+@media(prefers-reduced-motion:reduce){#avatarStage[data-character="male"] .ai-portrait .male-hair-back,#avatarStage[data-character="male"] .ai-portrait .male-hair-lock,#avatarStage[data-character="male"] .ai-portrait .male-scarf,#avatarStage[data-character="male"] .ai-portrait .male-scarf-tail,#avatarStage[data-character="male"] .ai-portrait .male-cloak{animation:none!important}}
