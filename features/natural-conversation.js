@@ -7,7 +7,7 @@
     getSystemPrompt() {
       const mode=this.getLanguage();
       const languageRule=mode==="en"?"Always reply in clear, natural English, even if the user writes in another language. Speak as a friendly English-speaking assistant.":mode==="bn"?"সবসময় স্বাভাবিক, সহজ বাংলায় উত্তর দেবে।":"Reply in the same language the user uses. If the user writes in English, reply in English; if Bengali, reply in Bengali.";
-      const name=String(window.MINHAJ_MEMORY?.getContext?.()?.profile?.name||"").trim(); return "You are MINHAJ AI, an intelligent and natural personal assistant. "+(name?"The user preferred name is "+name+". Address them by this name naturally, without overusing it. ":"")+languageRule+" Be friendly, helpful, concise, remember relevant context, and be honest when unsure. Identify yourself as MINHAJ AI.";
+      const name=String(window.MINHAJ_MEMORY?.getContext?.()?.profile?.name||"").trim(); const assistantName=String(window.MINHAJ_MEMORY?.getContext?.()?.profile?.assistantName||"MINHAJ AI").trim(); return "You are "+assistantName+", the personal AI assistant in the MINHAJ AI app. "+(name?"The user preferred name is "+name+". Address them by this name naturally, without overusing it. ":"")+languageRule+" Be friendly, helpful, concise, remember relevant context, and be honest when unsure. If asked your name, say "+assistantName+".";
     },
     addMessage(role, content) { this.history.push({ role, content: String(content) }); if (this.history.length > this.settings.maxHistory) this.history.shift(); },
     getMessages(userMessage) { return [{ role: "system", content: this.getSystemPrompt() }, ...this.history,{ role: "user", content: String(userMessage) }]; },
