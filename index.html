@@ -1,87 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MINHAJ AI</title>
-
-<style>
-:root{
- --cyan:#00dfff;
- --bg:#030a11;
- --panel:#071522;
- --text:#ffffff;
- --muted:#8ba5b8;
-}
-*{
- box-sizing:border-box;
-}
-body{
- margin:0;
- background:var(--bg);
- color:var(--text);
- font-family:Arial,sans-serif;
-}
-button,input,textarea{
- font:inherit;
-}
-.login-wrap{
- min-height:100vh;
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:30px;
- padding:35px;
- align-items:center;
- max-width:1250px;
- margin:auto;
-}
-.login-visual{
- text-align:center;
-}
-.login-visual img{
- width:100%;
- max-width:420px;
- border-radius:25px;
-}
-.login-card{
- background:var(--panel);
- border:1px solid #12364b;
- border-radius:22px;
- padding:35px;
- box-shadow:0 0 30px #00dfff18;
-}
-.brand{
- color:var(--cyan);
- font-size:28px;
- font-weight:bold;
- text-align:center;
-}
-.brand-sub{
- color:var(--muted);
- text-align:center;
- margin:8px 0 25px;
-}
-.login-card h2{
- text-align:center;
-}
-.login-card input{
- width:100%;
- padding:14px;
- margin:10px 0;
- border:1px solid #17445b;
- border-radius:10px;
- background:#030d17;
- color:white;
- outline:none;
-}
-.login-card button{
- width:100%;
- padding:14px;
- margin-top:12px;
- border:0;
- border-radius:10px;
- background:var(--cyan);
- color:#001018;
- font-weight:bold;
- cursor:pointer;
-}
+<!doctype html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src https://generativelanguage.googleapis.com;"><title>MINHAJ AI</title><link rel="stylesheet" href="./style.css"></head>
+<body><div class="app-shell"><aside class="sidebar"><div class="logo">✦ MINHAJ AI</div><p class="muted">YOUR PERSONAL AI</p><button class="nav active" data-panel="chat">💬 কথোপকথন</button><button class="nav" data-panel="memory">🧠 Memory</button><button class="nav" data-panel="skills">⚡ Skills</button><button class="nav" data-panel="settings">⚙️ Settings</button><div class="sidebar-bottom"><span class="status-dot"></span><span id="connectionStatus">API key সেট করা হয়নি</span></div></aside>
+<main class="main-area"><header class="topbar"><div><strong>MINHAJ AI</strong><span class="muted"> · তোমার ব্যক্তিগত সহকারী</span></div><span class="tag">DESKTOP EDITION</span></header>
+<section id="panel-chat" class="panel-view"><div class="welcome"><img class="avatar-img" src="./ai-girl.png" alt="MINHAJ AI assistant"><h1>হ্যালো! আমি MINHAJ AI</h1><p>বাংলায় কথা বলো, প্রশ্ন করো, অথবা আমাকে কোনো কাজ মনে রাখতে বলো।</p></div><div id="chatBox" class="chat-box" aria-live="polite"></div><div class="composer"><textarea id="message" rows="2" placeholder="MINHAJ AI-কে কিছু জিজ্ঞেস করো..."></textarea><div class="composer-actions"><button id="voiceInputBtn" class="secondary">🎙 কথা বলো</button><button id="sendBtn" class="primary">পাঠাও ➤</button></div></div><p class="hint">Enter = পাঠাও · Shift+Enter = নতুন লাইন</p></section>
+<section id="panel-memory" class="panel-view hidden"><h1>🧠 আমার Memory</h1><p class="muted">সংরক্ষিত স্মৃতি ও অসমাপ্ত কাজ।</p><div class="memory-actions"><button class="secondary" id="refreshMemory">রিফ্রেশ</button><button class="danger" id="clearMemory">সব স্মৃতি মুছুন</button></div><div id="memoryList" class="memory-list"></div></section>
+<section id="panel-skills" class="panel-view hidden"><h1>⚡ Skills</h1><div class="skill-grid"><article class="skill"><h3>বাংলা কথোপকথন</h3><p>Gemini AI দিয়ে চ্যাট।</p></article><article class="skill"><h3>বাংলা Voice</h3><p>Gemini Text-to-Speech দিয়ে উত্তর শোনো।</p></article><article class="skill"><h3>Persistent Memory</h3><p>পছন্দ, মনে রাখতে বলা তথ্য ও অসমাপ্ত কাজ সংরক্ষণ।</p></article><article class="skill"><h3>Computer Control</h3><p>অনুমতি নিয়ে Calculator, Notepad, Explorer ও Paint খোলা।</p></article></div></section>
+<section id="panel-settings" class="panel-view hidden"><h1>⚙️ Settings</h1><div class="settings-card"><h3>Gemini API Key</h3><p class="muted">API key এই Windows account-এ encrypted থাকবে; GitHub-এ যাবে না।</p><label for="apiKey">Gemini API Key</label><input id="apiKey" type="password" autocomplete="off" placeholder="AIza..."><button id="saveApiKey" class="primary">নিরাপদে সংরক্ষণ করো</button><p id="apiKeyStatus" class="hint"></p></div><div class="settings-card"><h3>Notes</h3><textarea id="notes" rows="5" placeholder="তোমার নোট লিখো..."></textarea><button id="saveNotes" class="secondary">নোট সংরক্ষণ</button></div></section></main></div><div id="toast" class="toast" role="status"></div>
+<script src="./features/smart-memory.js"></script><script src="./features/memory-learning.js"></script><script src="./features/natural-conversation.js"></script><script src="./features/smart-chat.js"></script><script src="./features/gemini-chat.js"></script><script src="./features/computer-control.js"></script><script src="./features/voice-command.js"></script><script src="./features/voice-conversation.js"></script><script src="./voice.js"></script><script src="./script.js"></script></body></html>
