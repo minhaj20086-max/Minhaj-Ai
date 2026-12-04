@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' https://accounts.google.com/gsi/client;style-src 'self' 'unsafe-inline';img-src 'self' data:;media-src 'self' data:;connect-src 'self' https:;frame-src https://accounts.google.com;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' https://accounts.google.com/gsi/client;style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;media-src 'self' data:;connect-src 'self' https:;frame-src https://accounts.google.com;">
 <title>MINHAJ AI</title><link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -111,7 +111,7 @@
     <div class="voice-tabs"><button id="voiceTab" class="voice-tab active">VOICE</button><button id="notesTab" class="voice-tab">NOTES</button><div class="voice-tools">✚　◷　⛶</div></div>
     <div id="voiceView" class="voice-view"><div class="voice-title"><span class="voice-icon">♧</span><h3>SYSTEM READY</h3><p>তোমার ব্যক্তিগত সহকারী MINHAJ AI প্রস্তুত। নিচে লিখে কথা শুরু করো।</p></div>
       <div id="chatBox" class="chat-box" aria-live="polite"></div>
-      <div class="composer"><div class="attachment-row"><img id="attachmentPreview" class="attachment-preview hidden" alt="পাঠানোর জন্য নির্বাচিত ছবি"><button id="removeAttachmentBtn" class="secondary small" type="button">ছবি সরাও</button></div><div class="composer-main"><button id="attachImageBtn" class="secondary attach-image" type="button" title="ছবি পাঠাও" aria-label="ছবি পাঠাও">＋</button><input id="chatImageInput" type="file" accept="image/*" hidden><textarea id="message" rows="2" placeholder="Type to MINHAJ AI..."></textarea><div class="composer-actions"><button id="voiceInputBtn" class="secondary">🎙</button><button id="sendBtn" class="primary">➤</button></div></div></div>
+      <div class="composer"><div id="attachmentRow" class="attachment-row hidden"><img id="attachmentPreview" class="attachment-preview hidden" alt="পাঠানোর জন্য নির্বাচিত ছবি"><button id="removeAttachmentBtn" class="secondary small" type="button">ছবি সরাও</button></div><div class="composer-main"><button id="attachImageBtn" class="secondary attach-image" type="button" title="ছবি পাঠাও" aria-label="ছবি পাঠাও">＋</button><input id="chatImageInput" type="file" accept="image/*" hidden><textarea id="message" rows="2" placeholder="Type to MINHAJ AI..."></textarea><div class="composer-actions"><button id="voiceInputBtn" class="secondary">🎙</button><button id="sendBtn" class="primary">➤</button></div></div></div>
     </div>
     <div id="notesView" class="notes-view hidden"><h3>YOUR NOTES</h3><p class="muted">তোমার গুরুত্বপূর্ণ নোট এখানে রাখো।</p><textarea id="notes" rows="12" placeholder="এখানে নোট লিখো..."></textarea><button id="saveNotes" class="primary">নোট সংরক্ষণ</button></div>
     <p class="hint voice-hint">Enter = পাঠাও · Shift+Enter = নতুন লাইন</p>
