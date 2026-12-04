@@ -62,6 +62,8 @@
     memory?.addMemory("User's name is " + name, "profile");
     const allowImageMemory = $("imageMemoryConsent")?.checked === true;
     localStorage.setItem("minhajImageMemoryConsent", String(allowImageMemory));
+    const settingsConsent = $("imageMemorySettings");
+    if (settingsConsent) settingsConsent.checked = allowImageMemory;
     if (photo && $("onboardPhotoConsent").checked) {
       window.MINHAJImageChat?.saveProfilePhoto?.(photo, name).catch(console.warn);
     }
@@ -107,7 +109,6 @@
           alert("বয়স ১ থেকে ১২০-এর মধ্যে সংখ্যায় লিখো।");
           return;
         }
-        if (gender === "female") speak("হিহি! মেয়েদের বয়স কিন্তু বলতে নেই! 😊");
       }
       if (step === 2) {
         prompts.forEach(p => { const el = $("answer-" + p.key); answers[p.key] = el?.value.trim() || ""; });
