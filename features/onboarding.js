@@ -34,8 +34,13 @@
     avatar();
     $("onboardingStepLabel").textContent = (step + 1) + " / 5";
     $("onboardingCharacterName").textContent = gender === "male" ? "ছেলে চরিত্র" : "মেয়ে চরিত্র";
-    const question = pages.querySelector('[data-onboard-page="' + step + '"]')?.dataset.voice;
-    currentQuestion = question || "";
+    let question = pages.querySelector('[data-onboard-page="' + step + '"]')?.dataset.voice || "";
+    if (step === 1) {
+      question = gender === "female"
+        ? "তোমাকে কী নামে ডাকব? আর তোমার বয়স কত? তবে হিহি, মেয়েদের বয়স কিন্তু বলতে নেই! 😊"
+        : "তোমাকে কী নামে ডাকব? তোমার বয়স কত?";
+    }
+    currentQuestion = question;
     if (question) setTimeout(() => speak(question), 250);
   }
   function finish() {
@@ -43,6 +48,11 @@
     const assistantName = $("onboardAssistantName").value.trim() || "MINHAJ";
     if (!name) { $("onboardName").focus(); return; }
     const age = $("onboardAge").value.trim();
+    if (age && (!/^\\d{1,3}$/.test(age) || Number(age) < 1 || Number(age) > 120)) {
+      $("onboardAge").focus();
+      alert("বয়স ১ থেকে ১২০-এর মধ্যে সংখ্যায় লিখো।");
+      return;
+    }
     const memory = window.MINHAJ_MEMORY;
     memory?.rememberProfile("name", name);
     memory?.rememberProfile("assistantName", assistantName);
@@ -50,6 +60,8 @@
     memory?.rememberPreference("characterGender", gender);
     prompts.forEach(p => { const value = answers[p.key] || ""; if (value) memory?.rememberPreference(p.key, value); });
     memory?.addMemory("User's name is " + name, "profile");
+    const allowImageMemory = $("imageMemoryConsent")?.checked === true;
+    localStorage.setItem("minhajImageMemoryConsent", String(allowImageMemory));
     if (photo && $("onboardPhotoConsent").checked) {
       window.MINHAJImageChat?.saveProfilePhoto?.(photo, name).catch(console.warn);
     }
@@ -78,11 +90,25 @@
     document.querySelectorAll(".nav").forEach(b => b.disabled = true);
     document.querySelectorAll(".voice-panel button").forEach(b => b.disabled = true);
     $("onboardGender").value = gender;
-    $("onboardGender").onchange = () => { gender = $("onboardGender").value; localStorage.setItem("minhajCharacterGender", gender); avatar(); };
+    $("onboardGender").onchange = () => {
+      gender = $("onboardGender").value;
+      localStorage.setItem("minhajCharacterGender", gender);
+      avatar();
+      if (step === 1) render();
+    };
     $("speakOnboardingPrompt").onclick = () => speak(currentQuestion);
     $("onboardingBack").onclick = () => { if (step > 0) { step--; render(); } };
     $("onboardingNext").onclick = () => {
-      if (step === 1 && !$("onboardName").value.trim()) return $("onboardName").focus();
+      if (step === 1) {
+        if (!$("onboardName").value.trim()) return $("onboardName").focus();
+        const age = $("onboardAge").value.trim();
+        if (age && (!/^\\d{1,3}$/.test(age) || Number(age) < 1 || Number(age) > 120)) {
+          $("onboardAge").focus();
+          alert("বয়স ১ থেকে ১২০-এর মধ্যে সংখ্যায় লিখো।");
+          return;
+        }
+        if (gender === "female") speak("হিহি! মেয়েদের বয়স কিন্তু বলতে নেই! 😊");
+      }
       if (step === 2) {
         prompts.forEach(p => { const el = $("answer-" + p.key); answers[p.key] = el?.value.trim() || ""; });
       }
