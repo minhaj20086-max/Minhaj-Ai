@@ -1,9 +1,73 @@
 <!doctype html>
-<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' https://accounts.google.com/gsi/client;style-src 'self' 'unsafe-inline';img-src 'self' data:;media-src 'self' data:;connect-src 'self' https:;frame-src https://accounts.google.com;"><title>MINHAJ AI</title><link rel="stylesheet" href="./style.css"></head>
-<body><div class="app-shell"><aside class="sidebar"><div class="logo">✦ MINHAJ AI</div><p class="muted">YOUR PERSONAL AI</p><button class="nav active" data-panel="chat">💬 কথোপকথন</button><button class="nav" data-panel="memory">🧠 Memory</button><button class="nav" data-panel="skills">⚡ Skills</button><button class="nav" data-panel="settings">⚙️ Settings</button><div class="sidebar-bottom"><span class="status-dot"></span><span id="connectionStatus">সংযোগ পরীক্ষা হচ্ছে...</span></div></aside>
-<main class="main-area"><header class="topbar"><div><strong>MINHAJ AI</strong><span class="muted"> · তোমার ব্যক্তিগত সহকারী</span></div><span class="tag">AI ASSISTANT</span></header>
-<section id="panel-chat" class="panel-view"><div class="welcome"><img class="avatar-img" src="./ai-girl.png" alt="MINHAJ AI assistant"><h1>হ্যালো! আমি MINHAJ AI</h1><p>বাংলায় কথা বলো, প্রশ্ন করো, অথবা আমাকে কোনো কাজ মনে রাখতে বলো।</p></div><div id="chatBox" class="chat-box" aria-live="polite"></div><div class="composer"><textarea id="message" rows="2" placeholder="MINHAJ AI-কে কিছু জিজ্ঞেস করো..."></textarea><div class="composer-actions"><button id="voiceInputBtn" class="secondary">🎙 কথা বলো</button><button id="sendBtn" class="primary">পাঠাও ➤</button></div></div><p class="hint">Enter = পাঠাও · Shift+Enter = নতুন লাইন</p></section>
-<section id="panel-memory" class="panel-view hidden"><h1>🧠 আমার Memory</h1><p class="muted">সংরক্ষিত স্মৃতি ও অসমাপ্ত কাজ।</p><div class="memory-actions"><button class="secondary" id="refreshMemory">রিফ্রেশ</button><button class="danger" id="clearMemory">সব স্মৃতি মুছুন</button></div><div id="memoryList" class="memory-list"></div></section>
-<section id="panel-skills" class="panel-view hidden"><h1>⚡ Skills</h1><div class="skill-grid"><article class="skill"><h3>বাংলা কথোপকথন</h3><p>Gemini AI দিয়ে চ্যাট।</p></article><article class="skill"><h3>বাংলা Voice</h3><p>Gemini Text-to-Speech দিয়ে উত্তর শোনো।</p></article><article class="skill"><h3>Persistent Memory</h3><p>পছন্দ, মনে রাখতে বলা তথ্য ও অসমাপ্ত কাজ সংরক্ষণ।</p></article><article class="skill"><h3>Computer Control</h3><p>অনুমতি নিয়ে Calculator, Notepad, Explorer ও Paint খোলা (Desktop only)।</p></article></div></section>
-<section id="panel-settings" class="panel-view hidden"><h1>⚙️ Settings</h1><div class="settings-card"><h3>Google Login · Cloud Memory</h3><p class="muted">একই Google account দিয়ে Login করলে ফোন ও কম্পিউটারে স্মৃতি Sync হবে।</p><label for="googleClientId">Google OAuth Client ID</label><input id="googleClientId" type="text" autocomplete="off" placeholder="xxxx.apps.googleusercontent.com"><button id="saveGoogleClientId" class="secondary">Client ID সংরক্ষণ</button><div id="googleSignInButton"></div><button id="googleSignOut" class="secondary hidden">Google Logout</button><p id="cloudMemoryStatus" class="hint">প্রথমে Google Client ID ও Worker URL সেট করতে হবে।</p></div><div class="settings-card"><h3>Cloudflare Gemini সংযোগ (Web)</h3><p class="muted">তোমার Cloudflare Worker-এর HTTPS ঠিকানা এখানে দাও। API Key এখানে দেবে না।</p><label for="workerUrl">Worker URL</label><input id="workerUrl" type="url" autocomplete="url" placeholder="https://minhaj-ai-gemini-api.example.workers.dev"><button id="saveWorkerUrl" class="primary">Worker URL সংরক্ষণ</button><p id="apiKeyStatus" class="hint">Worker deploy করার পর URL এখানে বসাও।</p></div><div class="settings-card"><h3>Gemini API Key (Windows Desktop only)</h3><p class="muted">API key এই Windows account-এ encrypted থাকবে; GitHub-এ যাবে না। ওয়েব সংস্করণে এটি প্রয়োজন নেই।</p><label for="apiKey">Gemini API Key</label><input id="apiKey" type="password" autocomplete="off" placeholder="AIza..."><button id="saveApiKey" class="primary">নিরাপদে সংরক্ষণ করো</button></div><div class="settings-card"><h3>Notes</h3><textarea id="notes" rows="5" placeholder="তোমার নোট লিখো..."></textarea><button id="saveNotes" class="secondary">নোট সংরক্ষণ</button></div></section></main></div><div id="toast" class="toast" role="status"></div>
-<script src="./features/smart-memory.js"></script><script src="./features/memory-learning.js"></script><script src="./features/natural-conversation.js"></script><script src="./features/smart-chat.js"></script><script src="./features/gemini-chat.js"></script><script src="./features/cloud-memory.js"></script><script src="./features/computer-control.js"></script><script src="./features/voice-command.js"></script><script src="./features/voice-conversation.js"></script><script src="./voice.js"></script><script src="./script.js"></script></body></html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' https://accounts.google.com/gsi/client;style-src 'self' 'unsafe-inline';img-src 'self' data:;media-src 'self' data:;connect-src 'self' https:;frame-src https://accounts.google.com;">
+<title>MINHAJ AI</title><link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="dashboard">
+  <aside class="world-panel">
+    <div class="world-head"><span>YOUR WORLD</span><span class="live-dot">● LIVE</span></div>
+    <div class="globe-wrap"><div class="globe">🌍</div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div></div>
+    <div class="world-date" id="worldDate">আজকের আপডেট</div>
+    <h3>Three things for you today</h3>
+    <p class="world-intro">তোমার সহকারী MINHAJ AI-এর ড্যাশবোর্ডে স্বাগতম।</p>
+    <article class="news-card"><small>MINHAJ AI · QUICK NOTE</small><b>তোমার ব্যক্তিগত সহকারী প্রস্তুত</b><p>Gemini সংযোগ সেট করলে বাংলায় প্রশ্ন করতে পারবে।</p></article>
+    <article class="news-card"><small>MEMORY</small><b>গুরুত্বপূর্ণ কথা মনে রাখো</b><p>চ্যাটে “এটা মনে রেখো” বললে স্মৃতিতে সংরক্ষণ করতে পারবে।</p></article>
+    <article class="news-card"><small>YOUR WORKSPACE</small><b>আজ কী করবে?</b><p>নিচের Visual Hub থেকে একটি কাজ বেছে নাও।</p></article>
+    <div class="world-footer"><span class="status-dot"></span><span id="connectionStatus">সংযোগ পরীক্ষা হচ্ছে...</span></div>
+  </aside>
+
+  <main class="core-panel">
+    <header class="topbar"><div><strong>✦ MINHAJ AI</strong><span> · তোমার ব্যক্তিগত সহকারী</span></div><span class="tag">AI ASSISTANT</span></header>
+    <div class="core-workspace">
+      <nav class="control-rail">
+        <button class="nav active" data-panel="chat"><span>◉</span> MEMORY</button>
+        <button class="nav" data-panel="skills"><span>▣</span> SKILLS</button>
+        <button class="nav" data-panel="character"><span>♧</span> CHARACTER</button>
+        <button class="nav" data-panel="settings"><span>⚙</span> SETTINGS</button>
+      </nav>
+      <section class="avatar-stage" id="avatarStage">
+        <div class="stage-label">MINHAJ CORE <span>● ONLINE</span></div>
+        <div class="avatar-halo"><img class="avatar-img" src="./ai-girl.png" alt="MINHAJ AI assistant"></div>
+        <h1>হ্যালো! আমি MINHAJ AI</h1><p>তোমার কথা শুনছি। কীভাবে সাহায্য করতে পারি?</p>
+        <div class="core-status"><span class="status-dot"></span> <span id="coreStatus">System ready · Gemini সংযোগের অপেক্ষায়</span></div>
+      </section>
+    </div>
+
+    <section class="visual-hub">
+      <div class="hub-head"><div><b>▦ VISUAL HUB</b><small>Ready to create</small></div><span class="hub-pill">✧ Visual Mode</span></div>
+      <div class="hub-content"><div class="hub-art"><div class="layer layer-a"></div><div class="layer layer-b"></div><div class="layer layer-c"></div><div class="hub-spark">✦</div></div>
+        <div class="hub-ideas"><h2>What do you want to see?</h2><p>একটি কাজ বেছে নাও, অথবা নিজের মতো করে MINHAJ AI-কে বলো।</p>
+          <button class="idea" data-prompt="আমাকে একটি SpaceX Starship-এর বিস্তারিত ব্লুপ্রিন্ট বুঝিয়ে দাও।">01　Draw a Starship blueprint</button>
+          <button class="idea" data-prompt="কালো গর্ত কীভাবে আলো আটকে রাখে সহজভাবে বুঝিয়ে দাও।">02　How a black hole bends light</button>
+          <button class="idea" data-prompt="একটি ফিউশন রিঅ্যাক্টর কীভাবে কাজ করে বুঝিয়ে দাও।">03　Explore a fusion reactor</button>
+          <button class="idea" data-prompt="মঙ্গল গ্রহে একটি ক্রু মিশনের পরিকল্পনা তৈরি করো।">04　Plan a crewed mission to Mars</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-memory" class="panel-view overlay-panel hidden"><button class="close-panel" data-close>✕</button><h1>🧠 আমার Memory</h1><p class="muted">সংরক্ষিত স্মৃতি ও অসমাপ্ত কাজ।</p><div class="memory-actions"><button class="secondary" id="refreshMemory">রিফ্রেশ</button><button class="danger" id="clearMemory">সব স্মৃতি মুছুন</button></div><div id="memoryList" class="memory-list"></div></section>
+    <section id="panel-skills" class="panel-view overlay-panel hidden"><button class="close-panel" data-close>✕</button><h1>⚡ Skills</h1><div class="skill-grid"><article class="skill"><h3>বাংলা কথোপকথন</h3><p>Gemini AI দিয়ে চ্যাট।</p></article><article class="skill"><h3>বাংলা Voice</h3><p>Gemini Text-to-Speech দিয়ে উত্তর শোনো।</p></article><article class="skill"><h3>Persistent Memory</h3><p>পছন্দ, মনে রাখতে বলা তথ্য ও অসমাপ্ত কাজ সংরক্ষণ।</p></article><article class="skill"><h3>Computer Control</h3><p>অনুমতি নিয়ে Calculator, Notepad, Explorer ও Paint খোলা (Desktop only)।</p></article></div></section>
+    <section id="panel-character" class="panel-view overlay-panel hidden"><button class="close-panel" data-close>✕</button><h1>♧ Character</h1><div class="settings-card"><h3>MINHAJ AI personality</h3><p class="muted">বন্ধুসুলভ, সহায়ক এবং বাংলা ভাষায় স্বাভাবিকভাবে কথা বলবে।</p><p>তুমি চাইলে কথোপকথনে আমাকে তোমার পছন্দ ও কাজ মনে রাখতে বলতে পারো।</p></div></section>
+    <section id="panel-settings" class="panel-view overlay-panel hidden"><button class="close-panel" data-close>✕</button><h1>⚙️ Settings</h1>
+      <div class="settings-card"><h3>Google Login · Cloud Memory</h3><p class="muted">একই Google account দিয়ে Login করলে ফোন ও কম্পিউটারে স্মৃতি Sync হবে।</p><label for="googleClientId">Google OAuth Client ID</label><input id="googleClientId" type="text" autocomplete="off" placeholder="xxxx.apps.googleusercontent.com"><button id="saveGoogleClientId" class="secondary">Client ID সংরক্ষণ</button><div id="googleSignInButton"></div><button id="googleSignOut" class="secondary hidden">Google Logout</button><p id="cloudMemoryStatus" class="hint">প্রথমে Google Client ID ও Worker URL সেট করতে হবে।</p></div>
+      <div class="settings-card"><h3>Cloudflare Gemini সংযোগ (Web)</h3><p class="muted">তোমার Cloudflare Worker-এর HTTPS ঠিকানা এখানে দাও। API Key এখানে দেবে না।</p><label for="workerUrl">Worker URL</label><input id="workerUrl" type="url" autocomplete="url" placeholder="https://minhaj-ai-gemini-api.example.workers.dev"><button id="saveWorkerUrl" class="primary">Worker URL সংরক্ষণ</button><p id="apiKeyStatus" class="hint">Worker deploy করার পর URL এখানে বসাও।</p></div>
+      <div class="settings-card"><h3>Gemini API Key (Windows Desktop only)</h3><p class="muted">API key এই Windows account-এ encrypted থাকবে; GitHub-এ যাবে না। ওয়েব সংস্করণে এটি প্রয়োজন নেই।</p><label for="apiKey">Gemini API Key</label><input id="apiKey" type="password" autocomplete="off" placeholder="AIza..."><button id="saveApiKey" class="primary">নিরাপদে সংরক্ষণ করো</button></div>
+    </section>
+  </main>
+
+  <aside class="voice-panel">
+    <div class="voice-tabs"><button id="voiceTab" class="voice-tab active">VOICE</button><button id="notesTab" class="voice-tab">NOTES</button><div class="voice-tools">✚　◷　⛶</div></div>
+    <div id="voiceView" class="voice-view"><div class="voice-title"><span class="voice-icon">♧</span><h3>SYSTEM READY</h3><p>তোমার ব্যক্তিগত সহকারী MINHAJ AI প্রস্তুত। নিচে লিখে কথা শুরু করো।</p></div>
+      <div id="chatBox" class="chat-box" aria-live="polite"></div>
+      <div class="composer"><textarea id="message" rows="2" placeholder="Type to MINHAJ AI..."></textarea><div class="composer-actions"><button id="voiceInputBtn" class="secondary">🎙</button><button id="sendBtn" class="primary">➤</button></div></div>
+    </div>
+    <div id="notesView" class="notes-view hidden"><h3>YOUR NOTES</h3><p class="muted">তোমার গুরুত্বপূর্ণ নোট এখানে রাখো।</p><textarea id="notes" rows="12" placeholder="এখানে নোট লিখো..."></textarea><button id="saveNotes" class="primary">নোট সংরক্ষণ</button></div>
+    <p class="hint voice-hint">Enter = পাঠাও · Shift+Enter = নতুন লাইন</p>
+  </aside>
+</div>
+<div id="toast" class="toast" role="status"></div>
+<script src="./features/smart-memory.js"></script><script src="./features/memory-learning.js"></script><script src="./features/natural-conversation.js"></script><script src="./features/smart-chat.js"></script><script src="./features/gemini-chat.js"></script><script src="./features/cloud-memory.js"></script><script src="./features/computer-control.js"></script><script src="./features/voice-command.js"></script><script src="./features/voice-conversation.js"></script><script src="./voice.js"></script><script src="./script.js"></script>
+</body></html>
