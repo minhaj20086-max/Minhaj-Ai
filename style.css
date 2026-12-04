@@ -4,12 +4,14 @@
 
 
 /* MINHAJ AI avatar: gentle wind-swept hair and holographic motion */
-.avatar-halo{isolation:isolate;overflow:visible}
-.avatar-img{position:relative;z-index:1;transform-origin:50% 38%;animation:avatarFloat 4.8s ease-in-out infinite,avatarBreath 5.6s ease-in-out infinite}
-.avatar-halo:after{content:"";position:absolute;z-index:2;pointer-events:none;left:-13%;top:17%;width:57%;height:58%;border-radius:60% 40% 55% 45%;background:repeating-linear-gradient(164deg,transparent 0 11px,#5cecff88 12px,#b9f8ffcc 14px,transparent 17px 27px);filter:blur(2px);opacity:.52;transform:rotate(-13deg);mask-image:linear-gradient(90deg,transparent 0%,#000 25%,#000 78%,transparent 100%);animation:windHair 3.2s ease-in-out infinite}
-.avatar-halo:before{z-index:3;pointer-events:none;animation:haloPulse 3.8s ease-in-out infinite}
-@keyframes avatarFloat{0%,100%{translate:0 0;rotate:-.4deg}50%{translate:0 -5px;rotate:.5deg}}
-@keyframes avatarBreath{0%,100%{scale:1}50%{scale:1.012}}
-@keyframes windHair{0%,100%{translate:-3px 0;scale:1 .96;rotate:-2deg;opacity:.34}50%{translate:-17px -4px;scale:1.12 1.04;rotate:3deg;opacity:.8}}
+.avatar-halo{isolation:isolate;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 52%,#0b5c78 0%,#063047 26%,#031523 58%,transparent 72%);border:1px solid #16c8ed55}
+.avatar-halo:before{content:"";position:absolute;inset:-7px;border:1px solid #00dfff6b;border-radius:50%;box-shadow:0 0 20px #00dfff38;animation:haloPulse 3.8s ease-in-out infinite}
+.avatar-halo:after{content:"";position:absolute;inset:12%;border:1px solid #4deaff55;border-radius:50%;transform:rotateX(65deg);box-shadow:0 0 24px #00dfff55;animation:orbRing 6s linear infinite}
+.orb-core{position:absolute;width:58%;height:68%;border-radius:48% 52% 42% 58%;background:radial-gradient(ellipse at 62% 36%,#bafaff 0%,#48dff5 8%,#087b9e 28%,#03415c 54%,transparent 75%);filter:blur(8px);opacity:.9;animation:orbDrift 4.6s ease-in-out infinite}
+.orb-wave{position:absolute;width:78%;height:30%;border-radius:50%;border:3px solid transparent;border-top-color:#70efff;border-bottom-color:#087caa;filter:blur(5px);transform:rotate(-28deg);animation:waveFlow 3.4s ease-in-out infinite}
+.orb-wave-two{width:66%;height:42%;transform:rotate(38deg);opacity:.65;animation-delay:-1.7s}
 @keyframes haloPulse{0%,100%{box-shadow:0 0 20px #00dfff38}50%{box-shadow:0 0 34px #00dfff70}}
-@media(prefers-reduced-motion:reduce){.avatar-img,.avatar-halo:before,.avatar-halo:after{animation:none!important}}
+@keyframes orbDrift{0%,100%{transform:translate(-8px,4px) scale(.92) rotate(-8deg);filter:blur(9px)}50%{transform:translate(9px,-5px) scale(1.08) rotate(9deg);filter:blur(6px)}}
+@keyframes waveFlow{0%,100%{translate:-7px 5px;scale:.9 1;opacity:.35}50%{translate:8px -6px;scale:1.1 1.15;opacity:.9}}
+@keyframes orbRing{from{rotate:0deg}to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){.avatar-halo:before,.avatar-halo:after,.orb-core,.orb-wave{animation:none!important}}
