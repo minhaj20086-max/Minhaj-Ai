@@ -3,29 +3,15 @@
   const Conversation = {
     history: [],
     settings: { language: "auto", personality: "friendly", maxHistory: 20 },
+    getLanguage() { return localStorage.getItem("minhajLanguageMode") || "auto"; },
     getSystemPrompt() {
-      return `তুমি MINHAJ AI, একজন বুদ্ধিমান ও স্বাভাবিক কথোপকথনের সহকারী।
-তোমার কথার ধরন:
-- মানুষের মতো স্বাভাবিকভাবে কথা বলবে।
-- ব্যবহারকারীর ভাষাতেই উত্তর দেবে।
-- বন্ধুসুলভ ও ভদ্র থাকবে।
-- অপ্রয়োজনীয় আনুষ্ঠানিকতা করবে না।
-- আগের কথার প্রসঙ্গ মনে রেখে উত্তর দেবে।
-- কোনো তথ্য না জানলে পরিষ্কারভাবে জানাবে।
-- নিজেকে MINHAJ AI হিসেবে পরিচয় দেবে।`;
+      const mode=this.getLanguage();
+      const languageRule=mode==="en"?"Always reply in clear, natural English, even if the user writes in another language. Speak as a friendly English-speaking assistant.":mode==="bn"?"সবসময় স্বাভাবিক, সহজ বাংলায় উত্তর দেবে।":"Reply in the same language the user uses. If the user writes in English, reply in English; if Bengali, reply in Bengali.";
+      return "You are MINHAJ AI, an intelligent and natural personal assistant. "+languageRule+" Be friendly, helpful, concise, remember relevant context, and be honest when unsure. Identify yourself as MINHAJ AI.";
     },
-    addMessage(role, content) {
-      this.history.push({ role, content: String(content) });
-      if (this.history.length > this.settings.maxHistory) this.history.shift();
-    },
-    getMessages(userMessage) {
-      return [{ role: "system", content: this.getSystemPrompt() }, ...this.history,
-        { role: "user", content: String(userMessage) }];
-    },
-    saveReply(userMessage, aiReply) {
-      this.addMessage("user", userMessage);
-      this.addMessage("assistant", aiReply);
-    },
+    addMessage(role, content) { this.history.push({ role, content: String(content) }); if (this.history.length > this.settings.maxHistory) this.history.shift(); },
+    getMessages(userMessage) { return [{ role: "system", content: this.getSystemPrompt() }, ...this.history,{ role: "user", content: String(userMessage) }]; },
+    saveReply(userMessage, aiReply) { this.addMessage("user", userMessage); this.addMessage("assistant", aiReply); },
     clearHistory() { this.history = []; },
     setPersonality(personality) { this.settings.personality = personality; },
     getHistory() { return [...this.history]; }
