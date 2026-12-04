@@ -43,7 +43,7 @@
     currentQuestion = question;
     if (question) setTimeout(() => speak(question), 250);
   }
-  function finish() {
+  async function finish() {
     const name = $("onboardName").value.trim();
     const assistantName = $("onboardAssistantName").value.trim() || "MINHAJ";
     if (!name) { $("onboardName").focus(); return; }
@@ -65,13 +65,21 @@
     const settingsConsent = $("imageMemorySettings");
     if (settingsConsent) settingsConsent.checked = allowImageMemory;
     if (photo && $("onboardPhotoConsent").checked) {
-      window.MINHAJImageChat?.saveProfilePhoto?.(photo, name).catch(console.warn);
+      try {
+        const saved = await window.MINHAJImageChat?.saveProfilePhoto?.(photo, name);
+        if (!saved) console.warn("Profile photo was not saved.");
+      } catch (error) {
+        console.warn("Profile photo could not be saved:", error);
+        alert("ছবিটি মেমরিতে সংরক্ষণ করা যায়নি। পরে Settings থেকে আবার চেষ্টা করতে পারবে।");
+      }
     }
     localStorage.setItem("minhajCharacterGender", gender);
     localStorage.setItem("minhajRelationshipMode", "assistant");
     localStorage.setItem(KEY, "true");
     $("onboarding").classList.add("hidden");
     $("nameSetup")?.classList.add("hidden");
+    document.querySelectorAll(".nav").forEach(button => button.disabled = false);
+    document.querySelectorAll(".voice-panel button").forEach(button => button.disabled = false);
     $("avatarStage")?.setAttribute("data-character", gender);
     const greeting = "হ্যালো " + name + "! আমি " + assistantName + "। তোমার সঙ্গে পরিচিত হয়ে ভালো লাগছে।";
     const box = $("chatBox");
