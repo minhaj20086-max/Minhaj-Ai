@@ -30,11 +30,11 @@
   }
   async function saveProfilePhoto(image,name) { return saveImage(image,"ব্যবহারকারীর দেওয়া প্রোফাইল ছবি ("+name+")","profile"); }
   function attachUI() {
-    const input=document.getElementById("chatImageInput"),button=document.getElementById("attachImageBtn"),preview=document.getElementById("attachmentPreview"),send=document.getElementById("sendBtn");
+    const input=document.getElementById("chatImageInput"),button=document.getElementById("attachImageBtn"),preview=document.getElementById("attachmentPreview"),row=document.getElementById("attachmentRow"),send=document.getElementById("sendBtn");
     if(!input||!button)return;
     button.onclick=()=>input.click();
-    input.onchange=async()=>{const f=input.files?.[0];if(!f)return;if(!f.type.startsWith("image/"))return; if(f.size>8*1024*1024){alert("ছবিটি ৮ MB-এর কম দাও।");input.value="";return;}pending=await fileToImage(f);preview.src=pending.previewUrl;preview.classList.remove("hidden");send.disabled=false;};
-    document.getElementById("removeAttachmentBtn").onclick=()=>{if(pending?.previewUrl)URL.revokeObjectURL(pending.previewUrl);pending=null;input.value="";preview.src="";preview.classList.add("hidden");};
+    input.onchange=async()=>{const f=input.files?.[0];if(!f)return;if(!f.type.startsWith("image/"))return; if(f.size>8*1024*1024){alert("ছবিটি ৮ MB-এর কম দাও।");input.value="";return;}pending=await fileToImage(f);preview.src=pending.previewUrl;preview.classList.remove("hidden");row?.classList.remove("hidden");send.disabled=false;};
+    document.getElementById("removeAttachmentBtn").onclick=()=>{if(pending?.previewUrl)URL.revokeObjectURL(pending.previewUrl);pending=null;input.value="";preview.src="";preview.classList.add("hidden");row?.classList.add("hidden");};
   }
   function renderLibrary() {
     const host=document.getElementById("savedImages"); if(!host)return;
@@ -45,6 +45,6 @@
         card.append(img,p,del);host.append(card);});
     }).catch(e=>{host.textContent="ছবি লাইব্রেরি খোলা যায়নি: "+e.message;});
   }
-  window.MINHAJImageChat={fileToImage,getPending:()=>pending,clearPending(){if(pending?.previewUrl)URL.revokeObjectURL(pending.previewUrl);pending=null;const p=document.getElementById("attachmentPreview");if(p){p.src="";p.classList.add("hidden");}const i=document.getElementById("chatImageInput");if(i)i.value="";},saveImage,saveProfilePhoto,renderLibrary};
+  window.MINHAJImageChat={fileToImage,getPending:()=>pending,clearPending(){if(pending?.previewUrl)URL.revokeObjectURL(pending.previewUrl);pending=null;const p=document.getElementById("attachmentPreview");if(p){p.src="";p.classList.add("hidden");}document.getElementById("attachmentRow")?.classList.add("hidden");const i=document.getElementById("chatImageInput");if(i)i.value="";},saveImage,saveProfilePhoto,renderLibrary};
   document.addEventListener("DOMContentLoaded",()=>{attachUI();const consent=document.getElementById("imageMemoryConsent");if(consent){consent.checked=localStorage.getItem("minhajImageMemoryConsent")==="true";consent.onchange=()=>{localStorage.setItem("minhajImageMemoryConsent",String(consent.checked));};}renderLibrary();});
 })();
