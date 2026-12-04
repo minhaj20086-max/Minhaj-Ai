@@ -1,7 +1,7 @@
 const API_BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
 const DEFAULT_CHAT_MODEL = "gemini-2.5-flash";
 const DEFAULT_TTS_MODEL = "gemini-2.5-flash-preview-tts";
-const MAX_BODY_BYTES = 100_000;
+const MAX_BODY_BYTES = 7_500_000;
 
 function json(data, status, origin) {
   const headers = {
@@ -165,7 +165,7 @@ async function speak(body, env) {
     contents: [{ parts: [{ text: instruction + text }] }],
     generationConfig: {
       responseModalities: ["AUDIO"],
-      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } }
+      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
     }
   });
   const audio = data.candidates?.[0]?.content?.parts?.find(part => part.inlineData?.data)?.inlineData;
