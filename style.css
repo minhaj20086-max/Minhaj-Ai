@@ -95,3 +95,7 @@
 #avatarStage[data-character="male"] .ai-portrait .hair-two{transform:translateX(3px)}
 .memory-subtitle{font-family:monospace;letter-spacing:2px;color:var(--cyan);font-size:16px;margin:28px 0 8px}
 #conversationHistory .memory-item p{line-height:1.55;overflow-wrap:anywhere}
+
+@keyframes maleHair{0%,100%{transform:translate(0,-38px) scaleY(.58) skewY(0deg)}50%{transform:translate(5px,-36px) scaleY(.58) skewY(-2deg)}}
+#avatarStage[data-character="male"] .ai-portrait .hair-back{animation-name:maleHair}
+@media(prefers-reduced-motion:reduce){.globe-art svg,.ai-portrait .hair-back,.ai-portrait .hair-front,.ai-portrait .hair-ribbon{animation:none!important}}
