@@ -8,14 +8,27 @@
 <body>
 <div class="dashboard">
   <aside class="world-panel">
-    <div class="world-head"><span>YOUR WORLD</span><span class="live-dot">● LIVE</span></div>
-    <div class="globe-wrap"><div class="globe">🌍</div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div></div>
+    <div class="world-head"><span>YOUR WORLD</span><button class="world-refresh" id="worldRefresh" aria-label="Refresh your world">⟳</button></div>
+    <div class="globe-wrap">
+      <div class="globe-art" role="img" aria-label="জ্বলজ্বলে নীল বিন্দু দিয়ে তৈরি পৃথিবীর গোলক">
+        <svg viewBox="0 0 320 320" aria-hidden="true">
+          <defs><pattern id="worldDots" width="5.5" height="5.5" patternUnits="userSpaceOnUse"><circle cx="1.8" cy="1.8" r="1.45" fill="#54eaff"/></pattern><radialGradient id="worldShade"><stop offset="0" stop-color="#06202b"/><stop offset=".78" stop-color="#03131c"/><stop offset="1" stop-color="#020b12"/></radialGradient><clipPath id="worldClip"><circle cx="160" cy="160" r="137"/></clipPath></defs>
+          <circle cx="160" cy="160" r="145" fill="url(#worldShade)" stroke="#00dfff" stroke-opacity=".18" stroke-width="2"/>
+          <g clip-path="url(#worldClip)" fill="url(#worldDots)">
+            <path d="M48 69l27-23 35 3 17 17-8 19-22 9-4 23-17 15-4 34-18 15-11-17-4-30-15-19 8-26zM109 161l24 8 18 23-3 25-15 22-6 34-15-14-8-31-15-25 5-24zM185 66l27-17 36 12 21 22-8 20-23 5-14 19-24-6-17-22-17-8zM190 151l27-13 34 11 26 31-12 35-20 12-9 35-22 19-20-18-3-34-17-28 8-28zM140 35l22-11 19 10-5 17-22 5z"/>
+          </g>
+          <circle cx="160" cy="160" r="138" fill="none" stroke="#19d9f4" stroke-opacity=".35"/>
+        </svg>
+      </div>
+    </div>
     <div class="world-date" id="worldDate">আজকের আপডেট</div>
-    <h3>Three things for you today</h3>
-    <p class="world-intro">তোমার সহকারী MINHAJ AI-এর ড্যাশবোর্ডে স্বাগতম।</p>
-    <article class="news-card"><small>MINHAJ AI · QUICK NOTE</small><b>তোমার ব্যক্তিগত সহকারী প্রস্তুত</b><p>Gemini সংযোগ সেট করলে বাংলায় প্রশ্ন করতে পারবে।</p></article>
-    <article class="news-card"><small>MEMORY</small><b>গুরুত্বপূর্ণ কথা মনে রাখো</b><p>চ্যাটে “এটা মনে রেখো” বললে স্মৃতিতে সংরক্ষণ করতে পারবে।</p></article>
-    <article class="news-card"><small>YOUR WORKSPACE</small><b>আজ কী করবে?</b><p>নিচের Visual Hub থেকে একটি কাজ বেছে নাও।</p></article>
+    <h3 class="world-heading">Three things for you today</h3>
+    <p class="world-intro">Picked from your memories, found on the web today.</p>
+    <article class="news-card world-story" data-prompt="আমার কাজের ক্ষেত্রের আজকের গুরুত্বপূর্ণ পরিবর্তনগুলো খুঁজে বুঝিয়ে দাও।"><span class="story-arrow">↗</span><b>From your work</b><p>What changed in your field today, and what it means for you.</p></article>
+    <article class="news-card world-story" data-prompt="আমি যেসব বিষয় অনুসরণ করি, সেগুলোর আজকের সবচেয়ে গুরুত্বপূর্ণ আপডেট কী?"><span class="story-arrow">↗</span><b>Something you follow</b><p>The one update worth your time, in a single clear line.</p></article>
+    <article class="news-card world-story" data-prompt="আমার লক্ষ্য এগিয়ে নিতে আজ কী গুরুত্বপূর্ণ তথ্য বা পদক্ষেপ কাজে লাগবে?"><span class="story-arrow">↗</span><b>For your goals</b><p>A find from the web that moves something you care about forward.</p></article>
+    <p class="world-tap-hint">☏　Tap one to talk about it</p>
+    <div class="world-summary"><h4>TODAY’S SUMMARY</h4><p>A short note on what I looked for, what the web showed, and one useful thing to do next.</p></div>
     <div class="world-footer"><span class="status-dot"></span><span id="connectionStatus">সংযোগ পরীক্ষা হচ্ছে...</span></div>
   </aside>
 
