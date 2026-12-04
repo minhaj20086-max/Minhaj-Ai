@@ -158,19 +158,61 @@ async function speak(body, env) {
     return { error: "লেখা খালি অথবা ৩,০০০ অক্ষরের বেশি।", status: 400 };
   }
   const language = body.language === "en" ? "en" : "bn";
+  const gender = body.gender === "male" ? "male" : "female";
+
+  // User-selected ElevenLabs Nanachan voice for the female character.
+  if (gender === "female" && env.ELEVENLABS_API_KEY) {
+    const voiceId = "uyfkySFC5J00qZ6iLAdh";
+    const response = await fetch(
+      "https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(voiceId) + "?output_format=mp3_44100_128",
+      {
+        method: "POST",
+        headers: {
+          "xi-api-key": env.ELEVENLABS_API_KEY,
+          "Content-Type": "application/json",
+          "Accept": "audio/mpeg"
+        },
+        body: JSON.stringify({
+          text,
+          model_id: "eleven_multilingual_v2",
+          language_code: language,
+          voice_settings: {
+            stability: 0.48,
+            similarity_boost: 0.82,
+            style: 0.25,
+            use_speaker_boost: true
+          }
+        })
+      }
+    );
+    if (!response.ok) {
+      const detail = await response.text().catch(() => "");
+      throw new Error(("ElevenLabs voice failed (" + response.status + "): " + detail).slice(0, 450));
+    }
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    return { audioBase64: btoa(binary), audioMimeType: "audio/mpeg" };
+  }
+
+  // Gemini remains the male voice and a fallback if the ElevenLabs secret is absent.
+  if (!env.GEMINI_API_KEY) throw new Error("Server Gemini API key is not configured.");
   const instruction = language === "en"
-    ? "Speak naturally in English with a warm, friendly voice. Read exactly as written:\\n"
-    : "Speak naturally in Bengali with a warm, friendly voice. Read exactly as written:\\n";
+    ? "Speak naturally in English with a warm, friendly " + (gender === "male" ? "masculine" : "feminine") + " voice. Read exactly as written:\\n"
+    : "Speak naturally in Bengali with a warm, friendly " + (gender === "male" ? "masculine" : "feminine") + " voice. Read exactly as written:\\n";
+  const voiceName = gender === "male" ? "Puck" : "Kore";
   const data = await callGemini(env.GEMINI_TTS_MODEL || DEFAULT_TTS_MODEL, env.GEMINI_API_KEY, {
     contents: [{ parts: [{ text: instruction + text }] }],
     generationConfig: {
       responseModalities: ["AUDIO"],
-      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } }
+      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
     }
   });
   const audio = data.candidates?.[0]?.content?.parts?.find(part => part.inlineData?.data)?.inlineData;
   if (!audio) throw new Error("Gemini অডিও দেয়নি।");
-  return { audioBase64: pcmToWavBase64(audio.data, audio.mimeType) };
+  return { audioBase64: pcmToWavBase64(audio.data, audio.mimeType), audioMimeType: "audio/wav" };
 }
 
 export default {
