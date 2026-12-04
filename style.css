@@ -87,3 +87,11 @@
 @keyframes portraitScan{to{rotate:360deg}}
 @media(max-width:760px){.avatar-halo.avatar-orb{width:min(290px,82%);margin:12px auto 6px}.control-rail .nav:after{display:none}}
 @media(prefers-reduced-motion:reduce){.globe-art svg,.ai-portrait .hair-back,.ai-portrait .hair-front,.ai-portrait .hair-ribbon,.avatar-halo.avatar-orb:before,.avatar-halo.avatar-orb:after{animation:none!important}}
+
+/* Saved character appearance and Memory history */
+#avatarStage[data-character="male"] .ai-portrait .hair-back{transform:scaleY(.58) translateY(-42px);transform-origin:50% 20%}
+#avatarStage[data-character="male"] .ai-portrait .hair-front{transform:scale(.82) translateY(-8px);transform-origin:50% 0}
+#avatarStage[data-character="male"] .ai-portrait .hair-ribbon{opacity:.12}
+#avatarStage[data-character="male"] .ai-portrait .hair-two{transform:translateX(3px)}
+.memory-subtitle{font-family:monospace;letter-spacing:2px;color:var(--cyan);font-size:16px;margin:28px 0 8px}
+#conversationHistory .memory-item p{line-height:1.55;overflow-wrap:anywhere}
