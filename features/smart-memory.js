@@ -64,16 +64,33 @@
       unfinishedTasks: memory.tasks.filter(task => memory.unfinishedTasks.includes(task.id))
     };
   }
+  function exportAll() {
+    return JSON.parse(JSON.stringify(memory));
+  }
+
   function forgetMemory(id) {
     memory.memories = memory.memories.filter(item => item.id !== id); save();
   }
+  function replaceAll(next) {
+    if (!next || typeof next !== "object") return false;
+    memory = {
+      profile: next.profile || {},
+      preferences: next.preferences || {},
+      memories: Array.isArray(next.memories) ? next.memories : [],
+      tasks: Array.isArray(next.tasks) ? next.tasks : [],
+      unfinishedTasks: Array.isArray(next.unfinishedTasks) ? next.unfinishedTasks : []
+    };
+    save();
+    return true;
+  }
+
   function clearAll() {
     memory = { profile: {}, preferences: {}, memories: [], tasks: [], unfinishedTasks: [] }; save();
   }
 
   window.MINHAJ_MEMORY = {
     addMemory, rememberPreference, rememberProfile, saveTask, updateTask,
-    getContext, forgetMemory, clearAll
+    getContext, exportAll, forgetMemory, clearAll, replaceAll
   };
   // Compatibility with older feature files that use this global name.
   window.MinHajMemory = {
