@@ -35,8 +35,8 @@
       const workerUrl = window.MINHAJGeminiChat?.getWorkerUrl?.();
 
       try {
-        // Female voice uses ElevenLabs through the Cloudflare Worker.
-        if (gender !== "male" && workerUrl) {
+        // Both selected character voices use ElevenLabs through the Cloudflare Worker.
+        if (workerUrl) {
           const response = await fetch(workerUrl + "/api/speak", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -45,14 +45,6 @@
           const data = await response.json();
           if (!response.ok || !data.ok) throw new Error(data.error || "ElevenLabs voice failed");
           await this.playBase64(data.audioBase64, data.audioMimeType || "audio/mpeg");
-          return;
-        }
-
-        // Male desktop voice continues to use the existing Gemini TTS.
-        if (window.minhajDesktop?.speak) {
-          const result = await window.minhajDesktop.speak(payload);
-          if (!result?.ok) throw new Error(result?.error || "Desktop voice failed");
-          await this.playBase64(result.audioBase64, "audio/wav");
           return;
         }
 
