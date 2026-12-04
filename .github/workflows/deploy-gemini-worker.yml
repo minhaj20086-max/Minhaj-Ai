@@ -24,10 +24,3 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: workers/gemini-api
           command: deploy
-          secrets: |
-            GEMINI_API_KEY
-          vars: |
-            ALLOWED_ORIGINS
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          ALLOWED_ORIGINS: ${{ vars.ALLOWED_ORIGINS }}
