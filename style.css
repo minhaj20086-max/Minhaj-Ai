@@ -166,3 +166,5 @@
 #onboardingCharacter[data-character="male"] .ai-portrait .male-hair-lock{transform-box:fill-box;transform-origin:50% 0;animation:maleLocks 3.1s ease-in-out infinite}
 #onboardingCharacter[data-character="male"] .ai-portrait .male-scarf{animation:scarfDrift 5.2s ease-in-out infinite}
 @media(max-width:600px){.onboarding{padding:8px}.onboarding-card{max-height:98vh;border-radius:17px;padding:16px}.onboarding-avatar{width:68px;height:80px}}
+
+.onboarding-character-copy{min-width:0;flex:1}.onboarding-character-copy p{margin-bottom:7px}.onboarding-character-copy button{padding:6px 11px;font-size:12px}
