@@ -92,7 +92,7 @@ async function authenticate(request, env) {
   const response = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(token));
   if (!response.ok) throw new Error("Google Login token invalid বা মেয়াদ শেষ। আবার Login করো।");
   const info = await response.json();
-  if (info.aud !== env.GOOGLE_CLIENT_ID || info.email_verified !== "true" || !info.sub) {
+  if (info.aud !== env.GOOGLE_CLIENT_ID || String(info.email_verified) !== "true" || !info.sub) {
     throw new Error("Google account যাচাই করা যায়নি।");
   }
   return { sub: info.sub, email: String(info.email || "").slice(0, 254) };
