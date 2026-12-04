@@ -32,7 +32,9 @@
     back.disabled = step === 0;
     next.textContent = step === 4 ? "পরিচিতি শেষ করি ❤️" : "পরবর্তী";
     avatar();
-    $("onboardingStepLabel").textContent = (step + 1) + " / 5";\n    $("onboardingCharacterName").textContent = gender === "male" ? "ছেলে চরিত্র" : "মেয়ে চরিত্র";\n    const question = pages.querySelector('[data-onboard-page="' + step + '"]')?.dataset.voice;
+    $("onboardingStepLabel").textContent = (step + 1) + " / 5";
+    $("onboardingCharacterName").textContent = gender === "male" ? "ছেলে চরিত্র" : "মেয়ে চরিত্র";
+    const question = pages.querySelector('[data-onboard-page="' + step + '"]')?.dataset.voice;
     if (question) setTimeout(() => speak(question), 250);
   }
   function finish() {
@@ -81,6 +83,10 @@
       if (step === 1 && !$("onboardName").value.trim()) return $("onboardName").focus();
       if (step === 2) {
         prompts.forEach(p => { const el = $("answer-" + p.key); answers[p.key] = el?.value.trim() || ""; });
+      }
+      if (step === 3 && photo) {
+        const n = $("onboardName").value.trim();
+        speak("ছবি দেওয়ার জন্য ধন্যবাদ, " + (n || "বন্ধু") + "! তোমার দেওয়া ছবির বিষয়বস্তু আমি বুঝতে ও তা নিয়ে কথা বলতে পারব।");
       }
       if (step < 4) { step++; render(); } else finish();
     };
