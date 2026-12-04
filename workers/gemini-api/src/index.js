@@ -1,7 +1,7 @@
 const API_BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
 const DEFAULT_CHAT_MODEL = "gemini-2.5-flash";
 const DEFAULT_TTS_MODEL = "gemini-2.5-flash-preview-tts";
-const MAX_BODY_BYTES = 100_000;
+const MAX_BODY_BYTES = 7_500_000;
 
 function json(data, status, origin) {
   const headers = {
@@ -139,7 +139,12 @@ async function chat(body, env, user) {
   const contents = history
     .filter(item => item && ["user", "model"].includes(item.role) && typeof item.content === "string")
     .map(item => ({ role: item.role, parts: [{ text: item.content.slice(0, 6000) }] }));
-  contents.push({ role: "user", parts: [{ text: message }] });
+  const imageParts = (Array.isArray(body.images) ? body.images : [])
+    .filter(image => image && /^image\/(jpeg|png|webp|gif)$/.test(image.mimeType || "") &&
+      typeof image.data === "string" && image.data.length <= 6500000)
+    .slice(0, 3)
+    .map(image => ({ inlineData: { mimeType: image.mimeType, data: image.data } }));
+  contents.push({ role: "user", parts: [...imageParts, { text: message || "এই ছবিটি বিশ্লেষণ করে বাংলায় বর্ণনা করো।" }] });
   const data = await callGemini(env.GEMINI_CHAT_MODEL || DEFAULT_CHAT_MODEL, env.GEMINI_API_KEY, {
     systemInstruction: {
       parts: [{ text: system + "\n\nব্যবহারকারীর স্মৃতি (প্রাসঙ্গিক হলে ব্যবহার করবে):\n" + memory }]
@@ -158,14 +163,17 @@ async function speak(body, env) {
     return { error: "লেখা খালি অথবা ৩,০০০ অক্ষরের বেশি।", status: 400 };
   }
   const language = body.language === "en" ? "en" : "bn";
+  const gender = body.gender === "male" ? "male" : "female";
+  const voiceName = gender === "male" ? "Puck" : "Kore";
+  const tone = gender === "male" ? "warm, friendly masculine male voice" : "warm, friendly feminine female voice";
   const instruction = language === "en"
-    ? "Speak naturally in English with a warm, friendly voice. Read exactly as written:\\n"
-    : "Speak naturally in Bengali with a warm, friendly voice. Read exactly as written:\\n";
+    ? "Speak naturally in English with a " + tone + ". Read exactly as written:\\n"
+    : "Speak naturally in Bengali with a " + tone + ". Read exactly as written:\\n";
   const data = await callGemini(env.GEMINI_TTS_MODEL || DEFAULT_TTS_MODEL, env.GEMINI_API_KEY, {
     contents: [{ parts: [{ text: instruction + text }] }],
     generationConfig: {
       responseModalities: ["AUDIO"],
-      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } }
+      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
     }
   });
   const audio = data.candidates?.[0]?.content?.parts?.find(part => part.inlineData?.data)?.inlineData;

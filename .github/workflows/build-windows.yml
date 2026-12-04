@@ -24,6 +24,9 @@ jobs:
           node --check script.js
           node --check voice.js
           node --check features/gemini-chat.js
+          node --check features/onboarding.js
+          node --check features/image-chat.js
+          node --check workers/gemini-api/src/index.js
       - name: Build installer
         run: npm run build
       - name: Upload installer
