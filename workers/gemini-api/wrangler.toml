@@ -1,0 +1,9 @@
+name = "minhaj-ai-gemini-api"
+main = "src/index.js"
+compatibility_date = "2026-12-04"
+
+[vars]
+GEMINI_CHAT_MODEL = "gemini-2.5-flash"
+GEMINI_TTS_MODEL = "gemini-2.5-flash-preview-tts"
+# Set ALLOWED_ORIGINS in the Cloudflare dashboard after creating your Pages site.
+# Example: https://your-project.pages.dev,https://your-custom-domain.com
