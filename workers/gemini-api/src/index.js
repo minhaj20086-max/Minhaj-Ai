@@ -140,7 +140,7 @@ async function chat(body, env, user) {
     .filter(item => item && ["user", "model"].includes(item.role) && typeof item.content === "string")
     .map(item => ({ role: item.role, parts: [{ text: item.content.slice(0, 6000) }] }));
   const imageParts = (Array.isArray(body.images) ? body.images : [])
-    .filter(image => image && /^image\\/(jpeg|png|webp|gif)$/.test(image.mimeType || "") &&
+    .filter(image => image && /^image\/(jpeg|png|webp|gif)$/.test(image.mimeType || "") &&
       typeof image.data === "string" && image.data.length <= 6500000)
     .slice(0, 3)
     .map(image => ({ inlineData: { mimeType: image.mimeType, data: image.data } }));
