@@ -1,0 +1,162 @@
+const API_BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
+const DEFAULT_CHAT_MODEL = "gemini-2.5-flash";
+const DEFAULT_TTS_MODEL = "gemini-2.5-flash-preview-tts";
+const MAX_BODY_BYTES = 100_000;
+
+function json(data, status, origin) {
+  const headers = {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Vary": "Origin"
+  };
+  if (origin) {
+    headers["Access-Control-Allow-Origin"] = origin;
+    headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS";
+    headers["Access-Control-Allow-Headers"] = "Content-Type";
+    headers["Access-Control-Max-Age"] = "86400";
+  }
+  return new Response(JSON.stringify(data), { status, headers });
+}
+
+function allowedOrigin(request, env) {
+  const origin = request.headers.get("Origin");
+  const allowed = String(env.ALLOWED_ORIGINS || "")
+    .split(",").map(value => value.trim()).filter(Boolean);
+  return origin && allowed.includes(origin) ? origin : null;
+}
+
+async function readJson(request) {
+  const length = Number(request.headers.get("Content-Length") || 0);
+  if (length > MAX_BODY_BYTES) throw new Error("Request body is too large.");
+  const raw = await request.text();
+  if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) {
+    throw new Error("Request body is too large.");
+  }
+  try { return JSON.parse(raw); }
+  catch { throw new Error("Request must contain valid JSON."); }
+}
+
+async function callGemini(model, apiKey, payload) {
+  const response = await fetch(API_BASE + encodeURIComponent(model) + ":generateContent", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": apiKey
+    },
+    body: JSON.stringify(payload)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = data?.error?.message || "Gemini request failed.";
+    throw new Error(message.slice(0, 500));
+  }
+  return data;
+}
+
+function pcmToWavBase64(base64, mimeType) {
+  const binary = atob(base64);
+  const pcm = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) pcm[i] = binary.charCodeAt(i);
+  if (/audio\/L16/i.test(mimeType || "")) {
+    for (let i = 0; i + 1 < pcm.length; i += 2) {
+      const value = pcm[i]; pcm[i] = pcm[i + 1]; pcm[i + 1] = value;
+    }
+  }
+  const rate = Number((mimeType || "").match(/rate=(\d+)/i)?.[1] || 24000);
+  const wav = new ArrayBuffer(44 + pcm.length);
+  const view = new DataView(wav);
+  const write = (offset, value) => {
+    for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
+  };
+  write(0, "RIFF"); view.setUint32(4, 36 + pcm.length, true);
+  write(8, "WAVE"); write(12, "fmt "); view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  write(36, "data"); view.setUint32(40, pcm.length, true);
+  new Uint8Array(wav, 44).set(pcm);
+  let result = "";
+  const bytes = new Uint8Array(wav);
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    result += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(result);
+}
+
+async function chat(body, env) {
+  const message = String(body.message || "").trim();
+  if (!message || message.length > 12000) {
+    return { error: "বার্তাটি খালি অথবা ১২,০০০ অক্ষরের বেশি।" , status: 400 };
+  }
+  const memory = JSON.stringify(body.memory || {}).slice(0, 12000);
+  const system = String(body.systemPrompt || "তুমি MINHAJ AI, বন্ধুসুলভ বাংলা সহকারী।").slice(0, 5000);
+  const history = Array.isArray(body.history) ? body.history.slice(-16) : [];
+  const contents = history
+    .filter(item => item && ["user", "model"].includes(item.role) && typeof item.content === "string")
+    .map(item => ({ role: item.role, parts: [{ text: item.content.slice(0, 6000) }] }));
+  contents.push({ role: "user", parts: [{ text: message }] });
+  const data = await callGemini(env.GEMINI_CHAT_MODEL || DEFAULT_CHAT_MODEL, env.GEMINI_API_KEY, {
+    systemInstruction: {
+      parts: [{ text: system + "\n\nব্যবহারকারীর স্মৃতি (প্রাসঙ্গিক হলে ব্যবহার করবে):\n" + memory }]
+    },
+    contents,
+    generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
+  });
+  const reply = data.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
+  if (!reply) throw new Error("Gemini কোনো উত্তর দেয়নি।");
+  return { reply };
+}
+
+async function speak(body, env) {
+  const text = String(body.text || "").trim();
+  if (!text || text.length > 3000) {
+    return { error: "লেখা খালি অথবা ৩,০০০ অক্ষরের বেশি।", status: 400 };
+  }
+  const data = await callGemini(env.GEMINI_TTS_MODEL || DEFAULT_TTS_MODEL, env.GEMINI_API_KEY, {
+    contents: [{ parts: [{ text: "Speak naturally in Bengali with a warm, friendly voice. Read exactly as written:\n" + text }] }],
+    generationConfig: {
+      responseModalities: ["AUDIO"],
+      speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } }
+    }
+  });
+  const audio = data.candidates?.[0]?.content?.parts?.find(part => part.inlineData?.data)?.inlineData;
+  if (!audio) throw new Error("Gemini অডিও দেয়নি।");
+  return { audioBase64: pcmToWavBase64(audio.data, audio.mimeType) };
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = allowedOrigin(request, env);
+    if (!origin) return json({ error: "Origin not allowed. Configure ALLOWED_ORIGINS in Worker settings." }, 403);
+    const url = new URL(request.url);
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Max-Age": "86400",
+      "Vary": "Origin"
+    }});
+    if (url.pathname === "/health" && request.method === "GET") {
+      return json({ ok: true, service: "MINHAJ AI Gemini API" }, 200, origin);
+    }
+    if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, origin);
+    if (!env.GEMINI_API_KEY) return json({ error: "Server Gemini API key is not configured." }, 503, origin);
+    try {
+      const body = await readJson(request);
+      if (url.pathname === "/api/chat") {
+        const result = await chat(body, env);
+        if (result.error) return json({ error: result.error }, result.status, origin);
+        return json({ ok: true, reply: result.reply }, 200, origin);
+      }
+      if (url.pathname === "/api/speak") {
+        const result = await speak(body, env);
+        if (result.error) return json({ error: result.error }, result.status, origin);
+        return json({ ok: true, audioBase64: result.audioBase64 }, 200, origin);
+      }
+      return json({ error: "Not found." }, 404, origin);
+    } catch (error) {
+      return json({ error: String(error?.message || "Internal server error").slice(0, 500) }, 502, origin);
+    }
+  }
+};
