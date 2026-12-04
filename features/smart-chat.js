@@ -11,6 +11,7 @@
         return false;
       }
 
+      this.history = this.getMessages(500);
       this.ready = true;
       console.log("MINHAJ Smart Chat Ready");
       return true;
@@ -38,7 +39,7 @@
       try {
         localStorage.setItem(
           "minhaj_ai_chat_history",
-          JSON.stringify(this.history.slice(-100))
+          JSON.stringify(this.history.slice(-500))
         );
       } catch (error) {
         console.error("Chat history save error:", error);
