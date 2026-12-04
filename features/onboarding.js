@@ -1,0 +1,99 @@
+/* First-launch MINHAJ AI onboarding. Runs once; settings can reopen it later. */
+(() => {
+  if (window.MINHAJ_ONBOARDING) return;
+  const KEY = "minhajOnboardingComplete";
+  const $ = id => document.getElementById(id);
+  let step = 0, photo = null, gender = localStorage.getItem("minhajCharacterGender") || "female";
+  const prompts = [
+    { title: "তুমি কী পছন্দ করো?", hint: "গান, গল্প, ভ্রমণ, গেম—যা ভালো লাগে লিখো।", key: "likes" },
+    { title: "তোমার প্রিয় খাবার কী?", key: "favoriteFood" },
+    { title: "তোমার প্রিয় রং কী?", key: "favoriteColor" },
+    { title: "অবসর সময়ে কী করতে ভালো লাগে?", key: "hobbies" },
+    { title: "তোমার সবচেয়ে বড় স্বপ্ন কী?", key: "dream" },
+    { title: "কোন বিষয়গুলো তোমাকে আনন্দ দেয়?", key: "joys" },
+    { title: "কোন বিষয়গুলো তোমার অপছন্দ?", key: "dislikes" }
+  ];
+  const answers = {};
+  function speak(text) { window.MINHAJVoice?.speak(text); }
+  function avatar() {
+    const source = document.querySelector("#avatarStage .ai-portrait");
+    const host = $("onboardingAvatar");
+    if (!source || !host) return;
+    const clone = source.cloneNode(true);
+    clone.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+    host.replaceChildren(clone);
+    $("onboardingCharacter").dataset.character = gender;
+  }
+  function render() {
+    const pages = $("onboardingPages");
+    const back = $("onboardingBack"), next = $("onboardingNext");
+    if (!pages) return;
+    pages.querySelectorAll("[data-onboard-page]").forEach((p,i) => p.classList.toggle("active", i === step));
+    back.disabled = step === 0;
+    next.textContent = step === 4 ? "পরিচিতি শেষ করি ❤️" : "পরবর্তী";
+    avatar();
+    const question = pages.querySelector('[data-onboard-page="' + step + '"]')?.dataset.voice;
+    if (question) setTimeout(() => speak(question), 250);
+  }
+  function finish() {
+    const name = $("onboardName").value.trim();
+    const assistantName = $("onboardAssistantName").value.trim() || "MINHAJ";
+    if (!name) { $("onboardName").focus(); return; }
+    const age = $("onboardAge").value.trim();
+    const memory = window.MINHAJ_MEMORY;
+    memory?.rememberProfile("name", name);
+    memory?.rememberProfile("assistantName", assistantName);
+    memory?.rememberProfile("age", age);
+    memory?.rememberPreference("characterGender", gender);
+    prompts.forEach(p => { const value = answers[p.key] || ""; if (value) memory?.rememberPreference(p.key, value); });
+    memory?.addMemory("User's name is " + name, "profile");
+    if (photo && $("onboardPhotoConsent").checked) {
+      window.MINHAJImageChat?.saveProfilePhoto?.(photo, name).catch(console.warn);
+    }
+    localStorage.setItem("minhajCharacterGender", gender);
+    localStorage.setItem("minhajRelationshipMode", "assistant");
+    localStorage.setItem(KEY, "true");
+    $("onboarding").classList.add("hidden");
+    $("nameSetup")?.classList.add("hidden");
+    $("avatarStage")?.setAttribute("data-character", gender);
+    const greeting = "হ্যালো " + name + "! আমি " + assistantName + "। তোমার সঙ্গে পরিচিত হয়ে ভালো লাগছে।";
+    const box = $("chatBox");
+    if (box) {
+      const d = document.createElement("div"); d.className = "message ai-message";
+      const b = document.createElement("strong"); b.textContent = assistantName;
+      const p = document.createElement("p"); p.textContent = greeting; d.append(b,p); box.append(d);
+    }
+    speak(greeting);
+    window.MINHAJ_CLOUD_MEMORY?.sync?.().catch(() => {});
+  }
+  function init() {
+    if (localStorage.getItem(KEY) === "true") return;
+    const overlay = $("onboarding");
+    if (!overlay) return;
+    overlay.classList.remove("hidden");
+    $("nameSetup")?.classList.add("hidden");
+    document.querySelectorAll(".nav").forEach(b => b.disabled = true);
+    document.querySelectorAll(".voice-panel button").forEach(b => b.disabled = true);
+    $("onboardGender").value = gender;
+    $("onboardGender").onchange = () => { gender = $("onboardGender").value; localStorage.setItem("minhajCharacterGender", gender); avatar(); };
+    $("onboardingBack").onclick = () => { if (step > 0) { step--; render(); } };
+    $("onboardingNext").onclick = () => {
+      if (step === 1 && !$("onboardName").value.trim()) return $("onboardName").focus();
+      if (step === 2) {
+        prompts.forEach(p => { const el = $("answer-" + p.key); answers[p.key] = el?.value.trim() || ""; });
+      }
+      if (step < 4) { step++; render(); } else finish();
+    };
+    $("onboardPhoto").onchange = async e => {
+      const file = e.target.files?.[0]; if (!file) return;
+      if (!file.type.startsWith("image/")) { e.target.value = ""; return; }
+      if (file.size > 8 * 1024 * 1024) { alert("ছবিটি ৮ MB-এর কম দাও।"); e.target.value = ""; return; }
+      photo = await window.MINHAJImageChat?.fileToImage?.(file);
+      const preview = $("onboardPhotoPreview");
+      if (photo && preview) { preview.src = photo.previewUrl; preview.classList.remove("hidden"); }
+    };
+    render();
+  }
+  window.MINHAJ_ONBOARDING = { start() { step = 0; init(); }, isComplete() { return localStorage.getItem(KEY) === "true"; } };
+  document.addEventListener("DOMContentLoaded", init);
+})();
