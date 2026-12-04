@@ -3,7 +3,7 @@
   if (window.MINHAJ_ONBOARDING) return;
   const KEY = "minhajOnboardingComplete";
   const $ = id => document.getElementById(id);
-  let step = 0, photo = null, gender = localStorage.getItem("minhajCharacterGender") || "female";
+  let step = 0, photo = null, currentQuestion = "", gender = localStorage.getItem("minhajCharacterGender") || "female";
   const prompts = [
     { title: "তুমি কী পছন্দ করো?", hint: "গান, গল্প, ভ্রমণ, গেম—যা ভালো লাগে লিখো।", key: "likes" },
     { title: "তোমার প্রিয় খাবার কী?", key: "favoriteFood" },
@@ -35,6 +35,7 @@
     $("onboardingStepLabel").textContent = (step + 1) + " / 5";
     $("onboardingCharacterName").textContent = gender === "male" ? "ছেলে চরিত্র" : "মেয়ে চরিত্র";
     const question = pages.querySelector('[data-onboard-page="' + step + '"]')?.dataset.voice;
+    currentQuestion = question || "";
     if (question) setTimeout(() => speak(question), 250);
   }
   function finish() {
@@ -78,6 +79,7 @@
     document.querySelectorAll(".voice-panel button").forEach(b => b.disabled = true);
     $("onboardGender").value = gender;
     $("onboardGender").onchange = () => { gender = $("onboardGender").value; localStorage.setItem("minhajCharacterGender", gender); avatar(); };
+    $("speakOnboardingPrompt").onclick = () => speak(currentQuestion);
     $("onboardingBack").onclick = () => { if (step > 0) { step--; render(); } };
     $("onboardingNext").onclick = () => {
       if (step === 1 && !$("onboardName").value.trim()) return $("onboardName").focus();
