@@ -53,7 +53,7 @@
             </defs>
             <ellipse cx="180" cy="190" rx="155" ry="178" fill="url(#holoAura)"/>
             <path class="portrait-body" d="M55 374 Q65 300 119 278 Q146 263 151 235 L215 235 Q220 264 247 278 Q300 301 310 374Z" fill="url(#holoSkin)" opacity=".62" filter="url(#holoGlow)"/>
-            <path d="M126 146 Q112 88 158 58 Q207 26 249 74 Q275 111 248 187 Q239 225 207 246 Q178 260 146 230 Q120 201 126 146Z" fill="url(#holoSkin)" opacity=".82" filter="url(#holoGlow)"/>
+            <path class="portrait-face" d="M126 146 Q112 88 158 58 Q207 26 249 74 Q275 111 248 187 Q239 225 207 246 Q178 260 146 230 Q120 201 126 146Z" fill="url(#holoSkin)" opacity=".82" filter="url(#holoGlow)"/>
             <path class="hair-back" d="M127 166 Q81 111 112 54 Q145 0 221 28 Q293 54 280 137 Q274 180 306 226 Q263 208 250 170 Q242 124 259 91 Q231 117 225 157 Q211 108 226 70 Q192 111 187 160 Q169 111 183 67 Q147 111 151 166 Q139 137 145 105 Q115 140 127 203 Q100 176 91 146 Q84 211 122 248Z" fill="url(#holoHair)" filter="url(#holoGlow)"/>
             <path class="hair-front hair-one" d="M145 62 Q108 101 132 157 Q144 183 122 216 Q166 191 160 145 Q154 112 180 79 Q154 102 145 62Z" fill="url(#holoHair)" opacity=".95"/>
             <path class="hair-front hair-two" d="M188 43 Q151 91 177 139 Q191 164 168 201 Q215 175 207 130 Q198 92 225 62 Q197 82 188 43Z" fill="url(#holoHair)" opacity=".9"/>
@@ -62,6 +62,22 @@
             <path class="hair-ribbon ribbon-one" d="M122 96 Q69 137 103 205 Q117 233 91 270" fill="none" stroke="#7af0ff" stroke-width="5" stroke-linecap="round" opacity=".75" filter="url(#holoGlow)"/>
             <path class="hair-ribbon ribbon-two" d="M245 82 Q302 127 270 190 Q254 224 293 266" fill="none" stroke="#55dfff" stroke-width="4" stroke-linecap="round" opacity=".7" filter="url(#holoGlow)"/>
             <path d="M95 350 Q177 317 266 350" fill="none" stroke="#8df4ff" stroke-opacity=".6" stroke-width="2"/>
+            <g class="male-hologram" aria-hidden="true" style="display:none">
+              <defs>
+                <linearGradient id="maleWhite" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#ffffff"/><stop offset=".48" stop-color="#dffaff"/><stop offset="1" stop-color="#75dfff"/></linearGradient>
+                <radialGradient id="maleBlank"><stop stop-color="#ffffff"/><stop offset=".72" stop-color="#f1fdff"/><stop offset="1" stop-color="#9beaff"/></radialGradient>
+              </defs>
+              <path class="male-cloak-back" d="M111 370 Q92 314 125 276 Q143 258 150 230 L213 230 Q223 262 251 278 Q282 309 267 370Z" fill="url(#maleWhite)" opacity=".76" filter="url(#holoGlow)"/>
+              <path class="male-cloak" d="M151 229 Q126 247 105 263 Q68 296 72 374 L288 374 Q292 306 253 270 Q231 250 211 230 Q201 258 181 265 Q160 255 151 229Z" fill="url(#maleWhite)" opacity=".88" filter="url(#holoGlow)"/>
+              <path class="male-scarf" d="M128 226 Q151 247 184 248 Q221 246 242 224 L263 254 Q237 285 195 283 Q150 281 117 256Z" fill="#f7ffff" opacity=".96" filter="url(#holoGlow)"/>
+              <path class="male-scarf-tail" d="M222 242 Q267 264 287 301 Q260 294 239 279 Q218 266 204 258Z" fill="url(#maleWhite)" opacity=".95" filter="url(#holoGlow)"/>
+              <path class="male-blank-face" d="M128 139 Q119 77 165 55 Q213 31 246 78 Q266 117 244 187 Q232 229 184 246 Q140 225 128 178Z" fill="url(#maleBlank)" filter="url(#holoGlow)"/>
+              <path class="male-hair-back" d="M128 159 Q92 128 112 69 Q126 15 180 25 Q210 2 248 45 Q282 81 256 145 Q251 105 230 87 Q235 123 211 147 Q218 99 194 73 Q182 123 151 144 Q160 99 146 82 Q139 122 128 159Z" fill="url(#holoHair)" filter="url(#holoGlow)"/>
+              <path class="male-hair-lock" d="M145 94 Q119 120 143 164 Q111 145 122 105 Q129 72 158 50 Q151 77 174 101 Q189 120 168 151 Q173 112 145 94Z" fill="url(#holoHair)" filter="url(#holoGlow)"/>
+              <path class="male-hair-lock lock-two" d="M180 45 Q151 78 177 120 Q195 142 175 165 Q220 137 205 94 Q198 68 224 52 Q196 62 180 45Z" fill="url(#holoHair)" filter="url(#holoGlow)"/>
+              <path class="male-hair-lock lock-three" d="M220 61 Q194 95 222 128 Q243 151 225 174 Q266 140 243 98 Q231 76 254 68Z" fill="url(#holoHair)" filter="url(#holoGlow)"/>
+              <path class="male-cloak-fold" d="M104 305 Q163 282 202 314 Q242 338 274 310 M93 344 Q158 320 211 349" fill="none" stroke="#ffffff" stroke-opacity=".8" stroke-width="3" filter="url(#holoGlow)"/>
+            </g>
           </svg>
         </div>
         <h1>হ্যালো! আমি MINHAJ AI</h1><p>তোমার কথা শুনছি। কীভাবে সাহায্য করতে পারি?</p>
