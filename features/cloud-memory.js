@@ -68,7 +68,7 @@
         try {
           credential = result.credential || "";
           const remote = await request("/api/memory");
-          const local = window.MINHAJ_MEMORY?.getContext?.() || {};
+          const local = window.MINHAJ_MEMORY?.exportAll?.() || {};
           const combined = merge(local, remote.memory || {});
           await request("/api/memory", "PUT", { memory: combined });
           window.MINHAJ_MEMORY?.replaceAll?.(combined);
@@ -88,7 +88,7 @@
 
   async function sync() {
     if (!credential) return false;
-    await request("/api/memory", "PUT", { memory: window.MINHAJ_MEMORY?.getContext?.() || {} });
+    await request("/api/memory", "PUT", { memory: window.MINHAJ_MEMORY?.exportAll?.() || {} });
     status("Cloud Memory আপডেট হয়েছে।");
     return true;
   }
