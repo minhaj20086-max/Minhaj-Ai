@@ -163,9 +163,12 @@ async function speak(body, env) {
     return { error: "লেখা খালি অথবা ৩,০০০ অক্ষরের বেশি।", status: 400 };
   }
   const language = body.language === "en" ? "en" : "bn";
+  const gender = body.gender === "male" ? "male" : "female";
+  const voiceName = gender === "male" ? "Puck" : "Kore";
+  const tone = gender === "male" ? "warm, friendly masculine male voice" : "warm, friendly feminine female voice";
   const instruction = language === "en"
-    ? "Speak naturally in English with a warm, friendly voice. Read exactly as written:\\n"
-    : "Speak naturally in Bengali with a warm, friendly voice. Read exactly as written:\\n";
+    ? "Speak naturally in English with a " + tone + ". Read exactly as written:\\n"
+    : "Speak naturally in Bengali with a " + tone + ". Read exactly as written:\\n";
   const data = await callGemini(env.GEMINI_TTS_MODEL || DEFAULT_TTS_MODEL, env.GEMINI_API_KEY, {
     contents: [{ parts: [{ text: instruction + text }] }],
     generationConfig: {
