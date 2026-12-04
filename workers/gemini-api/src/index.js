@@ -84,12 +84,56 @@ function pcmToWavBase64(base64, mimeType) {
   return btoa(result);
 }
 
-async function chat(body, env) {
+
+async function authenticate(request, env) {
+  const header = request.headers.get("Authorization") || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  if (!token || !env.GOOGLE_CLIENT_ID) throw new Error("Google Login configuration is missing.");
+  const response = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(token));
+  if (!response.ok) throw new Error("Google Login token invalid বা মেয়াদ শেষ। আবার Login করো।");
+  const info = await response.json();
+  if (info.aud !== env.GOOGLE_CLIENT_ID || info.email_verified !== "true" || !info.sub) {
+    throw new Error("Google account যাচাই করা যায়নি।");
+  }
+  return { sub: info.sub, email: String(info.email || "").slice(0, 254) };
+}
+
+async function cloudMemory(request, env, origin) {
+  if (!env.DB) return json({ error: "Cloudflare D1 binding DB সেট করা হয়নি।" }, 503, origin);
+  const user = await authenticate(request, env);
+  if (request.method === "GET") {
+    const row = await env.DB.prepare("SELECT memory_json, updated_at FROM user_memory WHERE google_sub = ?").bind(user.sub).first();
+    let memory = {};
+    if (row?.memory_json) { try { memory = JSON.parse(row.memory_json); } catch { memory = {}; } }
+    return json({ ok: true, memory, updatedAt: row?.updated_at || null, email: user.email }, 200, origin);
+  }
+  if (request.method === "PUT") {
+    const body = await readJson(request);
+    if (!body.memory || typeof body.memory !== "object" || JSON.stringify(body.memory).length > 80000) {
+      return json({ error: "Memory data invalid or too large." }, 400, origin);
+    }
+    await env.DB.prepare("INSERT INTO user_memory (google_sub, email, memory_json, updated_at) VALUES (?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ','now')) ON CONFLICT(google_sub) DO UPDATE SET email=excluded.email, memory_json=excluded.memory_json, updated_at=excluded.updated_at")
+      .bind(user.sub, user.email, JSON.stringify(body.memory)).run();
+    return json({ ok: true }, 200, origin);
+  }
+  if (request.method === "DELETE") {
+    await env.DB.prepare("DELETE FROM user_memory WHERE google_sub = ?").bind(user.sub).run();
+    return json({ ok: true }, 200, origin);
+  }
+  return json({ error: "Method not allowed." }, 405, origin);
+}
+
+async function chat(body, env, user) {
   const message = String(body.message || "").trim();
   if (!message || message.length > 12000) {
     return { error: "বার্তাটি খালি অথবা ১২,০০০ অক্ষরের বেশি।" , status: 400 };
   }
-  const memory = JSON.stringify(body.memory || {}).slice(0, 12000);
+  let memoryData = body.memory || {};
+  if (user && env.DB) {
+    const row = await env.DB.prepare("SELECT memory_json FROM user_memory WHERE google_sub = ?").bind(user.sub).first();
+    if (row?.memory_json) { try { memoryData = JSON.parse(row.memory_json); } catch { memoryData = {}; } }
+  }
+  const memory = JSON.stringify(memoryData).slice(0, 12000);
   const system = String(body.systemPrompt || "তুমি MINHAJ AI, বন্ধুসুলভ বাংলা সহকারী।").slice(0, 5000);
   const history = Array.isArray(body.history) ? body.history.slice(-16) : [];
   const contents = history
@@ -132,8 +176,8 @@ export default {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
       "Access-Control-Allow-Origin": origin,
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "Access-Control-Max-Age": "86400",
       "Vary": "Origin"
     }});
@@ -145,7 +189,9 @@ export default {
     try {
       const body = await readJson(request);
       if (url.pathname === "/api/chat") {
-        const result = await chat(body, env);
+        let user = null;
+        if (request.headers.get("Authorization")) user = await authenticate(request, env);
+        const result = await chat(body, env, user);
         if (result.error) return json({ error: result.error }, result.status, origin);
         return json({ ok: true, reply: result.reply }, 200, origin);
       }
