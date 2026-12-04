@@ -184,6 +184,13 @@ export default {
     if (url.pathname === "/health" && request.method === "GET") {
       return json({ ok: true, service: "MINHAJ AI Gemini API" }, 200, origin);
     }
+    if (url.pathname === "/api/memory") {
+      try { return await cloudMemory(request, env, origin); }
+      catch (error) {
+        const message = String(error?.message || "Authentication failed").slice(0, 300);
+        return json({ error: message }, /Google Login|token invalid|যাচাই করা যায়নি/i.test(message) ? 401 : 500, origin);
+      }
+    }
     if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, origin);
     if (!env.GEMINI_API_KEY) return json({ error: "Server Gemini API key is not configured." }, 503, origin);
     try {
