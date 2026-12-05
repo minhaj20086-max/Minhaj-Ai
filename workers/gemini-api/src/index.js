@@ -232,7 +232,7 @@ export default {
       "Vary": "Origin"
     }});
     if (url.pathname === "/health" && request.method === "GET") {
-      return json({ ok: true, service: "MINHAJ AI Gemini API" }, 200, origin);
+      return json({ ok: true, service: "MINHAJ AI Gemini API", elevenLabsConfigured: Boolean(env.ELEVENLABS_API_KEY), geminiConfigured: Boolean(env.GEMINI_API_KEY) }, 200, origin);
     }
     if (url.pathname === "/api/memory") {
       try { return await cloudMemory(request, env, origin); }
