@@ -1,11 +1,14 @@
 /* MINHAJ AI Task Center: honest provider catalogue and completed-file reports. */
 (() => {
+  // Free API providers only; free quotas and availability can change.
   const providers = [
-    ["ChatGPT","OpenAI"],["Gemini","Google"],["Claude","Anthropic"],["Copilot","Microsoft"],
-    ["Perplexity","Perplexity"],["Grok","xAI"],["DeepSeek","DeepSeek"],["Mistral AI","Mistral"],
-    ["Meta AI","Meta"],["Poe","Quora"],["Character.AI","Character.AI"],["Pi AI","Inflection"],
-    ["You.com","You.com"],["Phind","Phind"],["NotebookLM","Google"],["Gamma","Gamma"],
-    ["Canva AI","Canva"],["Runway","Runway"],["ElevenLabs","ElevenLabs"],["Suno AI","Suno"]
+    ["Google Gemini API","Free tier · no card"],
+    ["Groq API","Free plan · rate limits"],
+    ["OpenRouter Free Models","$0 models · daily cap"],
+    ["Cloudflare Workers AI","Daily free allocation"],
+    ["SambaNova Cloud","Free tier · rate limits"],
+    ["NVIDIA NIM API","Free developer access · limits vary"],
+    ["Cohere API","Free trial key · monthly cap"]
   ];
   const $ = id => document.getElementById(id);
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -13,7 +16,7 @@
     const root = $("aiProviderList");
     if (!root) return;
     root.innerHTML = providers.map(([name, company]) =>
-      '<div class="ai-provider-row"><b>' + escapeHTML(name) + '</b><span>' + escapeHTML(company) + '</span><small>API সংযোগ প্রয়োজন</small></div>'
+      '<div class="ai-provider-row"><b>' + escapeHTML(name) + '</b><span>' + escapeHTML(company) + '</span><small>Free API tier · API key প্রয়োজন</small></div>'
     ).join("");
   }
   function report(result) {
