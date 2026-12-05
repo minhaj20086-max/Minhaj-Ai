@@ -26,7 +26,7 @@ function finishNameSetup(){
 if(setupStep!=="done")showNameStep();else {addMessage("ai","হ্যালো "+profile.name+"! আমি "+profile.assistantName+"। তোমার কী সাহায্য লাগবে?");const checkin=window.MINHAJ_EMOTIONAL?.getCheckin?.();if(checkin)addMessage("ai",checkin);}
 $("nameSetupForm")?.addEventListener("submit",e=>{
  e.preventDefault();
- const name=field.value.trim().replace(/\\s+/g," ");
+ const name=field.value.trim().replace(/\s+/g," ");
  if(!name)return toast("একটি নাম লিখো।");
  if(name.length>50)return toast("নাম ৫০ অক্ষরের মধ্যে রাখো।");
  if(setupStep==="assistant"){
@@ -45,4 +45,4 @@ $("nameSetupForm")?.addEventListener("submit",e=>{
   setupStep="done";
   finishNameSetup();
  }
-});;})();
+});})();
