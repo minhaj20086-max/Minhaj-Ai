@@ -274,3 +274,16 @@ body{min-height:100vh;background:radial-gradient(ellipse at 49% 43%,#071a3b 0%,#
 @keyframes botBob{0%,100%{translate:0 0}50%{translate:0 -7px}}@keyframes botWork{from{rotate:-20deg}to{rotate:25deg}}@keyframes sparkFloat{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-9px);opacity:1}}@keyframes agentBlink{50%{opacity:.35}}
 @media(max-width:700px){.agent-hub{height:auto;min-height:510px;flex-basis:auto}.agent-hub-content{height:auto;grid-template-columns:1fr;gap:8px}.agent-scene{height:230px}.agent-status-list{padding:0 5px}.agent-status-item{padding:8px}.agent-status-item b{font-size:12px}.agent-status-item small{font-size:10px}.agent-footer{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.agent-bot,.bot-arm,.scene-spark,.agent-live i,.agent-pulse{animation:none!important}}
+
+
+/* ===== Keep the reference Visual Hub as the primary lower workspace ===== */
+.core-panel{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#0877c7 transparent}
+.core-workspace{height:57%;min-height:420px;flex:0 0 57%}
+.visual-hub{height:39%;min-height:260px;flex:0 0 39%;margin-top:0}
+.agent-hub{height:auto;min-height:260px;flex:0 0 260px;margin-top:12px}
+@media(max-width:700px){
+  .core-panel{overflow:visible}
+  .core-workspace{height:auto;min-height:520px;flex:0 0 auto}
+  .visual-hub{height:auto;min-height:300px;flex:0 0 auto;margin-top:10px}
+  .agent-hub{height:auto;min-height:510px;flex:0 0 auto;margin-top:10px}
+}
