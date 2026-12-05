@@ -115,14 +115,28 @@
       </section>
     </div>
 
-    <section class="visual-hub">
-      <div class="hub-head"><div class="hub-heading"><b>VISUAL HUB</b><div class="hub-tabs"><span>Media</span><span class="hub-tab-active">▦ Visual Hub</span><span>Gallery</span></div></div><button class="hub-close" type="button" aria-label="Close Visual Hub">×</button></div>
-      <div class="hub-content"><div class="hub-art"><div class="layer layer-a"></div><div class="layer layer-b"></div><div class="layer layer-c"></div><div class="hub-spark">✦</div></div>
-        <div class="hub-ideas"><h2>What do you want to see?</h2><p>একটি কাজ বেছে নাও, অথবা নিজের মতো করে MINHAJ AI-কে বলো।</p>
-          <button class="idea" data-prompt="আমাকে একটি SpaceX Starship-এর বিস্তারিত ব্লুপ্রিন্ট বুঝিয়ে দাও।">01　Draw a Starship blueprint</button>
-          <button class="idea" data-prompt="কালো গর্ত কীভাবে আলো আটকে রাখে সহজভাবে বুঝিয়ে দাও।">02　How a black hole bends light</button>
-          <button class="idea" data-prompt="একটি ফিউশন রিঅ্যাক্টর কীভাবে কাজ করে বুঝিয়ে দাও।">03　Explore a fusion reactor</button>
-          <button class="idea" data-prompt="মঙ্গল গ্রহে একটি ক্রু মিশনের পরিকল্পনা তৈরি করো।">04　Plan a crewed mission to Mars</button>
+    <section class="agent-hub" aria-label="Agent Team activity">
+      <div class="agent-hub-head">
+        <div><b>AGENT TEAM</b><span class="agent-live"><i></i> LIVE WORKSPACE</span></div>
+        <span class="agent-count">04 SPECIALISTS</span>
+      </div>
+      <div class="agent-hub-content">
+        <div class="agent-scene" aria-label="Animated AI agents working together">
+          <div class="agent-orbit orbit-one"></div><div class="agent-orbit orbit-two"></div>
+          <div class="agent-bot bot-research"><span class="bot-antenna"></span><span class="bot-head"><i></i><i></i></span><span class="bot-body"><i></i></span><span class="bot-arm left"></span><span class="bot-arm right"></span><span class="bot-label">R</span></div>
+          <div class="agent-bot bot-code"><span class="bot-antenna"></span><span class="bot-head"><i></i><i></i></span><span class="bot-body"><i></i></span><span class="bot-arm left"></span><span class="bot-arm right"></span><span class="bot-label">&lt;/&gt;</span></div>
+          <div class="agent-bot bot-data"><span class="bot-antenna"></span><span class="bot-head"><i></i><i></i></span><span class="bot-body"><i></i></span><span class="bot-arm left"></span><span class="bot-arm right"></span><span class="bot-label">▥</span></div>
+          <div class="agent-bot bot-test"><span class="bot-antenna"></span><span class="bot-head"><i></i><i></i></span><span class="bot-body"><i></i></span><span class="bot-arm left"></span><span class="bot-arm right"></span><span class="bot-label">✓</span></div>
+          <div class="agent-workbench"><span class="work-screen"><i></i><i></i><i></i></span><span class="work-keyboard"></span></div>
+          <span class="scene-spark spark-a">✦</span><span class="scene-spark spark-b">✧</span><span class="scene-spark spark-c">•</span>
+        </div>
+        <div class="agent-status-list">
+          <div class="agent-intro"><h2>AGENTS ARE WORKING</h2><p>MINHAJ AI-এর বিশেষজ্ঞ এজেন্ট টিম</p></div>
+          <article class="agent-status-item" data-agent="research"><span class="agent-icon research-icon">⌕</span><span><b>Research Agent</b><small>তথ্য খুঁজছে...</small></span><em>WORKING</em></article>
+          <article class="agent-status-item" data-agent="coding"><span class="agent-icon coding-icon">&lt;/&gt;</span><span><b>Coding Agent</b><small>কোড প্রস্তুত করছে...</small></span><em>WORKING</em></article>
+          <article class="agent-status-item" data-agent="data"><span class="agent-icon data-icon">▥</span><span><b>Data Agent</b><small>ডেটা বিশ্লেষণ করছে...</small></span><em>WORKING</em></article>
+          <article class="agent-status-item" data-agent="testing"><span class="agent-icon testing-icon">✓</span><span><b>Testing Agent</b><small>ফলাফল পরীক্ষা করছে...</small></span><em>WORKING</em></article>
+          <div class="agent-footer"><span class="agent-pulse"></span><span id="agentTeamStatus">Agent team standing by · Task status is illustrative</span></div>
         </div>
       </div>
     </section>
@@ -148,5 +162,5 @@
   </aside>
 </div>
 <div id="nameSetup" class="name-setup hidden" role="dialog" aria-modal="true" aria-labelledby="nameSetupTitle"><div class="name-card"><div class="name-symbol" id="nameSetupSymbol">✦</div><p class="name-kicker" id="nameSetupKicker">WELCOME TO MINHAJ AI · PAGE 1 OF 2</p><div class="setup-avatar" id="nameSetupAvatar" aria-hidden="true">👩🏻‍💻</div><h2 id="nameSetupTitle">তোমার AI মেয়েটির নাম কী হবে?</h2><p class="muted" id="nameSetupDescription">প্রথমে আমার জন্য একটি সুন্দর নাম বেছে নাও।</p><form id="nameSetupForm"><label for="userDisplayName" id="nameSetupLabel">তোমার AI মেয়ের নাম</label><input id="userDisplayName" maxlength="50" required autocomplete="name" placeholder="যেমন: Myra"><button class="primary" type="submit">পরবর্তী পৃষ্ঠা / Next</button></form><p class="setup-progress" id="nameSetupProgress">● ○</p></div></div><div id="toast" class="toast" role="status"></div>
-<script src="./features/time-awareness.js"></script><script src="./features/smart-memory.js"></script><script src="./features/memory-learning.js"></script><script src="./features/emotional-memory.js"></script><script src="./features/natural-conversation.js"></script><script src="./features/smart-chat.js"></script><script src="./features/gemini-chat.js"></script><script src="./features/cloud-memory.js"></script><script src="./features/computer-control.js"></script><script src="./features/voice-command.js"></script><script src="./features/voice-conversation.js"></script><script src="./voice.js"></script><script src="./script.js"></script><script src="./github-integration.js"></script><script src="./dashboard.js"></script>
+<script src="./features/time-awareness.js"></script><script src="./features/smart-memory.js"></script><script src="./features/memory-learning.js"></script><script src="./features/emotional-memory.js"></script><script src="./features/natural-conversation.js"></script><script src="./features/smart-chat.js"></script><script src="./features/gemini-chat.js"></script><script src="./features/cloud-memory.js"></script><script src="./features/computer-control.js"></script><script src="./features/voice-command.js"></script><script src="./features/voice-conversation.js"></script><script src="./voice.js"></script><script src="./script.js"></script><script src="./github-integration.js"></script><script src="./dashboard.js"></script><script src="./agent-team-animation.js"></script>
 </body></html>
