@@ -144,3 +144,8 @@
 
 /* MINHAJ AI: female-only character mode */
 .male-hologram{display:none!important}
+
+
+/* Microphone power toggle */
+#voiceInputBtn{min-width:44px;min-height:40px;font-size:17px;transition:background .2s,box-shadow .2s,border-color .2s}
+#voiceInputBtn.mic-active{background:#7b2635;color:#fff;border-color:#ff6478;box-shadow:0 0 0 3px #ff647833,0 0 18px #ff405966}
