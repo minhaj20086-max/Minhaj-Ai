@@ -1,0 +1,45 @@
+/* MINHAJ AI — reference dashboard finishing layer */
+:root{color-scheme:dark}
+html{scroll-behavior:smooth}
+body{background:#010712}
+.app-topbar{backdrop-filter:blur(16px);position:sticky;top:0}
+.app-brand{font-weight:800;text-shadow:0 0 14px #00dfff66}
+.app-brand .brand-cube{filter:drop-shadow(0 0 8px #00dfff)}
+.app-links a{transition:color .2s,background .2s,border-color .2s}
+.app-status .online-pill{color:#d9fff1}
+.dashboard{isolation:isolate}
+.world-panel,.voice-panel,.core-panel,.visual-hub{backdrop-filter:blur(12px);border-color:#087ba9}
+.world-panel{position:relative;overflow:hidden}
+.world-panel:before,.voice-panel:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(135deg,#16dfff0b,transparent 36%,#087bff09)}
+.globe-art svg{filter:drop-shadow(0 0 18px #00cfffaa)}
+.news-card{cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+.news-card:hover{transform:translateY(-2px);border-color:#43eaff;box-shadow:0 0 22px #00cfff44}
+.control-rail .nav{position:relative;overflow:hidden;transition:transform .2s,filter .2s}
+.control-rail .nav:hover{transform:translateX(4px);filter:brightness(1.25)}
+.avatar-stage{position:relative}
+.avatar-stage:before{content:"";position:absolute;inset:12% 3%;pointer-events:none;background:radial-gradient(ellipse,#00bfff16,transparent 68%)}
+.avatar-stage h1,.stage-label,.core-status{position:relative}
+.avatar-halo.avatar-orb{filter:drop-shadow(0 0 22px #00dfff66)}
+.visual-hub{overflow:hidden}
+.hub-head{border-bottom:1px solid #0a5274}
+.hub-pill{color:#bdf8ff}
+.idea{transition:background .2s,color .2s,transform .2s}
+.idea:hover{background:#073d61;color:#fff;transform:translateX(3px)}
+.voice-panel{position:relative;overflow:hidden}
+.voice-tabs{position:relative;border-bottom:1px solid #0a5274}
+.voice-tab{transition:color .2s,box-shadow .2s}
+.composer:focus-within{border-color:#36dfff;box-shadow:0 0 0 2px #00cfff22,0 0 24px #008cff44}
+.composer textarea{min-height:44px}
+#sendBtn,#voiceInputBtn{transition:transform .18s,filter .18s}
+#sendBtn:hover,#voiceInputBtn:hover{transform:scale(1.06);filter:brightness(1.2)}
+.panel-view{backdrop-filter:blur(20px)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #6cefff;outline-offset:3px}
+@media(max-width:760px){
+ .app-topbar{position:relative}
+ .app-status .awareness-pill{display:none}
+ .dashboard{padding:8px}
+ .world-panel,.voice-panel,.core-panel,.visual-hub{box-shadow:0 0 18px #00bfff24}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;transition:none!important}
+}
