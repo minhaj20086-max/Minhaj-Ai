@@ -77,19 +77,33 @@
     const call=async(agent,index)=>{
       onProgress?.({phase:"execution",agent:agent.name,reason:agent.reason,subtask:agent.subtask,status:"working",index,total:selected.length});
       try{
-        // Deployment Agent can request a Windows build for the project feature branch.
-        // GitHub authentication and workflow permissions are required; this dispatch does not publish a release.
-        if(agent.id==="deployment" && /build|installer|বিল্ড|ইনস্টলার/i.test(text) && window.minhajDesktop?.githubRunBuild){
-          onProgress?.({phase:"tool",agent:agent.name,status:"working",message:"Deployment Agent GitHub Actions-এ Windows Build চালুর অনুরোধ করছে..."});
-          const build=await window.minhajDesktop.githubRunBuild({ref:"feature/20-agent-team-orchestrator"});
-          const report={id:agent.id,name:agent.name,status:build?.ok?"completed":"failed",report:build?.ok?build.message+" Branch: "+build.ref:"Build চালু হয়নি: "+String(build?.error||"GitHub সংযোগ বা workflow permission প্রয়োজন।")};
-          reports.push(report);if(build?.ok)done.add(agent.id);else failed.add(agent.id);
-          onProgress?.({phase:"execution",agent:agent.name,status:report.status,index,total:selected.length});
-          return report;
+        // Research Agent performs a real web search through the app's allowlisted search bridge.
+        let researchContext="";
+        if(agent.id==="research" && window.minhajDesktop?.searchWeb){
+          onProgress?.({phase:"tool",agent:agent.name,status:"working",message:"Research Agent ওয়েবে তথ্য খুঁজছে..."});
+          const found=await window.minhajDesktop.searchWeb({query:agent.subtask||text});
+          if(!found?.ok)throw new Error(found?.error||"ওয়েব সার্চ করা যায়নি।");
+          researchContext="\\nবাস্তব ওয়েব সার্চ ফলাফল (উৎস লিংকসহ):\\n"+found.results.map((x,i)=>(i+1)+". "+x.title+"\\n"+x.link+"\\n"+x.description).join("\\n\\n");
         }
-        // Coding Agent uses the existing approval-gated feature proposal flow.
-        // The user approves local draft/PR in Electron; generated code is never executed automatically.
-        if(agent.id==="coding" && window.minhajDesktop?.createFeature && /code|কোড|software|সফটওয়্যার|app|অ্যাপ|feature|ফিচার|bug|বাগ|modify|পরিবর্তন|build/i.test(text)){
+        // Testing Agent can run the real Windows CI build when explicitly requested.
+        if(agent.id==="testing" && /test|পরীক্ষা|check|চেক|build|বিল্ড/i.test(text) && window.minhajDesktop?.githubRunBuild){
+          onProgress?.({phase:"tool",agent:agent.name,status:"working",message:"Testing Agent GitHub Actions-এ প্রকৃত Windows build ও checks চালাচ্ছে..."});
+          const build=await window.minhajDesktop.githubRunBuild({ref:"feature/20-agent-team-orchestrator"});
+          if(!build?.ok)throw new Error(build?.error||"GitHub build চালু হয়নি।");
+          const report={id:agent.id,name:agent.name,status:"completed",report:build.message+" Branch: "+build.ref+"\\nBuild শেষ হলে GitHub Actions-এর ফলাফল যাচাই করতে হবে; dispatch সফল হওয়া মানেই test pass নয়।"};
+          reports.push(report);done.add(agent.id);onProgress?.({phase:"execution",agent:agent.name,status:"completed",index,total:selected.length});return report;
+        }
+        // Deployment Agent can request a Windows installer build; this does not publish a release.
+        if(agent.id==="deployment" && /build|installer|বিল্ড|ইনস্টলার|install|ইনস্টল/i.test(text) && window.minhajDesktop?.githubRunBuild){
+          onProgress?.({phase:"tool",agent:agent.name,status:"working",message:"Deployment Agent GitHub Actions-এ Windows Installer build চালুর অনুরোধ করছে..."});
+          const build=await window.minhajDesktop.githubRunBuild({ref:"feature/20-agent-team-orchestrator"});
+          if(!build?.ok)throw new Error(build?.error||"Windows build চালু হয়নি।");
+          const report={id:agent.id,name:agent.name,status:"completed",report:build.message+" Branch: "+build.ref+"\\nএটি build চালু করেছে; installer প্রকাশ বা download link তৈরি হয়েছে—এমন নয়।"};
+          reports.push(report);done.add(agent.id);onProgress?.({phase:"execution",agent:agent.name,status:"completed",index,total:selected.length});return report;
+        }
+        // Coding and Design Agents can create real feature proposals. Saving locally or opening a PR
+        // is approval-gated by the Electron Feature Builder; proposals are never executed automatically.
+        if(["coding","design"].includes(agent.id) && window.minhajDesktop?.createFeature && (agent.id==="coding"?/code|কোড|software|সফটওয়্যার|app|অ্যাপ|feature|ফিচার|bug|বাগ|modify|পরিবর্তন|build/i.test(text):/design|ডিজাইন|ui|ux|dashboard|ড্যাশবোর্ড|layout|রং|color/i.test(text))){
           onProgress?.({phase:"tool",agent:agent.name,status:"working",message:"Coding Agent ফিচারের কোড খসড়া তৈরি করছে; সংরক্ষণ বা GitHub PR-এর আগে তোমার অনুমতি চাইবে।"});
           const proposal=await window.minhajDesktop.createFeature({description:agent.subtask+"\nমূল অনুরোধ: "+text});
           if(proposal?.ok){
