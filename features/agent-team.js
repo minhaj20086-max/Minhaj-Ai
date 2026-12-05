@@ -77,13 +77,21 @@
     const call=async(agent,index)=>{
       onProgress?.({phase:"execution",agent:agent.name,reason:agent.reason,subtask:agent.subtask,status:"working",index,total:selected.length});
       try{
-        // Research Agent performs a real web search through the app's allowlisted search bridge.
+        // Research and Support Agents use the allowlisted web-search bridge for real sourced lookup.
         let researchContext="";
-        if(agent.id==="research" && window.minhajDesktop?.searchWeb){
-          onProgress?.({phase:"tool",agent:agent.name,status:"working",message:"Research Agent ওয়েবে তথ্য খুঁজছে..."});
+        if(["research","support"].includes(agent.id) && window.minhajDesktop?.searchWeb && (agent.id==="research" || /problem|সমস্যা|error|ত্রুটি|help|সহায়তা|support|troubleshoot|কাজ করছে না|কীভাবে/i.test(text))){
+          onProgress?.({phase:"tool",agent:agent.name,status:"working",message:agent.name+" ওয়েবে সহায়ক তথ্য ও উৎস খুঁজছে..."});
           const found=await window.minhajDesktop.searchWeb({query:agent.subtask||text});
           if(!found?.ok)throw new Error(found?.error||"ওয়েব সার্চ করা যায়নি।");
-          researchContext="\\nবাস্তব ওয়েব সার্চ ফলাফল (উৎস লিংকসহ):\\n"+found.results.map((x,i)=>(i+1)+". "+x.title+"\\n"+x.link+"\\n"+x.description).join("\\n\\n");
+          researchContext="\\nবাস্তব ওয়েব সার্চ ফলাফল (উৎস লিংকসহ):\\n"+(found.results||[]).map((x,i)=>(i+1)+". "+x.title+"\\n"+x.link+"\\n"+x.description).join("\\n\\n");
+        }
+        // Data Analyst and Database Agents can inspect the user's local media-library inventory (metadata only).
+        let localInventoryContext="";
+        if(["analyst","database"].includes(agent.id) && window.minhajDesktop?.listUserMedia && /media|file|ফাইল|ছবি|photo|image|voice|ভয়েস|audio|অডিও|library|লাইব্রেরি|storage|সংরক্ষণ/i.test(text)){
+          onProgress?.({phase:"tool",agent:agent.name,status:"working",message:agent.name+" স্থানীয় Media Library-এর ফাইল তালিকা পড়ছে..."});
+          const inventory=await window.minhajDesktop.listUserMedia();
+          if(!inventory?.ok)throw new Error(inventory?.error||"Media Library পড়া যায়নি।");
+          localInventoryContext="\\nস্থানীয় Media Library-এর metadata (ফাইলের নাম/ধরন/সাইজ; ফাইলের বিষয়বস্তু নয়):\\n"+JSON.stringify(inventory.files||[]);
         }
         // Testing Agent can run the real Windows CI build when explicitly requested.
         if(agent.id==="testing" && /test|পরীক্ষা|check|চেক|build|বিল্ড/i.test(text) && window.minhajDesktop?.githubRunBuild){
@@ -101,14 +109,24 @@
           const report={id:agent.id,name:agent.name,status:"completed",report:build.message+" Branch: "+build.ref+"\\nএটি build চালু করেছে; installer প্রকাশ বা download link তৈরি হয়েছে—এমন নয়।"};
           reports.push(report);done.add(agent.id);onProgress?.({phase:"execution",agent:agent.name,status:"completed",index,total:selected.length});return report;
         }
-        // Coding and Design Agents can create real feature proposals. Saving locally or opening a PR
-        // is approval-gated by the Electron Feature Builder; proposals are never executed automatically.
-        if(["coding","design"].includes(agent.id) && window.minhajDesktop?.createFeature && (agent.id==="coding"?/code|কোড|software|সফটওয়্যার|app|অ্যাপ|feature|ফিচার|bug|বাগ|modify|পরিবর্তন|build/i.test(text):/design|ডিজাইন|ui|ux|dashboard|ড্যাশবোর্ড|layout|রং|color/i.test(text))){
-          onProgress?.({phase:"tool",agent:agent.name,status:"working",message:"Coding Agent ফিচারের কোড খসড়া তৈরি করছে; সংরক্ষণ বা GitHub PR-এর আগে তোমার অনুমতি চাইবে।"});
-          const proposal=await window.minhajDesktop.createFeature({description:agent.subtask+"\nমূল অনুরোধ: "+text});
+        // Specialized implementation agents create approval-gated feature proposals.
+        // Feature Builder never executes generated code automatically.
+        const proposalRules={
+          coding:/code|কোড|software|সফটওয়্যার|app|অ্যাপ|feature|ফিচার|bug|বাগ|modify|পরিবর্তন|build/i,
+          design:/design|ডিজাইন|ui|ux|dashboard|ড্যাশবোর্ড|layout|রং|color/i,
+          security:/security|নিরাপত্তা|hardening|সুরক্ষা|vulnerability|দুর্বলতা/i,
+          docs:/readme|documentation|ডকুমেন্টেশন|নির্দেশিকা|guide|গাইড|manual/i,
+          api:/api|integration|ইন্টিগ্রেশন|endpoint|সার্ভিস সংযোগ/i,
+          accessibility:/accessibility|অ্যাক্সেসিবিলিটি|screen reader|contrast|সহজ ব্যবহার/i,
+          performance:/performance|গতি|দ্রুত|slow|ধীর|optim|রিসোর্স/i,
+          automation:/automation|অটোমেশন|স্বয়ংক্রিয়|workflow|ওয়ার্কফ্লো/i
+        };
+        if(proposalRules[agent.id] && proposalRules[agent.id].test(text) && window.minhajDesktop?.createFeature){
+          onProgress?.({phase:"tool",agent:agent.name,status:"working",message:agent.name+" একটি বাস্তব পরিবর্তনের খসড়া তৈরি করছে; সংরক্ষণের আগে তোমার অনুমতি চাইবে।"});
+          const proposal=await window.minhajDesktop.createFeature({description:agent.name+"-এর কাজ: "+agent.subtask+"\\nমূল অনুরোধ: "+text});
           if(proposal?.ok){
             const details=proposal.pullRequest?"GitHub Pull Request: "+proposal.pullRequest:proposal.file?"স্থানীয় খসড়া: "+proposal.file:proposal.cancelled?"ব্যবহারকারী সংরক্ষণ বাতিল করেছেন।":"খসড়া তৈরি হয়েছে।";
-            const report={id:agent.id,name:agent.name,status:proposal.cancelled?"cancelled":"completed",report:agent.name+" Feature Builder ফলাফল: "+details+"\nসারাংশ: "+String(proposal.summary||"")};
+            const report={id:agent.id,name:agent.name,status:proposal.cancelled?"cancelled":"completed",report:agent.name+" Feature Builder ফলাফল: "+details+"\\nসারাংশ: "+String(proposal.summary||"")};
             reports.push(report);if(proposal.cancelled)failed.add(agent.id);else done.add(agent.id);
             onProgress?.({phase:"execution",agent:agent.name,status:report.status,index,total:selected.length});
             return report;
