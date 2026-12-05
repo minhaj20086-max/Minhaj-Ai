@@ -1,4 +1,4 @@
-name = "minhaj-ai-gemini-api"
+name = "minhaj-ai"
 main = "src/index.js"
 compatibility_date = "2026-12-04"
 
