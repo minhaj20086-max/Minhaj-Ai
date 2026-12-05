@@ -1,14 +1,27 @@
 /* MINHAJ AI Task Center: honest provider catalogue and completed-file reports. */
 (() => {
-  // Free API providers only; free quotas and availability can change.
+  // Free-tier AI services useful for common freelance workflows.
   const providers = [
-    ["Google Gemini API","Free tier · no card"],
-    ["Groq API","Free plan · rate limits"],
-    ["OpenRouter Free Models","$0 models · daily cap"],
-    ["Cloudflare Workers AI","Daily free allocation"],
-    ["SambaNova Cloud","Free tier · rate limits"],
-    ["NVIDIA NIM API","Free developer access · limits vary"],
-    ["Cohere API","Free trial key · monthly cap"]
+    ["Google Gemini API","লেখা, রিসার্চ, কোড · free quota"],
+    ["Groq API","দ্রুত লেখা/কোড · free rate limits"],
+    ["OpenRouter Free Models","বিভিন্ন ফ্রি মডেল · daily cap"],
+    ["Cloudflare Workers AI","টেক্সট/অন্যান্য AI · free allocation"],
+    ["SambaNova Cloud","লেখা ও কোড · free tier limits"],
+    ["NVIDIA NIM API","ডেভেলপার কাজ · free access limits"],
+    ["Cohere API","লেখা/সার্চ · trial quota"]
+  ];
+  const freelanceTools = [
+    ["লেখা ও কনটেন্ট","ChatGPT","লেখা, ইমেইল, প্রপোজাল ও কনটেন্টের খসড়া","https://chatgpt.com/","Free plan · সীমা আছে"],
+    ["লেখা ও সম্পাদনা","Grammarly","ইংরেজি বানান, ব্যাকরণ ও টোন ঠিক করা","https://www.grammarly.com/","Free plan"],
+    ["প্যারাফ্রেজ ও সারাংশ","QuillBot","বাক্য নতুনভাবে লেখা ও ছোট সারাংশ","https://quillbot.com/","Free সীমিত ব্যবহার"],
+    ["ডিজাইন","Canva","সোশ্যাল পোস্ট, প্রেজেন্টেশন ও সাধারণ ডিজাইন","https://www.canva.com/","Free plan · কিছু উপাদান Pro"],
+    ["ছবি তৈরি","Adobe Firefly","ক্লায়েন্ট প্রজেক্টের জন্য AI ছবি/ভিজ্যুয়াল","https://firefly.adobe.com/","Free generative credits সীমিত"],
+    ["কোডিং","GitHub Copilot","কোড লেখা, ব্যাখ্যা ও debugging","https://github.com/features/copilot","Free plan · মাসিক সীমা"],
+    ["অ্যাপ/ওয়েব তৈরি","Google AI Studio","Gemini দিয়ে প্রোটোটাইপ ও কোড সহায়তা","https://aistudio.google.com/","Free tier · quota প্রযোজ্য"],
+    ["রিসার্চ","Perplexity","ক্লায়েন্টের বিষয়, বাজার ও প্রতিযোগী নিয়ে সোর্সসহ খোঁজ","https://www.perplexity.ai/","Free plan · সীমা আছে"],
+    ["ডকুমেন্ট রিসার্চ","NotebookLM","নিজের PDF/ডকুমেন্ট থেকে তথ্য ও সারাংশ","https://notebooklm.google.com/","Free plan · সীমা আছে"],
+    ["অনুবাদ","Google Translate","বাংলা-ইংরেজি ও অন্যান্য ভাষায় অনুবাদ","https://translate.google.com/","Free"],
+    ["অডিও থেকে লেখা","Whisper","মিটিং/অডিও ট্রান্সক্রিপশন (লোকালি চালালে)","https://github.com/openai/whisper","Open source · কম্পিউটারে সেটআপ দরকার"]
   ];
   const $ = id => document.getElementById(id);
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -17,6 +30,13 @@
     if (!root) return;
     root.innerHTML = providers.map(([name, company]) =>
       '<div class="ai-provider-row"><b>' + escapeHTML(name) + '</b><span>' + escapeHTML(company) + '</span><small>Free API tier · API key প্রয়োজন</small></div>'
+    ).join("");
+  }
+  function renderFreelanceTools() {
+    const root = $("freelanceToolList");
+    if (!root) return;
+    root.innerHTML = freelanceTools.map(([category,name,description,url,plan]) =>
+      '<article class="ai-provider-row"><b>' + escapeHTML(name) + ' · ' + escapeHTML(category) + '</b><span>' + escapeHTML(description) + '</span><small>' + escapeHTML(plan) + ' · <a href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">ওয়েবসাইট খুলুন ↗</a></small></article>'
     ).join("");
   }
   function report(result) {
@@ -69,8 +89,8 @@
     } finally { if (button) button.disabled = false; }
   }
   document.addEventListener("DOMContentLoaded", () => {
-    renderProviders();
+    renderProviders();\n    renderFreelanceTools();
     $("aiTaskSend")?.addEventListener("click", submit);
   });
-  window.MINHAJTaskCenter = { providers: providers.map(([name]) => name), showResult: report };
+  window.MINHAJTaskCenter = { providers: providers.map(([name]) => name), freelanceTools: freelanceTools.map(([category,name]) => ({category,name})), showResult: report };
 })();
