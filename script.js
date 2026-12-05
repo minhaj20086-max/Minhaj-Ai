@@ -33,8 +33,9 @@ $("nameSetupForm")?.addEventListener("submit",e=>{
   window.MINHAJ_MEMORY?.rememberProfile("assistantName",name);
   window.MINHAJ_MEMORY?.addMemory("User named their AI character "+name,"profile");
   profile.assistantName=name;
-  setupStep="user";
-  showNameStep();
+  setupStep=profile.name?"done":"user";
+  if(setupStep==="user"){showNameStep();return;}
+  finishNameSetup();
   return;
  }
  if(setupStep==="user"){
