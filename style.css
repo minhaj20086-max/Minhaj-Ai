@@ -122,3 +122,22 @@
 @keyframes scarfTailDrift{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(5px,3px) rotate(3deg)}}
 @keyframes cloakDrift{0%,100%{transform:skewX(0)}50%{transform:skewX(-1deg)}}
 @media(prefers-reduced-motion:reduce){#avatarStage[data-character="male"] .ai-portrait .male-hair-back,#avatarStage[data-character="male"] .ai-portrait .male-hair-lock,#avatarStage[data-character="male"] .ai-portrait .male-scarf,#avatarStage[data-character="male"] .ai-portrait .male-scarf-tail,#avatarStage[data-character="male"] .ai-portrait .male-cloak{animation:none!important}}
+
+/* Default female character: fully veiled, faceless luminous hologram */
+#avatarStage .ai-portrait .portrait-body,
+#avatarStage .ai-portrait .portrait-face,
+#avatarStage .ai-portrait > .hair-back,
+#avatarStage .ai-portrait > .hair-front,
+#avatarStage .ai-portrait > .hair-ribbon,
+#avatarStage .ai-portrait > path:not(.male-hologram *):not(.female-hologram *){opacity:0}
+#avatarStage .ai-portrait .female-hologram{display:inline!important}
+#avatarStage .ai-portrait .female-hologram .veil-back{transform-origin:50% 30%;animation:veilFloat 5.8s ease-in-out infinite}
+#avatarStage .ai-portrait .female-hologram .veil-hood{transform-origin:50% 15%;animation:veilFloat 5.2s ease-in-out infinite reverse}
+#avatarStage .ai-portrait .female-hologram .veil-face-light{animation:faceRadiance 3.6s ease-in-out infinite}
+#avatarStage .ai-portrait .female-hologram .veil-drape{transform-origin:50% 20%;animation:veilDrift 6.5s ease-in-out infinite}
+#avatarStage[data-character="male"] .ai-portrait .female-hologram{display:none!important}
+@keyframes veilFloat{0%,100%{transform:translateY(0) skewX(0)}50%{transform:translateY(-5px) skewX(-1deg)}}
+@keyframes veilDrift{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+@keyframes faceRadiance{0%,100%{opacity:.76;filter:drop-shadow(0 0 8px #eaffff)}50%{opacity:1;filter:drop-shadow(0 0 22px #ffffff)}}
+.avatar-halo.avatar-orb{width:min(390px,94%);aspect-ratio:1/1.08}
+@media(prefers-reduced-motion:reduce){#avatarStage .ai-portrait .female-hologram *{animation:none!important}}
