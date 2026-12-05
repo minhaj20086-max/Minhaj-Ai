@@ -289,7 +289,22 @@ body{min-height:100vh;background:radial-gradient(ellipse at 49% 43%,#071a3b 0%,#
 }
 
 
-/* Temporary blank canvas: old dashboard visuals removed while feature modules remain untouched. */
-.app-topbar,
-.dashboard { display: none !important; }
-html, body { min-height: 100%; background: #05070d !important; }
+
+
+/* ===== User-approved MINHAJ AI reference layout restoration ===== */
+.app-topbar,.dashboard{display:revert!important}
+html,body{min-height:100%;background:#010712!important}
+/* Four small animated teammates directly below the avatar voice strip. */
+.avatar-stage::after{
+ content:"👩🏻‍💻　🧑🏻‍🔬　👩🏽‍💻　🧑🏻‍💼";
+ display:block;width:max-content;max-width:100%;margin:7px auto 2px;padding:7px 13px;
+ border:1px solid #176080;border-radius:14px;background:linear-gradient(180deg,#09243a,#04111e);
+ box-shadow:0 0 16px #00cfff22;font-size:clamp(20px,2.1vw,29px);letter-spacing:3px;
+ animation:miniTeamWalk 2.2s ease-in-out infinite
+}
+@keyframes miniTeamWalk{0%,100%{transform:translateX(0);filter:brightness(.95)}25%{transform:translateX(-3px) translateY(-2px)}50%{transform:translateX(2px);filter:brightness(1.18)}75%{transform:translateX(4px) translateY(-2px)}}
+#avatarStage .ai-portrait .veil-back,#avatarStage .ai-portrait .veil-hood{transform-origin:50% 15%;animation:hairInBreeze 4s ease-in-out infinite}
+#avatarStage .ai-portrait .veil-drape{animation:veilShimmer 3.8s ease-in-out infinite,hairInBreeze 4.8s ease-in-out infinite}
+@keyframes hairInBreeze{0%,100%{translate:0 0;rotate:0deg}35%{translate:-2px 1px;rotate:-.8deg}70%{translate:2px 0;rotate:.7deg}}
+@media(max-width:700px){.avatar-stage::after{font-size:21px;letter-spacing:1px;margin-top:6px}}
+@media(prefers-reduced-motion:reduce){.avatar-stage::after,#avatarStage .ai-portrait .veil-back,#avatarStage .ai-portrait .veil-hood,#avatarStage .ai-portrait .veil-drape{animation:none!important}}
