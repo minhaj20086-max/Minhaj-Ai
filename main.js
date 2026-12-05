@@ -244,3 +244,11 @@ ipcMain.handle("github:run-build",async()=>{
     return{ok:true,message:"Windows build workflow চালু করার অনুরোধ পাঠানো হয়েছে।"};
   }catch(e){return{ok:false,error:String(e.message||e).slice(0,400)};}
 });
+
+ipcMain.handle("music:open-provider", async (_event, provider) => {
+  const urls = { vocuno: "https://vocuno.com", veena: "https://daw.veena.studio" };
+  const url = urls[String(provider || "").toLowerCase()];
+  if (!url) return { ok: false, error: "Unknown music provider." };
+  try { const { shell } = require("electron"); await shell.openExternal(url); return { ok: true, url }; }
+  catch (error) { return { ok: false, error: String(error.message || error).slice(0, 300) }; }
+});
