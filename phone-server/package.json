@@ -1,0 +1,14 @@
+{
+  "name": "minhaj-ai-phone-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Twilio ConversationRelay phone bridge for MINHAJ AI",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "express": "^5.1.0",
+    "twilio": "^5.10.0",
+    "ws": "^8.18.3"
+  }
+}
