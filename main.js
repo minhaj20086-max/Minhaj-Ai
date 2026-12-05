@@ -263,6 +263,33 @@ ipcMain.handle("media-library:upload",async(event,kind)=>{
 ipcMain.handle("media-library:list",async()=>({ok:true,items:readMediaIndex().filter(item=>fs.existsSync(path.join(MINHAJ_USER_MEDIA_DIR,item.fileName))).map(({id,kind,name,size,addedAt})=>({id,kind,name,size,addedAt}))}));
 ipcMain.handle("media-library:remove",async(_event,id)=>{const items=readMediaIndex(),item=items.find(x=>x.id===String(id||""));if(!item)return{ok:false,error:"ফাইলটি পাওয়া যায়নি।"};try{const target=path.join(MINHAJ_USER_MEDIA_DIR,item.fileName);if(path.dirname(target)!==MINHAJ_USER_MEDIA_DIR)throw new Error("Invalid media path");if(fs.existsSync(target))fs.unlinkSync(target);writeMediaIndex(items.filter(x=>x.id!==item.id));return{ok:true};}catch(error){return{ok:false,error:String(error.message||error).slice(0,250)};}});
 
+
+const MINHAJ_MEDIA_MIME = {".jpg":"image/jpeg",".jpeg":"image/jpeg",".png":"image/png",".webp":"image/webp",".gif":"image/gif",".mp3":"audio/mpeg",".wav":"audio/wav",".m4a":"audio/mp4",".ogg":"audio/ogg",".aac":"audio/aac",".flac":"audio/flac",".webm":"audio/webm"};
+ipcMain.handle("media-library:analyze", async (_event, request = {}) => {
+  const id = String(request.id || "");
+  const question = String(request.question || "এই ফাইলটি বিশ্লেষণ করে বাংলায় বুঝিয়ে দাও।").trim().slice(0, 4000);
+  if (!/^[a-f0-9]{24}$/.test(id)) return { ok: false, error: "Media file নির্বাচন সঠিক নয়।" };
+  const item = readMediaIndex().find(entry => entry.id === id);
+  if (!item) return { ok: false, error: "Media Library-তে ফাইলটি পাওয়া যায়নি।" };
+  const target = path.join(MINHAJ_USER_MEDIA_DIR, item.fileName);
+  if (path.dirname(target) !== MINHAJ_USER_MEDIA_DIR || !fs.existsSync(target)) return { ok: false, error: "ফাইলটি পাওয়া যায়নি।" };
+  const ext = path.extname(item.fileName).toLowerCase(), mimeType = MINHAJ_MEDIA_MIME[ext];
+  if (!mimeType || (item.kind === "photo" ? !mimeType.startsWith("image/") : !mimeType.startsWith("audio/"))) return { ok: false, error: "এই ফাইলের ধরন বিশ্লেষণ করা যাবে না।" };
+  const stat = fs.statSync(target);
+  if (stat.size > 18 * 1024 * 1024) return { ok: false, error: "AI বিশ্লেষণের জন্য ফাইল ১৮ MB-এর কম হতে হবে। Media Library-তে বড় ফাইল রাখা যাবে, কিন্তু বিশ্লেষণের জন্য ছোট কপি ব্যবহার করো।" };
+  try {
+    const response = await fetch(MINHAJ_WORKER_URL + "/api/analyze-media", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mimeType, data: fs.readFileSync(target).toString("base64"), question, kind: item.kind }),
+      signal: AbortSignal.timeout(90000)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) throw new Error(data.error || "Media analysis service error " + response.status);
+    return { ok: true, reply: data.reply, name: item.name, kind: item.kind };
+  } catch (error) {
+    return { ok: false, error: String(error.message || error).slice(0, 450) };
+  }
+});
 ipcMain.handle("music:open-provider", async (_event, provider) => {
   const urls = { vocuno: "https://vocuno.com", veena: "https://daw.veena.studio" };
   const url = urls[String(provider || "").toLowerCase()];
