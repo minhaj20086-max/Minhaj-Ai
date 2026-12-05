@@ -88,8 +88,32 @@
       if (status) status.textContent = "সমস্যা: " + error.message;
     } finally { if (button) button.disabled = false; }
   }
-  document.addEventListener("DOMContentLoaded", () => {
-    renderProviders();\n    renderFreelanceTools();
+
+  function setupMusicVoice() {
+    const input = $("musicPrompt"), status = $("musicVoiceStatus"), button = $("musicVoiceButton");
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!button) return;
+    button.addEventListener("click", () => {
+      if (!SpeechRecognition) { if(status) status.textContent = "Voice typing সমর্থিত নয়। Windows-এ Win + H চাপ দিয়ে কথা লিখতে পারো।"; return; }
+      const recognition = new SpeechRecognition();
+      recognition.lang = "bn-BD"; recognition.interimResults = true; recognition.continuous = true;
+      if(status) status.textContent = "শুনছি... গানের বর্ণনা বলো।";
+      recognition.onresult = event => { if(input) input.value = Array.from(event.results).map(x => x[0].transcript).join(" "); };
+      recognition.onerror = event => { if(status) status.textContent = "মাইক্রোফোন সমস্যা: " + event.error; };
+      recognition.onend = () => { if(status && status.textContent.startsWith("শুনছি")) status.textContent = "ভয়েস লেখা যোগ হয়েছে। চাইলে সম্পাদনা করো।"; };
+      try { recognition.start(); } catch (_) { if(status) status.textContent = "মাইক্রোফোন চালু করা যায়নি।"; }
+    });
+  }
+  function openSunoWithPrompt() {
+    const prompt = $("musicPrompt")?.value.trim(), status = $("musicVoiceStatus");
+    if (!prompt) { if(status) status.textContent = "আগে লিখে বা মাইক্রোফোনে বলে গানের বর্ণনা দাও।"; return; }
+    const fullPrompt = prompt + " | Create an original song with lyrics, melody, vocals and instrumental arrangement.";
+    const open = () => window.open("https://suno.com/create", "_blank", "noopener");
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(fullPrompt).then(() => { if(status) status.textContent = "বর্ণনা কপি হয়েছে। Suno-তে Create-এ পেস্ট করো।"; open(); }).catch(() => { if(status) status.textContent = "Suno খুলছে; বর্ণনাটি হাতে পেস্ট করো।"; open(); });
+    else { if(status) status.textContent = "Suno খুলছে; বর্ণনাটি কপি করে পেস্ট করো।"; open(); }
+  }
+\n  document.addEventListener("DOMContentLoaded", () => {
+    renderProviders();\n    renderFreelanceTools();\n    setupMusicVoice();\n    $("musicCreateButton")?.addEventListener("click", openSunoWithPrompt);
     $("aiTaskSend")?.addEventListener("click", submit);
   });
   window.MINHAJTaskCenter = { providers: providers.map(([name]) => name), freelanceTools: freelanceTools.map(([category,name]) => ({category,name})), showResult: report };
