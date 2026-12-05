@@ -14,7 +14,7 @@
     ["design","Design Agent","UI/UX ও ভিজ্যুয়াল ডিজাইন",/design|ডিজাইন|ui|ux|dashboard|ড্যাশবোর্ড|রং|layout/i],
     ["writing","Writing Agent","লেখা, ডকুমেন্ট ও কনটেন্ট",/write|লিখ|document|ডকুমেন্ট|পোস্ট|email|ইমেইল|content/i],
     ["analyst","Data Analyst Agent","ডেটা বিশ্লেষণ ও অন্তর্দৃষ্টি",/data|ডেটা|হিসাব|গণনা|পরিসংখ্যান|chart|চার্ট/i],
-    ["voice","Voice Agent","ভয়েস ও অডিও অভিজ্ঞতা",/voice|ভয়েস|কণ্ঠ|audio|অডিও|speech|কথা বল/i],
+    ["voice","Voice Agent","ভয়েস, অডিও ও Music Production handoff (Vocuno/Veena)",/voice|ভয়েস|কণ্ঠ|audio|অডিও|speech|কথা বল|music|গান|সুর|বিট|beat|instrumental|instrument|mix|master|রেকর্ডিং|কণ্ঠের গান/i],
     ["translator","Translation Agent","অনুবাদ ও ভাষা",/translate|অনুবাদ|বাংলিশ|ইংরেজি|english|language|ভাষা/i],
     ["automation","Automation Agent","পুনরাবৃত্ত কাজ স্বয়ংক্রিয় করা",/automation|অটোমেশন|automatic|স্বয়ংক্রিয়|workflow|ওয়ার্কফ্লো/i],
     ["manager","Project Manager Agent","অগ্রগতি ও সমন্বয়",/manage|ম্যানেজ|team|টিম|progress|অগ্রগতি|project|প্রজেক্ট/i],
@@ -77,7 +77,7 @@
     const call=async(agent,index)=>{
       onProgress?.({phase:"execution",agent:agent.name,reason:agent.reason,subtask:agent.subtask,status:"working",index,total:selected.length});
       try{
-        const prompt="তুমি MINHAJ AI-এর "+agent.name+"। তোমার দায়িত্ব: "+agent.description+".\nTeam Leader-এর নির্ধারিত উপ-কাজ: "+agent.subtask+"\nমূল ব্যবহারকারী নির্দেশনা: "+text+"\nশুধু তোমার দায়িত্বের কাজ করো। যা বাস্তবে করতে পারোনি তা সম্পন্ন বলবে না। কোড/ফাইল/সিস্টেমে সরাসরি পরিবর্তনের tool না থাকলে সেটি স্পষ্ট বলবে এবং প্রয়োজনে প্রস্তুত কোড/ধাপ দেবে। সংক্ষিপ্ত রিপোর্ট দাও: কাজ, ফলাফল, বাস্তবায়িত কাজ বনাম পরামর্শ, ঝুঁকি/সীমাবদ্ধতা, পরবর্তী পদক্ষেপ।";
+        const musicGuidance=agent.id==="voice"&&/music|গান|সুর|বিট|beat|instrumental|instrument|mix|master|রেকর্ডিং|কণ্ঠের গান/i.test(text)?"\nMUSIC PRODUCTION WORKFLOW: Prepare a producer brief for the user vocal recording, genre, mood, tempo, instruments, arrangement, vocal preservation, mixing and mastering. Vocuno (https://vocuno.com) and Veena (https://daw.veena.studio) are external services. MINHAJ AI currently provides a handoff only; do not claim to upload audio, authenticate, generate, mix or export. Ask the user to open the chosen studio and upload the recording themselves.":"";\n        const prompt="তুমি MINHAJ AI-এর "+agent.name+"। তোমার দায়িত্ব: "+agent.description+"."+musicGuidance+"\nTeam Leader-এর নির্ধারিত উপ-কাজ: "+agent.subtask+"\nমূল ব্যবহারকারী নির্দেশনা: "+text+"\nশুধু তোমার দায়িত্বের কাজ করো। যা বাস্তবে করতে পারোনি তা সম্পন্ন বলবে না। কোড/ফাইল/সিস্টেমে সরাসরি পরিবর্তনের tool না থাকলে সেটি স্পষ্ট বলবে এবং প্রয়োজনে প্রস্তুত কোড/ধাপ দেবে। সংক্ষিপ্ত রিপোর্ট দাও: কাজ, ফলাফল, বাস্তবায়িত কাজ বনাম পরামর্শ, ঝুঁকি/সীমাবদ্ধতা, পরবর্তী পদক্ষেপ।";
         const result=await window.MINHAJGeminiChat.sendMessage(prompt,{history:[]});
         const report={id:agent.id,name:agent.name,status:"completed",report:String(result||"")};reports.push(report);done.add(agent.id);
         onProgress?.({phase:"execution",agent:agent.name,status:"completed",index,total:selected.length});return report;
