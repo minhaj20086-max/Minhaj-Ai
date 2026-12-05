@@ -77,6 +77,20 @@
     const call=async(agent,index)=>{
       onProgress?.({phase:"execution",agent:agent.name,reason:agent.reason,subtask:agent.subtask,status:"working",index,total:selected.length});
       try{
+        // Coding Agent uses the existing approval-gated feature proposal flow.
+        // The user approves local draft/PR in Electron; generated code is never executed automatically.
+        if(agent.id==="coding" && window.minhajDesktop?.createFeature && /code|কোড|software|সফটওয়্যার|app|অ্যাপ|feature|ফিচার|bug|বাগ|modify|পরিবর্তন|build/i.test(text)){
+          onProgress?.({phase:"tool",agent:agent.name,status:"working",message:"Coding Agent ফিচারের কোড খসড়া তৈরি করছে; সংরক্ষণ বা GitHub PR-এর আগে তোমার অনুমতি চাইবে।"});
+          const proposal=await window.minhajDesktop.createFeature({description:agent.subtask+"\nমূল অনুরোধ: "+text});
+          if(proposal?.ok){
+            const details=proposal.pullRequest?"GitHub Pull Request: "+proposal.pullRequest:proposal.file?"স্থানীয় খসড়া: "+proposal.file:proposal.cancelled?"ব্যবহারকারী খসড়া সংরক্ষণ বাতিল করেছেন।":"খসড়া তৈরি হয়েছে।";
+            const report={id:agent.id,name:agent.name,status:"completed",report:"Coding Agent-এর Feature Builder ফলাফল: "+details+"\nসারাংশ: "+String(proposal.summary||"")};
+            reports.push(report);done.add(agent.id);
+            onProgress?.({phase:"execution",agent:agent.name,status:"completed",index,total:selected.length});
+            return report;
+          }
+          if(proposal?.error)throw new Error(proposal.error);
+        }
         const musicGuidance=agent.id==="voice"&&/music|গান|সুর|বিট|beat|instrumental|instrument|mix|master|রেকর্ডিং|কণ্ঠের গান/i.test(text)?"\nMUSIC PRODUCTION WORKFLOW: Prepare a producer brief for the user vocal recording, genre, mood, tempo, instruments, arrangement, vocal preservation, mixing and mastering. Vocuno (https://vocuno.com) and Veena (https://daw.veena.studio) are external services. MINHAJ AI currently provides a handoff only; do not claim to upload audio, authenticate, generate, mix or export. Ask the user to open the chosen studio and upload the recording themselves.":"";
         const prompt="তুমি MINHAJ AI-এর "+agent.name+"। তোমার দায়িত্ব: "+agent.description+"."+musicGuidance+"\nTeam Leader-এর নির্ধারিত উপ-কাজ: "+agent.subtask+"\nমূল ব্যবহারকারী নির্দেশনা: "+text+"\nশুধু তোমার দায়িত্বের কাজ করো। যা বাস্তবে করতে পারোনি তা সম্পন্ন বলবে না। কোড/ফাইল/সিস্টেমে সরাসরি পরিবর্তনের tool না থাকলে সেটি স্পষ্ট বলবে এবং প্রয়োজনে প্রস্তুত কোড/ধাপ দেবে। সংক্ষিপ্ত রিপোর্ট দাও: কাজ, ফলাফল, বাস্তবায়িত কাজ বনাম পরামর্শ, ঝুঁকি/সীমাবদ্ধতা, পরবর্তী পদক্ষেপ।";
         const result=await window.MINHAJGeminiChat.sendMessage(prompt,{history:[]});
