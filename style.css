@@ -253,3 +253,63 @@
  .voice-title p{font-size:11px}
  .overlay-panel{inset:62px 8px 8px}
 }
+
+
+/* === MINHAJ AI reference dashboard layout === */
+.app-topbar{height:48px;display:flex;align-items:center;gap:24px;padding:0 18px;background:linear-gradient(90deg,#020b15,#061323 55%,#020914);border-bottom:1px solid #123f5b;box-shadow:0 3px 20px #00bde018;position:relative;z-index:10;color:#eafaff}
+.app-brand{display:flex;align-items:center;gap:9px;color:#eafaff;text-decoration:none;white-space:nowrap;font-size:17px;letter-spacing:.2px}
+.brand-cube{font-size:28px;line-height:1;color:#00eaff;text-shadow:0 0 15px #00dfff}
+.app-links{display:flex;align-items:center;gap:7px;flex:1;height:100%}
+.app-links a{height:100%;display:flex;align-items:center;gap:7px;padding:0 13px;color:#d3e7f0;text-decoration:none;font-size:13px;white-space:nowrap;border-bottom:2px solid transparent}
+.app-links a.active,.app-links a:hover{color:#00eaff;background:linear-gradient(180deg,#0c2942aa,transparent);border-bottom-color:#00dfff}
+.app-status{display:flex;align-items:center;gap:12px;font-size:12px;white-space:nowrap}
+.online-pill,.awareness-pill{border:1px solid #173b52;border-radius:20px;padding:7px 11px;background:#061522}
+.online-pill i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#00ec8b;box-shadow:0 0 9px #00ec8b;margin-right:6px}
+.awareness-pill b{color:#00eaff;margin-left:5px}
+.profile-dot{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#d9f5ff,#2e7caa);color:#062034;font-weight:900}
+.window-controls{font-size:18px;color:#b6cbd7;margin-left:5px}
+.dashboard{grid-template-columns:minmax(260px,22%) minmax(480px,1fr) minmax(320px,29%);gap:12px;padding:10px 12px 12px;min-height:calc(100vh - 48px);background:radial-gradient(ellipse at 50% 34%,#062b49 0,#03101e 48%,#01060d 100%)}
+.world-panel,.voice-panel,.core-panel{min-height:calc(100vh - 72px);border-color:#0876a8;border-radius:15px;box-shadow:0 0 18px #00bfff22,inset 0 0 18px #0088cc0b}
+.world-panel{padding:17px 13px;background:linear-gradient(160deg,#061a2c,#020b17)}
+.core-panel{padding:0 12px 12px;background:linear-gradient(155deg,#061a2c,#020b17)}
+.core-panel>.topbar{display:none}
+.core-workspace{grid-template-columns:minmax(145px,28%) minmax(0,1fr);gap:9px;min-height:390px}
+.control-rail{gap:13px}
+.nav{padding:15px 10px;border-radius:9px;border-color:#0873a7;background:linear-gradient(100deg,#08233a,#061426);box-shadow:inset 0 0 14px #00cfff12,0 0 12px #00bfff12;font-size:12px}
+.nav:nth-child(2){border-color:#00b85b;box-shadow:0 0 13px #00ff7a22}
+.nav:nth-child(3){border-color:#d500a8;box-shadow:0 0 13px #ff00c822}
+.nav:nth-child(4){border-color:#405bff;box-shadow:0 0 13px #405bff22}
+.avatar-stage{padding:20px 5px 10px}
+.avatar-halo{width:min(100%,390px);aspect-ratio:1.02;margin:17px auto 8px;border-radius:46%;overflow:visible;background:radial-gradient(ellipse at 50% 53%,#0b9fc65c 0%,#06304a 43%,transparent 73%);box-shadow:0 0 48px #00dfff42}
+.ai-portrait{width:100%;height:100%;overflow:visible;position:relative;z-index:1;animation:myraFloat 5.5s ease-in-out infinite;filter:drop-shadow(0 0 14px #9cefff88)}
+.avatar-halo:after{content:"";position:absolute;z-index:0;left:-8%;right:-8%;bottom:2%;height:24%;border:3px solid #42eaff;border-radius:50%;transform:perspective(200px) rotateX(62deg);box-shadow:0 0 13px #00dfff, inset 0 0 13px #00dfff;animation:myraOrbit 4.2s ease-in-out infinite}
+.avatar-halo:before{z-index:2;pointer-events:none}
+.female-hologram .veil-back{transform-origin:50% 80%;animation:veilSway 5.8s ease-in-out infinite}
+.female-hologram .veil-hood{transform-origin:50% 15%;animation:hoodBreath 4.6s ease-in-out infinite}
+.female-hologram .veil-drape{transform-origin:50% 45%;animation:veilSway 6.2s ease-in-out infinite reverse}
+.female-hologram .veil-fold{animation:veilShimmer 3.4s ease-in-out infinite}
+.female-hologram .veil-face-light{animation:faceGlow 3.2s ease-in-out infinite}
+.female-hologram g[fill="#eaffff"]{animation:sparkleBlink 2.6s ease-in-out infinite}
+.hair-ribbon{transform-box:fill-box;transform-origin:center;animation:ribbonWave 4.5s ease-in-out infinite}
+.ribbon-two{animation-delay:-2.2s}
+.visual-hub{border-color:#0876a8;box-shadow:0 0 18px #00bfff25;background:linear-gradient(145deg,#061a2c,#020b17);min-height:260px}
+.hub-head{height:48px}
+.hub-art{min-height:205px}
+.voice-panel{padding:0 13px 12px;background:linear-gradient(160deg,#061a2c,#020b17);border-color:#0876a8}
+.voice-tabs{height:48px}
+.composer{background:linear-gradient(100deg,#122d49,#0a2039);border-color:#176da0;border-radius:18px;box-shadow:0 0 17px #008bff22}
+.composer textarea{color:#eafaff}
+.world-summary{border:1px solid #0876a8;border-radius:13px;padding:13px;margin-top:14px;background:linear-gradient(130deg,#09223a,#061323)}
+.world-summary h4{color:#00eaff;margin:0 0 8px;font-size:13px}
+.world-summary p{font-size:12px;line-height:1.5;margin:0;color:#c5dbe8}
+@keyframes myraFloat{0%,100%{transform:translateY(2px) scale(1)}50%{transform:translateY(-9px) scale(1.012)}}
+@keyframes myraOrbit{0%,100%{transform:perspective(200px) rotateX(62deg) scaleX(.96);opacity:.65}50%{transform:perspective(200px) rotateX(62deg) scaleX(1.04);opacity:1}}
+@keyframes veilSway{0%,100%{translate:0 0;rotate:0deg}50%{translate:2px -2px;rotate:.7deg}}
+@keyframes hoodBreath{0%,100%{scale:1 1}50%{scale:1.012 1.008}}
+@keyframes veilShimmer{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes faceGlow{0%,100%{opacity:.78;filter:drop-shadow(0 0 4px #dfffff)}50%{opacity:1;filter:drop-shadow(0 0 12px #ffffff)}}
+@keyframes sparkleBlink{0%,100%{opacity:.5}45%{opacity:1}}
+@keyframes ribbonWave{0%,100%{translate:0 0}50%{translate:3px -5px}}
+@media(max-width:1150px){.dashboard{grid-template-columns:230px minmax(0,1fr)}.voice-panel{grid-column:1/-1;min-height:460px}.world-panel{min-height:100%}}
+@media(max-width:760px){.app-topbar{height:auto;min-height:48px;flex-wrap:wrap;padding:9px 12px;gap:8px}.app-links{order:3;overflow-x:auto;width:100%;height:36px}.app-links a{padding:0 9px;font-size:11px}.app-status{margin-left:auto}.window-controls{display:none}.dashboard{min-height:calc(100vh - 85px)}.world-panel,.voice-panel,.core-panel{min-height:auto}.core-panel{min-height:760px}.core-workspace{grid-template-columns:100px minmax(0,1fr)}.avatar-halo{width:min(100%,270px)}}
+@media(prefers-reduced-motion:reduce){.ai-portrait,.avatar-halo:after,.female-hologram .veil-back,.female-hologram .veil-hood,.female-hologram .veil-drape,.female-hologram .veil-fold,.female-hologram .veil-face-light,.female-hologram g[fill="#eaffff"],.hair-ribbon{animation:none!important}}
