@@ -245,6 +245,24 @@ ipcMain.handle("github:run-build",async()=>{
   }catch(e){return{ok:false,error:String(e.message||e).slice(0,400)};}
 });
 
+
+const MINHAJ_USER_MEDIA_DIR = path.join(app.getPath("userData"), "user-media");
+const MINHAJ_MEDIA_INDEX = path.join(MINHAJ_USER_MEDIA_DIR, "index.json");
+function readMediaIndex(){try{const v=JSON.parse(fs.readFileSync(MINHAJ_MEDIA_INDEX,"utf8"));return Array.isArray(v)?v:[];}catch(_){return[];}}
+function writeMediaIndex(items){fs.mkdirSync(MINHAJ_USER_MEDIA_DIR,{recursive:true});fs.writeFileSync(MINHAJ_MEDIA_INDEX,JSON.stringify(items,null,2),{encoding:"utf8",mode:0o600});}
+ipcMain.handle("media-library:upload",async(event,kind)=>{
+ const type=kind==="voice"?"voice":"photo";
+ const filters=type==="photo"?[{name:"ছবি",extensions:["jpg","jpeg","png","webp","gif"]}]:[{name:"অডিও রেকর্ডিং",extensions:["mp3","wav","m4a","ogg","aac","flac","webm"]}];
+ const result=await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender),{title:type==="photo"?"কম্পিউটার থেকে ছবি বেছে নাও":"কম্পিউটার থেকে ভয়েস রেকর্ডিং বেছে নাও",properties:["openFile","multiSelections"],filters});
+ if(result.canceled||!result.filePaths.length)return{ok:true,cancelled:true,items:[]};
+ try{fs.mkdirSync(MINHAJ_USER_MEDIA_DIR,{recursive:true});const existing=readMediaIndex(),added=[];
+ for(const source of result.filePaths){const stat=fs.statSync(source),ext=path.extname(source).toLowerCase();const allowed=type==="photo"?[".jpg",".jpeg",".png",".webp",".gif"]:[".mp3",".wav",".m4a",".ogg",".aac",".flac",".webm"];if(!allowed.includes(ext))continue;if(stat.size>(type==="photo"?25:100)*1024*1024)continue;const id=crypto.randomBytes(12).toString("hex"),fileName=id+ext,dest=path.join(MINHAJ_USER_MEDIA_DIR,fileName);fs.copyFileSync(source,dest,{flag:"wx"});const item={id,kind:type,name:path.basename(source).slice(0,180),fileName,size:stat.size,addedAt:new Date().toISOString()};existing.push(item);added.push({id:item.id,kind:item.kind,name:item.name,size:item.size,addedAt:item.addedAt});}
+ writeMediaIndex(existing);return{ok:true,items:added};
+ }catch(error){return{ok:false,error:String(error.message||error).slice(0,300)};}
+});
+ipcMain.handle("media-library:list",async()=>({ok:true,items:readMediaIndex().filter(item=>fs.existsSync(path.join(MINHAJ_USER_MEDIA_DIR,item.fileName))).map(({id,kind,name,size,addedAt})=>({id,kind,name,size,addedAt}))}));
+ipcMain.handle("media-library:remove",async(_event,id)=>{const items=readMediaIndex(),item=items.find(x=>x.id===String(id||""));if(!item)return{ok:false,error:"ফাইলটি পাওয়া যায়নি।"};try{const target=path.join(MINHAJ_USER_MEDIA_DIR,item.fileName);if(path.dirname(target)!==MINHAJ_USER_MEDIA_DIR)throw new Error("Invalid media path");if(fs.existsSync(target))fs.unlinkSync(target);writeMediaIndex(items.filter(x=>x.id!==item.id));return{ok:true};}catch(error){return{ok:false,error:String(error.message||error).slice(0,250)};}});
+
 ipcMain.handle("music:open-provider", async (_event, provider) => {
   const urls = { vocuno: "https://vocuno.com", veena: "https://daw.veena.studio" };
   const url = urls[String(provider || "").toLowerCase()];
