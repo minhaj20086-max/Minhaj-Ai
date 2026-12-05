@@ -237,11 +237,13 @@ ipcMain.handle("github:create-pr",async(_e,p={})=>{
     return{ok:true,pullRequest:pr.html_url,branch,files:files.length};
   }catch(e){return{ok:false,error:String(e.message||e).slice(0,500)};}
 });
-ipcMain.handle("github:run-build",async()=>{
+ipcMain.handle("github:run-build",async(_event,request={})=>{
   try{
-    const repo=await githubRequest("/repos/"+GITHUB_REPO);
-    await githubRequest("/repos/"+GITHUB_REPO+"/actions/workflows/build-windows.yml/dispatches",{method:"POST",body:JSON.stringify({ref:repo.default_branch})});
-    return{ok:true,message:"Windows build workflow চালু করার অনুরোধ পাঠানো হয়েছে।"};
+    const ref=String(request.ref||"feature/20-agent-team-orchestrator");
+    const allowedRefs=["feature/20-agent-team-orchestrator","main"];
+    if(!allowedRefs.includes(ref))return{ok:false,error:"এই branch থেকে Build চালানো অনুমোদিত নয়।"};
+    await githubRequest("/repos/"+GITHUB_REPO+"/actions/workflows/build-windows.yml/dispatches",{method:"POST",body:JSON.stringify({ref})});
+    return{ok:true,ref,message:"Windows build workflow চালু করার অনুরোধ পাঠানো হয়েছে।"};
   }catch(e){return{ok:false,error:String(e.message||e).slice(0,400)};}
 });
 
