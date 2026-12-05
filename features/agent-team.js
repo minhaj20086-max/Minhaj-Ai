@@ -107,10 +107,10 @@
           onProgress?.({phase:"tool",agent:agent.name,status:"working",message:"Coding Agent ফিচারের কোড খসড়া তৈরি করছে; সংরক্ষণ বা GitHub PR-এর আগে তোমার অনুমতি চাইবে।"});
           const proposal=await window.minhajDesktop.createFeature({description:agent.subtask+"\nমূল অনুরোধ: "+text});
           if(proposal?.ok){
-            const details=proposal.pullRequest?"GitHub Pull Request: "+proposal.pullRequest:proposal.file?"স্থানীয় খসড়া: "+proposal.file:proposal.cancelled?"ব্যবহারকারী খসড়া সংরক্ষণ বাতিল করেছেন।":"খসড়া তৈরি হয়েছে।";
-            const report={id:agent.id,name:agent.name,status:"completed",report:"Coding Agent-এর Feature Builder ফলাফল: "+details+"\nসারাংশ: "+String(proposal.summary||"")};
-            reports.push(report);done.add(agent.id);
-            onProgress?.({phase:"execution",agent:agent.name,status:"completed",index,total:selected.length});
+            const details=proposal.pullRequest?"GitHub Pull Request: "+proposal.pullRequest:proposal.file?"স্থানীয় খসড়া: "+proposal.file:proposal.cancelled?"ব্যবহারকারী সংরক্ষণ বাতিল করেছেন।":"খসড়া তৈরি হয়েছে।";
+            const report={id:agent.id,name:agent.name,status:proposal.cancelled?"cancelled":"completed",report:agent.name+" Feature Builder ফলাফল: "+details+"\nসারাংশ: "+String(proposal.summary||"")};
+            reports.push(report);if(proposal.cancelled)failed.add(agent.id);else done.add(agent.id);
+            onProgress?.({phase:"execution",agent:agent.name,status:report.status,index,total:selected.length});
             return report;
           }
           if(proposal?.error)throw new Error(proposal.error);
