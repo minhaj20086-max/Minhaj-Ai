@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, safeStorage } = require("electron");
+const { app, BrowserWindow, ipcMain, safeStorage, Notification } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const GEMINI_CHAT_MODEL = "gemini-2.5-flash";
@@ -144,7 +144,7 @@ ipcMain.handle("developer:create-feature", async (event, request = {}) => {
     return { ok: false, error: String(error.message || error).slice(0, 500) };
   }
 });
-function createWindow(){const win=new BrowserWindow({width:1400,height:900,minWidth:900,minHeight:650,title:"MINHAJ AI",backgroundColor:"#030a11",autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,"preload.js"),nodeIntegration:false,contextIsolation:true,sandbox:true}});win.loadFile(path.join(__dirname,"index.html"));}
+ipcMain.handle("app:notify",async(_e,p={})=>{\n  const title=String(p.title||"MINHAJ AI").trim().slice(0,80);\n  const body=String(p.body||"কাজ সম্পন্ন হয়েছে।").trim().slice(0,240);\n  if(!Notification.isSupported())return{ok:false,error:"এই কম্পিউটারে Desktop notification সমর্থিত নয়।"};\n  try{new Notification({title,body,silent:false}).show();return{ok:true};}\n  catch(e){return{ok:false,error:String(e.message||e).slice(0,200)};}\n});\nfunction createWindow(){const win=new BrowserWindow({width:1400,height:900,minWidth:900,minHeight:650,title:"MINHAJ AI",backgroundColor:"#030a11",autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,"preload.js"),nodeIntegration:false,contextIsolation:true,sandbox:true}});win.loadFile(path.join(__dirname,"index.html"));}
 app.whenReady().then(()=>{createWindow();require("./updater").startAutoUpdates(app);app.on("activate",()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit();});
 
