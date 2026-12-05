@@ -147,7 +147,15 @@
     const requestedMode=settings.mode==="parallel"?"parallel":settings.mode==="sequential"?"sequential":plan.execution_mode;
     let sequence=0,guard=0;
     while(done.size+failed.size<selected.length&&guard++<selected.length+1){
-      const ready=selected.filter(a=>!done.has(a.id)&&!failed.has(a.id)&&a.depends_on.every(id=>done.has(id)||failed.has(id)));
+      // A prerequisite failure must block dependants; never treat failure as successful completion.
+      const blockedByFailure=selected.filter(a=>!done.has(a.id)&&!failed.has(a.id)&&a.depends_on.some(id=>failed.has(id)));
+      blockedByFailure.forEach(a=>{
+        const failedDeps=a.depends_on.filter(id=>failed.has(id));
+        reports.push({id:a.id,name:a.name,status:"failed",report:"প্রয়োজনীয় Agent ব্যর্থ হওয়ায় এই কাজ চালানো হয়নি। ব্যর্থ dependency: "+failedDeps.join(", ")});
+        failed.add(a.id);
+        onProgress?.({phase:"execution",agent:a.name,status:"failed",index:++sequence,total:selected.length});
+      });
+      const ready=selected.filter(a=>!done.has(a.id)&&!failed.has(a.id)&&a.depends_on.every(id=>done.has(id)));
       if(!ready.length){
         const blocked=selected.filter(a=>!done.has(a.id)&&!failed.has(a.id));
         blocked.forEach(a=>{reports.push({id:a.id,name:a.name,status:"failed",report:"Dependency cycle বা অসম্পূর্ণ dependency-এর কারণে কাজ চালানো যায়নি।"});failed.add(a.id);});
