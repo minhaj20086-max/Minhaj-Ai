@@ -2,15 +2,15 @@
   if (window.MINHAJ_LEARNING) return;
 
   const Memory = window.MINHAJ_MEMORY;
-  const SETTINGS_KEY = "minhaj_auto_memory_enabled_v1";
 
   if (!Memory) {
     console.error("MINHAJ Memory not loaded");
     return;
   }
 
+  // Automatic learning is permanently enabled; it cannot be switched off in settings.
   function isEnabled() {
-    return localStorage.getItem(SETTINGS_KEY) !== "false";
+    return true;
   }
 
   function containsSensitiveInfo(message) {
@@ -70,9 +70,8 @@
   window.MINHAJ_LEARNING = {
     learnFromConversation,
     isEnabled,
-    setEnabled(value) {
-      localStorage.setItem(SETTINGS_KEY, value ? "true" : "false");
-      return isEnabled();
+    setEnabled() {
+      return true;
     },
     getMemoryContext() {
       return Memory.getContext();
