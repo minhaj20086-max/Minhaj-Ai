@@ -91,7 +91,7 @@
           onProgress?.({phase:"tool",agent:agent.name,status:"working",message:agent.name+" স্থানীয় Media Library-এর ফাইল তালিকা পড়ছে..."});
           const inventory=await window.minhajDesktop.listUserMedia();
           if(!inventory?.ok)throw new Error(inventory?.error||"Media Library পড়া যায়নি।");
-          localInventoryContext="\\nস্থানীয় Media Library-এর metadata (ফাইলের নাম/ধরন/সাইজ; ফাইলের বিষয়বস্তু নয়):\\n"+JSON.stringify(inventory.files||[]);
+          localInventoryContext="\\nস্থানীয় Media Library-এর metadata (ফাইলের নাম/ধরন/সাইজ; ফাইলের বিষয়বস্তু নয়):\\n"+JSON.stringify(inventory.items||[]);
         }
         // Testing Agent can run the real Windows CI build when explicitly requested.
         if(agent.id==="testing" && /test|পরীক্ষা|check|চেক|build|বিল্ড/i.test(text) && window.minhajDesktop?.githubRunBuild){
@@ -134,7 +134,7 @@
           if(proposal?.error)throw new Error(proposal.error);
         }
         const musicGuidance=agent.id==="voice"&&/music|গান|সুর|বিট|beat|instrumental|instrument|mix|master|রেকর্ডিং|কণ্ঠের গান/i.test(text)?"\nMUSIC PRODUCTION WORKFLOW: Prepare a producer brief for the user vocal recording, genre, mood, tempo, instruments, arrangement, vocal preservation, mixing and mastering. Vocuno (https://vocuno.com) and Veena (https://daw.veena.studio) are external services. MINHAJ AI currently provides a handoff only; do not claim to upload audio, authenticate, generate, mix or export. Ask the user to open the chosen studio and upload the recording themselves.":"";
-        const prompt="তুমি MINHAJ AI-এর "+agent.name+"। তোমার দায়িত্ব: "+agent.description+"."+musicGuidance+"\nTeam Leader-এর নির্ধারিত উপ-কাজ: "+agent.subtask+"\nমূল ব্যবহারকারী নির্দেশনা: "+text+"\nশুধু তোমার দায়িত্বের কাজ করো। যা বাস্তবে করতে পারোনি তা সম্পন্ন বলবে না। কোড/ফাইল/সিস্টেমে সরাসরি পরিবর্তনের tool না থাকলে সেটি স্পষ্ট বলবে এবং প্রয়োজনে প্রস্তুত কোড/ধাপ দেবে। সংক্ষিপ্ত রিপোর্ট দাও: কাজ, ফলাফল, বাস্তবায়িত কাজ বনাম পরামর্শ, ঝুঁকি/সীমাবদ্ধতা, পরবর্তী পদক্ষেপ।";
+        const prompt="তুমি MINHAJ AI-এর "+agent.name+"। তোমার দায়িত্ব: "+agent.description+"."+musicGuidance+"\nTeam Leader-এর নির্ধারিত উপ-কাজ: "+agent.subtask+"\nমূল ব্যবহারকারী নির্দেশনা: "+text+researchContext+localInventoryContext+"\nশুধু তোমার দায়িত্বের কাজ করো। যা বাস্তবে করতে পারোনি তা সম্পন্ন বলবে না। কোড/ফাইল/সিস্টেমে সরাসরি পরিবর্তনের tool না থাকলে সেটি স্পষ্ট বলবে এবং প্রয়োজনে প্রস্তুত কোড/ধাপ দেবে। সংক্ষিপ্ত রিপোর্ট দাও: কাজ, ফলাফল, বাস্তবায়িত কাজ বনাম পরামর্শ, ঝুঁকি/সীমাবদ্ধতা, পরবর্তী পদক্ষেপ।";
         const result=await window.MINHAJGeminiChat.sendMessage(prompt,{history:[]});
         const report={id:agent.id,name:agent.name,status:"completed",report:String(result||"")};reports.push(report);done.add(agent.id);
         onProgress?.({phase:"execution",agent:agent.name,status:"completed",index,total:selected.length});return report;
