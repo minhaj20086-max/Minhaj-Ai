@@ -72,7 +72,7 @@
       voice.start(0); music.start(0);
       const rendered=await ctx.startRendering(), blob=wavBlob(rendered), url=URL.createObjectURL(blob);
       const link=$("musicDownloadLink"); link.href=url; link.download="minhaj-ai-mixed-song.wav"; link.hidden=false;
-      $("musicMixedPreview").src=url; status("মিক্স সম্পন্ন! WAV ফাইল ডাউনলোড করতে নিচের লিংকে চাপো।");
+      $("musicMixedPreview").src=url; status("মিক্স সম্পন্ন! WAV ফাইল ডাউনলোড করতে নিচের লিংকে চাপো।");\n      window.minhajDesktop?.notify?.({title:"MINHAJ AI · Music Studio",body:"তোমার গান মিক্স হয়েছে। WAV ফাইল ডাউনলোডের জন্য প্রস্তুত।"});
     } catch(e){status("মিক্স করা যায়নি: "+e.message);}
   }
   document.addEventListener("DOMContentLoaded",()=>{
