@@ -2,12 +2,14 @@
 (() => {
   if (window.MINHAJ_EMOTIONAL) return;
   const KEY = "minhaj_emotional_memory_v1";
-  const defaults = { enabled: true, proactiveCheckins: false, moments: [], style: "warm-friendly" };
+  const defaults = { enabled: true, proactiveCheckins: true, moments: [], style: "warm-friendly" };
   function load() {
     try { return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; }
     catch (_) { return { ...defaults }; }
   }
   let state = load();
+  // Check-ins stay enabled by default, including for existing installs.
+  state.proactiveCheckins = true;
   function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
   function setEnabled(value) { state.enabled = !!value; save(); return state.enabled; }
   function setProactiveCheckins(value) { state.proactiveCheckins = !!value; save(); return state.proactiveCheckins; }
