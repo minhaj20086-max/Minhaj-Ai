@@ -9,9 +9,6 @@ document.addEventListener("DOMContentLoaded",function(){
  document.querySelectorAll(".world-story").forEach(card=>card.addEventListener("click",()=>{showTab("voice");$("message").value=card.dataset.prompt||"আজকের গুরুত্বপূর্ণ আপডেটগুলো বলো।";$("message").focus();}));
  $("worldRefresh")?.addEventListener("click",()=>{const button=$("worldRefresh");button.style.transform="rotate(360deg)";setTimeout(()=>button.style.transform="",550);if(date)date.textContent=new Intl.DateTimeFormat("en-US",{weekday:"long",month:"long",day:"numeric"}).format(new Date());});
  const date=$("worldDate");if(date)date.textContent=new Intl.DateTimeFormat("bn-BD",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
- const gfToggle=$("girlfriendMode"),gfStatus=$("girlfriendModeStatus");
- function syncGirlfriendMode(){const enabled=localStorage.getItem("minhajGirlfriendMode")!=="off";if(gfToggle)gfToggle.checked=enabled;if(gfStatus)gfStatus.textContent=enabled?"চালু আছে — MINHAJ AI এখন GF / প্রেমিকা ভঙ্গিতে কথা বলবে।":"বন্ধ আছে — MINHAJ AI স্বাভাবিক সহকারী হিসেবে কথা বলবে।";}
- syncGirlfriendMode();gfToggle?.addEventListener("change",()=>{localStorage.setItem("minhajGirlfriendMode",gfToggle.checked?"on":"off");syncGirlfriendMode();});
  const observer=new MutationObserver(()=>{const s=$("connectionStatus")?.textContent||"সংযোগ পরীক্ষা হচ্ছে...";const c=$("coreStatus");if(c)c.textContent=s.includes("সংযুক্ত")?"System ready · Gemini connected":"System ready · "+s;});
  const status=$("connectionStatus");if(status)observer.observe(status,{childList:true,subtree:true,characterData:true});
 });
