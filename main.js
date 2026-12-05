@@ -20,6 +20,37 @@ ipcMain.handle("settings:has-api-key",async()=>({configured:Boolean(readKey())})
 ipcMain.handle("settings:save-groq-api-key",async(_e,v)=>{const k=String(v||"").trim();if(k.length<20||k.length>300)return{ok:false,error:"সঠিক Groq API key দাও।"};try{saveStoredKey("encryptedGroqApiKey",k);return{ok:true};}catch(e){return{ok:false,error:e.message};}});
 ipcMain.handle("settings:has-groq-api-key",async()=>({configured:Boolean(readStoredKey("encryptedGroqApiKey"))}));
 const MINHAJ_WORKER_URL = "https://minhaj-ai.minhaj20086.workers.dev";
+
+ // Local Ollama fallback. No API key or paid cloud service is used.
+ const OLLAMA_URL = "http://127.0.0.1:11434";
+ const OLLAMA_MODEL = "qwen2.5:14b";
+ async function ollamaStatus(){
+   try{
+     const response=await fetch(OLLAMA_URL+"/api/tags",{signal:AbortSignal.timeout(2500)});
+     if(!response.ok)throw new Error("Ollama HTTP "+response.status);
+     const data=await response.json();
+     const models=Array.isArray(data.models)?data.models.map(x=>x.name):[];
+     return {ok:true,available:true,model:OLLAMA_MODEL,installed:models.some(x=>x===OLLAMA_MODEL||x.startsWith(OLLAMA_MODEL+":")),models};
+   }catch(_){return {ok:true,available:false,model:OLLAMA_MODEL,installed:false,models:[]};}
+ }
+ async function ollamaChat(payload){
+   const status=await ollamaStatus();
+   if(!status.available)throw new Error("অনলাইন AI বন্ধ এবং Ollama চালু নেই। Windows-এ Ollama চালু করো।");
+   if(!status.installed)throw new Error("Ollama চালু আছে, কিন্তু "+OLLAMA_MODEL+" মডেলটি ইনস্টল নেই। Terminal-এ চালাও: ollama pull "+OLLAMA_MODEL);
+   const messages=[{role:"system",content:String(payload.systemPrompt||"তুমি MINHAJ AI-এর সহায়ক স্থানীয় AI। বাংলায় উত্তর দাও।").slice(0,8000)}];
+   for(const item of (Array.isArray(payload.history)?payload.history.slice(-12):[])){
+     if(item&&["user","assistant","model"].includes(item.role)&&typeof item.content==="string")messages.push({role:item.role==="model"?"assistant":item.role,content:item.content.slice(0,5000)});
+   }
+   messages.push({role:"user",content:String(payload.message||"").slice(0,12000)+"\n\nপ্রাসঙ্গিক স্মৃতি: "+JSON.stringify(payload.memory||{}).slice(0,6000)});
+   const response=await fetch(OLLAMA_URL+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:OLLAMA_MODEL,messages,stream:false,options:{temperature:0.6,num_ctx:8192}}),signal:AbortSignal.timeout(180000)});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||"Ollama local model error "+response.status);
+   const reply=String(data.message?.content||"").trim();
+   if(!reply)throw new Error("Ollama কোনো উত্তর দেয়নি।");
+   return {ok:true,reply,provider:"ollama",model:OLLAMA_MODEL};
+ }
+ ipcMain.handle("ollama:status",async()=>ollamaStatus());
+
 ipcMain.handle("groq:chat",async(_e,p={})=>{
   const message=String(p.message||"").trim();
   if(!message||message.length>12000)return{ok:false,error:"বার্তাটি খালি অথবা অতিরিক্ত বড়।"};
@@ -29,7 +60,10 @@ ipcMain.handle("groq:chat",async(_e,p={})=>{
     const data=await response.json().catch(()=>({}));
     if(!response.ok||!data.ok)throw new Error(data.error||"MINHAJ AI online service error "+response.status);
     return{ok:true,reply:data.reply};
-  }catch(e){console.error(e);return{ok:false,error:String(e.message||e).slice(0,400)};}
+  }catch(e){
+    console.warn("Online AI unavailable; trying local Ollama:",e.message);
+    try{return await ollamaChat(payload);}catch(localError){return{ok:false,error:String(localError.message||localError).slice(0,500),provider:"none"};}
+  }
 });
 ipcMain.handle("research:web-search",async(_e,p={})=>{try{return await searchWeb(p.query);}catch(e){return{ok:false,error:String(e.message||e).slice(0,400)};}});
 ipcMain.handle("gemini:chat",async(_e,p={})=>{const key=readKey();if(!key)return{ok:false,error:"প্রথমে Settings থেকে Gemini API key সংরক্ষণ করো।"};const message=String(p.message||"").trim();if(!message||message.length>12000)return{ok:false,error:"বার্তাটি খালি অথবা অতিরিক্ত বড়।"};const memory=JSON.stringify(p.memory||{}).slice(0,12000);const system=String(p.systemPrompt||"তুমি MINHAJ AI, বন্ধুসুলভ বাংলা সহকারী।").slice(0,5000);const history=Array.isArray(p.history)?p.history.slice(-16):[];const contents=history.filter(x=>x&&["user","model"].includes(x.role)&&typeof x.content==="string").map(x=>({role:x.role,parts:[{text:x.content.slice(0,6000)}]}));contents.push({role:"user",parts:[{text:message}]});try{const d=await gemini(GEMINI_CHAT_MODEL,key,{systemInstruction:{parts:[{text:system+"\n\nব্যবহারকারীর স্মৃতি (প্রাসঙ্গিক হলে ব্যবহার করবে):\n"+memory}]},contents,generationConfig:{temperature:0.7,maxOutputTokens:2048}});const reply=d.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("").trim();if(!reply)throw new Error("Gemini কোনো উত্তর দেয়নি।");return{ok:true,reply};}catch(e){console.error(e);return{ok:false,error:e.message};}});
@@ -237,10 +271,65 @@ ipcMain.handle("github:create-pr",async(_e,p={})=>{
     return{ok:true,pullRequest:pr.html_url,branch,files:files.length};
   }catch(e){return{ok:false,error:String(e.message||e).slice(0,500)};}
 });
-ipcMain.handle("github:run-build",async()=>{
+ipcMain.handle("github:run-build",async(_event,request={})=>{
   try{
-    const repo=await githubRequest("/repos/"+GITHUB_REPO);
-    await githubRequest("/repos/"+GITHUB_REPO+"/actions/workflows/build-windows.yml/dispatches",{method:"POST",body:JSON.stringify({ref:repo.default_branch})});
-    return{ok:true,message:"Windows build workflow চালু করার অনুরোধ পাঠানো হয়েছে।"};
+    const ref=String(request.ref||"feature/20-agent-team-orchestrator");
+    const allowedRefs=["feature/20-agent-team-orchestrator","main"];
+    if(!allowedRefs.includes(ref))return{ok:false,error:"এই branch থেকে Build চালানো অনুমোদিত নয়।"};
+    await githubRequest("/repos/"+GITHUB_REPO+"/actions/workflows/build-windows.yml/dispatches",{method:"POST",body:JSON.stringify({ref})});
+    return{ok:true,ref,message:"Windows build workflow চালু করার অনুরোধ পাঠানো হয়েছে।"};
   }catch(e){return{ok:false,error:String(e.message||e).slice(0,400)};}
+});
+
+
+const MINHAJ_USER_MEDIA_DIR = path.join(app.getPath("userData"), "user-media");
+const MINHAJ_MEDIA_INDEX = path.join(MINHAJ_USER_MEDIA_DIR, "index.json");
+function readMediaIndex(){try{const v=JSON.parse(fs.readFileSync(MINHAJ_MEDIA_INDEX,"utf8"));return Array.isArray(v)?v:[];}catch(_){return[];}}
+function writeMediaIndex(items){fs.mkdirSync(MINHAJ_USER_MEDIA_DIR,{recursive:true});fs.writeFileSync(MINHAJ_MEDIA_INDEX,JSON.stringify(items,null,2),{encoding:"utf8",mode:0o600});}
+ipcMain.handle("media-library:upload",async(event,kind)=>{
+ const type=kind==="voice"?"voice":"photo";
+ const filters=type==="photo"?[{name:"ছবি",extensions:["jpg","jpeg","png","webp","gif"]}]:[{name:"অডিও রেকর্ডিং",extensions:["mp3","wav","m4a","ogg","aac","flac","webm"]}];
+ const result=await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender),{title:type==="photo"?"কম্পিউটার থেকে ছবি বেছে নাও":"কম্পিউটার থেকে ভয়েস রেকর্ডিং বেছে নাও",properties:["openFile","multiSelections"],filters});
+ if(result.canceled||!result.filePaths.length)return{ok:true,cancelled:true,items:[]};
+ try{fs.mkdirSync(MINHAJ_USER_MEDIA_DIR,{recursive:true});const existing=readMediaIndex(),added=[];
+ for(const source of result.filePaths){const stat=fs.statSync(source),ext=path.extname(source).toLowerCase();const allowed=type==="photo"?[".jpg",".jpeg",".png",".webp",".gif"]:[".mp3",".wav",".m4a",".ogg",".aac",".flac",".webm"];if(!allowed.includes(ext))continue;if(stat.size>(type==="photo"?25:100)*1024*1024)continue;const id=crypto.randomBytes(12).toString("hex"),fileName=id+ext,dest=path.join(MINHAJ_USER_MEDIA_DIR,fileName);fs.copyFileSync(source,dest,{flag:"wx"});const item={id,kind:type,name:path.basename(source).slice(0,180),fileName,size:stat.size,addedAt:new Date().toISOString()};existing.push(item);added.push({id:item.id,kind:item.kind,name:item.name,size:item.size,addedAt:item.addedAt});}
+ writeMediaIndex(existing);return{ok:true,items:added};
+ }catch(error){return{ok:false,error:String(error.message||error).slice(0,300)};}
+});
+ipcMain.handle("media-library:list",async()=>({ok:true,items:readMediaIndex().filter(item=>fs.existsSync(path.join(MINHAJ_USER_MEDIA_DIR,item.fileName))).map(({id,kind,name,size,addedAt})=>({id,kind,name,size,addedAt}))}));
+ipcMain.handle("media-library:remove",async(_event,id)=>{const items=readMediaIndex(),item=items.find(x=>x.id===String(id||""));if(!item)return{ok:false,error:"ফাইলটি পাওয়া যায়নি।"};try{const target=path.join(MINHAJ_USER_MEDIA_DIR,item.fileName);if(path.dirname(target)!==MINHAJ_USER_MEDIA_DIR)throw new Error("Invalid media path");if(fs.existsSync(target))fs.unlinkSync(target);writeMediaIndex(items.filter(x=>x.id!==item.id));return{ok:true};}catch(error){return{ok:false,error:String(error.message||error).slice(0,250)};}});
+
+
+const MINHAJ_MEDIA_MIME = {".jpg":"image/jpeg",".jpeg":"image/jpeg",".png":"image/png",".webp":"image/webp",".gif":"image/gif",".mp3":"audio/mpeg",".wav":"audio/wav",".m4a":"audio/mp4",".ogg":"audio/ogg",".aac":"audio/aac",".flac":"audio/flac",".webm":"audio/webm"};
+ipcMain.handle("media-library:analyze", async (_event, request = {}) => {
+  const id = String(request.id || "");
+  const question = String(request.question || "এই ফাইলটি বিশ্লেষণ করে বাংলায় বুঝিয়ে দাও।").trim().slice(0, 4000);
+  if (!/^[a-f0-9]{24}$/.test(id)) return { ok: false, error: "Media file নির্বাচন সঠিক নয়।" };
+  const item = readMediaIndex().find(entry => entry.id === id);
+  if (!item) return { ok: false, error: "Media Library-তে ফাইলটি পাওয়া যায়নি।" };
+  const target = path.join(MINHAJ_USER_MEDIA_DIR, item.fileName);
+  if (path.dirname(target) !== MINHAJ_USER_MEDIA_DIR || !fs.existsSync(target)) return { ok: false, error: "ফাইলটি পাওয়া যায়নি।" };
+  const ext = path.extname(item.fileName).toLowerCase(), mimeType = MINHAJ_MEDIA_MIME[ext];
+  if (!mimeType || (item.kind === "photo" ? !mimeType.startsWith("image/") : !mimeType.startsWith("audio/"))) return { ok: false, error: "এই ফাইলের ধরন বিশ্লেষণ করা যাবে না।" };
+  const stat = fs.statSync(target);
+  if (stat.size > 18 * 1024 * 1024) return { ok: false, error: "AI বিশ্লেষণের জন্য ফাইল ১৮ MB-এর কম হতে হবে। Media Library-তে বড় ফাইল রাখা যাবে, কিন্তু বিশ্লেষণের জন্য ছোট কপি ব্যবহার করো।" };
+  try {
+    const response = await fetch(MINHAJ_WORKER_URL + "/api/analyze-media", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mimeType, data: fs.readFileSync(target).toString("base64"), question, kind: item.kind }),
+      signal: AbortSignal.timeout(90000)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.ok) throw new Error(data.error || "Media analysis service error " + response.status);
+    return { ok: true, reply: data.reply, name: item.name, kind: item.kind };
+  } catch (error) {
+    return { ok: false, error: String(error.message || error).slice(0, 450) };
+  }
+});
+ipcMain.handle("music:open-provider", async (_event, provider) => {
+  const urls = { vocuno: "https://vocuno.com", veena: "https://daw.veena.studio" };
+  const url = urls[String(provider || "").toLowerCase()];
+  if (!url) return { ok: false, error: "Unknown music provider." };
+  try { const { shell } = require("electron"); await shell.openExternal(url); return { ok: true, url }; }
+  catch (error) { return { ok: false, error: String(error.message || error).slice(0, 300) }; }
 });

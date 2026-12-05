@@ -1,7 +1,7 @@
 const API_BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
 const DEFAULT_CHAT_MODEL = "gemini-2.5-flash";
 const DEFAULT_TTS_MODEL = "gemini-2.5-flash-preview-tts";
-const MAX_BODY_BYTES = 100_000;
+const MAX_BODY_BYTES = 25 * 1024 * 1024;
 
 function json(data, status, origin) {
   const headers = {
@@ -244,6 +244,26 @@ export default {
     if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, origin);
     try {
       const body = await readJson(request);
+
+      if (url.pathname === "/api/analyze-media") {
+        if (!env.GEMINI_API_KEY) return json({ error: "Server Gemini API key is not configured." }, 503, origin);
+        const mimeType = String(body.mimeType || "");
+        const kind = body.kind === "photo" ? "photo" : "voice";
+        const allowed = kind === "photo" ? /^image\/(jpeg|png|webp|gif)$/ : /^audio\/(mpeg|wav|mp4|ogg|aac|flac|webm)$/;
+        const encoded = String(body.data || "");
+        if (!allowed.test(mimeType) || !encoded || encoded.length > 24 * 1024 * 1024) return json({ error: "ফাইলের ধরন বা সাইজ সমর্থিত নয়। সর্বোচ্চ ১৮ MB ব্যবহার করো।" }, 400, origin);
+        const question = String(body.question || "").trim().slice(0, 4000);
+        const prompt = kind === "photo"
+          ? "তুমি MINHAJ AI। ব্যবহারকারীর দেওয়া ছবিটি সতর্কভাবে দেখো। দৃশ্যমান বিষয়, লেখা, বস্তু ও প্রাসঙ্গিক বিবরণ বাংলায় ব্যাখ্যা করো। ছবির বাইরে কোনো তথ্য অনুমান করবে না। ব্যবহারকারীর প্রশ্ন: " + (question || "ছবিটি বর্ণনা করো।")
+          : "তুমি MINHAJ AI। সংযুক্ত অডিওটি শুনে কথাগুলো যতটা সম্ভব নির্ভুলভাবে লিখে দাও (transcription), ভাষা শনাক্ত করো এবং ব্যবহারকারীর প্রশ্নের উত্তর দাও। অস্পষ্ট অংশ অনুমান না করে [অস্পষ্ট] বলো। ব্যবহারকারীর প্রশ্ন: " + (question || "এই অডিওতে কী বলা হয়েছে তা লিখে সংক্ষেপে বুঝিয়ে দাও।");
+        const result = await callGemini(env.GEMINI_CHAT_MODEL || DEFAULT_CHAT_MODEL, env.GEMINI_API_KEY, {
+          contents: [{ role: "user", parts: [{ text: prompt }, { inlineData: { mimeType, data: encoded } }] }],
+          generationConfig: { temperature: 0.2, maxOutputTokens: 3000 }
+        });
+        const reply = result.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
+        if (!reply) throw new Error("Gemini ফাইলটি বিশ্লেষণ করতে পারেনি।");
+        return json({ ok: true, reply }, 200, origin);
+      }
       if (url.pathname === "/api/chat") {
         if (!env.GEMINI_API_KEY) return json({ error: "Server Gemini API key is not configured." }, 503, origin);
         let user = null;
