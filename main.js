@@ -84,6 +84,6 @@ ipcMain.handle("developer:create-feature", async (event, request = {}) => {
     return { ok: false, error: String(error.message || error).slice(0, 500) };
   }
 });
-\nfunction createWindow(){const win=new BrowserWindow({width:1400,height:900,minWidth:900,minHeight:650,title:"MINHAJ AI",backgroundColor:"#030a11",autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,"preload.js"),nodeIntegration:false,contextIsolation:true,sandbox:true}});win.loadFile(path.join(__dirname,"index.html"));}
+function createWindow(){const win=new BrowserWindow({width:1400,height:900,minWidth:900,minHeight:650,title:"MINHAJ AI",backgroundColor:"#030a11",autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,"preload.js"),nodeIntegration:false,contextIsolation:true,sandbox:true}});win.loadFile(path.join(__dirname,"index.html"));}
 app.whenReady().then(()=>{createWindow();require("./updater").startAutoUpdates(app);app.on("activate",()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit();});
