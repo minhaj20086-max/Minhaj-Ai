@@ -134,3 +134,100 @@ ipcMain.handle("developer:create-feature", async (event, request = {}) => {
 function createWindow(){const win=new BrowserWindow({width:1400,height:900,minWidth:900,minHeight:650,title:"MINHAJ AI",backgroundColor:"#030a11",autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,"preload.js"),nodeIntegration:false,contextIsolation:true,sandbox:true}});win.loadFile(path.join(__dirname,"index.html"));}
 app.whenReady().then(()=>{createWindow();require("./updater").startAutoUpdates(app);app.on("activate",()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit();});
+
+
+// GitHub Developer integration: device authorization + fixed-repository PR workflow.
+const GITHUB_REPO = "minhaj20086-max/Minhaj-Ai";
+function saveGithubSecret(name,value){saveStoredKey(name,value);}
+function readGithubSecret(name){return readStoredKey(name);}
+async function githubRequest(route, options={}){
+  const token=readGithubSecret("encryptedGithubAccessToken");
+  if(!token)throw new Error("আগে GitHub অ্যাকাউন্ট সংযোগ করো।");
+  if(!route.startsWith("/repos/"+GITHUB_REPO+"/") && route!=="/user")throw new Error("নিরাপত্তার জন্য শুধু নির্দিষ্ট MINHAJ AI রিপোজিটরিতে কাজ করা যাবে।");
+  const response=await fetch("https://api.github.com"+route,{...options,headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json",...(options.headers||{})},signal:AbortSignal.timeout(30000)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.message||"GitHub API error "+response.status);
+  return data;
+}
+ipcMain.handle("github:save-client-id",async(_e,value)=>{
+  const id=String(value||"").trim();
+  if(id.length<8||id.length>200)return{ok:false,error:"সঠিক GitHub Client ID দাও।"};
+  try{saveGithubSecret("encryptedGithubClientId",id);return{ok:true};}catch(e){return{ok:false,error:e.message};}
+});
+ipcMain.handle("github:status",async()=>{
+  const id=readGithubSecret("encryptedGithubClientId");
+  const token=readGithubSecret("encryptedGithubAccessToken");
+  if(!id)return{ok:true,configured:false,connected:false,repo:GITHUB_REPO};
+  if(!token)return{ok:true,configured:true,connected:false,repo:GITHUB_REPO};
+  try{
+    const [user,repository]=await Promise.all([githubRequest("/user"),githubRequest("/repos/"+GITHUB_REPO)]);
+    return{ok:true,configured:true,connected:true,user:user.login,repo:repository.full_name,defaultBranch:repository.default_branch};
+  }catch(e){return{ok:false,configured:true,connected:false,error:e.message,repo:GITHUB_REPO};}
+});
+ipcMain.handle("github:device-start",async()=>{
+  const clientId=readGithubSecret("encryptedGithubClientId");
+  if(!clientId)return{ok:false,error:"প্রথমে GitHub Client ID সংরক্ষণ করো।"};
+  try{
+    const response=await fetch("https://github.com/login/device/code",{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify({client_id:clientId,scope:"repo workflow"}),signal:AbortSignal.timeout(20000)});
+    const data=await response.json();
+    if(!response.ok||data.error)throw new Error(data.error_description||data.error||"GitHub device authorization শুরু হয়নি।");
+    if(!data.device_code||!data.user_code)throw new Error("GitHub device code দেয়নি।");
+    saveGithubSecret("encryptedGithubDeviceCode",data.device_code);
+    saveGithubSecret("encryptedGithubDeviceInterval",String(data.interval||5));
+    saveGithubSecret("encryptedGithubDeviceExpiry",String(Date.now()+Number(data.expires_in||900)*1000));
+    return{ok:true,userCode:data.user_code,verificationUri:data.verification_uri||"https://github.com/login/device",interval:Number(data.interval||5),expiresIn:Number(data.expires_in||900)};
+  }catch(e){return{ok:false,error:String(e.message||e).slice(0,350)};}
+});
+ipcMain.handle("github:device-poll",async()=>{
+  const clientId=readGithubSecret("encryptedGithubClientId"),deviceCode=readGithubSecret("encryptedGithubDeviceCode");
+  if(!clientId||!deviceCode)return{ok:false,error:"আগে GitHub সংযোগ শুরু করো।"};
+  if(Date.now()>Number(readGithubSecret("encryptedGithubDeviceExpiry")||0))return{ok:false,error:"কোডের মেয়াদ শেষ। নতুন কোড নাও।"};
+  try{
+    const response=await fetch("https://github.com/login/oauth/access_token",{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify({client_id:clientId,device_code:deviceCode,grant_type:"urn:ietf:params:oauth:grant-type:device_code"}),signal:AbortSignal.timeout(20000)});
+    const data=await response.json();
+    if(data.error==="authorization_pending")return{ok:true,pending:true,interval:Number(readGithubSecret("encryptedGithubDeviceInterval")||5)};
+    if(data.error==="slow_down"){const next=Number(readGithubSecret("encryptedGithubDeviceInterval")||5)+5;saveGithubSecret("encryptedGithubDeviceInterval",String(next));return{ok:true,pending:true,interval:next};}
+    if(data.error)throw new Error(data.error_description||data.error);
+    if(!data.access_token)throw new Error("GitHub access token পাওয়া যায়নি।");
+    saveGithubSecret("encryptedGithubAccessToken",data.access_token);
+    if(data.refresh_token)saveGithubSecret("encryptedGithubRefreshToken",data.refresh_token);
+    saveGithubSecret("encryptedGithubDeviceCode","");
+    const user=await githubRequest("/user");
+    const repo=await githubRequest("/repos/"+GITHUB_REPO);
+    return{ok:true,connected:true,user:user.login,repo:repo.full_name};
+  }catch(e){return{ok:false,error:String(e.message||e).slice(0,350)};}
+});
+ipcMain.handle("github:disconnect",async()=>{
+  for(const key of ["encryptedGithubAccessToken","encryptedGithubRefreshToken","encryptedGithubDeviceCode","encryptedGithubDeviceExpiry","encryptedGithubDeviceInterval"])saveGithubSecret(key,"");
+  return{ok:true};
+});
+ipcMain.handle("github:create-pr",async(_e,p={})=>{
+  try{
+    const files=Array.isArray(p.files)?p.files:[];
+    const title=String(p.title||"MINHAJ AI feature update").trim().slice(0,120);
+    const body=String(p.body||"প্রস্তাবিত পরিবর্তন MINHAJ AI-এর Developer System থেকে তৈরি।").slice(0,5000);
+    if(!files.length||files.length>10)throw new Error("১ থেকে ১০টি ফাইলের পরিবর্তন দিতে হবে।");
+    for(const f of files){if(!f||typeof f.path!=="string"||!/^([A-Za-z0-9._/-])+$/.test(f.path)||f.path.startsWith("/")||f.path.includes("..")||typeof f.content!=="string"||f.content.length>100000)throw new Error("ফাইলের path বা content নিরাপত্তা যাচাইয়ে উত্তীর্ণ হয়নি।");}
+    const repo=await githubRequest("/repos/"+GITHUB_REPO);
+    const base=repo.default_branch;
+    const ref=await githubRequest("/repos/"+GITHUB_REPO+"/git/ref/heads/"+encodeURIComponent(base));
+    const branch="minhaj-ai/update-"+Date.now();
+    await githubRequest("/repos/"+GITHUB_REPO+"/git/refs",{method:"POST",body:JSON.stringify({ref:"refs/heads/"+branch,sha:ref.object.sha})});
+    for(const file of files){
+      let existing=null;
+      try{existing=await githubRequest("/repos/"+GITHUB_REPO+"/contents/"+file.path+"?ref="+encodeURIComponent(branch));}catch(e){if(!String(e.message).includes("Not Found"))throw e;}
+      const payload={message:"MINHAJ AI: "+title,path:file.path,content:Buffer.from(file.content,"utf8").toString("base64"),branch};
+      if(existing?.sha)payload.sha=existing.sha;
+      await githubRequest("/repos/"+GITHUB_REPO+"/contents/"+file.path,{method:"PUT",body:JSON.stringify(payload)});
+    }
+    const pr=await githubRequest("/repos/"+GITHUB_REPO+"/pulls",{method:"POST",body:JSON.stringify({title,body,head:branch,base})});
+    return{ok:true,pullRequest:pr.html_url,branch,files:files.length};
+  }catch(e){return{ok:false,error:String(e.message||e).slice(0,500)};}
+});
+ipcMain.handle("github:run-build",async()=>{
+  try{
+    const repo=await githubRequest("/repos/"+GITHUB_REPO);
+    await githubRequest("/repos/"+GITHUB_REPO+"/actions/workflows/build-windows.yml/dispatches",{method:"POST",body:JSON.stringify({ref:repo.default_branch})});
+    return{ok:true,message:"Windows build workflow চালু করার অনুরোধ পাঠানো হয়েছে।"};
+  }catch(e){return{ok:false,error:String(e.message||e).slice(0,400)};}
+});
