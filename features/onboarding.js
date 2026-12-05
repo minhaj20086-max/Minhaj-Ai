@@ -3,7 +3,7 @@
   if (window.MINHAJ_ONBOARDING) return;
   const KEY = "minhajOnboardingComplete";
   const $ = id => document.getElementById(id);
-  let step = 0, photo = null, currentQuestion = "", gender = localStorage.getItem("minhajCharacterGender") || "female";
+  let step = 0, photo = null, currentQuestion = "", gender = "female";
   const prompts = [
     { title: "তুমি কী পছন্দ করো?", hint: "গান, গল্প, ভ্রমণ, গেম—যা ভালো লাগে লিখো।", key: "likes" },
     { title: "তোমার প্রিয় খাবার কী?", key: "favoriteFood" },
@@ -73,8 +73,8 @@
         alert("ছবিটি মেমরিতে সংরক্ষণ করা যায়নি। পরে Settings থেকে আবার চেষ্টা করতে পারবে।");
       }
     }
-    localStorage.setItem("minhajCharacterGender", gender);
-    localStorage.setItem("minhajRelationshipMode", "assistant");
+    localStorage.setItem("minhajCharacterGender", "female");
+    localStorage.setItem("minhajRelationshipMode", "girlfriend");
     localStorage.setItem(KEY, "true");
     $("onboarding").classList.add("hidden");
     $("nameSetup")?.classList.add("hidden");
@@ -99,13 +99,6 @@
     $("nameSetup")?.classList.add("hidden");
     document.querySelectorAll(".nav").forEach(b => b.disabled = true);
     document.querySelectorAll(".voice-panel button").forEach(b => b.disabled = true);
-    $("onboardGender").value = gender;
-    $("onboardGender").onchange = () => {
-      gender = $("onboardGender").value;
-      localStorage.setItem("minhajCharacterGender", gender);
-      avatar();
-      if (step === 1) render();
-    };
     $("speakOnboardingPrompt").onclick = () => speak(currentQuestion);
     $("onboardingBack").onclick = () => { if (step > 0) { step--; render(); } };
     $("onboardingNext").onclick = () => {
