@@ -21,7 +21,10 @@
     ["রিসার্চ","Perplexity","ক্লায়েন্টের বিষয়, বাজার ও প্রতিযোগী নিয়ে সোর্সসহ খোঁজ","https://www.perplexity.ai/","Free plan · সীমা আছে"],
     ["ডকুমেন্ট রিসার্চ","NotebookLM","নিজের PDF/ডকুমেন্ট থেকে তথ্য ও সারাংশ","https://notebooklm.google.com/","Free plan · সীমা আছে"],
     ["অনুবাদ","Google Translate","বাংলা-ইংরেজি ও অন্যান্য ভাষায় অনুবাদ","https://translate.google.com/","Free"],
-    ["অডিও থেকে লেখা","Whisper","মিটিং/অডিও ট্রান্সক্রিপশন (লোকালি চালালে)","https://github.com/openai/whisper","Open source · কম্পিউটারে সেটআপ দরকার"]
+    ["অডিও থেকে লেখা","Whisper","মিটিং/অডিও ট্রান্সক্রিপশন (লোকালি চালালে)","https://github.com/openai/whisper","Open source · কম্পিউটারে সেটআপ দরকার"],
+    ["কার্টুন ভিডিও","Adobe Firefly","লেখা বা নিজের আঁকা ছবি থেকে ছোট AI কার্টুন ক্লিপ তৈরি","https://www.adobe.com/products/firefly/features/ai-animation-generator/cartoon-video.html","Free account · দৈনিক জেনারেশন সীমিত"],
+    ["কার্টুন অ্যানিমেশন","Animaker","নিজের চরিত্র, ব্যাকগ্রাউন্ড ও দৃশ্য সাজিয়ে অ্যানিমেটেড কার্টুন ভিডিও","https://www.animaker.com/video-maker","Free plan · এক্সপোর্টে watermark"],
+    ["AI কার্টুন গল্প","Renderforest","গল্পের বর্ণনা ও রেফারেন্স ছবি দিয়ে কার্টুন ভিডিও ও ভয়েসওভার তৈরি","https://www.renderforest.com/ai-cartoon-generator","Free start · watermark/ফিচার সীমা থাকতে পারে"]
   ];
   const $ = id => document.getElementById(id);
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
