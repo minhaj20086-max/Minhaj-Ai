@@ -29,18 +29,88 @@
   ].map(([id,name,description,match])=>({id,name,description,match}));
   function read(){try{return {...{count:20,mode:"both",parallelLimit:5},...JSON.parse(localStorage.getItem(KEY)||"{}")};}catch(_){return{count:20,mode:"both",parallelLimit:5};}}
   function save(patch){const next={...read(),...patch,count:20};if(!["parallel","sequential","both"].includes(next.mode))next.mode="both";next.parallelLimit=Math.max(2,Math.min(8,Number(next.parallelLimit)||5));localStorage.setItem(KEY,JSON.stringify(next));return next;}
-  function choose(task){const found=agents.filter(a=>a.match.test(task));const defaults=["planner","research","reviewer"];const selected=[...defaults.map(id=>agents.find(a=>a.id===id)),...found].filter(Boolean);const unique=[...new Map(selected.map(a=>[a.id,a])).values()];return unique.slice(0,8);}
+  function fallbackChoose(task){
+    const found=agents.filter(a=>a.match.test(task));
+    const defaults=["planner",...found.map(a=>a.id),"reviewer"];
+    return [...new Set(defaults)].map(id=>agents.find(a=>a.id===id)).filter(Boolean).slice(0,8)
+      .map(a=>({id:a.id,name:a.name,reason:"কাজের বিষয় ও বিশেষজ্ঞ দায়িত্বের মিল",subtask:task,depends_on:[]}));
+  }
+  function extractJSON(value){
+    const raw=String(value||"").trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
+    const first=raw.indexOf("{"),last=raw.lastIndexOf("}");
+    if(first<0||last<=first)throw Error("AI planner JSON দেয়নি");
+    return JSON.parse(raw.slice(first,last+1));
+  }
+  async function selectAgents(task){
+    const catalog=agents.map(a=>({id:a.id,name:a.name,description:a.description}));
+    const prompt="তুমি MINHAJ AI-এর প্রধান Team Leader এবং task router। ব্যবহারকারীর কাজ বুঝে নিচের ২০ জন specialist থেকে শুধু যাদের সত্যিই দরকার তাদের নির্বাচন করো। অপ্রয়োজনীয় Agent নিও না; সাধারণত ১-৬ জন, সর্বোচ্চ ৮ জন। স্বাধীন কাজ একসঙ্গে চালানোর জন্য depends_on ফাঁকা রাখো; কোনো কাজ অন্যটির ফলের ওপর নির্ভর করলে তার id depends_on-এ দাও। Planner দরকার হলে নাও, reviewer জটিল কাজ বা কোড/নিরাপত্তা/ডেলিভারির কাজে নাও। JSON ছাড়া কিছু লিখবে না। Schema: {\"task_summary\":\"...\",\"execution_mode\":\"parallel|sequential|hybrid\",\"selected_agents\":[{\"id\":\"valid id\",\"reason\":\"কেন নির্বাচন\",\"subtask\":\"এই Agent-এর নির্দিষ্ট দায়িত্ব\",\"depends_on\":[\"আগের নির্বাচিত id\"]}]}। Agent catalog: "+JSON.stringify(catalog)+"\nUser task: "+task;
+    try{
+      const answer=await window.MINHAJGeminiChat.sendMessage(prompt,{history:[]});
+      const plan=extractJSON(answer);
+      const valid=new Map(agents.map(a=>[a.id,a]));
+      const raw=Array.isArray(plan.selected_agents)?plan.selected_agents:[];
+      const chosen=[],seen=new Set();
+      for(const item of raw){
+        const a=valid.get(String(item.id||""));
+        if(!a||seen.has(a.id)||chosen.length>=8)continue;
+        seen.add(a.id);
+        chosen.push({id:a.id,name:a.name,reason:String(item.reason||a.description).slice(0,300),subtask:String(item.subtask||task).slice(0,2000),depends_on:Array.isArray(item.depends_on)?item.depends_on.filter(id=>seen.has(id)&&id!==a.id):[]});
+      }
+      if(!chosen.length)throw Error("কোনো বৈধ Agent নির্বাচন হয়নি");
+      // Keep dependencies limited to selected IDs and remove invalid/self references.
+      const ids=new Set(chosen.map(a=>a.id));
+      chosen.forEach(a=>a.depends_on=a.depends_on.filter(id=>ids.has(id)));
+      return {task_summary:String(plan.task_summary||task),execution_mode:["parallel","sequential","hybrid"].includes(plan.execution_mode)?plan.execution_mode:"hybrid",selected_agents:chosen,selection_source:"ai"};
+    }catch(error){
+      return {task_summary:task,execution_mode:"hybrid",selected_agents:fallbackChoose(task),selection_source:"fallback",selection_note:"AI task planner ব্যবহার করা যায়নি; keyword fallback ব্যবহার হয়েছে।"};
+    }
+  }
   async function run(task,onProgress){
     const text=String(task||"").trim();if(!text)throw Error("কাজের নির্দেশনা লিখো।");
     if(!window.MINHAJGeminiChat?.sendMessage)throw Error("AI সার্ভিস সংযুক্ত নেই।");
-    const settings=read(),selected=choose(text),reports=[];
-    const call=async(agent,index)=>{onProgress?.({agent:agent.name,status:"working",index,total:selected.length});try{const prompt="তুমি MINHAJ AI-এর "+agent.name+"। তোমার দায়িত্ব: "+agent.description+". নিচের কাজটি শুধু তোমার বিশেষজ্ঞ দৃষ্টিকোণ থেকে সম্পন্ন/বিশ্লেষণ করো। অপ্রাসঙ্গিক কাজ দাবি করবে না। যা বাস্তবে করতে পারোনি তা সম্পন্ন হয়েছে বলবে না। সংক্ষিপ্ত রিপোর্ট দাও: কাজ, ফলাফল, ঝুঁকি/সীমাবদ্ধতা, পরবর্তী পদক্ষেপ।\n\nমূল নির্দেশনা: "+text;const result=await window.MINHAJGeminiChat.sendMessage(prompt,{history:[]});const report={id:agent.id,name:agent.name,status:"completed",report:result};reports.push(report);onProgress?.({agent:agent.name,status:"completed",index,total:selected.length});return report;}catch(error){const report={id:agent.id,name:agent.name,status:"failed",report:error.message};reports.push(report);onProgress?.({agent:agent.name,status:"failed",index,total:selected.length});return report;}};
-    if(settings.mode==="sequential"){for(let i=0;i<selected.length;i++)await call(selected[i],i+1);}
-    else if(settings.mode==="parallel"){for(let i=0;i<selected.length;i+=settings.parallelLimit)await Promise.all(selected.slice(i,i+settings.parallelLimit).map((a,j)=>call(a,i+j+1)));}
-    else {const lead=selected.filter(a=>["planner","research"].includes(a.id));for(let i=0;i<lead.length;i++)await call(lead[i],i+1);const rest=selected.filter(a=>!["planner","research"].includes(a.id));for(let i=0;i<rest.length;i+=settings.parallelLimit)await Promise.all(rest.slice(i,i+settings.parallelLimit).map((a,j)=>call(a,lead.length+i+j+1)));const reviewer=agents.find(a=>a.id==="reviewer");if(!reports.some(r=>r.id==="reviewer"))await call(reviewer,selected.length+1);}
-    const summaryPrompt="তুমি MINHAJ AI Team Leader। ব্যবহারকারীর মূল কাজ ও নিচের specialist রিপোর্টগুলো একত্র করো। কোন কাজ বাস্তবে করা হয়েছে আর কোনটি শুধু পরামর্শ/পরিকল্পনা—স্পষ্ট আলাদা করো। ব্যর্থতা, ঝুঁকি ও পরবর্তী পদক্ষেপ জানাও। কোনো GitHub পরিবর্তন, ইনস্টল বা deployment হয়েছে বলে দাবি করবে না যদি রিপোর্টে তার প্রমাণ না থাকে। বাংলায় পরিষ্কার চূড়ান্ত রিপোর্ট দাও।\nমূল কাজ: "+text+"\nরিপোর্ট:\n"+reports.map(r=>"["+r.name+" · "+r.status+"]\n"+r.report).join("\n\n");
+    const settings=read(),reports=[];
+    onProgress?.({phase:"planning",status:"working",message:"MINHAJ AI কাজ বুঝে Agent নির্বাচন করছে..."});
+    const plan=await selectAgents(text),selected=plan.selected_agents;
+    onProgress?.({phase:"assigned",status:"completed",taskSummary:plan.task_summary,agents:selected.map(({id,name,reason,subtask,depends_on})=>({id,name,reason,subtask,depends_on})),selectionSource:plan.selection_source});
+    const byId=new Map(selected.map(a=>[a.id,a]));
+    const done=new Set(),failed=new Set();
+    const call=async(agent,index)=>{
+      onProgress?.({phase:"execution",agent:agent.name,reason:agent.reason,subtask:agent.subtask,status:"working",index,total:selected.length});
+      try{
+        const prompt="তুমি MINHAJ AI-এর "+agent.name+"। তোমার দায়িত্ব: "+agent.description+".\nTeam Leader-এর নির্ধারিত উপ-কাজ: "+agent.subtask+"\nমূল ব্যবহারকারী নির্দেশনা: "+text+"\nশুধু তোমার দায়িত্বের কাজ করো। যা বাস্তবে করতে পারোনি তা সম্পন্ন বলবে না। কোড/ফাইল/সিস্টেমে সরাসরি পরিবর্তনের tool না থাকলে সেটি স্পষ্ট বলবে এবং প্রয়োজনে প্রস্তুত কোড/ধাপ দেবে। সংক্ষিপ্ত রিপোর্ট দাও: কাজ, ফলাফল, বাস্তবায়িত কাজ বনাম পরামর্শ, ঝুঁকি/সীমাবদ্ধতা, পরবর্তী পদক্ষেপ।";
+        const result=await window.MINHAJGeminiChat.sendMessage(prompt,{history:[]});
+        const report={id:agent.id,name:agent.name,status:"completed",report:String(result||"")};reports.push(report);done.add(agent.id);
+        onProgress?.({phase:"execution",agent:agent.name,status:"completed",index,total:selected.length});return report;
+      }catch(error){
+        const report={id:agent.id,name:agent.name,status:"failed",report:error.message};reports.push(report);failed.add(agent.id);
+        onProgress?.({phase:"execution",agent:agent.name,status:"failed",index,total:selected.length});return report;
+      }
+    };
+    // Dependency-aware scheduler: ready agents run together; blocked agents wait for prerequisites.
+    const requestedMode=settings.mode==="parallel"?"parallel":settings.mode==="sequential"?"sequential":plan.execution_mode;
+    let sequence=0,guard=0;
+    while(done.size+failed.size<selected.length&&guard++<selected.length+1){
+      const ready=selected.filter(a=>!done.has(a.id)&&!failed.has(a.id)&&a.depends_on.every(id=>done.has(id)||failed.has(id)));
+      if(!ready.length){
+        const blocked=selected.filter(a=>!done.has(a.id)&&!failed.has(a.id));
+        blocked.forEach(a=>{reports.push({id:a.id,name:a.name,status:"failed",report:"Dependency cycle বা অসম্পূর্ণ dependency-এর কারণে কাজ চালানো যায়নি।"});failed.add(a.id);});
+        break;
+      }
+      const runnable=requestedMode==="sequential"?ready.slice(0,1):ready.slice(0,settings.parallelLimit);
+      if(requestedMode==="hybrid"){
+        const leads=runnable.filter(a=>["planner","research"].includes(a.id));
+        const batch=leads.length?leads:runnable;
+        await Promise.all(batch.map(a=>call(a,++sequence)));
+      }else if(requestedMode==="parallel"){
+        await Promise.all(runnable.map(a=>call(a,++sequence)));
+      }else{
+        await call(runnable[0],++sequence);
+      }
+    }
+    onProgress?.({phase:"review",status:"working",message:"Team Leader সব রিপোর্ট একত্র করছে..."});
+    const summaryPrompt="তুমি MINHAJ AI Team Leader। মূল কাজ ও specialist রিপোর্ট একত্র করো। বাস্তবে করা কাজ এবং কেবল পরামর্শ আলাদা করো। কোনো repository/file change, install বা deployment হয়েছে বলে দাবি করবে না যদি রিপোর্টে তার প্রমাণ না থাকে। কোন Agent কী করেছে, কী বাকি, ঝুঁকি ও পরবর্তী পদক্ষেপ বাংলায় বলো।\nমূল কাজ: "+text+"\nপরিকল্পনা: "+plan.task_summary+"\nরিপোর্ট:\n"+reports.map(r=>"["+r.name+" · "+r.status+"]\n"+r.report).join("\n\n");
     const summary=await window.MINHAJGeminiChat.sendMessage(summaryPrompt,{history:[]});
-    return{summary,reports,mode:settings.mode};
+    return{summary,reports,mode:requestedMode,plan};
   }
   window.MINHAJAgentTeam={agents,getSettings:read,saveSettings:save,run};
 })();
