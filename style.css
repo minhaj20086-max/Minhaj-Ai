@@ -329,3 +329,5 @@
 @keyframes avatarAura{0%,100%{filter:drop-shadow(0 0 15px #00dfff55) brightness(1)}50%{filter:drop-shadow(0 0 27px #6cefffaa) brightness(1.08)}}
 @keyframes ringGlow{0%,100%{box-shadow:0 0 13px #00dfff,inset 0 0 13px #00dfff}50%{box-shadow:0 0 25px #8df7ff,inset 0 0 22px #00dfff}}
 @media(prefers-reduced-motion:reduce){.globe-art svg,.globe-art:after,.avatar-halo.avatar-orb,.avatar-halo:after{animation:none!important}}
+
+#githubDeveloperCard input{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:11px 12px;border:1px solid rgba(90,190,220,.35);border-radius:8px;background:#071722;color:#e9fbff}#githubDeveloperCard button{margin:6px 8px 6px 0}#githubDeveloperCard .hint{overflow-wrap:anywhere}
