@@ -21,9 +21,11 @@ function json(data, status, origin) {
 
 function allowedOrigin(request, env) {
   const origin = request.headers.get("Origin");
+  // Electron main-process requests have no browser Origin header; browser origins remain allow-listed.
+  if (!origin) return "";
   const allowed = String(env.ALLOWED_ORIGINS || "")
     .split(",").map(value => value.trim()).filter(Boolean);
-  return origin && allowed.includes(origin) ? origin : null;
+  return allowed.includes(origin) ? origin : null;
 }
 
 async function readJson(request) {
@@ -220,7 +222,7 @@ async function speak(body, env) {
 export default {
   async fetch(request, env) {
     const origin = allowedOrigin(request, env);
-    if (!origin) return json({ error: "Origin not allowed. Configure ALLOWED_ORIGINS in Worker settings." }, 403);
+    if (origin === null) return json({ error: "Origin not allowed. Configure ALLOWED_ORIGINS in Worker settings." }, 403);
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
       "Access-Control-Allow-Origin": origin,
@@ -240,10 +242,10 @@ export default {
       }
     }
     if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, origin);
-    if (!env.GEMINI_API_KEY) return json({ error: "Server Gemini API key is not configured." }, 503, origin);
     try {
       const body = await readJson(request);
       if (url.pathname === "/api/chat") {
+        if (!env.GEMINI_API_KEY) return json({ error: "Server Gemini API key is not configured." }, 503, origin);
         let user = null;
         if (request.headers.get("Authorization")) user = await authenticate(request, env);
         const result = await chat(body, env, user);
@@ -253,7 +255,7 @@ export default {
       if (url.pathname === "/api/speak") {
         const result = await speak(body, env);
         if (result.error) return json({ error: result.error }, result.status, origin);
-        return json({ ok: true, audioBase64: result.audioBase64 }, 200, origin);
+        return json({ ok: true, audioBase64: result.audioBase64, audioMimeType: result.audioMimeType || "audio/mpeg" }, 200, origin);
       }
       return json({ error: "Not found." }, 404, origin);
     } catch (error) {
