@@ -62,4 +62,4 @@ $("nameSetupForm")?.addEventListener("submit",e=>{
   setupStep="done";
   finishNameSetup();
  }
-});})();
+}})();
