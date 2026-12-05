@@ -20,6 +20,37 @@ ipcMain.handle("settings:has-api-key",async()=>({configured:Boolean(readKey())})
 ipcMain.handle("settings:save-groq-api-key",async(_e,v)=>{const k=String(v||"").trim();if(k.length<20||k.length>300)return{ok:false,error:"সঠিক Groq API key দাও।"};try{saveStoredKey("encryptedGroqApiKey",k);return{ok:true};}catch(e){return{ok:false,error:e.message};}});
 ipcMain.handle("settings:has-groq-api-key",async()=>({configured:Boolean(readStoredKey("encryptedGroqApiKey"))}));
 const MINHAJ_WORKER_URL = "https://minhaj-ai.minhaj20086.workers.dev";
+
+ // Local Ollama fallback. No API key or paid cloud service is used.
+ const OLLAMA_URL = "http://127.0.0.1:11434";
+ const OLLAMA_MODEL = "qwen2.5:14b";
+ async function ollamaStatus(){
+   try{
+     const response=await fetch(OLLAMA_URL+"/api/tags",{signal:AbortSignal.timeout(2500)});
+     if(!response.ok)throw new Error("Ollama HTTP "+response.status);
+     const data=await response.json();
+     const models=Array.isArray(data.models)?data.models.map(x=>x.name):[];
+     return {ok:true,available:true,model:OLLAMA_MODEL,installed:models.some(x=>x===OLLAMA_MODEL||x.startsWith(OLLAMA_MODEL+":")),models};
+   }catch(_){return {ok:true,available:false,model:OLLAMA_MODEL,installed:false,models:[]};}
+ }
+ async function ollamaChat(payload){
+   const status=await ollamaStatus();
+   if(!status.available)throw new Error("অনলাইন AI বন্ধ এবং Ollama চালু নেই। Windows-এ Ollama চালু করো।");
+   if(!status.installed)throw new Error("Ollama চালু আছে, কিন্তু "+OLLAMA_MODEL+" মডেলটি ইনস্টল নেই। Terminal-এ চালাও: ollama pull "+OLLAMA_MODEL);
+   const messages=[{role:"system",content:String(payload.systemPrompt||"তুমি MINHAJ AI-এর সহায়ক স্থানীয় AI। বাংলায় উত্তর দাও।").slice(0,8000)}];
+   for(const item of (Array.isArray(payload.history)?payload.history.slice(-12):[])){
+     if(item&&["user","assistant","model"].includes(item.role)&&typeof item.content==="string")messages.push({role:item.role==="model"?"assistant":item.role,content:item.content.slice(0,5000)});
+   }
+   messages.push({role:"user",content:String(payload.message||"").slice(0,12000)+"\n\nপ্রাসঙ্গিক স্মৃতি: "+JSON.stringify(payload.memory||{}).slice(0,6000)});
+   const response=await fetch(OLLAMA_URL+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:OLLAMA_MODEL,messages,stream:false,options:{temperature:0.6,num_ctx:8192}}),signal:AbortSignal.timeout(180000)});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||"Ollama local model error "+response.status);
+   const reply=String(data.message?.content||"").trim();
+   if(!reply)throw new Error("Ollama কোনো উত্তর দেয়নি।");
+   return {ok:true,reply,provider:"ollama",model:OLLAMA_MODEL};
+ }
+ ipcMain.handle("ollama:status",async()=>ollamaStatus());
+
 ipcMain.handle("groq:chat",async(_e,p={})=>{
   const message=String(p.message||"").trim();
   if(!message||message.length>12000)return{ok:false,error:"বার্তাটি খালি অথবা অতিরিক্ত বড়।"};
@@ -29,7 +60,10 @@ ipcMain.handle("groq:chat",async(_e,p={})=>{
     const data=await response.json().catch(()=>({}));
     if(!response.ok||!data.ok)throw new Error(data.error||"MINHAJ AI online service error "+response.status);
     return{ok:true,reply:data.reply};
-  }catch(e){console.error(e);return{ok:false,error:String(e.message||e).slice(0,400)};}
+  }catch(e){
+    console.warn("Online AI unavailable; trying local Ollama:",e.message);
+    try{return await ollamaChat(payload);}catch(localError){return{ok:false,error:String(localError.message||localError).slice(0,500),provider:"none"};}
+  }
 });
 ipcMain.handle("research:web-search",async(_e,p={})=>{try{return await searchWeb(p.query);}catch(e){return{ok:false,error:String(e.message||e).slice(0,400)};}});
 ipcMain.handle("gemini:chat",async(_e,p={})=>{const key=readKey();if(!key)return{ok:false,error:"প্রথমে Settings থেকে Gemini API key সংরক্ষণ করো।"};const message=String(p.message||"").trim();if(!message||message.length>12000)return{ok:false,error:"বার্তাটি খালি অথবা অতিরিক্ত বড়।"};const memory=JSON.stringify(p.memory||{}).slice(0,12000);const system=String(p.systemPrompt||"তুমি MINHAJ AI, বন্ধুসুলভ বাংলা সহকারী।").slice(0,5000);const history=Array.isArray(p.history)?p.history.slice(-16):[];const contents=history.filter(x=>x&&["user","model"].includes(x.role)&&typeof x.content==="string").map(x=>({role:x.role,parts:[{text:x.content.slice(0,6000)}]}));contents.push({role:"user",parts:[{text:message}]});try{const d=await gemini(GEMINI_CHAT_MODEL,key,{systemInstruction:{parts:[{text:system+"\n\nব্যবহারকারীর স্মৃতি (প্রাসঙ্গিক হলে ব্যবহার করবে):\n"+memory}]},contents,generationConfig:{temperature:0.7,maxOutputTokens:2048}});const reply=d.candidates?.[0]?.content?.parts?.map(x=>x.text||"").join("").trim();if(!reply)throw new Error("Gemini কোনো উত্তর দেয়নি।");return{ok:true,reply};}catch(e){console.error(e);return{ok:false,error:e.message};}});
