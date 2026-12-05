@@ -27,7 +27,7 @@
       if (!enabled || !text) return;
       this.stop();
       const languageMode = localStorage.getItem("minhajLanguageMode") || "bn";
-      const gender = localStorage.getItem("minhajCharacterGender") === "male" ? "male" : "female";
+      const gender = "female";
       const payload = {
         text: String(text).slice(0, 3000),
         language: languageMode === "en" ? "en" : "bn",
