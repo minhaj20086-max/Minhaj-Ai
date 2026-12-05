@@ -36,7 +36,7 @@
         language: languageMode === "en" ? "en" : "bn",
         gender
       };
-      const workerUrl = window.MINHAJGeminiChat?.getWorkerUrl?.();
+      const workerUrl = window.MINHAJGeminiChat?.getWorkerUrl?.() || "https://minhaj-ai.minhaj20086.workers.dev";
       try {
         // Electron makes the server-to-server request in the main process to avoid file:// CORS.
         if (window.minhajDesktop?.speakElevenLabs && workerUrl) {
