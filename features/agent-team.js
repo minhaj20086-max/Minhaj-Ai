@@ -77,6 +77,16 @@
     const call=async(agent,index)=>{
       onProgress?.({phase:"execution",agent:agent.name,reason:agent.reason,subtask:agent.subtask,status:"working",index,total:selected.length});
       try{
+        // Deployment Agent can request a Windows build for the project feature branch.
+        // GitHub authentication and workflow permissions are required; this dispatch does not publish a release.
+        if(agent.id==="deployment" && /build|installer|বিল্ড|ইনস্টলার/i.test(text) && window.minhajDesktop?.githubRunBuild){
+          onProgress?.({phase:"tool",agent:agent.name,status:"working",message:"Deployment Agent GitHub Actions-এ Windows Build চালুর অনুরোধ করছে..."});
+          const build=await window.minhajDesktop.githubRunBuild({ref:"feature/20-agent-team-orchestrator"});
+          const report={id:agent.id,name:agent.name,status:build?.ok?"completed":"failed",report:build?.ok?build.message+" Branch: "+build.ref:"Build চালু হয়নি: "+String(build?.error||"GitHub সংযোগ বা workflow permission প্রয়োজন।")};
+          reports.push(report);if(build?.ok)done.add(agent.id);else failed.add(agent.id);
+          onProgress?.({phase:"execution",agent:agent.name,status:report.status,index,total:selected.length});
+          return report;
+        }
         // Coding Agent uses the existing approval-gated feature proposal flow.
         // The user approves local draft/PR in Electron; generated code is never executed automatically.
         if(agent.id==="coding" && window.minhajDesktop?.createFeature && /code|কোড|software|সফটওয়্যার|app|অ্যাপ|feature|ফিচার|bug|বাগ|modify|পরিবর্তন|build/i.test(text)){
