@@ -4,6 +4,7 @@
 
   let enabled = true;
   let audio = null;
+  const voiceEvent = name => document.dispatchEvent(new CustomEvent("minhaj:voice-" + name));
 
   const Voice = {
     enabled: true,
@@ -19,8 +20,10 @@
         catch (error) { console.warn("Audio output device:", error); }
       }
       const current = audio;
-      current.onended = () => { if (audio === current) audio = null; };
+      current.onended = () => { if (audio === current) audio = null; voiceEvent("end"); };
+      current.onerror = () => voiceEvent("error");
       await current.play();
+      voiceEvent("start");
     },
 
     async speak(text) {
@@ -65,6 +68,7 @@
         audio.pause();
         audio.currentTime = 0;
         audio = null;
+        voiceEvent("end");
       }
       window.speechSynthesis?.cancel();
     }
