@@ -32,6 +32,56 @@ ipcMain.handle("computer:key",async(_e,key)=>{const allowed={ENTER:"{ENTER}",TAB
 ipcMain.handle("computer:type",async(_e,value)=>{const valueText=String(value||"");if(!valueText||valueText.length>1000)return{ok:false,error:"লেখা খালি অথবা ১০০০ অক্ষরের বেশি।"};const b=Buffer.from(valueText,"utf16le").toString("base64");const ps="$t=[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('"+b+"')); $t=$t.Replace('{','{{').Replace('}','}}').Replace('+','{+}').Replace('^','{^}').Replace('%','{%}').Replace('~','{~}').Replace('(','{(}').Replace(')','{)}'); Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SendKeys]::SendWait($t)";return runWindowsInput(ps);});
 ipcMain.handle("elevenlabs:speak",async(_e,p={})=>{try{const workerUrl=new URL(String(p.workerUrl||""));if(workerUrl.protocol!=="https:"||workerUrl.username||workerUrl.password||workerUrl.search||workerUrl.hash)throw new Error("সঠিক HTTPS Worker URL দাও।");const base=workerUrl.origin+workerUrl.pathname.replace(/\/+$/,"");const text=String(p.text||"").trim();if(!text||text.length>3000)throw new Error("লেখা খালি অথবা ৩০০০ অক্ষরের বেশি।");const response=await fetch(base+"/api/speak",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text,language:p.language==="en"?"en":"bn",gender:p.gender==="male"?"male":"female"})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.error||"ElevenLabs voice request failed ("+response.status+")");return{ok:true,audioBase64:data.audioBase64,audioMimeType:data.audioMimeType||"audio/mpeg"};}catch(e){return{ok:false,error:String(e.message||e).slice(0,400)};}});
 
-function createWindow(){const win=new BrowserWindow({width:1400,height:900,minWidth:900,minHeight:650,title:"MINHAJ AI",backgroundColor:"#030a11",autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,"preload.js"),nodeIntegration:false,contextIsolation:true,sandbox:true}});win.loadFile(path.join(__dirname,"index.html"));}
+
+const { dialog } = require("electron");
+const vm = require("vm");
+const crypto = require("crypto");
+ipcMain.handle("developer:create-feature", async (event, request = {}) => {
+  const description = String(request.description || "").trim();
+  if (!description || description.length > 1200) return { ok: false, error: "ফিচারের বিবরণ ১২০০ অক্ষরের মধ্যে লিখো।" };
+  try {
+    const generated = await groqChat({
+      model: "openai/gpt-oss-20b",
+      temperature: 0.2,
+      max_completion_tokens: 5000,
+      messages: [
+        { role: "system", content: "You are a cautious JavaScript feature-code generator for MINHAJ AI, an Electron desktop app. Return ONLY valid JSON with keys name, summary, code. Generate a standalone proposal module only, never modify existing files. code must be a single JavaScript file using this exact wrapper shape: (function(){\n  // feature implementation\n})();. It must not use require, import, eval, Function, process, child_process, fs, network, fetch, XMLHttpRequest, WebSocket, localStorage, cookies, or expose secrets. Do not execute code or access the filesystem. Do not change dashboard UI. Keep the code self-contained and safe. If the request cannot be implemented safely as a standalone module, return a harmless stub explaining the limitation. JSON strings must be escaped correctly." },
+        { role: "user", content: "Create a standalone feature proposal for MINHAJ AI. User request: " + description }
+      ]
+    });
+    let raw = generated.choices?.[0]?.message?.content || "";
+    raw = raw.trim().replace(/^\u0060{3}(?:json)?\s*/i, "").replace(/\s*\u0060{3}$/i, "");
+    const start = raw.indexOf("{"), end = raw.lastIndexOf("}");
+    if (start < 0 || end <= start) throw new Error("AI সঠিক কোড প্রস্তাব তৈরি করতে পারেনি। আবার চেষ্টা করো।");
+    const proposal = JSON.parse(raw.slice(start, end + 1));
+    const name = String(proposal.name || "নতুন ফিচার").slice(0, 100);
+    const summary = String(proposal.summary || "ফিচার কোডের খসড়া").slice(0, 500);
+    const code = String(proposal.code || "");
+    if (!code || code.length > 30000) throw new Error("তৈরি করা কোড খালি অথবা সীমার বেশি।");
+    if (/\b(require|import|eval|Function|process|child_process|XMLHttpRequest|WebSocket|fetch)\b/.test(code)) throw new Error("নিরাপত্তা যাচাইয়ে কোড আটকে গেছে। কোনো ফাইল বা নেটওয়ার্ক অ্যাক্সেস অনুমোদিত নয়।");
+    new vm.Script(code, { filename: "feature-proposal.js" });
+    const win = BrowserWindow.fromWebContents(event.sender);
+    const choice = await dialog.showMessageBox(win, {
+      type: "question",
+      buttons: ["খসড়া সংরক্ষণ", "বাতিল"],
+      defaultId: 0,
+      cancelId: 1,
+      title: "MINHAJ AI · Feature Builder",
+      message: "AI একটি ফিচার কোডের খসড়া তৈরি করেছে।",
+      detail: name + "\n\n" + summary + "\n\nএটি শুধু খসড়া হিসেবে সংরক্ষিত হবে; এখনই অ্যাপে চালু হবে না। ড্যাশবোর্ড বা মূল ফাইল পরিবর্তন হবে না।"
+    });
+    if (choice.response !== 0) return { ok: true, saved: false, cancelled: true };
+    const dir = path.join(app.getPath("userData"), "feature-proposals");
+    fs.mkdirSync(dir, { recursive: true });
+    const slug = name.toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "feature";
+    const file = path.join(dir, slug + "-" + crypto.randomBytes(3).toString("hex") + ".js");
+    fs.writeFileSync(file, "// MINHAJ AI feature proposal; review before integration.\\n" + code, { encoding: "utf8", flag: "wx" });
+    return { ok: true, saved: true, name, summary, file };
+  } catch (error) {
+    console.error("[MINHAJ AI developer]", error);
+    return { ok: false, error: String(error.message || error).slice(0, 500) };
+  }
+});
+\nfunction createWindow(){const win=new BrowserWindow({width:1400,height:900,minWidth:900,minHeight:650,title:"MINHAJ AI",backgroundColor:"#030a11",autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,"preload.js"),nodeIntegration:false,contextIsolation:true,sandbox:true}});win.loadFile(path.join(__dirname,"index.html"));}
 app.whenReady().then(()=>{createWindow();require("./updater").startAutoUpdates(app);app.on("activate",()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit();});
