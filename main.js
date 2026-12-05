@@ -110,19 +110,32 @@ ipcMain.handle("developer:create-feature", async (event, request = {}) => {
     if (/\b(require|import|eval|Function|process|child_process|XMLHttpRequest|WebSocket|fetch)\b/.test(code)) throw new Error("নিরাপত্তা যাচাইয়ে কোড আটকে গেছে। কোনো ফাইল বা নেটওয়ার্ক অ্যাক্সেস অনুমোদিত নয়।");
     new vm.Script(code, { filename: "feature-proposal.js" });
     const win = BrowserWindow.fromWebContents(event.sender);
+    const githubConnected = Boolean(readGithubSecret("encryptedGithubAccessToken"));
+    const buttons = githubConnected ? ["GitHub-এ PR পাঠাও", "শুধু খসড়া সংরক্ষণ", "বাতিল"] : ["খসড়া সংরক্ষণ", "বাতিল"];
     const choice = await dialog.showMessageBox(win, {
       type: "question",
-      buttons: ["খসড়া সংরক্ষণ", "বাতিল"],
+      buttons,
       defaultId: 0,
-      cancelId: 1,
+      cancelId: buttons.length - 1,
       title: "MINHAJ AI · Feature Builder",
       message: "AI একটি ফিচার কোডের খসড়া তৈরি করেছে।",
-      detail: name + "\n\n" + summary + "\n\nএটি শুধু খসড়া হিসেবে সংরক্ষিত হবে; এখনই অ্যাপে চালু হবে না। ড্যাশবোর্ড বা মূল ফাইল পরিবর্তন হবে না।"
+      detail: name + "\\n\\n" + summary + "\\n\\nGitHub-এ পাঠালে এটি শুধু আলাদা proposal branch ও Pull Request হিসেবে যাবে। মূল main branch বদলাবে না এবং ফিচারটি স্বয়ংক্রিয়ভাবে অ্যাপে চালু হবে না।"
     });
-    if (choice.response !== 0) return { ok: true, saved: false, cancelled: true };
+    if (choice.response === buttons.length - 1) return { ok: true, saved: false, cancelled: true };
+    const slug = name.toLowerCase().replace(/[^a-z0-9\\u0980-\\u09ff]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "feature";
+    if (githubConnected && choice.response === 0) {
+      const repository = await githubRequest("/repos/" + GITHUB_REPO);
+      const base = repository.default_branch;
+      const baseRef = await githubRequest("/repos/" + GITHUB_REPO + "/git/ref/heads/" + encodeURIComponent(base));
+      const branch = "minhaj-ai/proposal-" + Date.now();
+      await githubRequest("/repos/" + GITHUB_REPO + "/git/refs", { method: "POST", body: JSON.stringify({ ref: "refs/heads/" + branch, sha: baseRef.object.sha }) });
+      const proposalPath = "features/proposals/" + slug + "-" + Date.now() + ".js";
+      await githubRequest("/repos/" + GITHUB_REPO + "/contents/" + proposalPath, { method: "PUT", body: JSON.stringify({ message: "MINHAJ AI: propose " + name, branch, content: Buffer.from("// MINHAJ AI feature proposal; review before integration.\\n" + code, "utf8").toString("base64") }) });
+      const pr = await githubRequest("/repos/" + GITHUB_REPO + "/pulls", { method: "POST", body: JSON.stringify({ title: "MINHAJ AI feature proposal: " + name, body: summary + "\\n\\nGenerated as a standalone proposal. It is not integrated into the app. Review and approve before merging.", head: branch, base }) });
+      return { ok: true, uploaded: true, name, summary, branch, pullRequest: pr.html_url, proposalPath };
+    }
     const dir = path.join(app.getPath("userData"), "feature-proposals");
     fs.mkdirSync(dir, { recursive: true });
-    const slug = name.toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "feature";
     const file = path.join(dir, slug + "-" + crypto.randomBytes(3).toString("hex") + ".js");
     fs.writeFileSync(file, "// MINHAJ AI feature proposal; review before integration.\\n" + code, { encoding: "utf8", flag: "wx" });
     return { ok: true, saved: true, name, summary, file };
