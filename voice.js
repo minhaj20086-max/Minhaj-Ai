@@ -2,7 +2,9 @@
   if (window.MINHAJVoiceLoaded) return;
   window.MINHAJVoiceLoaded = true;
 
+  const VOICE_STORAGE_KEY = "minhajVoiceOutputEnabled";
   let enabled = true;
+  try { enabled = localStorage.getItem(VOICE_STORAGE_KEY) !== "false"; } catch (_) { enabled = true; }
   let audio = null;
   const voiceEvent = name => document.dispatchEvent(new CustomEvent("minhaj:voice-" + name));
 
@@ -21,9 +23,18 @@
   }
 
   const Voice = {
-    enabled: true,
-    enable() { enabled = true; this.enabled = true; },
-    disable() { enabled = false; this.enabled = false; this.stop(); },
+    enabled,
+    enable() {
+      enabled = true;
+      this.enabled = true;
+      try { localStorage.setItem(VOICE_STORAGE_KEY, "true"); } catch (_) {}
+    },
+    disable() {
+      enabled = false;
+      this.enabled = false;
+      try { localStorage.setItem(VOICE_STORAGE_KEY, "false"); } catch (_) {}
+      this.stop();
+    },
 
     async playBase64(data, mime) {
       if (!data) throw new Error("ভয়েস অডিও পাওয়া যায়নি।");
