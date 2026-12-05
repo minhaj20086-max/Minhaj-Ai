@@ -164,7 +164,7 @@ async function speak(body, env) {
 
   // User-selected ElevenLabs voices: Nanachan for female, BuntyFunny Best friend for male.
   if (env.ELEVENLABS_API_KEY) {
-    const voiceId = gender === "male"
+    const voiceId = gender === "female"
       ? "FZkK3TvQ0pjyDmT8fzIW"
       : "uyfkySFC5J00qZ6iLAdh";
     const response = await fetch(
