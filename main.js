@@ -168,7 +168,7 @@ ipcMain.handle("github:device-start",async()=>{
   const clientId=readGithubSecret("encryptedGithubClientId");
   if(!clientId)return{ok:false,error:"প্রথমে GitHub Client ID সংরক্ষণ করো।"};
   try{
-    const response=await fetch("https://github.com/login/device/code",{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify({client_id:clientId,scope:"repo workflow"}),signal:AbortSignal.timeout(20000)});
+    const response=await fetch("https://github.com/login/device/code",{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:clientId,scope:"repo workflow"}).toString(),signal:AbortSignal.timeout(20000)});
     const data=await response.json();
     if(!response.ok||data.error)throw new Error(data.error_description||data.error||"GitHub device authorization শুরু হয়নি।");
     if(!data.device_code||!data.user_code)throw new Error("GitHub device code দেয়নি।");
@@ -183,7 +183,7 @@ ipcMain.handle("github:device-poll",async()=>{
   if(!clientId||!deviceCode)return{ok:false,error:"আগে GitHub সংযোগ শুরু করো।"};
   if(Date.now()>Number(readGithubSecret("encryptedGithubDeviceExpiry")||0))return{ok:false,error:"কোডের মেয়াদ শেষ। নতুন কোড নাও।"};
   try{
-    const response=await fetch("https://github.com/login/oauth/access_token",{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/json"},body:JSON.stringify({client_id:clientId,device_code:deviceCode,grant_type:"urn:ietf:params:oauth:grant-type:device_code"}),signal:AbortSignal.timeout(20000)});
+    const response=await fetch("https://github.com/login/oauth/access_token",{method:"POST",headers:{"Accept":"application/json","Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:clientId,device_code:deviceCode,grant_type:"urn:ietf:params:oauth:grant-type:device_code"}).toString(),signal:AbortSignal.timeout(20000)});
     const data=await response.json();
     if(data.error==="authorization_pending")return{ok:true,pending:true,interval:Number(readGithubSecret("encryptedGithubDeviceInterval")||5)};
     if(data.error==="slow_down"){const next=Number(readGithubSecret("encryptedGithubDeviceInterval")||5)+5;saveGithubSecret("encryptedGithubDeviceInterval",String(next));return{ok:true,pending:true,interval:next};}
