@@ -141,3 +141,6 @@
 @keyframes faceRadiance{0%,100%{opacity:.76;filter:drop-shadow(0 0 8px #eaffff)}50%{opacity:1;filter:drop-shadow(0 0 22px #ffffff)}}
 .avatar-halo.avatar-orb{width:min(390px,94%);aspect-ratio:1/1.08}
 @media(prefers-reduced-motion:reduce){#avatarStage .ai-portrait .female-hologram *{animation:none!important}}
+
+/* MINHAJ AI: female-only character mode */
+.male-hologram{display:none!important}
