@@ -26,6 +26,8 @@ jobs:
           node --check features/gemini-chat.js
       - name: Build installer
         run: npm run build
+      - name: Verify packaged main process
+        run: node --check dist/win-unpacked/resources/app/main.js
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
