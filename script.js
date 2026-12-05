@@ -11,16 +11,17 @@ if(savedFirstMeet.completed&&savedFirstMeet.assistantName&&savedFirstMeet.name){
  profile.name=profile.name||savedFirstMeet.name;
 }
 const setup=$("nameSetup"),title=$("nameSetupTitle"),desc=$("nameSetupDescription"),label=$("nameSetupLabel"),field=$("userDisplayName"),submit=setup?.querySelector("button[type=submit]"),kicker=$("nameSetupKicker"),avatar=$("nameSetupAvatar"),progress=$("nameSetupProgress");
-let setupStep=!profile.assistantName?"assistant":(!profile.name?"user":"done");
+let setupStep=savedFirstMeet.completed===true?"done":(!profile.assistantName?"assistant":(!profile.name?"user":"done"));
+if(setupStep==="done"&&profile.assistantName&&profile.name&&!savedFirstMeet.completed){savedFirstMeet={assistantName:profile.assistantName,name:profile.name,completed:true};try{localStorage.setItem(ONBOARDING_KEY,JSON.stringify(savedFirstMeet));}catch(_){}}
 function showNameStep(){
  if(!setup)return;
  setup.classList.remove("hidden");
  const assistantStep=setupStep==="assistant";
  kicker.textContent=assistantStep?"WELCOME TO MINHAJ AI · PAGE 1 OF 2":"FIRST MEET · PAGE 2 OF 2";
  avatar.textContent=assistantStep?"👩🏻‍💻":"🤝";
- title.textContent=assistantStep?"আমার জন্য একটি নাম বেছে নাও":"তোমার নাম কী? আমরা কি পরিচিত হতে পারি?";
- desc.textContent=assistantStep?"আমি MINHAJ AI-এর মেয়ে চরিত্র। তুমি আমাকে যে সুন্দর নাম দেবে, সেই নামেই আমি পরিচিত হব।":"আমি তোমার নাম জানতে চাই। নামটি দিলে আমি মনে রাখব এবং তোমাকে সেই নামেই ডাকব।";
- label.textContent=assistantStep?"তোমার AI মেয়ের নাম":"তোমার নাম / Your name";
+ title.textContent=assistantStep?"MINHAJ.AI-এর নাম কী হবে?":"তোমার নাম কী? আমরা কি পরিচিত হতে পারি?";
+ desc.textContent=assistantStep?"MINHAJ.AI-এর জন্য তুমি নিজের পছন্দমতো একটি নাম দিতে পারবে।":"এবার তোমার নাম বলো। আমরা কি পরিচিত হতে পারি? তোমার নাম মনে রেখে তোমাকে সেই নামেই ডাকব।";
+ label.textContent=assistantStep?"MINHAJ.AI-এর নাম":"ব্যবহারকারীর নাম / Your name";
  field.placeholder=assistantStep?"যেমন: Myra, মায়া, নীরা...":"তোমার নাম লিখো";
  field.autocomplete=assistantStep?"off":"name";
  submit.textContent=assistantStep?"পরবর্তী পৃষ্ঠা / Next":"ড্যাশবোর্ডে যাও / Open Dashboard";
