@@ -224,3 +224,24 @@ body{min-height:100vh;background:radial-gradient(ellipse at 49% 43%,#071a3b 0%,#
  .hub-heading>b{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.hub-art:before,.hub-art:after,#avatarStage .ai-portrait .veil-fold{animation:none!important}}
+
+
+/* Avatar voice strip — reference-style mic / speaking indicator / power toggle */
+.avatar-voice-control{position:relative;z-index:5;display:flex;align-items:center;justify-content:center;gap:12px;width:max-content;max-width:calc(100% - 24px);min-height:42px;margin:8px auto 12px;padding:4px 12px;border:1px solid #315c70;border-radius:28px;background:linear-gradient(180deg,#071923ed,#020b13f5);box-shadow:0 0 14px #00cfff20,inset 0 0 12px #00dfff0b;color:#d9f7ff}
+.avatar-voice-control button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;color:#b9e9f5;font-size:19px;cursor:pointer;transition:all .2s}
+.avatar-voice-control button:hover{color:#fff;text-shadow:0 0 12px #42eaff}
+.avatar-voice-divider{width:1px;height:23px;background:#294b5b}
+.avatar-voice-label{font-size:12px;font-weight:600;white-space:nowrap;color:#d7f6ff;min-width:104px;text-align:center}
+.avatar-voice-wave{height:22px;display:flex;align-items:center;gap:2px;color:#25dff5}
+.avatar-voice-wave i{display:block;width:3px;height:7px;border-radius:5px;background:currentColor;box-shadow:0 0 7px #00dfff;animation:avatarVoiceWave .8s ease-in-out infinite alternate}
+.avatar-voice-wave i:nth-child(2),.avatar-voice-wave i:nth-child(6){animation-delay:.15s;height:13px}
+.avatar-voice-wave i:nth-child(3),.avatar-voice-wave i:nth-child(5){animation-delay:.3s;height:18px}
+.avatar-voice-wave i:nth-child(4){animation-delay:.08s;height:11px}
+.avatar-voice-control.voice-muted .avatar-voice-wave i{animation-play-state:paused;height:3px;opacity:.45}
+.avatar-power-toggle{font-size:20px!important}
+.avatar-power-toggle.is-on{color:#54eaff!important;text-shadow:0 0 10px #00dfff}
+.avatar-power-toggle:not(.is-on){color:#ff8190!important;text-shadow:0 0 8px #ff304d55}
+.avatar-mic-toggle.is-listening{color:#ff8292!important;box-shadow:0 0 0 1px #ff687855,0 0 12px #ff365566}
+@keyframes avatarVoiceWave{from{transform:scaleY(.45);opacity:.55}to{transform:scaleY(1.2);opacity:1}}
+@media(max-width:760px){.avatar-voice-control{gap:8px;min-height:38px;padding:3px 9px;margin-top:7px}.avatar-voice-label{font-size:11px;min-width:90px}.avatar-voice-control button{width:27px;height:27px}}
+@media(prefers-reduced-motion:reduce){.avatar-voice-wave i{animation:none!important}}
