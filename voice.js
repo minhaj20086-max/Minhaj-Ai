@@ -6,6 +6,20 @@
   let audio = null;
   const voiceEvent = name => document.dispatchEvent(new CustomEvent("minhaj:voice-" + name));
 
+  function chooseLocalVoice(languageMode) {
+    const voices = window.speechSynthesis?.getVoices?.() || [];
+    if (!voices.length) return null;
+    const language = languageMode === "en" ? "en" : "bn";
+    const candidates = voices.filter(v => (v.lang || "").toLowerCase().startsWith(language));
+    const pool = candidates.length ? candidates : voices;
+    // Voice gender metadata is not standardized. Prefer clearly female-labelled voices,
+    // then Bengali voices; the actual voice available depends on Windows/browser installs.
+    const female = pool.find(v => /female|woman|zira|heera|susan|samantha|karen|aria|jenny|google.*(female|বাংলা)/i.test(v.name || ""));
+    if (female) return female;
+    if (candidates.length) return candidates.find(v => /bn-bd/i.test(v.lang || "")) || candidates[0];
+    return voices.find(v => /female|woman|zira|heera|susan|samantha|karen|aria|jenny/i.test(v.name || "")) || voices[0];
+  }
+
   const Voice = {
     enabled: true,
     enable() { enabled = true; this.enabled = true; },
@@ -26,41 +40,31 @@
       voiceEvent("start");
     },
 
-    async speak(text) {
+    speak(text) {
       if (!enabled || !text) return;
       this.stop();
-      const languageMode = localStorage.getItem("minhajLanguageMode") || "bn";
-      const gender = "female";
-      const payload = {
-        text: String(text).slice(0, 3000),
-        language: languageMode === "en" ? "en" : "bn",
-        gender
-      };
-      const workerUrl = window.MINHAJGeminiChat?.getWorkerUrl?.() || "https://minhaj-ai.minhaj20086.workers.dev";
-      try {
-        // Electron makes the server-to-server request in the main process to avoid file:// CORS.
-        if (window.minhajDesktop?.speakElevenLabs && workerUrl) {
-          const result = await window.minhajDesktop.speakElevenLabs({ ...payload, workerUrl });
-          if (!result?.ok) throw new Error(result?.error || "ElevenLabs voice failed");
-          await this.playBase64(result.audioBase64, result.audioMimeType || "audio/mpeg");
-          return;
-        }
-        // Browser build calls the same protected Worker endpoint.
-        if (workerUrl) {
-          const response = await fetch(workerUrl + "/api/speak", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-          const data = await response.json().catch(() => ({}));
-          if (!response.ok || !data.ok) throw new Error(data.error || "ElevenLabs voice failed");
-          await this.playBase64(data.audioBase64, data.audioMimeType || "audio/mpeg");
-          return;
-        }
-        console.warn("Settings-এ Cloudflare Worker URL সংরক্ষণ করো।");
-      } catch (error) {
-        console.warn("MINHAJ AI voice:", error);
+      if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+        console.warn("এই কম্পিউটারে built-in speech synthesis পাওয়া যায়নি।");
+        voiceEvent("error");
+        return;
       }
+      const languageMode = localStorage.getItem("minhajLanguageMode") || "bn";
+      const utterance = new SpeechSynthesisUtterance(String(text).slice(0, 3000));
+      utterance.lang = languageMode === "en" ? "en-US" : "bn-BD";
+      utterance.rate = 0.96;
+      utterance.pitch = 1.08;
+      const voice = chooseLocalVoice(languageMode);
+      if (voice) {
+        utterance.voice = voice;
+        utterance.lang = voice.lang || utterance.lang;
+      }
+      utterance.onstart = () => voiceEvent("start");
+      utterance.onend = () => voiceEvent("end");
+      utterance.onerror = event => {
+        console.warn("MINHAJ local voice:", event.error);
+        voiceEvent("error");
+      };
+      window.speechSynthesis.speak(utterance);
     },
 
     stop() {
@@ -77,4 +81,8 @@
   window.MINHAJVoice = Voice;
   window.minhajSpeak = text => Voice.speak(text);
   window.minhajStopSpeaking = () => Voice.stop();
+  if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = () => {
+    // Refreshing the voice list makes newly installed Windows voices available.
+    window.speechSynthesis.getVoices();
+  };
 })();
