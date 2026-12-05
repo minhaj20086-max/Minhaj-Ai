@@ -17,13 +17,29 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Verify JavaScript
+      - name: Verify every JavaScript file
+        shell: pwsh
         run: |
-          node --check main.js
-          node --check preload.js
-          node --check script.js
-          node --check voice.js
-          node --check features/gemini-chat.js
+          $files = Get-ChildItem -Path . -Recurse -File -Filter *.js | Where-Object { $_.FullName -notmatch '[\\/](node_modules|dist)[\\/]' -and $_.FullName -notmatch '[\\/]workers[\\/]gemini-api[\\/]src[\\/]index.js$' }
+          foreach ($file in $files) {
+            Write-Host "Checking $($file.FullName)"
+            node --check $file.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Verify Cloudflare Worker module syntax
+        shell: pwsh
+        run: |
+          Get-Content workers/gemini-api/src/index.js -Raw | node --input-type=module --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify local HTML script references
+        shell: pwsh
+        run: |
+          $html = Get-Content index.html -Raw
+          $refs = [regex]::Matches($html, '<script[^>]+src="./([^"]+)"')
+          foreach ($ref in $refs) {
+            $file = $ref.Groups[1].Value
+            if (-not (Test-Path $file)) { Write-Error "Missing script: $file"; exit 1 }
+          }
       - name: Build installer
         run: npm run build
       - name: Verify packaged main process
