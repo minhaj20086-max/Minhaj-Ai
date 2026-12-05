@@ -44,10 +44,21 @@ jobs:
         run: npm run build
       - name: Verify packaged main process
         run: node --check dist/win-unpacked/resources/app/main.js
+      - name: Create portable ZIP
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist/win-unpacked/* -DestinationPath dist/MINHAJ-AI-Portable-Windows.zip -CompressionLevel Optimal
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
           name: MINHAJ-AI-Windows-Installer
           path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload portable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: MINHAJ-AI-Portable-ZIP
+          path: dist/MINHAJ-AI-Portable-Windows.zip
           if-no-files-found: error
           retention-days: 14
