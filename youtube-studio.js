@@ -39,7 +39,8 @@
       const name=document.createElement("h3"); name.textContent=member.name;
       const role=document.createElement("p"); role.textContent=member.role;
       const task=document.createElement("small"); task.textContent="দায়িত্ব: "+member.task;
-      card.append(avatar,name,role,task); grid.append(card);\n      card.addEventListener("click",()=>window.MyraMemory?.record?.("YOUTUBE STUDIO",member.name,"BOSS "+member.name+"-এর দায়িত্ব/ওয়ার্কস্পেস দেখেছেন: "+member.task,"team-work"));
+      card.append(avatar,name,role,task); grid.append(card);
+      card.addEventListener("click",()=>window.MyraMemory?.record?.("YOUTUBE STUDIO",member.name,"BOSS "+member.name+"-এর দায়িত্ব/ওয়ার্কস্পেস দেখেছেন: "+member.task,"team-work"));
     });
     const room=document.createElement("section"); room.className="youtube-meeting-room-card";
     room.innerHTML='<div><span>◈ TEAM CONFERENCE</span><h2>YOUTUBE TEAM MEETING ROOM</h2><p>সাতজনকে নিয়ে একই Meeting Room-এ আলোচনা করুন। সদস্য নির্বাচন, প্রশ্ন পাঠানো এবং পালাক্রমে কথা বলার নিয়ন্ত্রণ থাকবে।</p></div>';
