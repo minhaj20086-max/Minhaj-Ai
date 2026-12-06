@@ -8,7 +8,7 @@ Deploy `elevenlabs-tts-server.js` to a Node.js 18+ host (for example, a service 
 
 - `ELEVENLABS_API_KEY` — your ElevenLabs API key
 - `ELEVENLABS_VOICE_ID` — the default voice ID
-- `MYRA_ELEVENLABS_VOICE_ID` — optional separate Myra voice ID
+- `MYRA_ELEVENLABS_VOICE_ID` — optional override; default is the voice ID supplied by BOSS (`uyfkySFC5J00qZ6iLAdh`)
 - `MINHAJ_ELEVENLABS_VOICE_ID` — optional separate Minhaj voice ID
 - `ALLOWED_ORIGIN` — your dashboard website origin; use the exact origin where possible
 - `PORT` — optional; hosting providers commonly supply this automatically
