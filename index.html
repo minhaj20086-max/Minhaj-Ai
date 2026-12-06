@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#030914">
+<title>MINHAJ AI — Neural Interface</title>
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="MINHAJ AI">
+      <span class="brand-symbol">M</span>
+      <span><strong>MINHAJ <i>AI</i></strong><small>PERSONAL INTELLIGENCE SYSTEM</small></span>
+    </a>
+    <div class="system-state"><span class="live-dot"></span> SYSTEM ONLINE <b>///</b> NEURAL INTERFACE</div>
+    <div class="top-right"><span id="sessionState">SECURE SESSION</span><span class="version">V7.0</span></div>
+  </header>
+
+  <main class="layout">
+    <aside class="left-panel">
+      <section class="glass panel">
+        <div class="panel-title"><span>01 / SYSTEM STATUS</span><em>LIVE</em></div>
+        <div class="status-line"><span>CORE ENGINE</span><b class="good">OPERATIONAL</b></div>
+        <div class="status-line"><span>AI NETWORK</span><b id="networkState">CHECKING</b></div>
+        <div class="status-line"><span>VOICE MODULE</span><b id="voiceState">STANDBY</b></div>
+        <div class="status-line"><span>MEMORY BANK</span><b>LOCAL</b></div>
+      </section>
+      <section class="glass panel telemetry">
+        <div class="panel-title"><span>02 / LIVE TELEMETRY</span><em>MONITOR</em></div>
+        <div class="metric"><div><span>CPU ACTIVITY</span><b id="cpuValue">18%</b></div><div class="meter"><i id="cpuMeter"></i></div></div>
+        <div class="metric"><div><span>MEMORY LOAD</span><b id="memoryValue">42%</b></div><div class="meter"><i id="memoryMeter"></i></div></div>
+        <div class="metric"><div><span>LINK QUALITY</span><b class="good">STABLE</b></div><div class="signal"><i></i><i></i><i></i><i></i><i></i></div></div>
+      </section>
+      <section class="glass panel commands">
+        <div class="panel-title"><span>03 / QUICK COMMANDS</span><em>READY</em></div>
+        <button data-command="বর্তমান সময় ও তারিখ বলো"><span>◷</span> TIME & DATE <b>↗</b></button>
+        <button data-command="আমার সিস্টেমের অবস্থা জানাও"><span>⌘</span> SYSTEM REPORT <b>↗</b></button>
+        <button data-command="আজকের জন্য একটি কাজের পরিকল্পনা তৈরি করো"><span>▦</span> DAILY PLAN <b>↗</b></button>
+        <button data-command="আমাকে নতুন কিছু শেখাও"><span>✧</span> LEARN SOMETHING <b>↗</b></button>
+      </section>
+      <div class="left-foot">ENCRYPTED SESSION <span>● PROTECTED</span></div>
+    </aside>
+
+    <section class="center-panel">
+      <div class="center-heading"><span>NEURAL CORE INTERFACE</span><span>MINHAJ AI // ACTIVE</span></div>
+      <div class="core-stage">
+        <div class="code-rain" aria-hidden="true"><pre id="codeText"></pre><span class="cursor">▌</span></div>
+        <div class="corner corner-a"></div><div class="corner corner-b"></div><div class="corner corner-c"></div><div class="corner corner-d"></div>
+        <div class="orbit orbit-a"><i></i><i></i><i></i></div>
+        <div class="orbit orbit-b"><i></i><i></i></div>
+        <div class="orbit orbit-c"><i></i></div>
+        <div class="orbit orbit-d"></div>
+        <div class="core-halo"></div>
+        <button class="ai-core" id="aiCore" aria-label="Activate MINHAJ AI voice">
+          <span class="core-inner"><span class="core-light"></span><b>M</b><small>AI CORE</small></span>
+        </button>
+        <div class="core-name"><strong>MINHAJ <i>AI</i></strong><span>ARTIFICIAL INTELLIGENCE</span></div>
+        <div class="core-readout readout-left"><small>PROCESS</small><b>NEURAL ENGINE</b><small>STATUS: ACTIVE</small></div>
+        <div class="core-readout readout-right"><small>RESPONSE</small><b id="responseState">READY</b><small>MODE: ASSISTANT</small></div>
+        <span class="stage-label label-top">◈ NEURAL NETWORK ◈</span>
+        <span class="stage-label label-bottom">SYSTEM CORE / 07.0</span>
+        <div class="scan-beam"></div>
+      </div>
+      <div class="voice-state"><div class="waveform" id="voiceAnimation"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="mainStatus">SYSTEM READY — BOSS, YOUR COMMAND?</span></div>
+      <div class="center-stats"><div><small>ACTIVE MODULES</small><b>04</b></div><div><small>SECURITY</small><b class="good">MAXIMUM</b></div><div><small>AI STATUS</small><b>STANDBY</b></div></div>
+    </section>
+
+    <aside class="right-panel">
+      <section class="glass panel intelligence">
+        <div class="panel-title"><span>04 / INTELLIGENCE FEED</span><em>● LIVE</em></div>
+        <div class="assistant-id"><div class="mini-core">M</div><div><b>MINHAJ AI</b><small>YOUR PERSONAL ASSISTANT</small></div><span class="online-tag">ONLINE</span></div>
+        <div class="reply-box"><div class="reply-label">AI RESPONSE / BOSS</div><p id="reply">আসসালামু আলাইকুম BOSS। আমি প্রস্তুত আছি। আপনার নির্দেশ দিন।</p></div>
+        <div class="feed-meta"><span>ASSISTANT OUTPUT</span><b id="emotion">NEUTRAL</b></div>
+        <div class="chat-history" id="chatHistory" aria-live="polite"></div>
+      </section>
+      <section class="glass panel console">
+        <div class="panel-title"><span>05 / COMMAND CONSOLE</span><em>SECURE</em></div>
+        <div class="input-row"><span>›</span><input id="userInput" type="text" placeholder="BOSS, enter your command..." autocomplete="off"><button id="sendBtn" aria-label="Send">➤</button></div>
+        <div class="input-actions"><button id="voiceBtn">◉ VOICE</button><button id="stopVoiceBtn">Ⅱ STOP</button></div>
+        <div class="console-note">ENTER TO EXECUTE <span>VOICE ACCESS WHEN NEEDED</span></div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="bottom-bar">
+    <div class="bottom-left"><span class="footer-brand">MINHAJ AI</span><span class="footer-sep">|</span><span>ALL SYSTEMS NOMINAL</span></div>
+    <div class="bottom-tools">
+      <span class="battery-item"><span class="battery-icon"><i id="batteryFill"></i></span><b id="batteryValue">--%</b></span>
+      <button id="settingsBtn" class="bottom-icon" aria-label="Settings" title="Settings">⚙</button>
+      <span id="wifiIcon" class="wifi-icon online" title="Network status">◔</span>
+      <span class="footer-time" id="clock">00:00:00</span>
+    </div>
+  </footer>
+</div>
+
+<dialog id="settingsDialog" class="settings-dialog">
+  <div class="dialog-head"><strong>MINHAJ AI SETTINGS</strong><button id="closeSettings" aria-label="Close">×</button></div>
+  <p>LOCAL MEMORY</p><div class="setting-row"><span>Enable assistant memory</span><button id="memoryToggle" class="toggle">OFF</button></div>
+  <small>Memory stays in this browser. You can switch it off at any time.</small>
+</dialog>
+
+<script src="coding-assistant.js"></script>
+<script src="ai-chat-bridge.js"></script>
+<script src="myra-memory.js"></script>
+<script src="script.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
