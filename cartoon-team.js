@@ -22,6 +22,7 @@
     if(!Array.isArray(list))list=[];
     localStorage.setItem(key,JSON.stringify([issue,...list].slice(0,50)));
     window.dispatchEvent(new CustomEvent("minhaj-cartoon-team-issue",{detail:issue}));
+    window.MyraMemory?.record?.("GHOST CARTOON STUDIO", member.name, message, "team-report");
     window.MyraPage?.notifyIssue?.(issue);
     return issue;
   }
@@ -40,7 +41,7 @@
       workspace.querySelector("#workspaceBack").addEventListener("click",()=>{workspace.innerHTML='<div class="workspace-empty">👆 উপরের ছয়জনের যেকোনো একজনকে নির্বাচন করুন।</div>';});
       const noteKey="minhaj-cartoon-note-"+m.id, note=workspace.querySelector("#memberWorkNote"),feedback=workspace.querySelector("#workspaceFeedback");
       try{note.value=localStorage.getItem(noteKey)||"";}catch(_){}
-      workspace.querySelector("#saveWorkNote").addEventListener("click",()=>{try{localStorage.setItem(noteKey,note.value);feedback.textContent="নোট সংরক্ষিত হয়েছে।";}catch(_){feedback.textContent="সংরক্ষণ করা যায়নি।";}});
+      workspace.querySelector("#saveWorkNote").addEventListener("click",()=>{try{localStorage.setItem(noteKey,note.value);window.MyraMemory?.record?.("GHOST CARTOON STUDIO / "+m.name,m.name,note.value,"work-note");feedback.textContent="নোট MYRA-র Memory-সহ সংরক্ষিত হয়েছে।";}catch(_){feedback.textContent="সংরক্ষণ করা যায়নি।";}});
       workspace.querySelector("#reportMemberIssue").addEventListener("click",()=>{const field=workspace.querySelector("#memberIssue");if(!field.value.trim()){field.focus();return;}try{reportIssue(m.id,field.value);field.value="";feedback.textContent="রিপোর্ট MYRA-র কাছে পাঠানো হয়েছে (MYRA সংযুক্ত থাকলে পেজে দেখাবে)।";}catch(e){feedback.textContent=e.message;}});
       workspace.scrollIntoView({behavior:"smooth",block:"nearest"});
     }
