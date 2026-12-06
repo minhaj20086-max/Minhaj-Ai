@@ -1,0 +1,37 @@
+{
+  "name": "minhaj-ai",
+  "version": "1.0.0",
+  "description": "MINHAJ AI desktop assistant",
+  "author": "Minhaj Ahmed",
+  "private": true,
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "30.5.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.minhajahmed.minhajai",
+    "productName": "MINHAJ AI",
+    "directories": { "output": "dist" },
+    "files": [
+      "**/*",
+      "!dist/**",
+      "!node_modules/.cache/**"
+    ],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "artifactName": "MINHAJ-AI-Setup-${version}-Windows-10-x64.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MINHAJ AI"
+    }
+  }
+}
