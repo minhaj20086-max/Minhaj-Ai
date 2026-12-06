@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<title>MINHAJ AI — Always With You</title>
+<link rel="icon" href="./assets/minhaj-ai-logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./dashboard.css">
+</head>
+<body>
+<div class="app-shell">
+<header class="topbar">
+ <div class="brand"><img src="./assets/minhaj-ai-logo.svg" alt="MINHAJ AI logo"><div><b>MINHAJ AI</b><small>Always With You</small></div></div>
+ <div class="top-center"><span class="live-dot"></span> MYRA SYSTEM ONLINE</div>
+ <div class="top-actions"><button class="icon-btn" data-panel="notifications" aria-label="Notifications">♧</button><button class="profile" data-panel="profile">MA</button></div>
+</header>
+<main class="dashboard">
+ <aside class="left-column">
+  <section class="glass world-card">
+   <div class="section-heading"><div><small>YOUR WORLD</small><h2>পৃথিবী এখন</h2></div><span class="live-pill">LIVE</span></div>
+   <div class="earth-wrap"><div class="earth"><div class="earth-grid"></div><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span></div></div>
+   <div class="world-info"><b>এক নজরে বিশ্ব</b><span>বিশ্বের খবর ও আবহাওয়ার জন্য সংযোগ প্রয়োজন</span></div>
+   <button class="wide-btn" data-panel="world">Explore Your World <span>↗</span></button>
+  </section>
+  <section class="glass quick-card"><div class="section-heading"><div><small>DAILY SPACE</small><h2>Quick Access</h2></div></div>
+   <button class="quick-link" data-panel="notes">▤ <span>Notes & Tasks</span><i>›</i></button>
+   <button class="quick-link" data-panel="visual">▧ <span>Visual Hub</span><i>›</i></button>
+   <button class="quick-link" data-panel="music">♫ <span>Music Studio</span><i>›</i></button>
+   <button class="quick-link" data-panel="games">◇ <span>Brain Games</span><i>›</i></button>
+  </section>
+ </aside>
+ <section class="center-column">
+  <div class="welcome-line"><div><small>PERSONAL AI COMPANION</small><h1>তোমার সাথে আছি<span>.</span></h1></div><span id="clock">--:--</span></div>
+  <section class="myra-stage glass">
+   <div class="stage-glow"></div><div class="stage-label"><span class="live-dot"></span> MYRA • READY TO HELP</div>
+   <div class="myra-orbit orbit-a"></div><div class="myra-orbit orbit-b"></div>
+   <div class="myra-character" id="myraAvatar" title="কথা বলতে ট্যাপ করো"><div class="character-aura"></div><div class="hijab"><div class="face"><span class="eye"></span><span class="eye"></span><span class="smile"></span></div><div class="dress"></div></div><div class="character-spark s1">✦</div><div class="character-spark s2">✧</div></div>
+   <div class="myra-caption"><b>Myra</b><span>তোমার AI Assistant</span></div>
+   <div class="core-actions"><button data-panel="memory"><span>◈</span>Memory</button><button data-panel="skills"><span>✧</span>Skills</button><button data-panel="character"><span>♡</span>Character</button><button data-panel="settings"><span>⚙</span>Settings</button></div>
+  </section>
+  <section class="glass chat-card">
+   <div class="chat-head"><div><small>MYRA CHAT</small><b>কীভাবে সাহায্য করতে পারি?</b></div><span id="status">প্রস্তুত</span></div>
+   <div id="reply" class="reply-area">হ্যালো! আমি Myra। তোমার কথা শুনতে প্রস্তুত।</div><div id="emotion" class="emotion-label"></div>
+   <div class="voice-animation" id="voiceAnimation"><span></span><span></span><span></span><span></span><span></span></div>
+   <div class="chat-input-row"><textarea id="userInput" rows="1" placeholder="Myra-কে কিছু বলো..."></textarea><button class="mic-btn" id="micButton" title="Voice input">🎙</button><button class="send-btn" id="sendButton">➤</button></div>
+  </section>
+ </section>
+ <aside class="right-column">
+  <section class="glass voice-card"><div class="section-heading"><div><small>VOICE INTERFACE</small><h2>Voice Chat</h2></div><span class="voice-status">● READY</span></div>
+   <div class="voice-orb" id="voiceOrb"><span>♫</span></div><p>Myra-র সাথে সরাসরি কথা বলো</p>
+   <button class="primary-btn" id="voiceStart">🎙 কথা বলা শুরু</button><button class="secondary-btn" id="voiceStop">■ থামাও</button>
+  </section>
+  <section class="glass tools-card"><div class="section-heading"><div><small>WORKSPACE</small><h2>My Tools</h2></div></div>
+   <button class="tool-row" data-panel="tasks"><span>✓</span><div><b>Task Manager</b><small>তোমার কাজ গুছিয়ে রাখো</small></div><i>›</i></button>
+   <button class="tool-row" data-panel="security"><span>⌑</span><div><b>Security Center</b><small>সিস্টেম সুরক্ষা</small></div><i>›</i></button>
+   <button class="tool-row" data-panel="system"><span>▥</span><div><b>System Health</b><small>ডিভাইসের অবস্থা</small></div><i>›</i></button>
+  </section>
+  <section class="glass now-card"><small>MYRA STATUS</small><h3>সবসময় পাশে</h3><p>MINHAJ AI · Personal Assistant</p><span class="status-line"><i></i> Local dashboard active</span></section>
+ </aside>
+</main>
+<footer>© MINHAJ AI · Created by Minhaj Ahmed · Always With You</footer>
+</div>
+<div class="panel-backdrop" id="panelBackdrop"><section class="detail-panel glass"><button class="close-panel" id="closePanel">×</button><small>MINHAJ AI WORKSPACE</small><h2 id="panelTitle">Panel</h2><p id="panelText">এই অংশটি প্রস্তুত করা হচ্ছে।</p><div id="panelBody"></div></section></div>
+<script src="./ai-chat-bridge.js"></script><script src="./myra-emotion.js"></script><script src="./myra-memory.js"></script><script src="./myra-teacher.js"></script><script src="./script.js"></script><script src="./dashboard.js"></script>
+</body></html>
