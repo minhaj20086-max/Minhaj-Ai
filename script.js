@@ -48,7 +48,7 @@
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
     utterance.lang = "bn-BD";
     utterance.rate = 0.92;
-    utterance.pitch = 1.12;
+    utterance.pitch = (localStorage.getItem("minhaj-ai-voice-character") || "myra") === "minhaj" ? 0.88 : 1.12;
     utterance.voice = primaryVoice || backupVoice || voices.find(v => v.default) || null;
     utterance.onstart = () => voiceAnimation?.classList.add("active");
     utterance.onend = utterance.onerror = () => voiceAnimation?.classList.remove("active");
@@ -60,7 +60,8 @@
     if (!message) return;
     if (window.MinhajElevenLabs?.speak) {
       try {
-        const played = await window.MinhajElevenLabs.speak(message, "myra");
+        const selectedCharacter = localStorage.getItem("minhaj-ai-voice-character") || "myra";
+        const played = await window.MinhajElevenLabs.speak(message, selectedCharacter);
         if (played) return;
       } catch (error) {
         console.warn("ElevenLabs voice unavailable; using browser voice.", error);
