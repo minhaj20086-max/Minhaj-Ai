@@ -35,7 +35,7 @@
     if (replyEl) replyEl.textContent = String(message);
   }
 
-  function speak(text) {
+  function speakWithBrowser(text) {
     if (!("speechSynthesis" in window)) {
       setStatus("এই ব্রাউজারে Voice Output নেই");
       return;
@@ -50,23 +50,23 @@
     utterance.rate = 0.92;
     utterance.pitch = 1.12;
     utterance.voice = primaryVoice || backupVoice || voices.find(v => v.default) || null;
-    let backupTried = false;
     utterance.onstart = () => voiceAnimation?.classList.add("active");
-    utterance.onend = () => voiceAnimation?.classList.remove("active");
-    utterance.onerror = () => {
-      if (!backupTried && backupVoice && utterance.voice?.voiceURI !== backupVoice.voiceURI) {
-        backupTried = true;
-        const fallback = new SpeechSynthesisUtterance(String(text || ""));
-        fallback.voice = backupVoice;
-        fallback.lang = backupVoice.lang || "bn-BD";
-        fallback.rate = 0.92;
-        fallback.pitch = 1.12;
-        fallback.onstart = () => voiceAnimation?.classList.add("active");
-        fallback.onend = fallback.onerror = () => voiceAnimation?.classList.remove("active");
-        window.speechSynthesis.speak(fallback);
-      } else voiceAnimation?.classList.remove("active");
-    };
+    utterance.onend = utterance.onerror = () => voiceAnimation?.classList.remove("active");
     window.speechSynthesis.speak(utterance);
+  }
+
+  async function speak(text) {
+    const message = String(text || "").trim();
+    if (!message) return;
+    if (window.MinhajElevenLabs?.speak) {
+      try {
+        const played = await window.MinhajElevenLabs.speak(message, "myra");
+        if (played) return;
+      } catch (error) {
+        console.warn("ElevenLabs voice unavailable; using browser voice.", error);
+      }
+    }
+    speakWithBrowser(message);
   }
 
   function buildPrompt(message) {
