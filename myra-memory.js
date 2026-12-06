@@ -1,10 +1,11 @@
-/* MYRA LOCAL MEMORY — browser localStorage only */
+/* MYRA SHARED MEMORY — all rooms and team activity, stored locally on this device. */
 (() => {
   "use strict";
   if (window.MyraMemory) return;
   const KEY = "myra_long_term_memory_v1";
-  let enabled = false;
-  const empty = () => ({ profile: {}, preferences: {}, importantFacts: [], updatedAt: null });
+  const ENABLE_KEY = "myra_memory_enabled_v1";
+  let enabled = localStorage.getItem(ENABLE_KEY) !== "false";
+  const empty = () => ({ profile: {}, preferences: {}, importantFacts: [], activity: [], updatedAt: null });
   function getAll() {
     try { return { ...empty(), ...(JSON.parse(localStorage.getItem(KEY) || "null") || {}) }; }
     catch { return empty(); }
@@ -14,15 +15,22 @@
     const current = getAll();
     const next = { ...current, ...data, updatedAt: new Date().toISOString() };
     try { localStorage.setItem(KEY, JSON.stringify(next)); return true; }
-    catch (error) { console.error("MyraMemory save failed:", error); return false; }
+    catch (error) { console.error("MYRA memory save failed:", error); return false; }
+  }
+  function record(source, speaker, content, kind = "conversation") {
+    const value = String(content || "").trim();
+    if (!value || !enabled) return false;
+    const entry = { id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), source: String(source || "MINHAJ AI"), speaker: String(speaker || "সিস্টেম"), kind, content: value.slice(0, 5000), createdAt: new Date().toISOString() };
+    const data = getAll();
+    return save({ activity: [...(data.activity || []), entry].slice(-600) });
   }
   const api = {
-    enabled: false,
-    enable() { enabled = true; this.enabled = true; return true; },
-    disable() { enabled = false; this.enabled = false; return true; },
+    get enabled() { return enabled; },
+    enable() { enabled = true; localStorage.setItem(ENABLE_KEY, "true"); return true; },
+    disable() { enabled = false; localStorage.setItem(ENABLE_KEY, "false"); return true; },
     isEnabled() { return enabled; },
-    getAll,
-    save,
+    getAll, save, record,
+    getActivity() { return getAll().activity || []; },
     saveName(name) { if (!String(name || "").trim()) return false; const d = getAll(); return save({ profile: { ...d.profile, name: String(name).trim() } }); },
     savePreference(key, value) { if (!key) return false; const d = getAll(); return save({ preferences: { ...d.preferences, [key]: value } }); },
     saveFact(fact) { if (!String(fact || "").trim()) return false; const d = getAll(); return save({ importantFacts: [...d.importantFacts, String(fact).trim()].slice(-100) }); },
@@ -32,10 +40,12 @@
     getPrompt() {
       if (!enabled) return "";
       const d = getAll();
-      return "Known user context (use only when relevant): " + JSON.stringify(d);
+      const recent = (d.activity || []).slice(-35).map(x => "[" + x.source + " / " + x.speaker + "] " + x.content);
+      return "MYRA-র শেয়ার্ড মেমোরি (আগের কথাবার্তা ও কাজের লগ): " + JSON.stringify({ profile: d.profile, preferences: d.preferences, importantFacts: d.importantFacts.slice(-30), recentActivity: recent });
     },
     clear() { try { localStorage.removeItem(KEY); return true; } catch { return false; } }
   };
   window.MyraMemory = api;
-  console.info("MyraMemory ready. Memory is OFF until explicitly enabled.");
+  window.dispatchEvent(new CustomEvent("myra-memory-ready"));
+  console.info("MYRA shared memory ready; automatic local memory is " + (enabled ? "ON" : "OFF"));
 })();
