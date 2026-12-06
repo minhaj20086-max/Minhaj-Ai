@@ -331,3 +331,5 @@
 @media(prefers-reduced-motion:reduce){.globe-art svg,.globe-art:after,.avatar-halo.avatar-orb,.avatar-halo:after{animation:none!important}}
 
 #githubDeveloperCard input{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:11px 12px;border:1px solid rgba(90,190,220,.35);border-radius:8px;background:#071722;color:#e9fbff}#githubDeveloperCard button{margin:6px 8px 6px 0}#githubDeveloperCard .hint{overflow-wrap:anywhere}
+
+.computer-app-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px;margin:12px 0}.computer-app-grid button{min-height:42px}.settings-card textarea#computerTypeText{width:100%;box-sizing:border-box;background:#071722;color:#e9fbff;border:1px solid rgba(90,190,220,.35);border-radius:9px;padding:11px;margin:8px 0}
