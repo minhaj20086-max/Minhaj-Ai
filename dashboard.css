@@ -215,3 +215,51 @@
 @keyframes youtubeFloat{50%{transform:translateY(-5px)}}
 @media(max-width:800px){.youtube-team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.youtube-meeting-room-card{align-items:stretch;flex-direction:column}.youtube-meeting-room-card button{width:100%}}
 @media(max-width:360px){.youtube-team-grid{gap:8px}.youtube-member-card{padding:12px 8px}}
+
+/* ROOM 03 — BOSS private command room */
+.room03-button{color:#ffd38c!important;text-shadow:0 0 10px #ffba5b88}
+.boss-private-room-page{position:fixed;z-index:70;inset:0;overflow:auto;padding:22px clamp(12px,3vw,34px) 36px;background:radial-gradient(ellipse at 50% 0,#18334a,#050d19 62%,#02060d);color:#e5f7ff}
+.boss-private-room-page[hidden]{display:none}
+.room03-head{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1450px;margin:0 auto 18px;padding-bottom:16px;border-bottom:1px solid #d8a75a55}
+.room03-head span{font:9px Orbitron;color:#f5c477;letter-spacing:2px}
+.room03-head h1{margin:7px 0;color:#ffe0a6;font:700 clamp(17px,3vw,26px) Orbitron;letter-spacing:1px}
+.room03-head p{margin:0;color:#9cb9c7;font-size:13px}
+.room03-head button,.room03-actions button,.room03-member button,.room03-command-row button,.room03-panel>button{border:1px solid #b8874e88;background:#17283a;color:#ffe0ae;padding:10px 13px;border-radius:5px;font:600 11px Orbitron;cursor:pointer}
+.room03-summary{max-width:1450px;margin:0 auto 15px;padding:14px 17px;display:flex;align-items:center;gap:20px;border:1px solid #d7a75a66;background:#171f2b}
+.room03-summary b{display:block;color:#ffe0a6;font:700 18px Orbitron}.room03-summary small{display:block;margin-top:5px;color:#7f9daa;font:8px Orbitron}.room03-summary p{margin:0;color:#b5d0dc;font-size:12px;line-height:1.5}
+.room03-actions{max-width:1450px;margin:0 auto 16px;display:flex;flex-wrap:wrap;gap:9px}
+.room03-actions button{background:linear-gradient(120deg,#302519,#14283a)}
+.room03-columns{max-width:1450px;margin:auto;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,.8fr);gap:15px;align-items:start}
+.room03-columns main,.room03-columns aside{display:grid;gap:15px;min-width:0}
+.room03-panel{padding:16px;border:1px solid #31516a;background:linear-gradient(145deg,#0b1d2c,#07111e);box-shadow:inset 0 0 24px #5ab7ff08}
+.room03-panel h2{margin:0 0 7px;color:#f3d39e;font:600 13px Orbitron;letter-spacing:.6px}
+.room03-panel>p{margin:0 0 13px;color:#8eafbe;font-size:12px}
+.room03-team{margin-top:13px;padding-top:12px;border-top:1px solid #31516a66}
+.room03-team>header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#b9e6f2;font:600 11px Orbitron}
+.room03-team>header span{color:#789dab;font-size:9px}
+.room03-member-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.room03-member{min-width:0;padding:11px;border:1px solid #25485c;background:#091827;border-radius:6px;transition:.2s}
+.room03-member.is-present{border-color:#38cba1;box-shadow:inset 0 0 18px #2ce8a10c}
+.room03-member.is-selected{outline:2px solid #f3c777}
+.room03-member-top{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.room03-avatar{font-size:23px}.room03-presence{font:8px Orbitron;color:#789dab}
+.room03-member.is-present .room03-presence{color:#54ffc2}
+.room03-member>b{display:block;margin:7px 0 3px;color:#e6f5fa;font-size:14px}
+.room03-member>small{display:block;min-height:30px;color:#89aab9;font-size:11px;line-height:1.4}
+.room03-member button{width:100%;margin-top:9px;padding:7px 5px;font:600 9px Rajdhani}
+.room03-member.is-present button{border-color:#2c997c;color:#7df0c6}
+#room03Command,#room03FileBody,#room03FileTitle,#room03FileTeam{box-sizing:border-box;width:100%;margin:8px 0;padding:10px;border:1px solid #294c61;border-radius:4px;background:#04111d;color:#e4f8ff;font:13px Rajdhani}
+.room03-command-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.room03-command-row label{font-size:11px;color:#9ebbc8}
+.room03-command-row button{background:#174357}
+#room03Status{display:block;margin-top:10px;color:#80d9e8;font-size:11px;line-height:1.5}
+.room03-feed{display:grid;gap:8px;margin-top:12px;max-height:300px;overflow:auto}
+.room03-feed-item{padding:10px;border-left:2px solid #e0b66e;background:#091b29}
+.room03-feed-item b{color:#f4d39c;font-size:11px}.room03-feed-item p{margin:5px 0 0;color:#c1d8e1;font-size:12px;white-space:pre-wrap}
+.room03-file{margin-top:10px;padding:10px;border:1px solid #29485b;background:#081827}
+.room03-file b{color:#f3d39e;font-size:12px}.room03-file small{display:block;margin-top:4px;color:#799dab;font-size:9px}
+.room03-file p{margin:8px 0;color:#bdd4dd;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.room03-file button{border:0;background:none;color:#ff9b9b;font-size:10px;cursor:pointer}
+.room03-empty{padding:14px;color:#799dab;font-size:12px}
+@media(max-width:850px){.room03-columns{grid-template-columns:1fr}.room03-member-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.room03-head{align-items:flex-start}.room03-summary{align-items:flex-start;flex-direction:column;gap:8px}.room03-actions button{flex:1 1 45%;font-size:9px;padding:9px 6px}.room03-member-grid{gap:7px}.room03-member{padding:8px}.room03-presence{font-size:7px}.room03-member>b{font-size:12px}}
