@@ -24,6 +24,26 @@
   let savedSpeechSynthesis = window.speechSynthesis;
 
   const agents = () => window.MinhajAITeam?.agents || [];
+  function renderSeats() {
+    const host = $("meetingSeats");
+    if (!host || host.dataset.ready === "yes") return;
+    host.dataset.ready = "yes";
+    agents().forEach((agent, index) => {
+      const seat = document.createElement("div");
+      seat.className = "meeting-seat";
+      seat.dataset.agent = agent.id;
+      seat.style.setProperty("--seat-hue", String((index * 47 + 185) % 360));
+      const avatar = document.createElement("div");
+      avatar.className = "meeting-avatar";
+      ["avatar-hair","avatar-head","avatar-neck","avatar-body","avatar-arm avatar-arm-left","avatar-arm avatar-arm-right"].forEach(cls => {
+        const part = document.createElement("i"); part.className = cls; avatar.append(part);
+      });
+      const name = document.createElement("b"); name.textContent = agent.name;
+      const role = document.createElement("small"); role.textContent = agent.role;
+      const state = document.createElement("em"); state.className = "seat-state"; state.textContent = "LISTENING";
+      seat.append(avatar, name, role, state); host.append(seat);
+    });
+  }
   const status = (message, bad = false) => {
     const el = $("meetingStatus");
     if (el) { el.textContent = message; el.style.color = bad ? "#ff8293" : "#8df4ff"; }
@@ -71,7 +91,7 @@
     const speaker = agent?.name || "MINHAJ AI";
     log("BOSS", prompt);
     status(speaker + " উত্তর তৈরি করছে…");
-    setSpeaking(speaker);
+    setSpeaking(speaker, selected);
     input.value = "";
     try {
       if (!window.MinhajAIChat?.ask) throw new Error("AI Chat Bridge পাওয়া যায়নি।");
@@ -121,7 +141,7 @@
     askSelected();
   }
   function open() {
-    $("meetingDialog")?.showModal();
+    renderSeats();\n    $("meetingDialog")?.showModal();
     if (!active) status("মিটিং রুম প্রস্তুত। AI-দের স্বয়ংক্রিয় আলোচনা চালাতে AI Meeting Backend প্রয়োজন।");
   }
   function init() {
@@ -130,7 +150,7 @@
     select.innerHTML = '<option value="manager">MINHAJ AI — সভা পরিচালনা</option>' +
       agents().map(a => '<option value="' + a.id + '">' + a.name + '</option>').join("");
     $("meetingRoomBtn")?.addEventListener("click", open);
-    $("meetingClose")?.addEventListener("click", () => $("meetingDialog").close());
+    $("meetingClose")?.addEventListener("click", () => { stopAll(); $("meetingDialog").close(); });\n    $("meetingPowerOff")?.addEventListener("click", () => { stopAll(); $("meetingDialog").close(); });
     $("meetingSend")?.addEventListener("click", askSelected);
     $("meetingPrompt")?.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); askSelected(); } });
     $("meetingStop")?.addEventListener("click", stopAll);
