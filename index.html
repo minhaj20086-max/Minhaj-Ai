@@ -82,10 +82,26 @@
       <button id="settingsBtn" class="bottom-icon" aria-label="Settings" title="Settings">⚙</button>
       <span id="wifiIcon" class="wifi-icon online" title="Network status">◔</span>
       <button id="meetingRoomBtn" class="bottom-icon meeting-room-button" aria-label="Meeting Room" title="Meeting Room">♧</button>
+      <button id="myraPageBtn" class="bottom-icon myra-page-button" aria-label="Open MYRA AI" title="MYRA AI">MYRA</button>
       <span class="footer-time" id="clock">00:00:00</span>
     </div>
   </footer>
 </div>
+
+<section id="myraPage" class="myra-page" hidden aria-label="MYRA AI companion page">
+  <header class="myra-page-header"><div><b>MYRA <i>AI</i></b><small>PERSONAL DIGITAL COMPANION</small></div><button id="myraPageClose" type="button" aria-label="Close MYRA page">× CLOSE</button></header>
+  <div class="myra-page-content">
+    <div class="myra-avatar-scene" role="img" aria-label="Fictional adult Slavic-inspired digital woman avatar with animated face and body">
+      <div class="myra-aura"></div><div class="myra-avatar">
+        <div class="myra-hair-back"></div><div class="myra-neck"></div><div class="myra-torso"><i class="myra-jacket"></i><i class="myra-neckline"></i></div>
+        <div class="myra-arm myra-arm-left"></div><div class="myra-arm myra-arm-right"></div>
+        <div class="myra-head"><div class="myra-hair-top"></div><i class="myra-brow myra-brow-left"></i><i class="myra-brow myra-brow-right"></i><i class="myra-eye myra-eye-left"></i><i class="myra-eye myra-eye-right"></i><i class="myra-nose"></i><i class="myra-mouth"></i></div>
+      </div>
+      <div class="myra-nameplate"><b>MYRA</b><span>AI ASSISTANT • ONLINE</span></div>
+    </div>
+    <div class="myra-page-side"><span class="myra-overline">◈ DIGITAL HUMAN INTERFACE</span><h2>আসসালামু আলাইকুম, BOSS</h2><p id="myraPageReply">আমি MYRA। আপনার সঙ্গে কথা বলার জন্য প্রস্তুত।</p><div class="myra-status-line"><i></i><span id="myraPageStatus">MYRA ONLINE — BOSS-এর অপেক্ষায়</span></div><button id="myraTalkBtn" type="button">▶ MYRA-র কথা শুনুন</button><small>MYRA-র কণ্ঠ ElevenLabs থেকে আসবে; এই সংস্করণের মুখ ও শরীর CSS অ্যানিমেটেড, পূর্ণ 3D মডেল নয়।</small></div>
+  </div>
+</section>
 
 <dialog id="settingsDialog" class="settings-dialog">
   <div class="dialog-head"><strong>MINHAJ AI SETTINGS</strong><button id="closeSettings" aria-label="Close">×</button></div>
@@ -131,5 +147,6 @@
 <script src="dashboard.js"></script>
 <script src="ai-team.js"></script>
 <script src="meeting-room.js"></script>
+<script src="myra-page.js"></script>
 </body>
 </html>
