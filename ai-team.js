@@ -75,7 +75,7 @@
     section.id = "aiTeamSettings";
     section.innerHTML = `
       <p>AI TEAM / YOUTUBE & MUSIC</p>
-      <div class="setting-row"><span>সাতজনের টিম</span><b style="color:#27eaff">৭ জন</b></div>
+      <div class="setting-row"><span>মূল টিম + বিশেষ উপদেষ্টা</span><b style="color:#27eaff">৭ + ২</b></div>
       <div id="aiTeamRoster" style="display:grid;gap:8px;margin-top:10px"></div>
       <div style="margin-top:12px;padding:10px;border:1px solid #285b83;background:#061326">
         <b style="color:#9bdcff;font-size:12px">বিশেষ AI উপদেষ্টা — চেয়ার ছাড়া</b>
@@ -228,7 +228,19 @@
     });
   }
 
+  async function consultAdvisor(advisorId, question, context) {
+    const advisor = advisors.find(item => item.id === advisorId);
+    if (!advisor) throw new Error("অজানা বিশেষ উপদেষ্টা");
+    const prompt = "তুমি MINHAJ AI টিমের বিশেষ উপদেষ্টা " + advisor.name + "। তোমার দায়িত্ব: " + advisor.role + ". BOSS-কে বাংলায়, সংক্ষেপে ও বাস্তবসম্মতভাবে পরামর্শ দাও। টিমের সদস্যের কাজ উন্নত করতে নির্দিষ্ট ধাপ বলো।\n\nপ্রসঙ্গ: " + String(context || "কোনো অতিরিক্ত প্রসঙ্গ নেই") + "\n\nপ্রশ্ন: " + String(question || "").trim();
+    if (!String(question || "").trim()) throw new Error("প্রশ্ন লিখতে হবে");
+    if (!window.MinhajAIChat?.ask) throw new Error("AI Chat Backend সংযুক্ত নেই");
+    const result = await window.MinhajAIChat.ask(prompt);
+    if (!result.ok) throw new Error(result.error || result.reply);
+    return result.reply;
+  }
+
   window.MinhajAITeam = Object.freeze({
+    consultAdvisor,
     advisors: advisors.map(advisor => Object.freeze({ ...advisor })),
     agents: agents.map(agent => Object.freeze({ ...agent, addressRule })),
     addressRule,
