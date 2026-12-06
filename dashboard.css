@@ -113,3 +113,16 @@
 @keyframes myraBlink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
 @media(max-width:700px){.myra-page{padding:10px}.myra-page-content{grid-template-columns:1fr;gap:14px;padding:14px 0}.myra-avatar-scene{min-height:470px}.myra-avatar{transform:scale(.82);transform-origin:center}.myra-page-side{padding:16px}.myra-page-header b{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.myra-avatar,.myra-aura,.myra-speaking *{animation:none!important}}
+
+
+/* Floating special AI advisors — not seated at the meeting table */
+.meeting-advisors{position:absolute;z-index:5;top:112px;left:50%;transform:translateX(-50%);display:flex;justify-content:center;gap:18px;width:min(92%,470px);pointer-events:none}
+.meeting-advisor{pointer-events:auto;display:flex;align-items:center;gap:9px;min-width:160px;padding:8px 12px;border:1px solid #62caff88;border-radius:28px;background:linear-gradient(120deg,#071a30ed,#0a2941ed);color:#dffaff;cursor:pointer;box-shadow:0 0 22px #2baeff22;animation:advisorFloat 3s ease-in-out infinite}
+.meeting-advisor.chatgpt{animation-delay:-1.5s;border-color:#64e8c188}
+.advisor-orb{width:28px;height:28px;flex:0 0 28px;border-radius:50%;border:2px solid #7acbff;background:radial-gradient(circle at 35% 30%,#eaffff,#55baff 35%,#164b9a 72%);box-shadow:0 0 14px #52baffaa;position:relative}
+.chatgpt .advisor-orb{border-color:#76edc2;background:radial-gradient(circle at 35% 30%,#eafff6,#62dfb5 35%,#176d65 72%);box-shadow:0 0 14px #62dfb5aa}
+.advisor-label{display:grid;text-align:left;gap:2px}.advisor-label b{font:10px Orbitron;color:#b8e7ff}.chatgpt .advisor-label b{color:#a9f4d9}.advisor-label small{font:9px Rajdhani;color:#a8cbd5}
+.meeting-advisor:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@keyframes advisorFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media(max-width:700px){.meeting-advisors{top:112px;gap:7px;width:96%}.meeting-advisor{min-width:0;padding:6px 8px;gap:6px}.advisor-orb{width:23px;height:23px;flex-basis:23px}.advisor-label b{font-size:8px}.advisor-label small{font-size:8px}.meeting-seats{top:158px}}
+@media(prefers-reduced-motion:reduce){.meeting-advisor{animation:none}}
