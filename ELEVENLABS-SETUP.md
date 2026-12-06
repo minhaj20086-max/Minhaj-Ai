@@ -1,30 +1,63 @@
-# ElevenLabs Voice Setup — MINHAJ AI
+# ElevenLabs Voice Setup — MINHAJ AI on Render
 
-The dashboard now supports ElevenLabs text-to-speech. The ElevenLabs API key is used only by the server and must never be added to browser files or committed to GitHub.
+This repository includes a small Node.js server that securely calls ElevenLabs. The API key stays in Render Environment Variables and is never placed in browser JavaScript or committed to GitHub.
 
-## 1. Deploy the voice proxy
+## Render Web Service settings
 
-Deploy `elevenlabs-tts-server.js` to a Node.js 18+ host (for example, a service that supports a persistent Node server). Set these environment secrets on that host:
+Connect repository: `minhaj20086-max/Minhaj-Ai`, branch: `main`.
 
-- `ELEVENLABS_API_KEY` — your ElevenLabs API key
-- `ELEVENLABS_VOICE_ID` — the default voice ID
-- `MYRA_ELEVENLABS_VOICE_ID` — optional override; default is the voice ID supplied by BOSS (`uyfkySFC5J00qZ6iLAdh`)
-- `MINHAJ_ELEVENLABS_VOICE_ID` — optional override; default is the voice ID supplied by BOSS (`3OUAuH7CeDSQhCCijs1Y`)
-- `ALLOWED_ORIGIN` — your dashboard website origin; use the exact origin where possible
-- `PORT` — optional; hosting providers commonly supply this automatically
+Use these settings:
 
-Start command: `node elevenlabs-tts-server.js`
+- **Name:** `minhaj-ai-voice`
+- **Language / Runtime:** Node
+- **Region:** choose the region closest to your users
+- **Root Directory:** leave blank
+- **Build Command:** `npm install --omit=dev`
+- **Start Command:** `node elevenlabs-tts-server.js`
+- **Instance:** Free is sufficient for initial testing (it may sleep when idle).
 
-## 2. Set the endpoint
+Do not use `yarn start` or `npm start`: those commands start the Electron desktop app, not this web service.
 
-Open `voice-config.js` and set `window.MINHAJ_AI_TTS_ENDPOINT` to your deployed server URL plus `/api/tts`, for example `https://your-service.example.com/api/tts`.
+## Add the secret
 
-## 3. Voice behavior
+In the service's **Environment** tab, add:
 
-AI replies currently use the Myra voice. The proxy also accepts `character: "minhaj"` and can use a separate Minhaj voice ID when configured. If the proxy URL is blank or unavailable, the app falls back to the device's built-in Bengali speech voice.
+- `ELEVENLABS_API_KEY` = paste the API key from your ElevenLabs account
+- `MYRA_ELEVENLABS_VOICE_ID` = `uyfkySFC5J00qZ6iLAdh`
+- `MINHAJ_ELEVENLABS_VOICE_ID` = `3OUAuH7CeDSQhCCijs1Y`
 
-## 4. Important
+The two Voice ID values above are already the server defaults, so those two variables are optional. Only the API key is required.
 
-ElevenLabs usage may consume account credits and is subject to your plan. Choose Bengali-capable voices in your ElevenLabs account. No API key or voice ID has been supplied or tested as part of this repository change.
+For the Electron desktop app, leave `ALLOWED_ORIGIN` unset (the server allows the app's file origin). If you later use a browser-hosted dashboard, set `ALLOWED_ORIGIN` to that exact website origin.
 
-Official API reference: https://elevenlabs.io/docs/api-reference/text-to-speech/convert
+Click **Save Changes**. Render will redeploy the service.
+
+## Check that the server is running
+
+After deployment, Render gives you a URL like `https://minhaj-ai-voice.onrender.com`.
+
+Open `https://YOUR-SERVICE.onrender.com/health`. A successful response looks like:
+
+```json
+{"ok":true,"service":"minhaj-ai-elevenlabs","configured":true}
+```
+
+If `configured` is false, check that `ELEVENLABS_API_KEY` was saved correctly in Render.
+
+## Connect the desktop app
+
+After you have the real Render service URL, edit `voice-config.js` and set:
+
+```js
+window.MINHAJ_AI_TTS_ENDPOINT = "https://YOUR-SERVICE.onrender.com/api/tts";
+```
+
+Commit that change to GitHub and rebuild/reinstall the Windows app if you use the packaged desktop version.
+
+The TTS endpoint accepts `{"text":"...","character":"myra"}` or `{"text":"...","character":"minhaj"}`. The current assistant response flow calls the Myra voice by default. Both voice IDs are configured in the server, but the app must explicitly call the Minhaj voice when Minhaj is speaking.
+
+## Security and billing
+
+- Never paste the API key into GitHub, `voice-config.js`, or this chat.
+- If the key was ever committed publicly, revoke it in ElevenLabs and create a new one.
+- ElevenLabs usage can consume account credits and is subject to your plan.
