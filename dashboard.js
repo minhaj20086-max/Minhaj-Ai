@@ -8,3 +8,39 @@ $("closePanel").onclick=()=>$("panelBackdrop").classList.remove("open");$("panel
 const updateClock=()=>{$("clock").textContent=new Intl.DateTimeFormat("bn-BD",{hour:"2-digit",minute:"2-digit"}).format(new Date())};updateClock();setInterval(updateClock,30000);
 $("sendButton").onclick=()=>window.MinhajAIMain?.sendMessage();$("micButton").onclick=()=>window.MinhajAIMain?.startListening();$("voiceStart").onclick=()=>window.MinhajAIMain?.startListening();$("voiceStop").onclick=()=>window.MinhajAIMain?.stopListening();
 })();
+
+// MINHAJ JARVIS HUD: live system readouts and voice-state feedback.
+(() => {
+  const byId = id => document.getElementById(id);
+  const battery = byId("batteryReadout");
+  const date = byId("dateReadout");
+  const clock = byId("clock");
+  const status = byId("status");
+  const orb = byId("voiceOrb");
+  const setDate = () => {
+    const now = new Date();
+    if (date) date.innerHTML = "DATE <b>" + new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short",year:"numeric"}).format(now) + "</b>";
+    if (clock) clock.textContent = new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(now);
+  };
+  setDate();
+  window.setInterval(setDate,1000);
+  if (navigator.getBattery) {
+    navigator.getBattery().then(b => {
+      const paint = () => { if (battery) battery.innerHTML = "BATTERY <b>" + Math.round(b.level*100) + "%</b>"; };
+      paint(); b.addEventListener("levelchange",paint); b.addEventListener("chargingchange",paint);
+    }).catch(() => { if (battery) battery.innerHTML = "BATTERY <b>UNAVAILABLE</b>"; });
+  } else if (battery) battery.innerHTML = "BATTERY <b>NOT SUPPORTED</b>";
+  const syncVoiceState = () => {
+    const listening = /শুনছি|listening/i.test(status?.textContent || "");
+    orb?.classList.toggle("listening",listening);
+    if (orb) orb.style.filter = listening ? "brightness(1.45)" : "";
+  };
+  if (status && window.MutationObserver) new MutationObserver(syncVoiceState).observe(status,{childList:true,subtree:true,characterData:true});
+  document.querySelectorAll("[data-panel]").forEach(button => button.addEventListener("click",() => {
+    const title = byId("panelTitle");
+    if (title && button.dataset.panel === "system") {
+      const body = byId("panelBody");
+      if (body) body.innerHTML = '<div class="boy-voice-box"><h3>MINHAJ SYSTEM</h3><p>Dashboard: ONLINE</p><p>Voice interface: Browser support dependent</p><p>AI backend: Existing project configuration</p><p>Battery: ' + (battery?.textContent || "Not available") + '</p></div>';
+    }
+  }));
+})();
