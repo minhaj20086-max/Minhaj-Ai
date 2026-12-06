@@ -36,15 +36,31 @@
       return;
     }
     window.speechSynthesis.cancel();
+    const voices = window.speechSynthesis.getVoices();
+    const backupURI = localStorage.getItem("minhaj-backup-voice-uri") || "";
+    const backupVoice = voices.find(v => v.voiceURI === backupURI);
+    const primaryVoice = voices.find(v => (v.lang || "").toLowerCase().startsWith("bn"));
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
     utterance.lang = "bn-BD";
     utterance.rate = 0.92;
     utterance.pitch = 1.12;
-    const voices = window.speechSynthesis.getVoices();
-    const voice = voices.find(v => (v.lang || "").toLowerCase().startsWith("bn"));
-    if (voice) utterance.voice = voice;
+    utterance.voice = primaryVoice || backupVoice || voices.find(v => v.default) || null;
+    let backupTried = false;
     utterance.onstart = () => voiceAnimation?.classList.add("active");
-    utterance.onend = utterance.onerror = () => voiceAnimation?.classList.remove("active");
+    utterance.onend = () => voiceAnimation?.classList.remove("active");
+    utterance.onerror = () => {
+      if (!backupTried && backupVoice && utterance.voice?.voiceURI !== backupVoice.voiceURI) {
+        backupTried = true;
+        const fallback = new SpeechSynthesisUtterance(String(text || ""));
+        fallback.voice = backupVoice;
+        fallback.lang = backupVoice.lang || "bn-BD";
+        fallback.rate = 0.92;
+        fallback.pitch = 1.12;
+        fallback.onstart = () => voiceAnimation?.classList.add("active");
+        fallback.onend = fallback.onerror = () => voiceAnimation?.classList.remove("active");
+        window.speechSynthesis.speak(fallback);
+      } else voiceAnimation?.classList.remove("active");
+    };
     window.speechSynthesis.speak(utterance);
   }
 
