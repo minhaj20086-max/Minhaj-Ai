@@ -9,6 +9,23 @@
     {name:"অ্যানিমেশন ও সাউন্ড",role:"চরিত্র নড়াচড়া, ভিডিও এডিট, ভয়েস, মজার সাউন্ড ইফেক্ট ও মিউজিক সাজানো",emoji:"🎬"},
     {name:"YouTube পরিচালক",role:"থাম্বনেইল, টাইটেল, বর্ণনা, আপলোড পরিকল্পনা ও প্রকাশনার রিপোর্ট",emoji:"📺"}
   ];
+  const memberIds = ["github-lead","copilot-helper","ghost-writer","cartoon-designer","animation-audio","youtube-director"];
+  const teamMembers = members.map((member,index)=>Object.freeze({...member,id:memberIds[index]}));
+  function reportIssue(memberId, details) {
+    const member = teamMembers.find(item => item.id === memberId);
+    if (!member) throw new Error("Unknown Cartoon Studio member");
+    const message = String(details || "").trim();
+    if (!message) throw new Error("Issue details required");
+    const issue = {id:Date.now().toString(36),team:"GHOST CARTOON STUDIO",memberId,memberName:member.name,details:message.slice(0,2000),createdAt:new Date().toISOString()};
+    const key = "minhaj-cartoon-team-issues";
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(key) || "[]"); } catch (_) {}
+    if (!Array.isArray(list)) list = [];
+    localStorage.setItem(key, JSON.stringify([issue,...list].slice(0,50)));
+    window.dispatchEvent(new CustomEvent("minhaj-cartoon-team-issue",{detail:issue}));
+    window.MyraPage?.notifyIssue?.(issue);
+    return issue;
+  }
   function mount(){
     const page=document.getElementById("cartoonTeamPage"), btn=document.getElementById("cartoonTeamBtn");
     if(!page||!btn||page.dataset.ready) return;
@@ -17,5 +34,6 @@
     const close=()=>{page.hidden=true;}; btn.addEventListener('click',()=>{page.hidden=false;}); page.querySelector('#cartoonTeamClose').addEventListener('click',close);
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!page.hidden)close();});
   }
+  window.MinhajCartoonTeam = Object.freeze({members:teamMembers, reportIssue});
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mount,{once:true}); else mount();
 })();
