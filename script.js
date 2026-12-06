@@ -152,6 +152,73 @@
     return answerUser(input?.value || "");
   }
 
+  // Chat attachments: images, audio files and recorded voice notes.
+  const imagePicker = $("chatImageInput");
+  const audioPicker = $("chatAudioInput");
+  const attachStatus = $("chatAttachmentStatus");
+  const attachPreview = $("chatAttachmentPreview");
+  let selectedAttachment = null;
+  let voiceRecorder = null;
+  let voiceChunks = [];
+  const showAttachment = (file, kind) => {
+    selectedAttachment = { file, kind };
+    if (attachPreview) {
+      attachPreview.replaceChildren();
+      const label = document.createElement("p");
+      label.textContent = (kind === "image" ? "ছবি: " : "অডিও: ") + file.name;
+      attachPreview.append(label);
+      const url = URL.createObjectURL(file);
+      const media = kind === "image" ? document.createElement("img") : document.createElement("audio");
+      media.src = url;
+      if (kind === "image") { media.alt = file.name; media.style.cssText = "max-width:180px;max-height:150px;border-radius:12px"; }
+      else { media.controls = true; media.style.width = "100%"; }
+      attachPreview.append(media);
+    }
+    if (attachStatus) attachStatus.textContent = "ফাইল প্রস্তুত—পাঠাতে নিচের বাটন চাপো।";
+  };
+  $("attachImageButton")?.addEventListener("click", () => imagePicker?.click());
+  $("attachAudioButton")?.addEventListener("click", () => audioPicker?.click());
+  imagePicker?.addEventListener("change", () => { const f=imagePicker.files?.[0]; if(f) showAttachment(f,"image"); });
+  audioPicker?.addEventListener("change", () => { const f=audioPicker.files?.[0]; if(f) showAttachment(f,"audio"); });
+  const recordButton = $("recordVoiceButton");
+  recordButton?.addEventListener("click", async () => {
+    if (voiceRecorder?.state === "recording") { voiceRecorder.stop(); recordButton.textContent = "🎤 ভয়েস মেসেজ"; return; }
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      if (attachStatus) attachStatus.textContent = "এই কম্পিউটারে Voice Recording সমর্থিত নয়।";
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      voiceChunks = [];
+      voiceRecorder = new MediaRecorder(stream);
+      voiceRecorder.ondataavailable = e => { if(e.data.size) voiceChunks.push(e.data); };
+      voiceRecorder.onstop = () => {
+        const blob = new Blob(voiceChunks, {type: voiceRecorder.mimeType || "audio/webm"});
+        const file = new File([blob], "voice-message.webm", {type: blob.type});
+        showAttachment(file,"audio");
+        stream.getTracks().forEach(track => track.stop());
+        recordButton.textContent = "🎤 ভয়েস মেসেজ";
+      };
+      voiceRecorder.start();
+      recordButton.textContent = "⏹ রেকর্ড বন্ধ";
+      if (attachStatus) attachStatus.textContent = "তোমার ভয়েস রেকর্ড হচ্ছে…";
+    } catch (error) { if (attachStatus) attachStatus.textContent = "মাইক্রোফোন অনুমতি পাওয়া যায়নি।"; }
+  });
+  const sendAttachment = () => {
+    if (!selectedAttachment) return;
+    const {file,kind}=selectedAttachment;
+    addChatMessage((kind==="image"?"🖼 ছবি পাঠানো হয়েছে: ":"🎵 অডিও/ভয়েস পাঠানো হয়েছে: ")+file.name,"user");
+    if (attachStatus) attachStatus.textContent = "চ্যাটে যোগ হয়েছে। AI-কে ফাইল বুঝতে দেওয়ার জন্য Backend media support প্রয়োজন।";
+    selectedAttachment=null;
+    if (attachPreview) attachPreview.replaceChildren();
+    if (imagePicker) imagePicker.value="";
+    if (audioPicker) audioPicker.value="";
+  };
+  const attachSend = document.createElement("button");
+  attachSend.type="button"; attachSend.className="primary-btn"; attachSend.textContent="ফাইল পাঠাও";
+  attachSend.addEventListener("click",sendAttachment);
+  attachPreview?.after(attachSend);
+
   if (avatar) avatar.addEventListener("click", startListening);
   if (input) input.addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.shiftKey) {
