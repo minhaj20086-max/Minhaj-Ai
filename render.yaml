@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: minhaj-ai-voice
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: node elevenlabs-tts-server.js
+    healthCheckPath: /health
+    envVars:
+      - key: ELEVENLABS_API_KEY
+        sync: false
+      - key: MYRA_ELEVENLABS_VOICE_ID
+        value: uyfkySFC5J00qZ6iLAdh
+      - key: MINHAJ_ELEVENLABS_VOICE_ID
+        value: 3OUAuH7CeDSQhCCijs1Y
