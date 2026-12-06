@@ -163,11 +163,48 @@
     if (!agent) throw new Error("অজানা Assistant");
     const text = String(message || "").trim();
     if (!text) return Promise.resolve(false);
-    // Speak Bengali using the configured ElevenLabs voice; browser TTS is the fallback.
-    const spokenText = "BOSS, " + text;
-    if (window.MinhajAIMain?.speak) return window.MinhajAIMain.speak(spokenText);
-    if (window.MinhajElevenLabs?.speak) return window.MinhajElevenLabs.speak(spokenText, "myra");
-    return Promise.resolve(false);
+
+    // Team members use male voices already installed on the phone/computer.
+    // MYRA and MINHAJ alone use the separately configured ElevenLabs voices.
+    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+      return Promise.resolve(false);
+    }
+    window.MinhajElevenLabs?.stop?.();
+    window.speechSynthesis.cancel();
+
+    const maleName = /\b(male|david|mark|daniel|james|george|guy|ryan|liam|oliver|thomas|alex|fred|jorge|aaron|christopher|matthew|google uk english male|microsoft david)\b/i;
+    const chooseVoice = () => {
+      const voices = window.speechSynthesis.getVoices() || [];
+      const maleVoices = voices.filter(voice => maleName.test((voice.name || "") + " " + (voice.voiceURI || "")));
+      const bengaliMale = maleVoices.find(voice => (voice.lang || "").toLowerCase().startsWith("bn"));
+      const male = bengaliMale || maleVoices[0];
+      const bengali = voices.find(voice => (voice.lang || "").toLowerCase().startsWith("bn"));
+      return male || bengali || voices.find(voice => voice.default) || voices[0] || null;
+    };
+
+    return new Promise(resolve => {
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices.length) {
+        window.speechSynthesis.addEventListener?.("voiceschanged", () => {
+          start();
+        }, { once: true });
+      }
+      let finished = false;
+      const done = value => { if (!finished) { finished = true; resolve(value); } };
+      const start = () => {
+        if (finished) return;
+        const utterance = new SpeechSynthesisUtterance("BOSS, " + text);
+        utterance.lang = "bn-BD";
+        utterance.rate = 0.92;
+        utterance.pitch = 0.88;
+        utterance.voice = chooseVoice();
+        utterance.onend = () => done(true);
+        utterance.onerror = () => done(false);
+        window.speechSynthesis.speak(utterance);
+      };
+      if (voices.length) start();
+      else setTimeout(start, 700);
+    });
   }
 
   window.MinhajAITeam = Object.freeze({
