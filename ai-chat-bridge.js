@@ -27,7 +27,7 @@
     // meeting rooms and ROOM 03. Avoid appending the same memory twice.
     const sharedMemory = global.MyraMemory?.getPrompt?.() || "";
     const finalPrompt = sharedMemory && !prompt.includes("MYRA-র শেয়ার্ড মেমোরি")
-      ? prompt + "\\n\\n" + sharedMemory + "\\n\\nনেটওয়ার্ক নিয়ম: আগের কথোপকথন ও কাজকে সব টিমের যৌথ প্রেক্ষাপট হিসেবে ধরো। BOSS-এর নির্দেশ, সিদ্ধান্ত ও পছন্দ মনে রেখে নিজের নির্দিষ্ট দায়িত্ব অনুযায়ী উত্তর দাও। অন্য সদস্যের কাজ সম্পর্কে তথ্য থাকলে তা ব্যবহার করে সমন্বয় করো; তবে বাস্তবে আলাদা AI-র সঙ্গে সরাসরি যোগাযোগ হয়েছে বলে দাবি করবে না।"
+      ? prompt + "\n\n" + sharedMemory + "\\n\\nনেটওয়ার্ক নিয়ম: আগের কথোপকথন ও কাজকে সব টিমের যৌথ প্রেক্ষাপট হিসেবে ধরো। BOSS-এর নির্দেশ, সিদ্ধান্ত ও পছন্দ মনে রেখে নিজের নির্দিষ্ট দায়িত্ব অনুযায়ী উত্তর দাও। অন্য সদস্যের কাজ সম্পর্কে তথ্য থাকলে তা ব্যবহার করে সমন্বয় করো; তবে বাস্তবে আলাদা AI-র সঙ্গে সরাসরি যোগাযোগ হয়েছে বলে দাবি করবে না।"
       : prompt;
 
     // Log the new message once into the shared local memory so other modules
