@@ -119,7 +119,8 @@
   document.addEventListener("DOMContentLoaded", () => {
     renderProviders();
     renderFreelanceTools();
-    setupMusicVoice();\n    $("musicCreateButton")?.addEventListener("click", openSunoWithPrompt);
+    setupMusicVoice();
+    $("musicCreateButton")?.addEventListener("click", openSunoWithPrompt);
     $("aiTaskSend")?.addEventListener("click", submit);
   });
   window.MINHAJTaskCenter = { providers: providers.map(([name]) => name), freelanceTools: freelanceTools.map(([category,name]) => ({category,name})), showResult: report };
