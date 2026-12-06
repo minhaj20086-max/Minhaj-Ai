@@ -73,9 +73,15 @@
     $("meetingSpeakNext") && ($("meetingSpeakNext").disabled = true);
     status("সবাই চুপ। মিটিংয়ের কথা ও ভয়েস বন্ধ করা হয়েছে।");
   };
-  const setSpeaking = (name) => {
+  const setSpeaking = (name, agentId) => {
     speaking = !!name;
     $("meetingSpeaker").textContent = name || "কেউ কথা বলছে না";
+    document.querySelectorAll(".meeting-seat").forEach(seat => {
+      const activeSeat = !!agentId && seat.dataset.agent === agentId && !!name;
+      seat.classList.toggle("is-speaking", activeSeat);
+      const tag = seat.querySelector(".seat-state");
+      if (tag) tag.textContent = activeSeat ? "SPEAKING" : "LISTENING";
+    });
     $("meetingSpeakNext").disabled = !queue.length || busy || speaking;
   };
   async function askSelected() {
