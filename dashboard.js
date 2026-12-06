@@ -74,6 +74,15 @@
   });
 
   const dialog=$("settingsDialog"), toggle=$("memoryToggle");
+  const voiceSelect=$("voiceCharacter"), voiceSaveStatus=$("voiceSaveStatus");
+  const savedVoice=()=>localStorage.getItem("minhaj-ai-voice-character")||"myra";
+  if(voiceSelect) voiceSelect.value=savedVoice();
+  $("saveVoiceSettings")?.addEventListener("click",()=>{
+    const choice=voiceSelect?.value==="minhaj"?"minhaj":"myra";
+    localStorage.setItem("minhaj-ai-voice-character",choice);
+    if(voiceSaveStatus) voiceSaveStatus.textContent=choice==="minhaj"?"Saved: MINHAJ male voice selected.":"Saved: MYRA female voice selected.";
+    if($("mainStatus")) $("mainStatus").textContent=choice==="minhaj"?"MINHAJ VOICE SELECTED":"MYRA VOICE SELECTED";
+  });
   function updateMemoryButton(){
     const enabled=!!window.MyraMemory?.isEnabled?.();
     if(toggle){toggle.textContent=enabled?"ON":"OFF";toggle.style.background=enabled?"#07513f":"#08283a";}
