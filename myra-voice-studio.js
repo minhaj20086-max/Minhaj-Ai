@@ -1,122 +1,111 @@
 /* =========================================================
    MINHAJ AI - VOICE STUDIO
-   Selectable voice profiles and five user-configurable voice slots.
-   Uses voices installed in the user's browser/OS. It cannot
-   create new voice identities; pitch/rate are profile effects.
+   Selectable profiles plus user-saved voice presets.
+   Uses voices installed in the user's browser/OS.
 ========================================================= */
 (() => {
   "use strict";
   if (window.MinhajVoiceStudio) return;
-  const KEY = "minhaj-voice-studio-settings-v2";
+  const KEY = "minhaj-voice-studio-settings-v3";
   const profiles = [
-    { id: "boy1", name: "Boy Voice 1", lang: "bn-BD", pitch: 0.88, rate: 0.98, volume: 1, group: "৫টি বয়েজ ভয়েস" },
-    { id: "boy2", name: "Boy Voice 2", lang: "bn-BD", pitch: 0.96, rate: 1.02, volume: 1, group: "৫টি বয়েজ ভয়েস" },
-    { id: "boy3", name: "Boy Voice 3", lang: "bn-BD", pitch: 0.80, rate: 0.92, volume: 1, group: "৫টি বয়েজ ভয়েস" },
-    { id: "boy4", name: "Boy Voice 4", lang: "bn-BD", pitch: 1.02, rate: 1.08, volume: 1, group: "৫টি বয়েজ ভয়েস" },
-    { id: "boy5", name: "Boy Voice 5", lang: "bn-BD", pitch: 0.91, rate: 1.12, volume: 1, group: "৫টি বয়েজ ভয়েস" },
-    { id: "ghost", name: "ভূতের গল্প", lang: "bn-BD", pitch: 0.62, rate: 0.78, volume: 1, group: "বিশেষ কণ্ঠ" },
-    { id: "normal", name: "স্বাভাবিক কণ্ঠ", lang: "bn-BD", pitch: 1.05, rate: 1.0, volume: 1, group: "বিশেষ কণ্ঠ" },
-    { id: "funny", name: "হাসির কণ্ঠ", lang: "bn-BD", pitch: 1.35, rate: 1.12, volume: 1, group: "বিশেষ কণ্ঠ" },
-    { id: "englishTeacher", name: "English Teacher", lang: "en-US", pitch: 1.0, rate: 0.88, volume: 1, group: "বিশেষ কণ্ঠ" }
+    { id:"boy1", name:"Boy Voice 1", lang:"bn-BD", pitch:.88, rate:.98, volume:1, group:"৫টি বয়েজ ভয়েস" },
+    { id:"boy2", name:"Boy Voice 2", lang:"bn-BD", pitch:.96, rate:1.02, volume:1, group:"৫টি বয়েজ ভয়েস" },
+    { id:"boy3", name:"Boy Voice 3", lang:"bn-BD", pitch:.80, rate:.92, volume:1, group:"৫টি বয়েজ ভয়েস" },
+    { id:"boy4", name:"Boy Voice 4", lang:"bn-BD", pitch:1.02, rate:1.08, volume:1, group:"৫টি বয়েজ ভয়েস" },
+    { id:"boy5", name:"Boy Voice 5", lang:"bn-BD", pitch:.91, rate:1.12, volume:1, group:"৫টি বয়েজ ভয়েস" },
+    { id:"ghost", name:"ভূতের গল্প", lang:"bn-BD", pitch:.62, rate:.78, volume:1, group:"বিশেষ কণ্ঠ" },
+    { id:"normal", name:"স্বাভাবিক কণ্ঠ", lang:"bn-BD", pitch:1.05, rate:1, volume:1, group:"বিশেষ কণ্ঠ" },
+    { id:"funny", name:"হাসির কণ্ঠ", lang:"bn-BD", pitch:1.35, rate:1.12, volume:1, group:"বিশেষ কণ্ঠ" },
+    { id:"englishTeacher", name:"English Teacher", lang:"en-US", pitch:1, rate:.88, volume:1, group:"বিশেষ কণ্ঠ" }
   ];
-  const defaults = { presetId: "normal", voiceURI: "", lang: "bn-BD", pitch: 1.05, rate: 1, volume: 1, voiceAssignments: {} };
-  const clamp = (n, min, max, fallback) => {
-    n = Number(n);
-    return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
-  };
+  const defaults = { presetId:"normal", voiceURI:"", lang:"bn-BD", pitch:1.05, rate:1, volume:1, voiceAssignments:{}, savedVoices:[] };
+  const clamp = (n,min,max,fallback) => { n=Number(n); return Number.isFinite(n)?Math.min(max,Math.max(min,n)):fallback; };
   const read = () => {
     try {
-      const v = JSON.parse(localStorage.getItem(KEY) || "{}");
+      const v=JSON.parse(localStorage.getItem(KEY)||"{}");
       return {
         ...defaults, ...v,
-        presetId: profiles.some(p => p.id === v.presetId) ? v.presetId : defaults.presetId,
-        voiceURI: typeof v.voiceURI === "string" ? v.voiceURI : "",
-        lang: typeof v.lang === "string" ? v.lang : defaults.lang,
-        pitch: clamp(v.pitch, 0.5, 2, defaults.pitch),
-        rate: clamp(v.rate, 0.5, 2, defaults.rate),
-        volume: clamp(v.volume, 0, 1, defaults.volume),
-        voiceAssignments: v.voiceAssignments && typeof v.voiceAssignments === "object" ? v.voiceAssignments : {}
+        presetId:profiles.some(p=>p.id===v.presetId)?v.presetId:defaults.presetId,
+        voiceURI:typeof v.voiceURI==="string"?v.voiceURI:"",
+        lang:typeof v.lang==="string"?v.lang:"bn-BD",
+        pitch:clamp(v.pitch,.5,2,defaults.pitch), rate:clamp(v.rate,.5,2,defaults.rate),
+        volume:clamp(v.volume,0,1,defaults.volume),
+        voiceAssignments:v.voiceAssignments&&typeof v.voiceAssignments==="object"?v.voiceAssignments:{},
+        savedVoices:Array.isArray(v.savedVoices)?v.savedVoices:[]
       };
-    } catch (_) { return { ...defaults, voiceAssignments: {} }; }
+    } catch (_) { return {...defaults,voiceAssignments:{},savedVoices:[]}; }
   };
-  let settings = read();
-  const persist = () => {
-    try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (_) {}
-    window.dispatchEvent(new CustomEvent("minhaj-ai:voice-settings-changed", { detail: api.getSettings() }));
+  let settings=read();
+  const persist=()=>{
+    try { localStorage.setItem(KEY,JSON.stringify(settings)); } catch (_) {}
+    window.dispatchEvent(new CustomEvent("minhaj-ai:voice-settings-changed",{detail:api.getSettings()}));
   };
-  const applyProfile = profile => {
-    settings.presetId = profile.id;
-    settings.voiceURI = settings.voiceAssignments[profile.id] || "";
-    settings.lang = profile.lang;
-    settings.pitch = profile.pitch;
-    settings.rate = profile.rate;
-    settings.volume = profile.volume;
+  const applyProfile=p=>{
+    settings.presetId=p.id; settings.voiceURI=settings.voiceAssignments[p.id]||"";
+    settings.lang=p.lang; settings.pitch=p.pitch; settings.rate=p.rate; settings.volume=p.volume;
   };
-  const api = {
-    getSettings() { return { ...settings, voiceAssignments: { ...settings.voiceAssignments } }; },
-    getProfiles() { return profiles.map(p => ({ ...p, selected: p.id === settings.presetId, assignedVoiceURI: settings.voiceAssignments[p.id] || "" })); },
-    selectProfile(id) {
-      const profile = profiles.find(p => p.id === id);
-      if (!profile) throw new Error("Unknown voice profile");
-      applyProfile(profile);
-      persist();
-      return api.getSettings();
+  const api={
+    getSettings(){return {...settings,voiceAssignments:{...settings.voiceAssignments},savedVoices:settings.savedVoices.map(v=>({...v}))};},
+    getProfiles(){return profiles.map(p=>({...p,selected:p.id===settings.presetId,assignedVoiceURI:settings.voiceAssignments[p.id]||""}));},
+    selectProfile(id){const p=profiles.find(x=>x.id===id);if(!p)throw new Error("Unknown voice profile");applyProfile(p);persist();return api.getSettings();},
+    setProfileVoice(id,voiceURI){
+      if(!profiles.some(p=>p.id===id))throw new Error("Unknown voice profile");
+      if(voiceURI&&!api.getAvailableVoices().some(v=>v.voiceURI===voiceURI))throw new Error("Selected voice is not available on this device");
+      settings.voiceAssignments[id]=voiceURI||"";
+      if(settings.presetId===id)settings.voiceURI=voiceURI||"";
+      persist();return api.getProfiles();
     },
-    setProfileVoice(id, voiceURI) {
-      if (!profiles.some(p => p.id === id)) throw new Error("Unknown voice profile");
-      const exists = api.getAvailableVoices().some(v => v.voiceURI === voiceURI);
-      if (voiceURI && !exists) throw new Error("Selected voice is not available on this device");
-      settings.voiceAssignments[id] = voiceURI || "";
-      if (settings.presetId === id) settings.voiceURI = voiceURI || "";
-      persist();
-      return api.getProfiles();
+    setSettings(next={}){
+      settings={...settings,voiceURI:typeof next.voiceURI==="string"?next.voiceURI:settings.voiceURI,
+        lang:typeof next.lang==="string"?next.lang:settings.lang,
+        pitch:clamp(next.pitch??settings.pitch,.5,2,settings.pitch),
+        rate:clamp(next.rate??settings.rate,.5,2,settings.rate),
+        volume:clamp(next.volume??settings.volume,0,1,settings.volume)};
+      persist();return api.getSettings();
     },
-    setSettings(next = {}) {
-      settings = {
-        ...settings,
-        voiceURI: typeof next.voiceURI === "string" ? next.voiceURI : settings.voiceURI,
-        lang: typeof next.lang === "string" ? next.lang : settings.lang,
-        pitch: clamp(next.pitch ?? settings.pitch, 0.5, 2, settings.pitch),
-        rate: clamp(next.rate ?? settings.rate, 0.5, 2, settings.rate),
-        volume: clamp(next.volume ?? settings.volume, 0, 1, settings.volume)
-      };
-      persist();
-      return api.getSettings();
+    // Save the currently selected voice and tuning as a named preset in Settings.
+    saveCurrentVoice(name){
+      const label=String(name||"").trim().slice(0,40);
+      if(!label)throw new Error("কণ্ঠের একটি নাম লিখুন");
+      const item={id:(crypto.randomUUID?.()||Date.now().toString(36)),name:label,
+        presetId:settings.presetId,voiceURI:settings.voiceURI,lang:settings.lang,
+        pitch:settings.pitch,rate:settings.rate,volume:settings.volume,savedAt:new Date().toISOString()};
+      settings.savedVoices.unshift(item);settings.savedVoices=settings.savedVoices.slice(0,50);
+      persist();return {...item};
     },
-    getAvailableVoices() {
-      if (!("speechSynthesis" in window)) return [];
-      return window.speechSynthesis.getVoices().map(v => ({ name: v.name, lang: v.lang, voiceURI: v.voiceURI, default: v.default }));
+    getSavedVoices(){return settings.savedVoices.map(v=>({...v}));},
+    loadSavedVoice(id){
+      const item=settings.savedVoices.find(v=>v.id===id);
+      if(!item)throw new Error("Saved voice not found");
+      settings.presetId=profiles.some(p=>p.id===item.presetId)?item.presetId:"normal";
+      settings.voiceURI=item.voiceURI||"";settings.lang=item.lang||"bn-BD";
+      settings.pitch=clamp(item.pitch,.5,2,1);settings.rate=clamp(item.rate,.5,2,1);
+      settings.volume=clamp(item.volume,0,1,1);persist();return api.getSettings();
     },
-    applyToUtterance(utterance) {
-      if (!utterance || typeof utterance !== "object") throw new Error("A SpeechSynthesisUtterance is required");
-      const nativeVoices = "speechSynthesis" in window ? window.speechSynthesis.getVoices() : [];
-      const voice = nativeVoices.find(v => v.voiceURI === settings.voiceURI);
-      if (voice) utterance.voice = voice;
-      utterance.lang = settings.lang || "bn-BD";
-      utterance.pitch = settings.pitch;
-      utterance.rate = settings.rate;
-      utterance.volume = settings.volume;
-      return utterance;
+    deleteSavedVoice(id){
+      const before=settings.savedVoices.length;
+      settings.savedVoices=settings.savedVoices.filter(v=>v.id!==id);
+      if(before===settings.savedVoices.length)return false;
+      persist();return true;
     },
-    speak(text) {
-      if (!("speechSynthesis" in window)) return { ok: false, reason: "Speech synthesis is not supported in this browser." };
-      const utterance = new SpeechSynthesisUtterance(String(text || ""));
-      api.applyToUtterance(utterance);
-      window.speechSynthesis.speak(utterance);
-      return { ok: true };
+    getAvailableVoices(){
+      if(!("speechSynthesis"in window))return [];
+      return window.speechSynthesis.getVoices().map(v=>({name:v.name,lang:v.lang,voiceURI:v.voiceURI,default:v.default}));
     },
-    stop() { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); },
-    reset() {
-      settings = { ...defaults, voiceAssignments: {} };
-      persist();
-      return api.getSettings();
-    }
+    applyToUtterance(u){
+      if(!u||typeof u!=="object")throw new Error("A SpeechSynthesisUtterance is required");
+      const native=("speechSynthesis"in window)?window.speechSynthesis.getVoices():[];
+      const voice=native.find(v=>v.voiceURI===settings.voiceURI);if(voice)u.voice=voice;
+      u.lang=settings.lang||"bn-BD";u.pitch=settings.pitch;u.rate=settings.rate;u.volume=settings.volume;return u;
+    },
+    speak(text){
+      if(!("speechSynthesis"in window))return {ok:false,reason:"Speech synthesis is not supported in this browser."};
+      const u=new SpeechSynthesisUtterance(String(text||""));api.applyToUtterance(u);window.speechSynthesis.speak(u);return {ok:true};
+    },
+    stop(){if("speechSynthesis"in window)window.speechSynthesis.cancel();},
+    reset(){settings={...defaults,voiceAssignments:{},savedVoices:[]};persist();return api.getSettings();}
   };
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.addEventListener?.("voiceschanged", () => {
-      window.dispatchEvent(new CustomEvent("minhaj-ai:voices-ready", { detail: api.getAvailableVoices() }));
-    });
-  }
-  window.MinhajVoiceStudio = api;
-  console.info("MINHAJ AI Voice Studio ready. Selectable profiles:", profiles.length);
+  if("speechSynthesis"in window)window.speechSynthesis.addEventListener?.("voiceschanged",()=>window.dispatchEvent(new CustomEvent("minhaj-ai:voices-ready",{detail:api.getAvailableVoices()})));
+  window.MinhajVoiceStudio=api;
+  console.info("MINHAJ AI Voice Studio ready. Named voice presets can be saved in Settings.");
 })();
