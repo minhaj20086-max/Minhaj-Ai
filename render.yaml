@@ -3,9 +3,10 @@ services:
     name: minhaj-ai-voice
     runtime: node
     plan: free
-    buildCommand: npm install --omit=dev
+    buildCommand: node --check elevenlabs-tts-server.js
     startCommand: node elevenlabs-tts-server.js
     healthCheckPath: /health
+    autoDeploy: true
     envVars:
       - key: ELEVENLABS_API_KEY
         sync: false
