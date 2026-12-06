@@ -63,3 +63,53 @@
  .meeting-table span{font-size:10px}.meeting-table small{font-size:6px}
  .boss-seat{bottom:3px}.room-wall-label{font-size:6px}
 }
+
+/* MYRA independent companion page */
+.myra-page{position:fixed;z-index:1000;inset:0;overflow:auto;background:radial-gradient(ellipse at 50% 42%,#17364a 0,#071522 55%,#02070e 100%);color:#e5faff;padding:clamp(14px,3vw,34px)}
+.myra-page[hidden]{display:none}
+.myra-page-header{height:58px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #27eaff55}
+.myra-page-header b{font:700 18px Orbitron;letter-spacing:2px}.myra-page-header b i{font-style:normal;color:#27eaff}
+.myra-page-header small{display:block;margin-top:4px;color:#78a5b5;font:8px Orbitron;letter-spacing:1.5px}
+.myra-page-header button{border:1px solid #27eaff88;background:#061a29;color:#a8f6ff;padding:9px 13px;font:9px Orbitron;cursor:pointer}
+.myra-page-content{max-width:1050px;min-height:calc(100% - 70px);margin:auto;display:grid;grid-template-columns:minmax(280px,1.1fr) minmax(250px,.9fr);align-items:center;gap:clamp(20px,5vw,70px);padding:24px 0}
+.myra-avatar-scene{position:relative;min-height:590px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #27eaff30;background:radial-gradient(ellipse at 50% 42%,#1d526766,transparent 55%),linear-gradient(150deg,#071c2c,#030b15);perspective:900px}
+.myra-avatar-scene:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#27eaff0c 1px,transparent 1px),linear-gradient(90deg,#27eaff0c 1px,transparent 1px);background-size:30px 30px;mask-image:radial-gradient(ellipse,black,transparent 78%)}
+.myra-aura{position:absolute;width:300px;height:440px;border-radius:50%;background:#2ceaff20;filter:blur(55px);animation:myraAura 4s ease-in-out infinite}
+.myra-avatar{position:relative;width:310px;height:510px;transform-style:preserve-3d;animation:myraIdle 4.8s ease-in-out infinite;filter:drop-shadow(0 20px 28px #0009)}
+.myra-hair-back{position:absolute;z-index:1;left:67px;top:30px;width:180px;height:300px;border-radius:48% 48% 34% 34%;background:linear-gradient(90deg,#39251f,#8b5943 40%,#4a2a24 80%,#241b1c);box-shadow:inset 18px 0 20px #d69b6c33}
+.myra-head{position:absolute;z-index:5;left:91px;top:45px;width:128px;height:166px;border-radius:46% 46% 48% 48%;background:linear-gradient(100deg,#b97e69,#f0c8aa 42%,#d9a58d 78%,#9c675d);box-shadow:inset -12px -2px 18px #754a4433}
+.myra-hair-top{position:absolute;left:-5px;top:-10px;width:139px;height:75px;border-radius:60% 60% 20% 18%;background:linear-gradient(110deg,#39241f,#9b654c 48%,#4b2c26);clip-path:polygon(0 65%,7% 20%,30% 0,67% 2%,94% 30%,100% 75%,83% 62%,73% 38%,58% 58%,36% 45%,17% 100%,10% 65%)}
+.myra-hair-top:after{content:"";position:absolute;left:69px;top:3px;height:64px;border-left:2px solid #d49a7355;transform:rotate(5deg)}
+.myra-brow{position:absolute;top:70px;width:30px;height:7px;border-top:3px solid #69453b;border-radius:50%}
+.myra-brow-left{left:23px;transform:rotate(-5deg)}.myra-brow-right{right:22px;transform:rotate(5deg)}
+.myra-eye{position:absolute;top:82px;width:20px;height:9px;border-radius:50%;background:#f8eee5;border-bottom:3px solid #4a3936;box-shadow:inset 0 -2px #8a655d}
+.myra-eye:after{content:"";position:absolute;left:8px;top:1px;width:6px;height:6px;border-radius:50%;background:#527c80}
+.myra-eye-left{left:26px}.myra-eye-right{right:25px}
+.myra-nose{position:absolute;left:62px;top:88px;width:9px;height:34px;border-right:2px solid #a76f64;border-radius:50%;transform:rotate(5deg)}
+.myra-mouth{position:absolute;left:52px;top:133px;width:25px;height:8px;border-bottom:2px solid #944e58;border-radius:0 0 50% 50%}
+.myra-neck{position:absolute;z-index:3;left:139px;top:190px;width:34px;height:57px;background:linear-gradient(90deg,#a66f60,#e4b39a,#ae7968)}
+.myra-torso{position:absolute;z-index:2;left:44px;top:225px;width:225px;height:280px;border-radius:48% 48% 8% 8%;background:linear-gradient(100deg,#071521,#17364b 48%,#071521);clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);border-top:3px solid #63eaff88}
+.myra-jacket{position:absolute;inset:0;background:linear-gradient(90deg,transparent 47%,#7defff55 50%,transparent 53%);clip-path:polygon(29% 0,50% 18%,71% 0,100% 100%,0 100%)}
+.myra-neckline{position:absolute;top:0;left:87px;width:52px;height:85px;border-left:2px solid #27eaff55;border-right:2px solid #27eaff55;clip-path:polygon(0 0,100% 0,50% 100%)}
+.myra-arm{position:absolute;z-index:3;top:246px;width:48px;height:220px;border-radius:28px;background:linear-gradient(90deg,#b37e6c,#e0b19a,#9f6c5f)}
+.myra-arm-left{left:38px;transform:rotate(8deg)}.myra-arm-right{right:38px;transform:rotate(-8deg)}
+.myra-nameplate{position:absolute;bottom:18px;display:flex;gap:10px;align-items:center;padding:9px 15px;border:1px solid #27eaff55;background:#04121dcc;backdrop-filter:blur(8px)}
+.myra-nameplate b{font:700 13px Orbitron;color:#b9faff;letter-spacing:3px}.myra-nameplate span{font:8px Orbitron;color:#71a9ba}
+.myra-page-side{padding:25px;border:1px solid #27eaff40;background:#041321d9;box-shadow:0 15px 45px #0005}
+.myra-overline{font:9px Orbitron;color:#27eaff;letter-spacing:1.5px}
+.myra-page-side h2{margin:24px 0 10px;font-size:clamp(21px,3vw,32px);color:#e4fbff}
+.myra-page-side p{min-height:60px;color:#a8cbd5;font-size:16px;line-height:1.7}
+.myra-status-line{display:flex;align-items:center;gap:9px;margin:20px 0;color:#70b7c7;font:9px Orbitron}
+.myra-status-line i{width:8px;height:8px;border-radius:50%;background:#54ffc2;box-shadow:0 0 10px #54ffc2}
+.myra-page-side>button{width:100%;padding:13px;border:1px solid #27eaff;background:#073348;color:#b8faff;font:10px Orbitron;cursor:pointer}
+.myra-page-side>small{display:block;margin-top:14px;color:#779aa8;font-size:11px;line-height:1.6}
+.myra-speaking .myra-mouth{height:13px;background:#7d3748;animation:myraTalk .2s ease-in-out infinite alternate}
+.myra-speaking .myra-avatar{animation:myraSpeak .5s ease-in-out infinite alternate}
+.myra-speaking .myra-eye{animation:myraBlink 3s infinite}
+@keyframes myraIdle{0%,100%{transform:translateY(0) rotateY(-2deg)}50%{transform:translateY(-7px) rotateY(2deg)}}
+@keyframes myraSpeak{to{transform:translateY(-3px) rotateY(2deg)}}
+@keyframes myraAura{50%{opacity:.55;transform:scale(1.12)}}
+@keyframes myraTalk{to{height:5px;transform:scaleX(1.2)}}
+@keyframes myraBlink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
+@media(max-width:700px){.myra-page{padding:10px}.myra-page-content{grid-template-columns:1fr;gap:14px;padding:14px 0}.myra-avatar-scene{min-height:470px}.myra-avatar{transform:scale(.82);transform-origin:center}.myra-page-side{padding:16px}.myra-page-header b{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.myra-avatar,.myra-aura,.myra-speaking *{animation:none!important}}
