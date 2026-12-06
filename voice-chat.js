@@ -1,6 +1,6 @@
-/* MINHAJ AI / MYRA voice-chat module
+/* MINHAJ AI voice-chat module
    Load after the app's addMessage(), replyTo(), and speak() helpers.
-   Configure window.MYRA_TTS_ENDPOINT to your server endpoint; never put a
+   Configure window.MINHAJ_AI_TTS_ENDPOINT to your server endpoint; never put a
    Gemini secret key in browser code.
 */
 let myraAudio = null;
@@ -9,8 +9,8 @@ let recognition = null;
 
 async function playGeminiAudio(text) {
   try {
-    const endpoint = window.MYRA_TTS_ENDPOINT;
-    if (!endpoint) throw new Error("MYRA_TTS_ENDPOINT is not configured");
+    const endpoint = window.MINHAJ_AI_TTS_ENDPOINT;
+    if (!endpoint) throw new Error("MINHAJ_AI_TTS_ENDPOINT is not configured");
 
     const response = await fetch(endpoint, {
       method: "POST",
@@ -38,7 +38,7 @@ async function playGeminiAudio(text) {
   } catch (error) {
     console.error("Gemini TTS Error:", error);
     if (typeof addMessage === "function") {
-      addMessage("MYRA-এর কণ্ঠ চালু করতে সমস্যা হয়েছে।");
+      addMessage("MINHAJ AI-এর কণ্ঠ চালু করতে সমস্যা হয়েছে।");
     }
   }
 }
@@ -107,4 +107,4 @@ function stopVoice() {
 }
 
 // Expose controls for the dashboard's HTML buttons.
-window.MyraVoiceChat = { sendMessage, startVoice, stopVoice, playGeminiAudio };
+window.MinhajAIVoiceChat = { sendMessage, startVoice, stopVoice, playGeminiAudio };
