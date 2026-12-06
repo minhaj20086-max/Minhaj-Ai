@@ -9,3 +9,57 @@
 
 .meeting-room-button{font-size:17px!important;color:var(--cyan)!important;border:1px solid #1b9bb5!important;padding:3px 7px!important;box-shadow:0 0 12px #00dfff22}.meeting-dialog{width:min(620px,calc(100% - 24px));max-height:88vh;overflow:auto}.meeting-rules{display:grid;gap:5px;margin-top:14px;padding:10px;border:1px solid #164254;background:#03101c}.meeting-rules b,.meeting-label{font:9px Orbitron;color:var(--cyan);letter-spacing:.7px}.meeting-rules span{font-size:12px;line-height:1.55;color:#a8cbd5}.meeting-current{margin:12px 0;color:#8eb6c4;font-size:12px}.meeting-current b{color:var(--green)}.meeting-feed{height:210px;overflow:auto;padding:9px;border:1px solid #164254;background:#020b14;display:flex;flex-direction:column;gap:8px}.meeting-message{padding:8px;border-left:2px solid var(--cyan);background:#071a28}.meeting-message b{font-size:11px;color:var(--cyan)}.meeting-message p{margin:4px 0 0;color:#d1edf2;font-size:13px;line-height:1.5;white-space:pre-wrap}.meeting-select,.meeting-dialog textarea{width:100%;margin:7px 0;padding:10px;background:#081d2b;color:#d8f7ff;border:1px solid #164254;border-radius:4px;font:13px Rajdhani}.meeting-dialog textarea{resize:vertical}.meeting-options{font-size:12px;color:#a8cbd5}.meeting-options input{accent-color:var(--cyan)}.meeting-actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.meeting-actions button{padding:9px 10px;background:#073348;color:#8df4ff;border:1px solid #1b9bb5;border-radius:4px;font:9px Orbitron;cursor:pointer}.meeting-actions button:disabled{opacity:.35;cursor:not-allowed}.meeting-actions .meeting-stop{border-color:#a83d58;color:#ff8da2;background:#30101d}.meeting-dialog>small{display:block;line-height:1.5;color:#8df4ff}
 @media(max-width:700px){.meeting-dialog{padding:13px}.meeting-feed{height:180px}.bottom-tools{gap:9px}.meeting-room-button{padding:2px 4px!important}}
+
+/* Immersive team conference room */
+.meeting-dialog{width:min(900px,calc(100% - 20px));max-height:94vh}
+.meeting-room-toolbar{display:flex;align-items:center;gap:9px;margin:12px 0;color:#9feeff;font:9px Orbitron;letter-spacing:1px}
+.room-live-dot{width:7px;height:7px;border-radius:50%;background:#54ffc2;box-shadow:0 0 10px #54ffc2}
+.room-state{color:#54ffc2;margin-right:auto}
+.meeting-room-toolbar button{border:1px solid #a83d58;background:#30101d;color:#ff9caf;padding:7px 9px;font:8px Orbitron;cursor:pointer}
+.meeting-stage{height:435px;position:relative;overflow:hidden;border:1px solid #1a6a82;background:radial-gradient(ellipse at 50% 45%,#17445a 0,#0a2337 46%,#04111f 100%);box-shadow:inset 0 0 45px #00dfff16}
+.meeting-stage:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 49.8%,#38dfff12 50%,transparent 50.2%),linear-gradient(#38dfff0b 1px,transparent 1px);background-size:100% 100%,100% 28px;pointer-events:none}
+.room-window{position:absolute;top:0;left:20%;right:20%;height:105px;display:flex;gap:5px;padding:10px;border:1px solid #4bdfff44;background:linear-gradient(145deg,#0d4562aa,#031526cc);box-shadow:0 0 30px #00bfff17}
+.room-window i{flex:1;border:1px solid #4bdfff33;background:linear-gradient(135deg,#1a607a55,#071a31);position:relative}
+.room-window i:after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid #53dfff33}
+.room-wall-label{position:absolute;top:8px;left:0;right:0;text-align:center;color:#5e9fb2;font:7px Orbitron;letter-spacing:2px}
+.meeting-seats{position:absolute;z-index:3;top:43px;left:12px;right:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px}
+.meeting-seat{min-width:0;min-height:151px;display:flex;align-items:center;flex-direction:column;justify-content:end;padding:4px 5px 7px;border:1px solid #2a6c80aa;background:linear-gradient(180deg,#082237dd,#061522f2);text-align:center;transition:border-color .2s,box-shadow .2s,transform .2s}
+.meeting-seat b{font-size:12px;color:#d6f8ff;margin-top:1px}
+.meeting-seat small{font-size:9px;line-height:1.1;color:#83aebd;max-width:100%;min-height:20px}
+.seat-state{margin-top:3px;font:7px Orbitron;color:#5f9bad;font-style:normal;letter-spacing:1px}
+.meeting-seat.is-speaking{border-color:#4cf4ff;box-shadow:0 0 22px #00dfff66,inset 0 0 20px #00dfff22;transform:translateY(-3px)}
+.meeting-seat.is-speaking .seat-state{color:#65ffd0}
+.meeting-avatar{width:75px;height:86px;position:relative;flex:none;filter:drop-shadow(0 0 7px hsl(var(--seat-hue) 90% 55% / .25))}
+.meeting-avatar i{position:absolute;display:block}
+.avatar-head{z-index:3;width:28px;height:32px;left:24px;top:15px;border-radius:44% 44% 48% 48%;background:linear-gradient(110deg,#e8b995,#9e6b54);box-shadow:inset -5px -2px 0 #754b42}
+.avatar-head:before{content:"";position:absolute;top:13px;left:6px;width:3px;height:3px;border-radius:50%;background:#17212a;box-shadow:12px 0 #17212a}
+.avatar-head:after{content:"";position:absolute;left:11px;top:22px;width:7px;height:3px;border-bottom:1px solid #693c39;border-radius:50%}
+.avatar-hair{z-index:4;left:22px;top:10px;width:32px;height:17px;border-radius:60% 60% 20% 20%;background:hsl(var(--seat-hue) 22% 17%);clip-path:polygon(0 70%,8% 15%,34% 0,72% 8%,100% 45%,92% 100%,78% 60%,23% 68%,12% 100%)}
+.avatar-neck{z-index:2;left:33px;top:43px;width:11px;height:10px;background:#b98268}
+.avatar-body{z-index:2;left:12px;top:49px;width:52px;height:36px;border-radius:17px 17px 4px 4px;background:linear-gradient(100deg,hsl(var(--seat-hue) 62% 27%),hsl(var(--seat-hue) 75% 48%),hsl(var(--seat-hue) 62% 23%));border:1px solid hsl(var(--seat-hue) 75% 66% / .55)}
+.avatar-body:after{content:"";position:absolute;top:7px;left:24px;height:22px;border-left:1px solid #d8faff55}
+.avatar-arm{z-index:1;top:55px;width:13px;height:31px;border-radius:8px;background:hsl(var(--seat-hue) 50% 36%)}
+.avatar-arm-left{left:6px;transform:rotate(12deg)}
+.avatar-arm-right{right:6px;transform:rotate(-12deg)}
+.meeting-seat.is-speaking .avatar-head:after{height:6px;background:#6a2528;animation:avatarTalk .18s infinite alternate}
+.meeting-seat.is-speaking .meeting-avatar{animation:avatarNod .7s ease-in-out infinite alternate}
+.meeting-table{position:absolute;z-index:1;left:10%;right:10%;bottom:42px;height:108px;border-radius:50%;border:2px solid #4ce6ff99;background:radial-gradient(ellipse at 50% 25%,#20566c,#09283d 64%,#061725);box-shadow:0 15px 0 #04101b,0 20px 25px #0009,inset 0 0 28px #00dfff2a;display:flex;align-items:center;justify-content:center;flex-direction:column;transform:perspective(250px) rotateX(13deg)}
+.meeting-table span{font:700 13px Orbitron;letter-spacing:3px;color:#7cefff;text-shadow:0 0 12px #00dfff}
+.meeting-table small{margin-top:5px;color:#6e9cac;font:7px Orbitron;letter-spacing:2px}
+.boss-seat{position:absolute;z-index:4;bottom:4px;left:50%;transform:translateX(-50%);display:flex;align-items:center;flex-direction:column;color:#fff}
+.boss-seat b{font:10px Orbitron;letter-spacing:2px;color:#ffe4a2}
+.boss-seat small{font:7px Orbitron;color:#a8cbd5}
+.boss-avatar{position:relative;width:32px;height:31px;border:2px solid #ffd37a;border-bottom:0;border-radius:18px 18px 4px 4px;background:linear-gradient(90deg,#8d633b,#e5b56d,#8d633b);box-shadow:0 0 15px #ffc65a55}
+.boss-avatar:before{content:"";position:absolute;top:-16px;left:7px;width:15px;height:17px;border-radius:50%;background:#c99570;border:1px solid #f4c48e}
+.boss-avatar i{position:absolute;z-index:2;top:-19px;left:6px;width:17px;height:8px;border-radius:80% 80% 10% 10%;background:#20202a}
+@keyframes avatarTalk{to{height:2px}}
+@keyframes avatarNod{to{transform:translateY(-2px)}}
+@media(max-width:700px){
+ .meeting-dialog{padding:10px}.meeting-stage{height:490px}.room-window{left:8%;right:8%;height:80px}
+ .meeting-seats{top:38px;left:5px;right:5px;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .meeting-seat{min-height:142px;padding:3px 2px 5px}.meeting-avatar{transform:scale(.84);transform-origin:bottom center;height:76px}
+ .meeting-seat b{font-size:10px}.meeting-seat small{font-size:8px}
+ .meeting-table{left:3%;right:3%;height:95px;bottom:43px}
+ .meeting-table span{font-size:10px}.meeting-table small{font-size:6px}
+ .boss-seat{bottom:3px}.room-wall-label{font-size:6px}
+}
