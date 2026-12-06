@@ -22,6 +22,18 @@ const VOICES = {
   minhaj: process.env.MINHAJ_ELEVENLABS_VOICE_ID || "3OUAuH7CeDSQhCCijs1Y"
 };
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "*";
+const chatRateLimits = new Map();
+function chatRateLimited(ip) {
+  const now = Date.now();
+  const windowMs = 60_000;
+  const entry = chatRateLimits.get(ip);
+  if (!entry || now - entry.startedAt >= windowMs) {
+    chatRateLimits.set(ip, { startedAt: now, count: 1 });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > 15;
+}
 
 function send(res, status, body, type = "application/json; charset=utf-8") {
   res.writeHead(status, {
@@ -41,6 +53,8 @@ const server = http.createServer(async (req, res) => {
     return send(res, 200, JSON.stringify({ ok: true, service: "minhaj-ai", ttsConfigured: Boolean(API_KEY), chatConfigured: Boolean(AI_API_KEY) }));
   }
   if (req.method === "POST" && req.url === "/api/chat") {
+    const clientIp = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
+    if (chatRateLimited(clientIp)) return send(res, 429, JSON.stringify({ error: "Too many chat requests. Try again in one minute." }));
     if (!AI_API_KEY) return send(res, 503, JSON.stringify({ error: "AI_API_KEY is not configured on the server" }));
     try {
       let raw = "";
