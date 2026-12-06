@@ -42,6 +42,7 @@
     const meetings = [entry, ...readMeetings()].slice(0, 100);
     localStorage.setItem(meetingKey, JSON.stringify(meetings));
     window.dispatchEvent(new CustomEvent("minhaj-ai-team-meeting-saved"));
+    window.MyraMemory?.record?.("YOUTUBE TEAM WORK", entry.title || "মিটিং", entry.notes || "মিটিং সংরক্ষণ", "meeting-notes");
     return entry;
   }
 
@@ -61,6 +62,7 @@
     const issues = [issue, ...readIssues()].slice(0, 50);
     localStorage.setItem(storageKey, JSON.stringify(issues));
     window.dispatchEvent(new CustomEvent("minhaj-ai-team-issue", { detail: issue }));
+    window.MyraMemory?.record?.("YOUTUBE TEAM WORK", agent.name, issue.details, "team-report");
     const notify = "BOSS, " + agent.name + " একটি সমস্যা MINHAJ AI-কে জানিয়েছে: " + issue.details;
     if (window.MinhajAIMain?.answerUser) {
       try { window.MinhajAIMain.answerUser(notify); } catch (_) {}
