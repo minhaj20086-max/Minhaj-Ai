@@ -94,9 +94,22 @@
     window.addEventListener("minhaj-ai-team-issue", renderIssues);
   }
 
+  function speak(agentId, message) {
+    const agent = agents.find(item => item.id === agentId);
+    if (!agent) throw new Error("অজানা Assistant");
+    const text = String(message || "").trim();
+    if (!text) return Promise.resolve(false);
+    // Speak Bengali using the configured ElevenLabs voice; browser TTS is the fallback.
+    const spokenText = "BOSS, " + text;
+    if (window.MinhajAIMain?.speak) return window.MinhajAIMain.speak(spokenText);
+    if (window.MinhajElevenLabs?.speak) return window.MinhajElevenLabs.speak(spokenText, "myra");
+    return Promise.resolve(false);
+  }
+
   window.MinhajAITeam = Object.freeze({
     agents: agents.map(agent => Object.freeze({ ...agent, addressRule })),
     addressRule,
+    speak,
     greeting(agentId) { const agent = agents.find(item => item.id === agentId); return agent ? "BOSS, আমি " + agent.name + "। " + agent.role + " নিয়ে সাহায্য করতে প্রস্তুত।" : "BOSS, আমি প্রস্তুত।"; },
     reportIssue,
     getIssues: readIssues
