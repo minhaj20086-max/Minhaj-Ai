@@ -75,7 +75,7 @@
     if(/সবাইকে বিদায়|সবাই বিদায়|সবাই চলে যাও|all dismiss/.test(q)){setAttendance([...attendance],false);input.value="";return;}
     if(/ইউটিউব.*(বিদায়|চলে যাও)|youtube.*(dismiss|leave)/.test(q)){setAttendance(youtube.filter(m=>attendance.has(m.id)).map(m=>m.id),false);input.value="";return;}
     if(/ভূতের গল্প.*(বিদায়|চলে যাও)|ভুতের গল্প.*(বিদায়|চলে যাও)|ghost.*(dismiss|leave)/.test(q)){setAttendance(ghost.filter(m=>attendance.has(m.id)).map(m=>m.id),false);input.value="";return;}
-    if(/বিদায়|চলে যাও|leave/.test(q)&&chosen.length){setAttendance(chosen.filter(id=>attendance.has(id)),false);input.value="";return;}
+    if(/বিদায়|চলে যাও|leave/.test(q)){const targets=chosen.length?chosen.filter(id=>attendance.has(id)):[...attendance];setAttendance(targets,false);input.value="";return;}
     if(/ডাকো|ডেকে আনো|যোগ দাও|summon|call/.test(q)&&chosen.length){setAttendance(chosen,true);input.value="";return;}
     if(/ফাইল কর|সংরক্ষণ কর|save file/.test(q)){fileIt("BOSS-এর নির্দেশ",question,"ROOM 03");input.value="";return;}
     const present=members.filter(m=>attendance.has(m.id));
