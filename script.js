@@ -35,24 +35,63 @@
     if (replyEl) replyEl.textContent = String(message);
   }
 
+  function getDeviceVoice(character) {
+    if (!("speechSynthesis" in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    if (!voices.length) return null;
+
+    const savedURI = localStorage.getItem(character === "minhaj" ? "minhaj-backup-voice-uri" : "myra-backup-voice-uri") || "";
+    const saved = voices.find(v => v.voiceURI === savedURI);
+    if (saved) return saved;
+
+    const maleHints = /\b(male|man|david|daniel|alex|james|george|mark|tom|aaron|guy|lee)\b/i;
+    const femaleHints = /\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny)\b/i;
+    const isMale = v => maleHints.test((v.name || "") + " " + (v.voiceURI || ""));
+    const isFemale = v => femaleHints.test((v.name || "") + " " + (v.voiceURI || ""));
+    const bn = v => (v.lang || "").toLowerCase().startsWith("bn");
+    const en = v => (v.lang || "").toLowerCase().startsWith("en");
+
+    if (character === "minhaj") {
+      return voices.find(v => isMale(v) && bn(v))
+        || voices.find(v => isMale(v) && en(v))
+        || voices.find(v => isMale(v))
+        || voices.find(v => !isFemale(v) && bn(v))
+        || voices.find(v => !isFemale(v) && en(v))
+        || voices.find(v => !isFemale(v))
+        || voices.find(v => v.default)
+        || voices[0];
+    }
+    return voices.find(bn) || voices.find(en) || voices.find(v => v.default) || voices[0];
+  }
+
   function speakWithBrowser(text) {
     if (!("speechSynthesis" in window)) {
-      setStatus("এই ব্রাউজারে Voice Output নেই");
-      return;
+      setStatus("এই ডিভাইসে Voice Output নেই");
+      return false;
     }
-    window.speechSynthesis.cancel();
-    const voices = window.speechSynthesis.getVoices();
-    const backupURI = localStorage.getItem("minhaj-backup-voice-uri") || "";
-    const backupVoice = voices.find(v => v.voiceURI === backupURI);
-    const primaryVoice = voices.find(v => (v.lang || "").toLowerCase().startsWith("bn"));
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const character = localStorage.getItem("minhaj-ai-voice-character") || "myra";
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
-    utterance.lang = "bn-BD";
+    const voice = getDeviceVoice(character);
+    utterance.lang = voice?.lang || (character === "minhaj" ? "en-US" : "bn-BD");
     utterance.rate = 0.92;
-    utterance.pitch = (localStorage.getItem("minhaj-ai-voice-character") || "myra") === "minhaj" ? 0.88 : 1.12;
-    utterance.voice = primaryVoice || backupVoice || voices.find(v => v.default) || null;
-    utterance.onstart = () => voiceAnimation?.classList.add("active");
-    utterance.onend = utterance.onerror = () => voiceAnimation?.classList.remove("active");
-    window.speechSynthesis.speak(utterance);
+    utterance.pitch = character === "minhaj" ? 0.88 : 1.12;
+    utterance.voice = voice;
+    utterance.onstart = () => {
+      voiceAnimation?.classList.add("active");
+      setStatus(character === "minhaj" ? "MINHAJ backup device voice চালু" : "MYRA backup device voice চালু");
+    };
+    utterance.onend = () => {
+      voiceAnimation?.classList.remove("active");
+      setStatus("প্রস্তুত");
+    };
+    utterance.onerror = event => {
+      voiceAnimation?.classList.remove("active");
+      setStatus("ডিভাইসের Backup Voice চালু করা যায়নি: " + (event.error || "unknown"));
+    };
+    synth.speak(utterance);
+    return true;
   }
 
   async function speak(text) {
