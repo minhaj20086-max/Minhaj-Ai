@@ -115,8 +115,11 @@
     if (navigator.clipboard?.writeText) navigator.clipboard.writeText(fullPrompt).then(() => { if(status) status.textContent = "বর্ণনা কপি হয়েছে। Suno-তে Create-এ পেস্ট করো।"; open(); }).catch(() => { if(status) status.textContent = "Suno খুলছে; বর্ণনাটি হাতে পেস্ট করো।"; open(); });
     else { if(status) status.textContent = "Suno খুলছে; বর্ণনাটি কপি করে পেস্ট করো।"; open(); }
   }
-\n  document.addEventListener("DOMContentLoaded", () => {
-    renderProviders();\n    renderFreelanceTools();\n    setupMusicVoice();\n    $("musicCreateButton")?.addEventListener("click", openSunoWithPrompt);
+
+  document.addEventListener("DOMContentLoaded", () => {
+    renderProviders();
+    renderFreelanceTools();
+    setupMusicVoice();\n    $("musicCreateButton")?.addEventListener("click", openSunoWithPrompt);
     $("aiTaskSend")?.addEventListener("click", submit);
   });
   window.MINHAJTaskCenter = { providers: providers.map(([name]) => name), freelanceTools: freelanceTools.map(([category,name]) => ({category,name})), showResult: report };
