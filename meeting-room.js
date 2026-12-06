@@ -123,7 +123,8 @@
     input.value = "";
     try {
       if (!window.MinhajAIChat?.ask) throw new Error("AI Chat Bridge পাওয়া যায়নি।");
-      const sharedMemory = window.MyraMemory?.getPrompt?.() || "";\n      const message = RULES + (sharedMemory ? "\n\n" + sharedMemory : "") + "\n\nসভায় তোমার পরিচয়: " + speaker +
+      const sharedMemory = window.MyraMemory?.getPrompt?.() || "";
+      const message = RULES + (sharedMemory ? "\n\n" + sharedMemory : "") + "\n\nসভায় তোমার পরিচয়: " + speaker +
         "\nতোমার দায়িত্ব: " + (agent?.role || advisor?.role || cartoonMember?.role || "সভা পরিচালনা ও সমন্বয়") +
         (advisor ? "\nতুমি চেয়ারবিহীন বিশেষ AI উপদেষ্টা। BOSS বা সাতজনের কোনো সদস্যের প্রশ্নের উত্তর দেবে, তথ্য ও যুক্তি দিয়ে তাদের কাজ উন্নত করার পরামর্শ দেবে। নিজেকে বাস্তবে আলাদা Google/OpenAI সিস্টেম বলে দাবি করবে না; এই অ্যাপের সংযুক্ত AI Backend-ই উত্তর তৈরি করে।" : "") +
         "\nBOSS-এর প্রশ্ন/নির্দেশ: " + prompt +
