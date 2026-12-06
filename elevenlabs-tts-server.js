@@ -15,7 +15,7 @@ const PORT = Number(process.env.PORT || 8787);
 const API_KEY = process.env.ELEVENLABS_API_KEY;
 const DEFAULT_VOICE = process.env.ELEVENLABS_VOICE_ID;
 const VOICES = {
-  myra: process.env.MYRA_ELEVENLABS_VOICE_ID || DEFAULT_VOICE,
+  myra: process.env.MYRA_ELEVENLABS_VOICE_ID || "uyfkySFC5J00qZ6iLAdh",
   minhaj: process.env.MINHAJ_ELEVENLABS_VOICE_ID || DEFAULT_VOICE
 };
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "*";
