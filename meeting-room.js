@@ -25,6 +25,7 @@
 
   const agents = () => window.MinhajAITeam?.agents || [];
   const advisors = () => window.MinhajAITeam?.advisors || [];
+  const cartoonMembers = () => window.MinhajCartoonTeam?.members || [];
   function renderSeats() {
     const advisorHost = $("meetingAdvisors");
     if (advisorHost && advisorHost.dataset.ready !== "yes") {
@@ -112,7 +113,8 @@
     currentController = new AbortController();
     const agent = agents().find(a => a.id === selected);
     const advisor = advisors().find(item => item.id === selected);
-    const speaker = agent?.name || advisor?.name || "MINHAJ AI";
+    const cartoonMember = cartoonMembers().find(item => item.id === selected);
+    const speaker = agent?.name || advisor?.name || cartoonMember?.name || "MINHAJ AI";
     log("BOSS", prompt);
     status(speaker + " উত্তর তৈরি করছে…");
     setSpeaking(speaker, selected);
@@ -120,7 +122,7 @@
     try {
       if (!window.MinhajAIChat?.ask) throw new Error("AI Chat Bridge পাওয়া যায়নি।");
       const message = RULES + "\n\nসভায় তোমার পরিচয়: " + speaker +
-        "\nতোমার দায়িত্ব: " + (agent?.role || advisor?.role || "সভা পরিচালনা ও সমন্বয়") +
+        "\nতোমার দায়িত্ব: " + (agent?.role || advisor?.role || cartoonMember?.role || "সভা পরিচালনা ও সমন্বয়") +
         (advisor ? "\nতুমি চেয়ারবিহীন বিশেষ AI উপদেষ্টা। BOSS বা সাতজনের কোনো সদস্যের প্রশ্নের উত্তর দেবে, তথ্য ও যুক্তি দিয়ে তাদের কাজ উন্নত করার পরামর্শ দেবে। নিজেকে বাস্তবে আলাদা Google/OpenAI সিস্টেম বলে দাবি করবে না; এই অ্যাপের সংযুক্ত AI Backend-ই উত্তর তৈরি করে।" : "") +
         "\nBOSS-এর প্রশ্ন/নির্দেশ: " + prompt +
         "\nশুধু তোমার নিজের উত্তর দাও। অন্য সদস্যদের হয়ে কথা বলবে না।";
@@ -152,10 +154,12 @@
   function requestTurn() {
     const id = $("meetingWho").value;
     const agent = agents().find(a => a.id === id);
-    if (!agent) return;
-    if (queue.includes(id)) { status(agent.name + " ইতিমধ্যে অনুমতির অপেক্ষায় আছে।"); return; }
+    const cartoonMember = cartoonMembers().find(a => a.id === id);
+    if (!agent && !cartoonMember) return;
+    const member = agent || cartoonMember;
+    if (queue.includes(id)) { status(member.name + " ইতিমধ্যে অনুমতির অপেক্ষায় আছে।"); return; }
     queue.push(id);
-    status(agent.name + " কথা বলার অনুমতি চেয়েছে। BOSS চাইলে পরের বক্তা হিসেবে অনুমতি দিন।");
+    status(member.name + " কথা বলার অনুমতি চেয়েছে। BOSS চাইলে পরের বক্তা হিসেবে অনুমতি দিন।");
     $("meetingSpeakNext").disabled = busy || speaking ? true : false;
   }
   function nextSpeaker() {
@@ -175,6 +179,7 @@
     if (!select) return;
     select.innerHTML = '<option value="manager">MINHAJ AI — সভা পরিচালনা</option>' +
       agents().map(a => '<option value="' + a.id + '">' + a.name + '</option>').join("") +
+      '<optgroup label="GHOST CARTOON STUDIO">' + cartoonMembers().map(a => '<option value="' + a.id + '">' + a.name + '</option>').join("") + '</optgroup>' +
       '<optgroup label="বিশেষ উপদেষ্টা — চেয়ার ছাড়া">' + advisors().map(a => '<option value="' + a.id + '">' + a.name + ' — উপদেষ্টা</option>').join("") + '</optgroup>';
     $("meetingRoomBtn")?.addEventListener("click", open);
     $("meetingClose")?.addEventListener("click", () => { stopAll(); $("meetingDialog").close(); });
