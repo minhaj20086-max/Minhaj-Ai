@@ -32,6 +32,15 @@ jobs:
           cp index.html www/index.html
       - name: Add Android platform
         run: npx cap add android
+      - name: Allow LAN HTTP control bridge in trusted local network
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          s = s.replace('<application', '<application android:usesCleartextTraffic="true"', 1)
+          p.write_text(s)
+          PY
       - name: Sync Android project
         run: npx cap sync android
       - name: Build debug APK
