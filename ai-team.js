@@ -190,9 +190,11 @@
         }, { once: true });
       }
       let finished = false;
+      let started = false;
       const done = value => { if (!finished) { finished = true; resolve(value); } };
       const start = () => {
-        if (finished) return;
+        if (finished || started) return;
+        started = true;
         const utterance = new SpeechSynthesisUtterance("BOSS, " + text);
         utterance.lang = "bn-BD";
         utterance.rate = 0.92;
