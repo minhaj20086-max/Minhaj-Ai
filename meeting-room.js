@@ -116,6 +116,8 @@
     const cartoonMember = cartoonMembers().find(item => item.id === selected);
     const speaker = agent?.name || advisor?.name || cartoonMember?.name || "MINHAJ AI";
     log("BOSS", prompt);
+    window.MYRA_MEMORY?.record?.("YOUTUBE TEAM MEETING ROOM", "BOSS", prompt, "meeting");
+    window.MyraMemory?.record?.("YOUTUBE TEAM MEETING ROOM", "BOSS", prompt, "meeting");
     status(speaker + " উত্তর তৈরি করছে…");
     setSpeaking(speaker, selected);
     input.value = "";
@@ -130,6 +132,7 @@
       if (!result.ok) throw new Error(result.error || result.reply);
       lastReply = result.reply;
       log(speaker, lastReply);
+      window.MyraMemory?.record?.("YOUTUBE TEAM MEETING ROOM", speaker, lastReply, "meeting-reply");
       status(speaker + " কথা শেষ করেছে।");
       if (selected === "manager") {
         // MINHAJ is the moderator; other members must request the next turn.
