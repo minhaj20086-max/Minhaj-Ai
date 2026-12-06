@@ -147,7 +147,8 @@
     askSelected();
   }
   function open() {
-    renderSeats();\n    $("meetingDialog")?.showModal();
+    renderSeats();
+    $("meetingDialog")?.showModal();
     if (!active) status("মিটিং রুম প্রস্তুত। AI-দের স্বয়ংক্রিয় আলোচনা চালাতে AI Meeting Backend প্রয়োজন।");
   }
   function init() {
@@ -156,7 +157,8 @@
     select.innerHTML = '<option value="manager">MINHAJ AI — সভা পরিচালনা</option>' +
       agents().map(a => '<option value="' + a.id + '">' + a.name + '</option>').join("");
     $("meetingRoomBtn")?.addEventListener("click", open);
-    $("meetingClose")?.addEventListener("click", () => { stopAll(); $("meetingDialog").close(); });\n    $("meetingPowerOff")?.addEventListener("click", () => { stopAll(); $("meetingDialog").close(); });
+    $("meetingClose")?.addEventListener("click", () => { stopAll(); $("meetingDialog").close(); });
+    $("meetingPowerOff")?.addEventListener("click", () => { stopAll(); $("meetingDialog").close(); });
     $("meetingSend")?.addEventListener("click", askSelected);
     $("meetingPrompt")?.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); askSelected(); } });
     $("meetingStop")?.addEventListener("click", stopAll);
