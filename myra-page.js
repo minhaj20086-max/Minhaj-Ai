@@ -10,6 +10,15 @@
   const output = $("myraPageReply");
   if (!openBtn || !page) return;
 
+  function notifyIssue(issue) {
+    const message = "BOSS, GHOST CARTOON STUDIO-এর " + issue.memberName + " একটি সমস্যা জানিয়েছে: " + issue.details;
+    open();
+    if (output) output.textContent = message;
+    if (status) status.textContent = "টিমের সমস্যা MYRA-কে জানানো হয়েছে";
+    try { window.MinhajAIMain?.speak?.(message, "myra"); } catch (_) {}
+    return message;
+  }
+
   function open() {
     page.hidden = false;
     document.body.classList.add("myra-page-open");
@@ -41,5 +50,5 @@
   talkBtn?.addEventListener("click", talk);
   page.addEventListener("click", event => { if (event.target === page) close(); });
   document.addEventListener("keydown", event => { if (event.key === "Escape" && !page.hidden) close(); });
-  window.MyraPage = Object.freeze({ open, close });
+  window.MyraPage = Object.freeze({ open, close, notifyIssue });
 })();
