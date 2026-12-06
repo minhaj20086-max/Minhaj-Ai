@@ -28,3 +28,7 @@ footer {
   .avatar-face { font-size: 85px; }
   .speech-panel { width: 100%; }
 }
+
+
+/* Chat media attachments */
+.chat-attach-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 6px}.chat-attach-row .secondary-btn{padding:8px 12px;font-size:12px}.chat-attach-row span{font-size:11px;opacity:.75}.chat-attachment-preview{display:flex;flex-direction:column;gap:8px;margin:8px 0}.chat-attachment-preview:empty{display:none}.chat-attachment-preview img{object-fit:contain}.chat-attachment-preview audio{max-width:100%}#chatAttachmentPreview+button{margin-bottom:8px}
