@@ -10,6 +10,12 @@ services:
     envVars:
       - key: ELEVENLABS_API_KEY
         sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_API_URL
+        value: https://api.openai.com/v1/chat/completions
+      - key: AI_MODEL
+        value: gpt-4o-mini
       - key: MYRA_ELEVENLABS_VOICE_ID
         value: uyfkySFC5J00qZ6iLAdh
       - key: MINHAJ_ELEVENLABS_VOICE_ID
