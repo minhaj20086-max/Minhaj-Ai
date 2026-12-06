@@ -63,9 +63,6 @@
   });
   if(waveform) observer.observe(waveform,{attributes:true,attributeFilter:["class"]});
 
-  const input=$("userInput");
-  $("sendBtn")?.addEventListener("click",()=>window.MinhajAIMain?.sendMessage());
-  input?.addEventListener("keydown",e=>{if(e.key==="Enter")window.MinhajAIMain?.sendMessage();});
   $("voiceBtn")?.addEventListener("click",()=>{
     const ok=window.MinhajAIMain?.startListening();
     if(ok){if($("voiceState"))$("voiceState").textContent="LISTENING";if($("mainStatus"))$("mainStatus").textContent="LISTENING FOR BOSS...";}
@@ -75,9 +72,6 @@
     const ok=window.MinhajAIMain?.startListening();
     if(ok&&$("mainStatus"))$("mainStatus").textContent="LISTENING FOR BOSS...";
   });
-  document.querySelectorAll("[data-command]").forEach(button=>button.addEventListener("click",()=>{
-    if(input){input.value=button.dataset.command;window.MinhajAIMain?.sendMessage();}
-  }));
 
   const dialog=$("settingsDialog"), toggle=$("memoryToggle");
   function updateMemoryButton(){
