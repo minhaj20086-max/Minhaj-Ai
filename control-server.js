@@ -60,11 +60,13 @@ const server=http.createServer(async(req,res)=>{
   }catch(e){send(res,500,{error:'Control action failed'});}
  });
 });
+const lanAddresses=[];
 server.listen(PORT,'0.0.0.0',()=>{
- const nets=os.networkInterfaces();const ips=[];
+ const nets=os.networkInterfaces();const ips=lanAddresses;
  for(const list of Object.values(nets))for(const n of list||[])if(n.family==='IPv4'&&!n.internal)ips.push(n.address);
  console.log('MINHAJ AI Control Bridge running. Pairing PIN: '+PIN);
  console.log('Connect from the same trusted Wi-Fi: '+ips.map(ip=>'http://'+ip+':'+PORT).join(' | '));
 });
+module.exports={server,pin:PIN,port:PORT,get addresses(){return lanAddresses;}};
 appCleanup();
 function appCleanup(){process.on('SIGINT',()=>server.close(()=>process.exit(0)));process.on('SIGTERM',()=>server.close(()=>process.exit(0)));}
