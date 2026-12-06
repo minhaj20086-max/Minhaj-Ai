@@ -190,3 +190,28 @@
 .cartoon-team-note{margin:14px 0 4px;padding:12px;border-left:3px solid #e8b45f;background:#182332;color:#bcd0d8;font-size:12px;line-height:1.55}
 @media(max-width:700px){.cartoon-team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cartoon-member{min-height:190px}.workspace-columns{grid-template-columns:1fr}.workspace-profile{gap:8px}.workspace-profile .ghost-human{transform:scale(.72);width:76px;margin-left:-7px}.cartoon-team-page{padding:12px}}
 @media(max-width:390px){.cartoon-team-grid{grid-template-columns:1fr 1fr}.cartoon-member b{font-size:11px}.cartoon-member small{font-size:11px}}
+
+/* YouTube Studio team page */
+.youtube-studio-button{font-size:13px!important;color:#ffcf75!important;border:1px solid #a76c32!important;padding:4px 7px!important;white-space:nowrap}
+.youtube-studio-page{position:fixed;z-index:30;inset:0;overflow:auto;padding:22px clamp(14px,4vw,48px) 40px;background:radial-gradient(ellipse at 50% 0,#34200d 0,#081421 48%,#020710 100%);color:#eaf7ff;font-family:Rajdhani,Arial,sans-serif}
+.youtube-studio-header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #b47b3b66;padding-bottom:16px}
+.youtube-studio-header b{display:block;color:#ffd18a;font:700 18px Orbitron;letter-spacing:1.5px}
+.youtube-studio-header small{display:block;color:#88aab8;font:9px Orbitron;margin-top:6px}
+.youtube-studio-header button,.youtube-meeting-room-card button{border:1px solid #bd8749;background:#20180f;color:#ffd18a;padding:10px 14px;font:10px Orbitron;cursor:pointer}
+.youtube-studio-intro{text-align:center;padding:24px 0 18px}
+.youtube-studio-intro span,.youtube-meeting-room-card span{color:#ffca79;font:9px Orbitron;letter-spacing:2px}
+.youtube-studio-intro h1{margin:8px 0;color:#fff0d9;font-size:clamp(23px,4vw,34px)}
+.youtube-studio-intro p{color:#a9c4d0;margin:0}
+.youtube-team-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;max-width:1100px;margin:0 auto}
+.youtube-member-card{padding:17px 13px;border:1px solid #b77a3e55;background:linear-gradient(145deg,#182538dd,#0a1422ee);text-align:center;min-height:190px;box-shadow:inset 0 0 22px #ffbd5b08}
+.youtube-member-avatar{width:54px;height:54px;margin:0 auto 10px;border-radius:18px;display:grid;place-items:center;font-size:27px;background:linear-gradient(145deg,hsl(var(--member-hue) 48% 28%),#091521);border:1px solid hsl(var(--member-hue) 75% 65%);box-shadow:0 0 18px hsl(var(--member-hue) 80% 55% / .22);animation:youtubeFloat 3s ease-in-out infinite}
+.youtube-member-card:nth-child(even) .youtube-member-avatar{animation-delay:-1.4s}
+.youtube-member-card h3{margin:4px 0;color:#ffdbab;font-size:18px}
+.youtube-member-card p{margin:5px 0;color:#c1d8e1;font-size:12px;line-height:1.45}
+.youtube-member-card small{display:block;margin-top:8px;color:#86a9b8;font-size:11px;line-height:1.45}
+.youtube-meeting-room-card{max-width:1100px;margin:18px auto 0;padding:18px;border:1px solid #bd874966;background:linear-gradient(110deg,#241b12,#0d1b2a);display:flex;align-items:center;justify-content:space-between;gap:18px}
+.youtube-meeting-room-card h2{margin:7px 0;color:#ffe1b8;font:600 15px Orbitron}
+.youtube-meeting-room-card p{margin:0;color:#b5cbd4;font-size:13px;line-height:1.5}
+@keyframes youtubeFloat{50%{transform:translateY(-5px)}}
+@media(max-width:800px){.youtube-team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.youtube-meeting-room-card{align-items:stretch;flex-direction:column}.youtube-meeting-room-card button{width:100%}}
+@media(max-width:360px){.youtube-team-grid{gap:8px}.youtube-member-card{padding:12px 8px}}
