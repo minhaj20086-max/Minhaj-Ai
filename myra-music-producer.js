@@ -21,7 +21,7 @@
     { id: "custom", name: "Custom / Imported Vocal", kind: "custom" }
   ];
 
-  let project = { title: "My Song", bpm: 100, key: "C", voice: "male-1", tracks: [] };
+  let project = { title: "My Song", bpm: 100, key: "C", voice: "male-1", tracks: [], markers: [] };\n  const undoStack = [];\n  const redoStack = [];\n  let mediaRecorder = null;\n  let recordingChunks = [];
   let audioContext = null;
   let provider = null;
   const buffers = new Map();
@@ -50,8 +50,33 @@
   }
 
   function getProject() { return JSON.parse(JSON.stringify(safeProject())); }
+  function snapshot() { undoStack.push(getProject()); if (undoStack.length > 50) undoStack.shift(); redoStack.length = 0; }
+  function restore(state) { project = { ...project, ...state, tracks: state.tracks || [], markers: state.markers || [] }; save(); return getProject(); }
+  function undo() { if (!undoStack.length) return getProject(); redoStack.push(getProject()); return restore(undoStack.pop()); }
+  function redo() { if (!redoStack.length) return getProject(); undoStack.push(getProject()); return restore(redoStack.pop()); }
+  function addMarker(time, label) { snapshot(); project.markers ||= []; project.markers.push({ id: "marker-" + Date.now(), time: Math.max(0, Number(time) || 0), label: String(label || "Marker").slice(0, 80) }); project.markers.sort((a,b) => a.time-b.time); save(); return getProject(); }
+  function removeMarker(id) { snapshot(); project.markers = (project.markers || []).filter(m => m.id !== id); save(); return getProject(); }
+  function exportProject() { return new Blob([JSON.stringify(getProject(), null, 2)], { type: "application/json" }); }
+  async function importProjectFile(file) { const data = JSON.parse(await file.text()); if (!data || !Array.isArray(data.tracks)) throw new Error("ভুল project ফাইল।"); snapshot(); project = { ...project, ...data, tracks: data.tracks, markers: data.markers || [] }; save(); return getProject(); }
+  async function startVocalRecording() {
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw new Error("এই ডিভাইসে microphone recording সমর্থিত নয়।");
+    if (mediaRecorder?.state === "recording") throw new Error("Recording ইতিমধ্যে চলছে।");
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); recordingChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => { if (e.data.size) recordingChunks.push(e.data); };
+    mediaRecorder.start(); return { recording: true };
+  }
+  function stopVocalRecording() {
+    if (!mediaRecorder || mediaRecorder.state !== "recording") throw new Error("কোনো recording চলছে না।");
+    return new Promise(resolve => { mediaRecorder.onstop = async () => {
+      const blob = new Blob(recordingChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+      mediaRecorder.stream.getTracks().forEach(track => track.stop());
+      await addAudioFile(new File([blob], "Myra-Vocal-Take.webm", { type: blob.type }), { name: "Recorded Vocal", type: "vocal" });
+      resolve(getProject());
+    }; mediaRecorder.stop(); });
+  }
   function setProjectInfo(patch = {}) {
-    if (patch.title != null) project.title = String(patch.title).slice(0, 120);
+    snapshot();\n    if (patch.title != null) project.title = String(patch.title).slice(0, 120);
     if (patch.bpm != null) project.bpm = Math.max(40, Math.min(240, Number(patch.bpm) || 100));
     if (patch.key != null) project.key = String(patch.key).slice(0, 8);
     if (patch.voice != null && VOICES.some(v => v.id === patch.voice)) project.voice = patch.voice;
@@ -92,13 +117,13 @@
     project.tracks.push({
       id, name: options.name || file.name || "Audio Track",
       type: options.type || "audio", startAt: Math.max(0, Number(options.startAt) || 0),
-      trimStart: 0, trimEnd: buffer.duration, gain: 1, pan: 0, muted: false
+      trimStart: 0, trimEnd: buffer.duration, gain: 1, pan: 0, muted: false, fadeIn: 0, fadeOut: 0, color: "blue"
     });
     save(); return getProject();
   }
 
   function updateTrack(id, patch = {}) {
-    const track = project.tracks.find(t => t.id === id);
+    snapshot();\n    const track = project.tracks.find(t => t.id === id);
     if (!track) throw new Error("Track পাওয়া যায়নি।");
     if (patch.name != null) track.name = String(patch.name);
     if (patch.startAt != null) track.startAt = Math.max(0, Number(patch.startAt) || 0);
@@ -109,7 +134,7 @@
     }
     if (patch.gain != null) track.gain = Math.max(0, Math.min(2, Number(patch.gain)));
     if (patch.pan != null) track.pan = Math.max(-1, Math.min(1, Number(patch.pan)));
-    if (patch.muted != null) track.muted = !!patch.muted;
+    if (patch.muted != null) track.muted = !!patch.muted;\n    if (patch.fadeIn != null) track.fadeIn = Math.max(0, Math.min(30, Number(patch.fadeIn) || 0));\n    if (patch.fadeOut != null) track.fadeOut = Math.max(0, Math.min(30, Number(patch.fadeOut) || 0));\n    if (patch.color != null) track.color = String(patch.color).slice(0, 20);
     save(); return getProject();
   }
 
@@ -153,7 +178,13 @@
     const offline = new OfflineAudioContext(2, Math.ceil(end * sampleRate), sampleRate);
     usable.forEach(({t,b}) => {
       const src = offline.createBufferSource(), gain = offline.createGain();
-      src.buffer = b; gain.gain.value = t.gain; src.connect(gain);
+      src.buffer = b;
+      const duration = Math.max(0.01, t.trimEnd - t.trimStart);
+      const fi = Math.min(t.fadeIn || 0, duration / 2), fo = Math.min(t.fadeOut || 0, duration / 2);
+      gain.gain.setValueAtTime(fi ? 0 : t.gain, t.startAt);
+      if (fi) gain.gain.linearRampToValueAtTime(t.gain, t.startAt + fi);
+      if (fo) { gain.gain.setValueAtTime(t.gain, t.startAt + duration - fo); gain.gain.linearRampToValueAtTime(0, t.startAt + duration); }
+      src.connect(gain);
       if (offline.createStereoPanner) {
         const pan = offline.createStereoPanner(); pan.pan.value = t.pan;
         gain.connect(pan); pan.connect(offline.destination);
@@ -185,7 +216,7 @@
 
   window.MinhajAIMusicProducer = {
     name: "MINHAJ AI Music Producer", voices: VOICES,
-    getProject, setProjectInfo, load, save, setProvider, askProducer,
+    getProject, setProjectInfo, load, save, setProvider, askProducer,\n    undo, redo, addMarker, removeMarker, exportProject, importProjectFile,\n    startVocalRecording, stopVocalRecording,
     createProducerPrompt, addAudioFile, updateTrack, removeTrack,
     play, stop, exportWav, downloadBlob
   };
