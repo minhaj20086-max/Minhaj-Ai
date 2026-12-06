@@ -142,5 +142,14 @@
   window.MinhajAIMain = { answerUser, sendMessage, speak, startListening, stopListening, buildPrompt };
   window.MinhajAIVoice = { speak, answerUser, startListening, stopListening };
   window.addEventListener("load", () => setStatus("MINHAJ AI প্রস্তুত"));
+
+  // Load Dreama companion UI when the main controller is present.
+  if (!window.DreamaCompanion && !document.querySelector('script[data-dreama-companion]')) {
+    const dreamaScript = document.createElement("script");
+    dreamaScript.src = "./dreama-companion.js";
+    dreamaScript.defer = true;
+    dreamaScript.dataset.dreamaCompanion = "true";
+    document.head.appendChild(dreamaScript);
+  }
   console.info("MINHAJ AI main controller ready.");
 })();
