@@ -129,6 +129,7 @@
     }
 
     addChatMessage(text, "user");
+    window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "BOSS", text, "user-message");
     if (input) input.value = "";
     if (emotionEl && window.MyraEmotion) {
       emotionEl.textContent = window.MyraEmotion.detectEmotion(text);
@@ -145,12 +146,14 @@
         answer = "AI Chat Bridge লোড হয়নি। coding-assistant.js ও ai-chat-bridge.js আগে যুক্ত করো।";
       }
       addChatMessage(answer, "assistant");
+      window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "MYRA / MINHAJ AI", answer, "assistant-reply");
       if (options.speak !== false) speak(answer);
       setStatus("প্রস্তুত");
       return answer;
     } catch (error) {
       const message = "দুঃখিত, AI সার্ভারে সংযোগ করা যাচ্ছে না। " + (error?.message || "");
       addChatMessage(message, "assistant");
+      window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "সিস্টেম", message, "error");
       setStatus("সংযোগ সমস্যা");
       return message;
     } finally {
