@@ -26,6 +26,20 @@
     } catch (_) { return []; }
   };
 
+  const meetingKey = "minhaj-ai-team-meeting-memory";
+  const readMeetings = () => {
+    try {
+      const value = JSON.parse(localStorage.getItem(meetingKey) || "[]");
+      return Array.isArray(value) ? value : [];
+    } catch (_) { return []; }
+  };
+  function saveMeeting(entry) {
+    const meetings = [entry, ...readMeetings()].slice(0, 100);
+    localStorage.setItem(meetingKey, JSON.stringify(meetings));
+    window.dispatchEvent(new CustomEvent("minhaj-ai-team-meeting-saved"));
+    return entry;
+  }
+
   function reportIssue(agentId, details) {
     const agent = agents.find(item => item.id === agentId);
     if (!agent) throw new Error("অজানা Assistant");
@@ -58,6 +72,19 @@
       <p>AI TEAM / YOUTUBE & MUSIC</p>
       <div class="setting-row"><span>সাতজনের টিম</span><b style="color:#27eaff">৭ জন</b></div>
       <div id="aiTeamRoster" style="display:grid;gap:8px;margin-top:10px"></div>
+      <div style="margin-top:12px;padding:10px;border:1px solid #164254;background:#030e19">
+        <b style="color:#27eaff;font-size:12px">মিটিং ও কথোপকথন মেমোরি</b>
+        <p style="margin:6px 0;color:#9bbbc6;font-size:11px">আলাদা বা সাতজনকে নিয়ে গ্রুপ মিটিংয়ের বিষয়, নোট ও সিদ্ধান্ত এখানে সেভ থাকবে।</p>
+        <label for="aiTeamMeetingWho" style="display:block;color:#9bbbc6;font-size:11px;margin:8px 0 4px">মিটিং কার সঙ্গে?</label>
+        <select id="aiTeamMeetingWho" style="width:100%;padding:9px;background:#081d2b;color:#d8f7ff;border:1px solid #164254;border-radius:5px">
+          <option value="group">সাতজনের Group Meeting</option>
+          ${agents.map(agent => `<option value="${agent.id}">${agent.name}</option>`).join("")}
+        </select>
+        <textarea id="aiTeamMeetingNotes" rows="3" placeholder="মিটিংয়ের বিষয়, আলোচনা বা সিদ্ধান্ত লিখুন..." style="box-sizing:border-box;width:100%;margin-top:8px;padding:9px;background:#081d2b;color:#d8f7ff;border:1px solid #164254;border-radius:5px;resize:vertical"></textarea>
+        <button id="aiTeamSaveMeeting" type="button" style="margin-top:8px;padding:9px 12px;background:#073348;color:#8df4ff;border:1px solid #1b9bb5;border-radius:5px">মিটিং মেমোরিতে সেভ</button>
+        <div id="aiTeamMeetingStatus" aria-live="polite" style="font-size:11px;color:#8df4ff;margin-top:6px"></div>
+        <div id="aiTeamMeetingList" style="font-size:11px;color:#c0dfe6;margin-top:8px"></div>
+      </div>
       <div style="margin-top:12px;padding:10px;border:1px solid #164254;background:#030e19">
         <b style="color:#27eaff;font-size:12px">সমস্যা রিপোর্ট</b>
         <p style="margin:6px 0;color:#9bbbc6;font-size:11px">কোনো Assistant-এর সমস্যা হলে reportIssue() দিয়ে MINHAJ AI-কে জানানো হবে।</p>
@@ -92,6 +119,43 @@
     };
     renderIssues();
     window.addEventListener("minhaj-ai-team-issue", renderIssues);
+
+    const meetingWho = section.querySelector("#aiTeamMeetingWho");
+    const meetingNotes = section.querySelector("#aiTeamMeetingNotes");
+    const meetingStatus = section.querySelector("#aiTeamMeetingStatus");
+    const meetingList = section.querySelector("#aiTeamMeetingList");
+    const renderMeetings = () => {
+      const meetings = readMeetings();
+      meetingList.textContent = meetings.length
+        ? meetings.slice(0, 8).map(item => {
+            const when = new Date(item.createdAt).toLocaleString("bn-BD");
+            return when + " — " + item.title + ": " + item.notes;
+          }).join(" • ")
+        : "এখনো কোনো মিটিং নোট সেভ করা হয়নি।";
+    };
+    section.querySelector("#aiTeamSaveMeeting").addEventListener("click", () => {
+      const notes = String(meetingNotes.value || "").trim();
+      if (!notes) {
+        meetingStatus.textContent = "BOSS, আগে মিটিংয়ের বিষয় বা নোট লিখুন।";
+        return;
+      }
+      const value = meetingWho.value;
+      const agent = agents.find(item => item.id === value);
+      const entry = {
+        id: Date.now().toString(36),
+        type: value === "group" ? "group" : "individual",
+        agentId: agent?.id || null,
+        title: value === "group" ? "সাতজনের Group Meeting" : agent.name + "-এর সঙ্গে মিটিং",
+        notes: notes.slice(0, 5000),
+        createdAt: new Date().toISOString()
+      };
+      saveMeeting(entry);
+      meetingNotes.value = "";
+      meetingStatus.textContent = "BOSS, মিটিংয়ের নোট এই ডিভাইসের Memory-তে সেভ হয়েছে।";
+      renderMeetings();
+    });
+    renderMeetings();
+    window.addEventListener("minhaj-ai-team-meeting-saved", renderMeetings);
   }
 
   function speak(agentId, message) {
@@ -112,6 +176,8 @@
     speak,
     greeting(agentId) { const agent = agents.find(item => item.id === agentId); return agent ? "BOSS, আমি " + agent.name + "। " + agent.role + " নিয়ে সাহায্য করতে প্রস্তুত।" : "BOSS, আমি প্রস্তুত।"; },
     reportIssue,
+    saveMeeting,
+    getMeetings: readMeetings,
     getIssues: readIssues
   });
 
