@@ -8,3 +8,8 @@
 .boy-select-label{display:block;margin:14px 0 7px;color:#bcd7ef;font-size:12px}.boy-voice-select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0b2035;color:#eef7ff;font:inherit}.boy-voice-box #saveBoyVoice{margin-top:10px}.boy-voice-box #boyVoiceSaved{display:block;margin-top:9px}
 
 .skills-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.skill-group{padding:15px;border:1px solid var(--line);border-radius:13px;background:#081a2c}.skill-group h3{margin:0 0 10px;color:#bfe7ff;font-size:14px}.skill-group ul{margin:0;padding-left:19px;color:#c4d7e9;font-size:12px;line-height:1.85}.skills-note{grid-column:1/-1;color:#f0cf8b;font-size:11px;line-height:1.7;margin:4px 0 0}@media(max-width:560px){.skills-grid{grid-template-columns:1fr}}
+
+/* Saved male character avatar */
+.myra-character.male-character{width:220px;height:270px;animation:float 4s ease-in-out infinite;}
+.boy-character-image{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 22px #42baff66);}
+.myra-character.male-character .character-spark{z-index:2;}
