@@ -1,0 +1,8 @@
+{
+  "appId": "com.minhaj.ai",
+  "appName": "MINHAJ AI",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
