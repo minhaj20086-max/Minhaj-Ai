@@ -16,6 +16,8 @@
     { id: "songwriter", name: "গীতিকার", role: "গানের কথা, সুরের ধারণা ও গান তৈরির পরিকল্পনা" }
   ];
 
+  // Shared speaking rule for every team member.
+  const addressRule = "সবসময় ব্যবহারকারীকে BOSS বলে সম্বোধন করবে। বাংলায় সম্মানজনক, বন্ধুত্বপূর্ণভাবে কথা বলবে; নিজের দায়িত্ব অনুযায়ী সংক্ষিপ্ত ও পরিষ্কার উত্তর দেবে।";
   const storageKey = "minhaj-ai-team-issues";
   const readIssues = () => {
     try {
@@ -93,7 +95,9 @@
   }
 
   window.MinhajAITeam = Object.freeze({
-    agents: agents.map(agent => Object.freeze({ ...agent })),
+    agents: agents.map(agent => Object.freeze({ ...agent, addressRule })),
+    addressRule,
+    greeting(agentId) { const agent = agents.find(item => item.id === agentId); return agent ? "BOSS, আমি " + agent.name + "। " + agent.role + " নিয়ে সাহায্য করতে প্রস্তুত।" : "BOSS, আমি প্রস্তুত।"; },
     reportIssue,
     getIssues: readIssues
   });
