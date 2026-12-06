@@ -1,58 +1,146 @@
-/* MINHAJ AI / MYRA — basic browser voice UI controller */
+/* =========================================
+   MINHAJ AI / MYRA MAIN CONTROLLER
+   Created by Minhaj Ahmed
+   Integrates: AI Chat, Emotion, Memory, Teacher, Bengali Voice
+   Load supporting modules before this file.
+========================================= */
 (() => {
   "use strict";
+  if (window.MinhajAIMain) return;
+
   const $ = id => document.getElementById(id);
-  const replyEl = $("reply"), statusEl = $("status"), emotionEl = $("emotion");
+  const input = $("userInput");
+  const replyEl = $("reply");
+  const statusEl = $("status");
+  const emotionEl = $("emotion");
   const avatar = $("myraAvatar") || $("minhajAvatar");
   const voiceAnimation = $("voiceAnimation");
-  const setStatus = value => { if (statusEl) statusEl.textContent = value; };
+  let recognition = null;
+  let busy = false;
+
+  function setStatus(message) {
+    if (statusEl) statusEl.textContent = message;
+  }
+
+  function addChatMessage(message, role = "assistant") {
+    if (typeof window.addMessage === "function") {
+      window.addMessage(message, role);
+      return;
+    }
+    if (replyEl) replyEl.textContent = String(message);
+  }
+
   function speak(text) {
-    if (!("speechSynthesis" in window)) { setStatus("এই ব্রাউজারে voice support নেই"); return; }
-    speechSynthesis.cancel();
+    if (!("speechSynthesis" in window)) {
+      setStatus("এই ব্রাউজারে Voice Output নেই");
+      return;
+    }
+    window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
-    utterance.lang = "bn-BD"; utterance.rate = 0.9; utterance.pitch = 1.15;
-    const voices = speechSynthesis.getVoices();
-    const voice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("bn"));
+    utterance.lang = "bn-BD";
+    utterance.rate = 0.92;
+    utterance.pitch = 1.12;
+    const voices = window.speechSynthesis.getVoices();
+    const voice = voices.find(v => (v.lang || "").toLowerCase().startsWith("bn"));
     if (voice) utterance.voice = voice;
-    utterance.onstart = () => { if (voiceAnimation) voiceAnimation.classList.add("active"); };
-    utterance.onend = utterance.onerror = () => { if (voiceAnimation) voiceAnimation.classList.remove("active"); };
-    speechSynthesis.speak(utterance);
+    utterance.onstart = () => voiceAnimation?.classList.add("active");
+    utterance.onend = utterance.onerror = () => voiceAnimation?.classList.remove("active");
+    window.speechSynthesis.speak(utterance);
   }
-  function localAnswer(message) {
-    const s = String(message || "").toLowerCase();
-    if (/তোমার নাম|তুমি কে|who are you/.test(s)) return "আমি Myra, Minhaj Ahmed-এর তৈরি AI assistant।";
-    if (/হ্যালো|হাই|hello|hi/.test(s)) return "হ্যালো! আমি Myra। কীভাবে সাহায্য করতে পারি?";
-    if (/ধন্যবাদ|থ্যাংক/.test(s)) return "তোমাকে স্বাগতম।";
-    if (/বিদায়|বাই|bye/.test(s)) return "আবার কথা হবে। ভালো থেকো।";
-    return "তোমার কথাটি বুঝেছি। পূর্ণ AI উত্তর পেতে chat backend সংযুক্ত করতে হবে।";
+
+  function buildPrompt(message) {
+    let prompt = String(message || "");
+    if (window.MyraEmotion?.getPrompt) prompt = window.MyraEmotion.getPrompt(prompt);
+    if (window.MyraTeacher?.isTeacherRequest?.(message)) {
+      prompt = window.MyraTeacher.getPrompt(message);
+    }
+    const memory = window.MyraMemory?.getPrompt?.();
+    if (memory) prompt += "\\n\\n" + memory;
+    return prompt;
   }
-  function answerUser(message) {
+
+  async function answerUser(message, options = {}) {
     const text = String(message || "").trim();
     if (!text) return "";
-    if (replyEl) replyEl.textContent = text;
-    const answer = localAnswer(text);
-    if (emotionEl && window.MyraEmotion) emotionEl.textContent = window.MyraEmotion.detectEmotion(text);
-    speak(answer); return answer;
-  }
-  let recognition = null;
-  function startListening() {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { setStatus("Speech recognition সমর্থিত নয়"); return false; }
-    if (!recognition) {
-      recognition = new SR(); recognition.lang = "bn-BD"; recognition.continuous = false; recognition.interimResults = false;
-      recognition.onstart = () => setStatus("শুনছি…");
-      recognition.onresult = event => answerUser(event.results[0][0].transcript);
-      recognition.onerror = event => setStatus("Voice error: " + event.error);
-      recognition.onend = () => setStatus("প্রস্তুত");
+    if (busy) {
+      addChatMessage("একটু অপেক্ষা করো, আমি আগের প্রশ্নের উত্তর তৈরি করছি।");
+      return "";
     }
-    try { recognition.start(); return true; } catch { return false; }
+
+    addChatMessage(text, "user");
+    if (input) input.value = "";
+    if (emotionEl && window.MyraEmotion) {
+      emotionEl.textContent = window.MyraEmotion.detectEmotion(text);
+    }
+    setStatus("Myra উত্তর তৈরি করছে…");
+    busy = true;
+
+    try {
+      let answer;
+      if (window.MinhajAIChat?.ask) {
+        const result = await window.MinhajAIChat.ask(buildPrompt(text), options);
+        answer = result.reply;
+      } else {
+        answer = "AI Chat Bridge লোড হয়নি। coding-assistant.js ও ai-chat-bridge.js আগে যুক্ত করো।";
+      }
+      addChatMessage(answer, "assistant");
+      if (options.speak !== false) speak(answer);
+      setStatus("প্রস্তুত");
+      return answer;
+    } catch (error) {
+      const message = "দুঃখিত, AI সার্ভারে সংযোগ করা যাচ্ছে না। " + (error?.message || "");
+      addChatMessage(message, "assistant");
+      setStatus("সংযোগ সমস্যা");
+      return message;
+    } finally {
+      busy = false;
+    }
   }
-  function stopListening() { if (recognition) recognition.stop(); }
+
+  function startListening() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setStatus("Voice Recognition-এর জন্য Chrome ব্যবহার করো");
+      return false;
+    }
+    if (!recognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = "bn-BD";
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.onstart = () => setStatus("শুনছি…");
+      recognition.onresult = event => {
+        const spoken = event.results?.[0]?.[0]?.transcript || "";
+        if (input) input.value = spoken;
+        answerUser(spoken);
+      };
+      recognition.onerror = event => setStatus("Voice error: " + event.error);
+      recognition.onend = () => { if (!busy) setStatus("প্রস্তুত"); };
+    }
+    try { recognition.start(); return true; }
+    catch (error) { setStatus("মাইক্রোফোন চালু করা যায়নি"); return false; }
+  }
+
+  function stopListening() {
+    if (recognition) recognition.stop();
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    voiceAnimation?.classList.remove("active");
+  }
+
+  function sendMessage() {
+    return answerUser(input?.value || "");
+  }
+
   if (avatar) avatar.addEventListener("click", startListening);
+  if (input) input.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendMessage();
+    }
+  });
+
+  window.MinhajAIMain = { answerUser, sendMessage, speak, startListening, stopListening, buildPrompt };
   window.MinhajAIVoice = { speak, answerUser, startListening, stopListening };
   window.addEventListener("load", () => setStatus("MINHAJ AI প্রস্তুত"));
-  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
-  }
-  console.info("MINHAJ AI controller ready. Connect a secure AI backend for real AI chat.");
+  console.info("MINHAJ AI main controller ready.");
 })();
