@@ -16,6 +16,11 @@
     { id: "songwriter", name: "গীতিকার", role: "গানের কথা, সুরের ধারণা ও গান তৈরির পরিকল্পনা" }
   ];
 
+  const advisors = [
+    { id: "gemini-advisor", name: "জেমিনি", brand: "GEMINI", role: "গবেষণা, তথ্য যাচাই, নতুন আইডিয়া ও সাতজনের কাজ উন্নত করার পরামর্শ", style: "gemini" },
+    { id: "chatgpt-advisor", name: "চ্যাটজিপিটি", brand: "ChatGPT", role: "কোডিং, পরিকল্পনা, সমস্যা সমাধান, যুক্তি ও টিমের দক্ষতা বাড়ানোর পরামর্শ", style: "chatgpt" }
+  ];
+
   // Shared speaking rule for every team member.
   const addressRule = "সবসময় ব্যবহারকারীকে BOSS বলে সম্বোধন করবে। বাংলায় সম্মানজনক, বন্ধুত্বপূর্ণভাবে কথা বলবে; নিজের দায়িত্ব অনুযায়ী সংক্ষিপ্ত ও পরিষ্কার উত্তর দেবে।";
   const storageKey = "minhaj-ai-team-issues";
@@ -72,6 +77,11 @@
       <p>AI TEAM / YOUTUBE & MUSIC</p>
       <div class="setting-row"><span>সাতজনের টিম</span><b style="color:#27eaff">৭ জন</b></div>
       <div id="aiTeamRoster" style="display:grid;gap:8px;margin-top:10px"></div>
+      <div style="margin-top:12px;padding:10px;border:1px solid #285b83;background:#061326">
+        <b style="color:#9bdcff;font-size:12px">বিশেষ AI উপদেষ্টা — চেয়ার ছাড়া</b>
+        <div style="font-size:11px;color:#a8cbd5;margin-top:5px">জেমিনি ও চ্যাটজিপিটি আলাদা উপদেষ্টা হিসেবে থাকবে; প্রয়োজন হলে তাদের পরামর্শ নেওয়া যাবে।</div>
+        <div id="aiAdvisorRoster" style="display:grid;gap:8px;margin-top:9px"></div>
+      </div>
       <div style="margin-top:12px;padding:10px;border:1px solid #164254;background:#030e19">
         <b style="color:#27eaff;font-size:12px">মিটিং ও কথোপকথন মেমোরি</b>
         <p style="margin:6px 0;color:#9bbbc6;font-size:11px">আলাদা বা সাতজনকে নিয়ে গ্রুপ মিটিংয়ের বিষয়, নোট ও সিদ্ধান্ত এখানে সেভ থাকবে।</p>
@@ -108,6 +118,15 @@
       role.style.cssText = "font-size:12px;color:#a8cbd5;margin-top:3px";
       card.append(title, role);
       roster.append(card);
+    });
+
+    const advisorRoster = section.querySelector("#aiAdvisorRoster");
+    advisors.forEach(advisor => {
+      const card = document.createElement("div");
+      card.style.cssText = "padding:9px;border:1px solid #285b83;background:#091b31";
+      const title = document.createElement("b"); title.textContent = advisor.name + " — " + advisor.brand; title.style.color = "#9bdcff";
+      const role = document.createElement("div"); role.textContent = advisor.role; role.style.cssText = "font-size:12px;color:#a8cbd5;margin-top:3px";
+      card.append(title, role); advisorRoster.append(card);
     });
 
     const renderIssues = () => {
@@ -210,6 +229,7 @@
   }
 
   window.MinhajAITeam = Object.freeze({
+    advisors: advisors.map(advisor => Object.freeze({ ...advisor })),
     agents: agents.map(agent => Object.freeze({ ...agent, addressRule })),
     addressRule,
     speak,
