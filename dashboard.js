@@ -86,8 +86,19 @@
   function updateMemoryButton(){
     const enabled=!!window.MyraMemory?.isEnabled?.();
     if(toggle){toggle.textContent=enabled?"ON":"OFF";toggle.style.background=enabled?"#07513f":"#08283a";}
+    const memoryStatus=$("myraMemoryStatus");
+    if(memoryStatus){memoryStatus.textContent=enabled?"ON":"OFF";memoryStatus.style.color=enabled?"#54ffc2":"#ff7188";}
   }
-  $("settingsBtn")?.addEventListener("click",()=>{updateMemoryButton();dialog?.showModal();});
+  function updateMemberCount(){
+    const youtube=window.MinhajAITeam?.agents?.length||7;
+    const cartoon=window.MinhajCartoonTeam?.members?.length||6;
+    const advisors=window.MinhajAITeam?.advisors?.length||2;
+    const myra=1;
+    const total=youtube+cartoon+advisors+myra;
+    const count=$("totalMemberCount");
+    if(count)count.textContent=total+" জন";
+  }
+  $("settingsBtn")?.addEventListener("click",()=>{updateMemoryButton();updateMemberCount();dialog?.showModal();});
   $("closeSettings")?.addEventListener("click",()=>dialog?.close());
   toggle?.addEventListener("click",()=>{
     if(window.MyraMemory?.isEnabled?.())window.MyraMemory.disable();
