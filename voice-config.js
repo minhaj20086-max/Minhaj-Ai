@@ -1,5 +1,4 @@
-/* Set this to the public URL of your deployed elevenlabs-tts-server.js.
-   Example: https://your-api.example.com/api/tts
-   Never put your ElevenLabs API key in this file.
+/* Public URL of the deployed MINHAJ AI ElevenLabs TTS service.
+   The API key remains on the server and must never be placed in this file.
 */
-window.MINHAJ_AI_TTS_ENDPOINT = "";
+window.MINHAJ_AI_TTS_ENDPOINT = "https://minhaj-ai-1-5q74.onrender.com/api/tts";
