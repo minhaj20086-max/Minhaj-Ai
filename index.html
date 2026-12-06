@@ -80,7 +80,8 @@
     <div class="bottom-tools">
       <span class="battery-item"><span class="battery-icon"><i id="batteryFill"></i></span><b id="batteryValue">--%</b></span>
       <button id="settingsBtn" class="bottom-icon" aria-label="Settings" title="Settings">⚙</button>
-      <span id="wifiIcon" class="wifi-icon online" title="Network status">◔</span>\n      <button id="meetingRoomBtn" class="bottom-icon meeting-room-button" aria-label="Meeting Room" title="Meeting Room">♧</button>
+      <span id="wifiIcon" class="wifi-icon online" title="Network status">◔</span>
+      <button id="meetingRoomBtn" class="bottom-icon meeting-room-button" aria-label="Meeting Room" title="Meeting Room">♧</button>
       <span class="footer-time" id="clock">00:00:00</span>
     </div>
   </footer>
@@ -92,6 +93,27 @@
   <small>Memory stays in this browser. You can switch it off at any time.</small>
 </dialog>
 
+<dialog id="meetingDialog" class="settings-dialog meeting-dialog">
+  <div class="dialog-head"><strong>MINHAJ AI / MEETING ROOM</strong><button id="meetingClose" aria-label="Close">×</button></div>
+  <div class="meeting-rules">
+    <b>MEETING PROTOCOL</b>
+    <span>নিজেদের আলোচনা • BOSS যাকে প্রশ্ন করবেন শুধু সে উত্তর দেবে • অন্যরা পালা চাইলে অনুমতি চাইবে • এক সময়ে একজনই কথা বলবে</span>
+  </div>
+  <div class="meeting-current">বর্তমান বক্তা: <b id="meetingSpeaker">কেউ কথা বলছে না</b></div>
+  <div id="meetingFeed" class="meeting-feed" aria-live="polite"><div class="meeting-message"><b>MINHAJ AI</b><p>BOSS, Meeting Room প্রস্তুত। কাকে প্রশ্ন করবেন, নির্বাচন করুন।</p></div></div>
+  <label class="meeting-label" for="meetingWho">কাকে কথা বলার অনুমতি দিচ্ছেন?</label>
+  <select id="meetingWho" class="meeting-select"></select>
+  <textarea id="meetingPrompt" rows="2" placeholder="BOSS-এর প্রশ্ন বা নির্দেশ লিখুন…"></textarea>
+  <div class="meeting-options"><label><input id="meetingAutoVoice" type="checkbox" checked> উত্তর ভয়েসে শোনাও</label></div>
+  <div class="meeting-actions">
+    <button id="meetingRequest" type="button">অনুমতি চাও</button>
+    <button id="meetingSpeakNext" type="button" disabled>পরের বক্তাকে অনুমতি</button>
+    <button id="meetingSend" type="button">পাঠাও</button>
+    <button id="meetingStop" type="button" class="meeting-stop">সবাই চুপ</button>
+  </div>
+  <small id="meetingStatus" aria-live="polite">AI Backend সংযুক্ত হলে স্বয়ংক্রিয় আলোচনা চালু হবে।</small>
+</dialog>
+
 <script src="coding-assistant.js"></script>
 <script src="ai-chat-bridge.js"></script>
 <script src="myra-memory.js"></script>
@@ -99,6 +121,7 @@
 <script src="elevenlabs-voice.js"></script>
 <script src="script.js"></script>
 <script src="dashboard.js"></script>
-<script src="ai-team.js"></script>\n<script src="meeting-room.js"></script>
+<script src="ai-team.js"></script>
+<script src="meeting-room.js"></script>
 </body>
 </html>
