@@ -53,6 +53,47 @@
   $("voiceCallEnd")?.addEventListener("click", () => { call?.stop(); refreshCall(); });
   refreshCall();
 
+  const pc = window.MyraDesktop;
+  const pcStatus = message => setText("taskStatus", message);
+  $("pcPressKey")?.addEventListener("click", async () => {
+    try {
+      if (!pc?.pressKey) throw new Error("Keyboard Control শুধু Windows Desktop App-এ কাজ করে।");
+      await pc.pressKey($("pcKey")?.value || "ENTER");
+      pcStatus("নির্বাচিত Key পাঠানো হয়েছে।");
+    } catch (error) { pcStatus(error.message || "Key পাঠানো যায়নি।"); }
+  });
+  $("pcTypeButton")?.addEventListener("click", async () => {
+    try {
+      const value = $("pcTypeText")?.value || "";
+      if (!value.trim()) throw new Error("টাইপ করার লেখা লিখো।");
+      if (!pc?.typeText) throw new Error("Text typing শুধু Windows Desktop App-এ কাজ করে।");
+      await pc.typeText(value);
+      pcStatus("লেখা টাইপ করা হয়েছে।");
+    } catch (error) { pcStatus(error.message || "লেখা টাইপ করা যায়নি।"); }
+  });
+  const getMousePoint = () => {
+    const x = Number($("pcMouseX")?.value), y = Number($("pcMouseY")?.value);
+    if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x > 32767 || y > 32767) throw new Error("Mouse X/Y সঠিকভাবে দাও।");
+    return { x, y };
+  };
+  $("pcMouseMove")?.addEventListener("click", async () => {
+    try {
+      if (!pc?.mouseMove) throw new Error("Mouse Control শুধু Windows Desktop App-এ কাজ করে।");
+      const {x,y}=getMousePoint();
+      await pc.mouseMove(x,y);
+      pcStatus("Mouse নির্দিষ্ট অবস্থানে নেওয়া হয়েছে।");
+    } catch (error) { pcStatus(error.message || "Mouse সরানো যায়নি।"); }
+  });
+  $("pcMouseClick")?.addEventListener("click", async () => {
+    try {
+      if (!pc?.mouseMove || !pc?.mouseClick) throw new Error("Mouse Control শুধু Windows Desktop App-এ কাজ করে।");
+      const {x,y}=getMousePoint();
+      await pc.mouseMove(x,y);
+      await pc.mouseClick();
+      pcStatus("নির্দিষ্ট স্থানে Left Click করা হয়েছে।");
+    } catch (error) { pcStatus(error.message || "Mouse Click করা যায়নি।"); }
+  });
+
   const automation = window.MyraAutomation;
   if (automation) {
     automation.registerAction("openApp", ({ key }) => openApp(key));
