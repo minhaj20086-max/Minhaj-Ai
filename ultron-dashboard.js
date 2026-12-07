@@ -51,6 +51,31 @@
     voice.textContent="🎙 VOICE ACTIVE";
     log("Current voice/action interrupted","complete");
   });
+  // First-entry welcome greeting. Browser speech may wait for the first user interaction if autoplay is blocked.
+  function welcomeBoss() {
+    const greeting = "Welcome to your world, Boss.";
+    const status = $("mainStatus");
+    if (status) status.textContent = greeting;
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
+    const say = () => {
+      if (sessionStorage.getItem("minhaj-welcome-spoken") === "yes") return;
+      const utterance = new SpeechSynthesisUtterance(greeting);
+      utterance.lang = "en-US";
+      utterance.rate = 0.92;
+      utterance.pitch = 1.12;
+      const voices = window.speechSynthesis.getVoices();
+      const female = voices.find(v => /female|zira|samantha|aria|jenny|susan/i.test(v.name));
+      if (female) utterance.voice = female;
+      utterance.onend = () => sessionStorage.setItem("minhaj-welcome-spoken", "yes");
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utterance);
+    };
+    if (document.readyState === "complete") setTimeout(say, 700);
+    else window.addEventListener("load", () => setTimeout(say, 700), { once: true });
+    window.speechSynthesis?.addEventListener?.("voiceschanged", () => {});
+  }
+  welcomeBoss();
+
   const status=$("mainStatus");
   if(status) status.textContent="SYSTEM READY — BOSS, YOUR COMMAND?";
 })();
