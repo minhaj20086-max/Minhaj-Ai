@@ -263,6 +263,7 @@
         setStatus("Voice error: " + event.error);
         if (event.error === "not-allowed" || event.error === "service-not-allowed") {
           listeningEnabled = false;
+          setStatus("মাইক্রোফোন অনুমতি প্রয়োজন — MINHAJ কোরে একবার চাপ দিয়ে অনুমতি দিন");
           window.dispatchEvent(new Event("minhaj-voice-listening-error"));
         }
       };
@@ -376,7 +377,15 @@
 
   window.MinhajAIMain = { answerUser, sendMessage, speak, startListening, stopListening, buildPrompt };
   window.MinhajAIVoice = { speak, answerUser, startListening, stopListening };
-  window.addEventListener("load", () => setStatus("MINHAJ AI প্রস্তুত"));
+  window.addEventListener("load", () => {
+    setStatus("MINHAJ AI প্রস্তুত — Voice Auto Start");
+    // Try to resume listening on app launch. Browsers may require a one-time
+    // microphone permission gesture before speech recognition can begin.
+    startListening();
+  });
+  // Stop microphone and speech playback only when the app/page is actually leaving.
+  window.addEventListener("pagehide", stopListening);
+  window.addEventListener("beforeunload", stopListening);
 
   // Load Dreama companion UI when the main controller is present.
   if (!window.DreamaCompanion && !document.querySelector('script[data-dreama-companion]')) {
