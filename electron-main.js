@@ -91,6 +91,17 @@ ipcMain.handle("myra:open-app", async (_event, appKey) => {
   await shell.openExternal(target);
   return true;
 });
+// Open an explicitly selected WhatsApp contact with a prefilled message.
+// WhatsApp requires the user to press Send; this does not silently message or call.
+ipcMain.handle("myra:whatsapp-chat", async (_event, payload) => {
+  const phone = String(payload?.phone || "").replace(/[\s()+.-]/g, "");
+  const message = String(payload?.message || "").slice(0, 4000);
+  if (!/^\d{8,15}$/.test(phone)) throw new Error("দেশের কোডসহ সঠিক ফোন নম্বর লিখুন (যেমন 8801XXXXXXXXX)।");
+  if (!message.trim()) throw new Error("মেসেজের লেখা খালি রাখা যাবে না।");
+  const target = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+  await shell.openExternal(target);
+  return { opened: true, requiresUserSend: true };
+});
 ipcMain.handle("myra:open-settings", async (_event, panel) => {
   const targets = { settings: "ms-settings:", wifi: "ms-settings:network-wifi", bluetooth: "ms-settings:bluetooth", sound: "ms-settings:sound", display: "ms-settings:display" };
   const target = targets[String(panel || "settings")];
