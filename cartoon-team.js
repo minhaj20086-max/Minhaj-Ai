@@ -46,7 +46,7 @@
       workspace.scrollIntoView({behavior:"smooth",block:"nearest"});
     }
     page.querySelectorAll("[data-member]").forEach(card=>card.addEventListener("click",()=>openWorkspace(card.dataset.member)));
-    const close=()=>{page.hidden=true;};btn.addEventListener("click",()=>{page.hidden=false;});
+    const close=()=>{page.hidden=true;};btn.addEventListener("click",()=>{document.getElementById("youtubeStudioPage")?.setAttribute("hidden","");document.getElementById("bossPrivateRoomPage")?.setAttribute("hidden","");document.getElementById("myraPage")?.setAttribute("hidden","");page.hidden=false;});
     page.querySelector("#cartoonTeamClose").addEventListener("click",close);
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!page.hidden)close();});
   }
