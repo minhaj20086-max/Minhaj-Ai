@@ -31,8 +31,8 @@ for folder, size in densities.items():
 colors = res / "values"
 colors.mkdir(parents=True, exist_ok=True)
 (colors / "minhaj_icon_colors.xml").write_text(
-    '<?xml version="1.0" encoding="utf-8"?>\\n'
-    '<resources><color name="minhaj_icon_background">#000000</color></resources>\\n',
+    '<?xml version="1.0" encoding="utf-8"?>\n'
+    '<resources><color name="minhaj_icon_background">#000000</color></resources>\n',
     encoding="utf-8",
 )
 adaptive = res / "mipmap-anydpi-v26"
