@@ -160,6 +160,27 @@
   phoneConnect?.addEventListener("click",async()=>{if(phoneState)phoneState.textContent="STARTING…";phoneConnect.disabled=true;try{const result=await window.MyraDesktop?.startPhoneMic?.();if(!result?.url)throw new Error("Phone microphone server চালু হয়নি।");if(phoneUrl)phoneUrl.value=result.url;paintPhoneMic(true);if(phoneState)phoneState.textContent="SERVER READY";if($("phoneMicHelp"))$("phoneMicHelp").textContent="ফোনে একই Hotspot-এ যুক্ত থেকে Chrome খুলে উপরের লিংকটি দিন। Certificate warning এলে Advanced → Proceed করুন; তারপর Start Microphone চাপুন।";}catch(error){paintPhoneMic(false);if(phoneState)phoneState.textContent="ERROR";if($("phoneMicHelp"))$("phoneMicHelp").textContent=error.message||"সংযোগ চালু হয়নি।";}});
   phoneDisconnect?.addEventListener("click",async()=>{try{await window.MyraDesktop?.stopPhoneMic?.();}catch{}if(phoneUrl)phoneUrl.value="";paintPhoneMic(false);if(phoneState)phoneState.textContent="DISCONNECTED";});
   phoneCopy?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(phoneUrl?.value||"");if($("phoneMicHelp"))$("phoneMicHelp").textContent="লিংক কপি হয়েছে। ফোনের Chrome-এ খুলুন।";}catch{phoneUrl?.select();if($("phoneMicHelp"))$("phoneMicHelp").textContent="লিংকটি নির্বাচন করে কপি করুন।";}});
+  const phoneQrDialog=$("phoneMicQrDialog"),phoneQrButton=$("phoneMicQrBtn"),phoneQrImage=$("phoneMicQrImage"),phoneQrState=$("phoneMicQrState"),phoneQrUrl=$("phoneMicQrUrl"),phoneQrCopy=$("phoneMicQrCopy");
+  phoneQrButton?.addEventListener("click",async()=>{
+    phoneQrDialog?.showModal();
+    if(phoneQrState)phoneQrState.textContent="HOTSPOT CONNECTION CHECKING…";
+    try{
+      const result=await window.MyraDesktop?.startPhoneMic?.();
+      if(!result?.url)throw new Error("Phone microphone server চালু হয়নি।");
+      const qr=await window.MyraDesktop?.createPhoneMicQr?.(result.url);
+      if(!qr)throw new Error("QR কোড তৈরি করা যায়নি।");
+      if(phoneQrImage)phoneQrImage.src=qr;
+      if(phoneQrUrl)phoneQrUrl.value=result.url;
+      if(phoneQrCopy)phoneQrCopy.disabled=false;
+      if(phoneQrState)phoneQrState.textContent="SCAN QR • ALLOW MICROPHONE";
+      paintPhoneMic(true);
+      if(phoneUrl)phoneUrl.value=result.url;
+      if($("phoneMicHelp"))$("phoneMicHelp").textContent="QR স্ক্যান করে ফোনে Chrome খুলুন, Certificate warning এলে Advanced → Proceed করুন এবং Start Microphone চাপুন।";
+    }catch(error){if(phoneQrState)phoneQrState.textContent=error.message||"QR CONNECTION ERROR";}
+  });
+  $("phoneMicQrClose")?.addEventListener("click",()=>phoneQrDialog?.close());
+  $("phoneMicQrCopy")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(phoneQrUrl?.value||"");if(phoneQrState)phoneQrState.textContent="LINK COPIED";}catch{phoneQrUrl?.select();}});
+  $("phoneMicQrStop")?.addEventListener("click",async()=>{try{await window.MyraDesktop?.stopPhoneMic?.();}catch{}if(phoneQrImage)phoneQrImage.removeAttribute("src");if(phoneQrUrl)phoneQrUrl.value="";if(phoneQrCopy)phoneQrCopy.disabled=true;paintPhoneMic(false);if(phoneQrState)phoneQrState.textContent="DISCONNECTED";phoneQrDialog?.close();});
   window.MyraDesktop?.onPhoneTranscript?.(text=>{const input=$("userInput");if(input){input.value=String(text||"");input.dispatchEvent(new Event("input",{bubbles:true}));$("sendChatButton")?.click();}else if($("mainStatus"))$("mainStatus").textContent="PHONE: "+text;});
   let n=18,m=42;
   setInterval(()=>{
