@@ -11,6 +11,8 @@ const AI_API_URL = process.env.AI_API_URL || "https://api.openai.com/v1/chat/com
 const AI_MODEL = process.env.AI_MODEL || "gpt-4o-mini";
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const GROQ_API_KEY = process.env.GROQ_API_KEY;
+const GROQ_MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
 const AI_PROVIDER = String(process.env.AI_PROVIDER || (GEMINI_API_KEY ? "gemini" : "openai")).toLowerCase();
 const VOICES = {
   myra: process.env.MYRA_ELEVENLABS_VOICE_ID || "uyfkySFC5J00qZ6iLAdh",
@@ -73,12 +75,16 @@ async function requestAI(message) {
     return reply;
   }
 
-  if (!AI_API_KEY) throw new Error("AI_API_KEY is not configured on the server");
-  const upstream = await fetch(AI_API_URL, {
+  const useGroq = AI_PROVIDER === "groq";
+  const providerKey = useGroq ? GROQ_API_KEY : AI_API_KEY;
+  const providerUrl = useGroq ? "https://api.groq.com/openai/v1/chat/completions" : AI_API_URL;
+  const providerModel = useGroq ? GROQ_MODEL : AI_MODEL;
+  if (!providerKey) throw new Error((useGroq ? "GROQ_API_KEY" : "AI_API_KEY") + " is not configured on the server");
+  const upstream = await fetch(providerUrl, {
     method: "POST",
-    headers: { "Authorization": "Bearer " + AI_API_KEY, "Content-Type": "application/json" },
+    headers: { "Authorization": "Bearer " + providerKey, "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: AI_MODEL,
+      model: providerModel,
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: message }
@@ -102,7 +108,7 @@ const server = http.createServer(async (req, res) => {
   const pathname = new URL(req.url, "http://localhost").pathname;
   if (req.method === "OPTIONS") return send(res, 204, "");
   if (req.method === "GET" && pathname === "/health") {
-    const chatConfigured = AI_PROVIDER === "gemini" ? Boolean(GEMINI_API_KEY) : Boolean(AI_API_KEY);
+    const chatConfigured = AI_PROVIDER === "gemini" ? Boolean(GEMINI_API_KEY) : AI_PROVIDER === "groq" ? Boolean(GROQ_API_KEY) : Boolean(AI_API_KEY);
     return send(res, 200, JSON.stringify({
       ok: true,
       service: "minhaj-ai",
