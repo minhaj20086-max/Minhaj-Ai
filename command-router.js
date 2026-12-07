@@ -21,14 +21,16 @@ function handle(raw){
  const t=String(raw||"").trim().toLowerCase().replace(/[.!?।]+$/g,"");
  const found=all.find(([pattern])=>new RegExp(pattern,"i").test(t));
  const click=id=>{const e=$(id);if(!e)return false;e.click();return true;};
- if (["build windows","create windows installer","উইন্ডোজ বিল্ড তৈরি","উইন্ডোজ বিল্ড তৈরি করো","অ্যাপ বিল্ড করো","নতুন setup তৈরি করো"].includes(t)) {
+ if (["build windows","create windows installer","উইন্ডোজ বিল্ড তৈরি","উইন্ডোজ বিল্ড তৈরি করো","অ্যাপ বিল্ড করো","নতুন setup তৈরি করো","নিজের setup তৈরি করো","নিজের সেটআপ তৈরি করো","নিজের setup নিজে তৈরি করো","নিজের সেটআপ নিজে তৈরি করো"].includes(t)) {
    const activity=$("commandActivity"), status=$("mainStatus");
-   if(status) status.textContent="WINDOWS BUILD REQUESTED";
-   fetch("https://minhaj-ai-voice-production.up.railway.app/api/build/windows",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({source:"MINHAJ AI command"})})
-    .then(async response=>{const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Build request failed");return data;})
-    .then(data=>{if(activity){const row=document.createElement("div");row.className="command-log complete";row.textContent="MINHAJ: "+data.message;activity.prepend(row);}if(status)status.textContent="WINDOWS BUILD DISPATCHED — CHECK GITHUB ACTIONS";})
-    .catch(error=>{if(activity){const row=document.createElement("div");row.className="command-log error";row.textContent="BUILD ERROR: "+error.message;activity.prepend(row);}if(status)status.textContent="WINDOWS BUILD NOT STARTED";});
-   return result("Windows Build request পাঠিয়েছি; GitHub-এর উত্তর আসছে।");
+   const log=(message,ok=true)=>{if(activity){const row=document.createElement("div");row.className=ok?"command-log complete":"command-log error";row.textContent="MINHAJ: "+message;activity.prepend(row);}};
+   if(!window.MyraDesktop?.buildWindows) return result("এই সুবিধার জন্য MINHAJ AI-এর নতুন Windows Setup ইনস্টল করতে হবে।",false);
+   if(status) status.textContent="LOCAL WINDOWS BUILD STARTING";
+   window.MyraDesktop.onBuildProgress?.(message=>{log(message);if(status)status.textContent=message.toUpperCase();});
+   window.MyraDesktop.buildWindows()
+    .then(data=>{if(data?.cancelled){log(data.message,false);if(status)status.textContent="BUILD CANCELLED";return;}log(data.message,!!data.ok);if(status)status.textContent=data.ok?"WINDOWS SETUP CREATED":"WINDOWS BUILD FAILED";})
+    .catch(error=>{log("Build ব্যর্থ: "+error.message,false);if(status)status.textContent="WINDOWS BUILD FAILED";});
+   return result("নিজের কম্পিউটারে Windows Setup Build শুরু করার অনুরোধ করেছি। অনুমতি চাইলে Build শুরু করো চাপুন।");
  }
  if(!found)return null;
  const a=found[1];
