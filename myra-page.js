@@ -1,4 +1,4 @@
-/* MYRA AI — independent companion page and animated Slavic-inspired digital avatar. */
+/* MINHAJ AI — independent assistant page and animated Slavic-inspired digital avatar. */
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -15,7 +15,7 @@
     const message = "BOSS, GHOST CARTOON STUDIO-এর " + issue.memberName + " একটি সমস্যা জানিয়েছে: " + issue.details;
     open();
     if (output) output.textContent = message;
-    if (status) status.textContent = "টিমের সমস্যা MYRA-কে জানানো হয়েছে";
+    if (status) status.textContent = "টিমের সমস্যা MINHAJ AI-কে জানানো হয়েছে";
     try { window.MinhajAIMain?.speak?.(message, "myra"); } catch (_) {}
     return message;
   }
@@ -28,7 +28,7 @@
     if (meetingDialog?.open) meetingDialog.close();
     page.hidden = false;
     document.body.classList.add("myra-page-open");
-    status.textContent = "MYRA ONLINE — BOSS-এর অপেক্ষায়";
+    status.textContent = "MINHAJ AI ONLINE — BOSS-এর অপেক্ষায়";
     closeBtn?.focus();
   }
   function close() {
@@ -42,8 +42,8 @@
     window.MinhajElevenLabs?.stop?.();
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     page.classList.remove("myra-speaking");
-    if (status) status.textContent = "MYRA POWER OFF";
-    if (output) output.textContent = "MYRA বন্ধ আছে। আবার কমান্ড দিতে VOICE চাপুন।";
+    if (status) status.textContent = "MINHAJ AI POWER OFF";
+    if (output) output.textContent = "MINHAJ AI বন্ধ আছে। আবার কমান্ড দিতে VOICE চাপুন।";
   }
   openBtn.addEventListener("click", open);
   closeBtn?.addEventListener("click", close);
