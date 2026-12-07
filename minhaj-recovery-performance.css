@@ -5,7 +5,7 @@
 .crash-recovery-head button,.crash-recovery-actions button{background:#102538;color:#dffaff;border:1px solid #28617b;border-radius:7px;padding:9px 12px;cursor:pointer}
 .crash-recovery-dialog p,.crash-recovery-dialog small{color:#a9bdca;font-size:13px;line-height:1.6}
 .crash-recovery-content{padding:12px;background:#0e1928;border:1px solid #1b3448;border-radius:8px;overflow-wrap:anywhere}
-.crash-recovery-content pre{white-space:pre-wrap;max-height:220px;overflow:auto;font:13px/1.5 inherit;color:#e6faff}
+.crash-recovery-content pre{white-space:pre-wrap;max-height:220px;overflow:auto;font-family:inherit;font-size:13px;line-height:1.5;color:#e6faff}
 .crash-recovery-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 #crashRecoveryRestore:disabled{opacity:.45;cursor:not-allowed}
 #crashRecoveryStatus{display:block;min-height:20px;margin-top:12px;color:#7ee8cf}
