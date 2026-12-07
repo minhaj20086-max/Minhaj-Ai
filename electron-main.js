@@ -4,6 +4,7 @@ const { execFile } = require("node:child_process");
 const path = require("node:path");
 const fs = require("node:fs");
 const { createPhoneMicServer } = require("./phone-mic-server");
+const QRCode = require("qrcode");
 let phoneMicSession = null;
 let mainWindow = null;
 ipcMain.handle("minhaj:phone-mic-start", async () => {
@@ -12,6 +13,11 @@ ipcMain.handle("minhaj:phone-mic-start", async () => {
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send("minhaj:phone-transcript", text);
   });
   return { url: phoneMicSession.url };
+});
+ipcMain.handle("minhaj:phone-mic-qr", async (_event, url) => {
+  const value = String(url || "");
+  if (!phoneMicSession || value !== phoneMicSession.url) throw new Error("Phone microphone session পাওয়া যায়নি।");
+  return QRCode.toDataURL(value, { errorCorrectionLevel: "H", margin: 2, width: 320, color: { dark: "#061426", light: "#FFFFFF" } });
 });
 ipcMain.handle("minhaj:phone-mic-stop", async () => {
   if (phoneMicSession) { const session = phoneMicSession; phoneMicSession = null; await new Promise(resolve => session.server.close(resolve)); }
