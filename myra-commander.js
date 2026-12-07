@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
-  const button = $("myraCommanderBtn");
+  const button = $("myraVoiceBtn");
   const status = $("myraPageStatus");
   const output = $("myraPageReply");
   const native = () => window.Capacitor?.Plugins?.MyraCommander;
@@ -101,5 +101,5 @@
     }
   }
   button?.addEventListener("click", listen);
-  window.MyraCommander = Object.freeze({ listen, execute });
+  window.MyraCommander = Object.freeze({ listen, execute, stop: () => { if (window.MinhajAIMain?.stopListening) window.MinhajAIMain.stopListening(); } });
 })();
