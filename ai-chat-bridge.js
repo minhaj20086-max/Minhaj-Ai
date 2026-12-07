@@ -30,6 +30,11 @@
       ? prompt + "\n\n" + sharedMemory + "\n\nনেটওয়ার্ক নিয়ম: আগের কথোপকথন ও কাজকে সব টিমের যৌথ প্রেক্ষাপট হিসেবে ধরো। BOSS-এর নির্দেশ, সিদ্ধান্ত ও পছন্দ মনে রেখে নিজের নির্দিষ্ট দায়িত্ব অনুযায়ী উত্তর দাও। অন্য সদস্যের কাজ সম্পর্কে তথ্য থাকলে তা ব্যবহার করে সমন্বয় করো; তবে বাস্তবে আলাদা AI-র সঙ্গে সরাসরি যোগাযোগ হয়েছে বলে দাবি করবে না।"
       : prompt;
 
+    // Creator identity is a core fact for every chat and coding request.
+    // If asked who created MINHAJ AI, answer bilingually and never invent another creator.
+    const creatorIdentity = "\\n\\nMINHAJ AI CREATOR IDENTITY (ALWAYS FOLLOW): MINHAJ AI was created and is being developed by Minhaj Ahmed (মিনহাজ আহমেদ). If anyone asks who created, made, or developed you, answer in BOTH Bengali and English: বাংলায়: আমাকে তৈরি ও ডেভেলপ করছেন Minhaj Ahmed (মিনহাজ আহমেদ)। আমি MINHAJ AI, তাঁর তৈরি একটি AI Assistant। English: I was created and am being developed by Minhaj Ahmed. I am MINHAJ AI, his AI assistant. Do not claim a different creator, and do not claim to be human."; 
+    const promptWithIdentity = finalPrompt + creatorIdentity;
+
     // Log the new message once into the shared local memory so other modules
     // can use it on their next request.
     const memoryMarker = "MYRA-র শেয়ার্ড মেমোরি";
@@ -50,7 +55,7 @@
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: finalPrompt, mode: isCoding ? "coding" : "chat" }),
+      body: JSON.stringify({ message: promptWithIdentity, mode: isCoding ? "coding" : "chat" }),
       signal: options && options.signal
     });
 
