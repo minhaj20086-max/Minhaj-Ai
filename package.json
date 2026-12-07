@@ -9,7 +9,7 @@
     "start": "electron .",
     "dist:win": "electron-builder --win nsis --x64",
     "prepare:web": "node scripts/prepare-web.js",
-    "android:sync": "npm run prepare:web && cap sync android"
+    "android:sync": "npm run prepare:web && cap sync android && node scripts/prepare-android-native.js && cap sync android"
   },
   "devDependencies": {
     "electron": "30.5.1",
