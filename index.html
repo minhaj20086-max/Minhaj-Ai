@@ -87,6 +87,7 @@
       
       <button id="controlCenterBtn" class="bottom-icon" type="button" aria-label="Open Control Center" title="PC Control / Voice Call / Automation">CONTROL</button>
       <button id="bluetoothPageBtn" class="bottom-icon bluetooth-page-button" type="button" aria-label="Bluetooth connection" title="Bluetooth / Speaker">🔵 BLUETOOTH</button>
+      <button id="phoneMicQrBtn" class="bottom-icon phone-mic-qr-button" type="button" title="Connect phone microphone with QR">▦ PHONE MIC</button>
       <span id="wifiIcon" class="wifi-icon online" title="Network status">◔</span>
       <button id="myraPageBtn" class="bottom-icon myra-page-button" aria-label="Open MINHAJ AI" title="MINHAJ AI">MINHAJ AI</button>
       <button id="cartoonTeamBtn" class="bottom-icon cartoon-team-button" aria-label="Open Cartoon Team" title="Cartoon Team">👻 TEAM</button>
@@ -159,6 +160,15 @@
     <button id="phoneMicCopy" type="button" disabled>COPY LINK</button>
     <small id="phoneMicHelp">কম্পিউটারে ফোনের Hotspot চালু রেখে কানেক্ট করুন। প্রথমবার ফোনে certificate warning এলে Advanced → Proceed করতে হতে পারে। এরপর Start Microphone চাপুন।</small>
   </div>
+</dialog>
+
+<dialog id="phoneMicQrDialog" class="settings-dialog phone-mic-qr-dialog">
+  <div class="dialog-head"><strong>MINHAJ AI / PHONE MICROPHONE</strong><button id="phoneMicQrClose" aria-label="Close">×</button></div>
+  <p>ফোনের Hotspot-এ কম্পিউটার যুক্ত করে QR কোড স্ক্যান করুন।</p>
+  <div class="phone-mic-qr-frame"><img id="phoneMicQrImage" alt="MINHAJ AI phone microphone connection QR code"><b id="phoneMicQrState">QR CODE প্রস্তুত হচ্ছে…</b></div>
+  <p id="phoneMicQrHelp" class="phone-mic-qr-help">ফোনে Chrome দিয়ে স্ক্যান করুন, নিরাপত্তা সতর্কতা এলে এগিয়ে যান এবং Microphone অনুমতি দিন।</p>
+  <input id="phoneMicQrUrl" type="text" readonly aria-label="Phone microphone link">
+  <div class="phone-mic-qr-actions"><button id="phoneMicQrCopy" type="button" disabled>COPY LINK</button><button id="phoneMicQrStop" type="button">DISCONNECT</button></div>
 </dialog>
 
 <dialog id="meetingDialog" class="settings-dialog meeting-dialog">
