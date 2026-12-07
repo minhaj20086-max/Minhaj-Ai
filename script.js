@@ -147,6 +147,7 @@
     }
     setStatus("MINHAJ AI উত্তর তৈরি করছে…");
     busy = true;
+    window.MinhajProcessingSound?.start?.();
 
     try {
       let answer;
@@ -158,6 +159,8 @@
       }
       addChatMessage(answer, "assistant");
       window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "MINHAJ AI", answer, "assistant-reply");
+      window.MinhajProcessingSound?.stop?.();
+      window.MinhajProcessingSound?.success?.();
       if (options.speak !== false) await speak(answer);
       setStatus("প্রস্তুত");
       return answer;
@@ -168,6 +171,7 @@
       setStatus("সংযোগ সমস্যা");
       return message;
     } finally {
+      window.MinhajProcessingSound?.stop?.();
       busy = false;
       if (listeningEnabled) scheduleRecognitionRestart();
     }
