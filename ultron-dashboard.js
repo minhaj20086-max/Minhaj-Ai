@@ -1,0 +1,56 @@
+/* ULTRON command surface for MINHAJ AI */
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const form = $("minhajCommandForm"), input = $("userInput");
+  const activity = $("commandActivity"), voice = $("voiceCommandBtn"), interrupt = $("interruptCommandBtn");
+  let listening = false;
+  function log(message, kind="work") {
+    if (activity) {
+      const row=document.createElement("div");
+      row.textContent=message;
+      row.className="command-log "+kind;
+      activity.prepend(row);
+      while(activity.children.length>5) activity.lastElementChild.remove();
+    }
+    window.MinhajUISounds?.play(kind==="complete"?"complete":kind==="error"?"error":"work");
+  }
+  form?.addEventListener("submit", async event => {
+    event.preventDefault();
+    const message=String(input?.value||"").trim();
+    if(!message) return;
+    input.value="";
+    log("BOSS: "+message);
+    const status=$("mainStatus");
+    if(status) status.textContent="COMMAND RECEIVED — PROCESSING";
+    try {
+      const reply=await window.MinhajAIMain?.answerUser?.(message);
+      if(!reply) throw new Error("AI উত্তর পাওয়া যায়নি।");
+      log("MINHAJ: "+reply,"complete");
+      if(status) status.textContent="COMMAND PROCESSED";
+    } catch(error) {
+      log("ERROR: "+(error?.message||"কমান্ড সম্পন্ন হয়নি"),"error");
+      if(status) status.textContent="COMMAND ERROR";
+    }
+  });
+  voice?.addEventListener("click", async()=>{
+    if(listening) {
+      window.MinhajAIMain?.stopListening?.(); listening=false;
+      voice.textContent="🎙 VOICE ACTIVE"; log("Voice command stopped","complete"); return;
+    }
+    const ok=await window.MinhajAIMain?.startListening?.();
+    listening=!!ok;
+    voice.textContent=listening?"🎙 LISTENING — STOP":"🎙 VOICE ACTIVE";
+    log(listening?"Voice command listening":"Microphone unavailable",listening?"complete":"error");
+  });
+  interrupt?.addEventListener("click",()=>{
+    window.MinhajAIMain?.stopListening?.();
+    window.MinhajElevenLabs?.stop?.();
+    window.speechSynthesis?.cancel();
+    listening=false;
+    voice.textContent="🎙 VOICE ACTIVE";
+    log("Current voice/action interrupted","complete");
+  });
+  const status=$("mainStatus");
+  if(status) status.textContent="SYSTEM READY — BOSS, YOUR COMMAND?";
+})();
