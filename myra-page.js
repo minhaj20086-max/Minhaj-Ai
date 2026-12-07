@@ -5,7 +5,8 @@
   const openBtn = $("myraPageBtn");
   const page = $("myraPage");
   const closeBtn = $("myraPageClose");
-  const talkBtn = $("myraTalkBtn");
+  const voiceBtn = $("myraVoiceBtn");
+  const powerBtn = $("myraPowerBtn");
   const status = $("myraPageStatus");
   const output = $("myraPageReply");
   if (!openBtn || !page) return;
@@ -31,24 +32,19 @@
     window.MinhajElevenLabs?.stop?.();
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   }
-  async function talk() {
-    const greeting = "আসসালামু আলাইকুম BOSS। আমি MYRA। আপনাকে দেখে ভালো লাগছে। কীভাবে সাহায্য করতে পারি?";
-    output.textContent = greeting;
-    status.textContent = "MYRA কথা বলছে...";
-    page.classList.add("myra-speaking");
-    try {
-      await window.MinhajAIMain?.speak?.(greeting);
-    } finally {
-      window.setTimeout(() => {
-        page.classList.remove("myra-speaking");
-        if (!page.hidden) status.textContent = "MYRA ONLINE";
-      }, 500);
-    }
+  function powerOff() {
+    window.MyraCommander?.stop?.();
+    window.MinhajAIMain?.stopListening?.();
+    window.MinhajElevenLabs?.stop?.();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    page.classList.remove("myra-speaking");
+    if (status) status.textContent = "MYRA POWER OFF";
+    if (output) output.textContent = "MYRA বন্ধ আছে। আবার কমান্ড দিতে VOICE চাপুন।";
   }
   openBtn.addEventListener("click", open);
   closeBtn?.addEventListener("click", close);
-  talkBtn?.addEventListener("click", talk);
+  powerBtn?.addEventListener("click", powerOff);
   page.addEventListener("click", event => { if (event.target === page) close(); });
   document.addEventListener("keydown", event => { if (event.key === "Escape" && !page.hidden) close(); });
-  window.MyraPage = Object.freeze({ open, close, notifyIssue });
+  window.MyraPage = Object.freeze({ open, close, notifyIssue, powerOff });
 })();
