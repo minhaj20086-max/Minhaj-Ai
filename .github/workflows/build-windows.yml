@@ -20,7 +20,7 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
-      - name: Build Windows installer
+      - name: Create Windows app icon\n        shell: pwsh\n        run: |\n          python -m pip install pillow\n          python -c "from PIL import Image; im=Image.open('assets/minhaj-app-icon.png'); im.save('assets/minhaj-app-icon.ico', format='ICO', sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128)])"\n      - name: Build Windows installer
         run: npx electron-builder --win nsis --x64 --publish never
       - name: Upload installer
         uses: actions/upload-artifact@v4
