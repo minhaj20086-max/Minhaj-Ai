@@ -304,3 +304,24 @@
 .myra-controls #myraPowerBtn{border-color:#ff637c;background:linear-gradient(145deg,#481b2a,#1d101b);color:#ffb1bd;box-shadow:0 0 18px #ff526c20}
 .myra-controls #myraPowerBtn>small{color:#d79aa5}
 .myra-controls button:active{transform:scale(.98)}
+
+
+/* Boss command mode: keep the circular core and orbit rings visible at all times. */
+.core-stage.command-on .ai-core{
+  border-color:#ffd6dc;
+  background:radial-gradient(circle,#fff0f2 0,#ff7188 9%,#bd123b 38%,#3a0719 76%);
+  box-shadow:0 0 22px #ff315b,0 0 62px #ff174d99,inset 0 0 24px #ffe0e6aa;
+}
+.core-stage.command-on .core-inner{border-color:#ffd6dc99;box-shadow:inset 0 0 17px #ffd6dc77}
+.core-stage.command-on .core-inner b{color:#fff4f6;text-shadow:0 0 16px #fff}
+.core-stage.command-on .core-light{background:#fff;box-shadow:0 0 15px #fff}
+.core-stage.command-on .orbit-a{border-color:#ff526c99}
+.core-stage.command-on .orbit-b{border-color:#ff315b99;border-left-color:transparent;border-right-color:#ff9aaa}
+.core-stage.command-on .orbit-c{border-color:#ff718899}
+.core-stage.command-on .orbit-d{border-color:#ff7188aa;box-shadow:0 0 32px #ff315b33,inset 0 0 32px #ff315b22}
+.core-stage.command-on .orbit i{background:#ff7188;box-shadow:0 0 12px #ff315b}
+.core-stage.command-on .core-halo{background:#ff174d33}
+.core-stage.command-on .core-name strong,.core-stage.command-on .core-readout b{color:#ff8da2}
+.core-stage.command-on .stage-label{color:#ff8da2}
+.core-stage.speaking .ai-core{animation:coreSpeak .85s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){.core-stage.speaking .ai-core{animation:none}}
