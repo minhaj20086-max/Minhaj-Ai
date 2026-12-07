@@ -90,7 +90,19 @@
     if(ok){if($("voiceState"))$("voiceState").textContent="LISTENING";if($("mainStatus"))$("mainStatus").textContent="LISTENING FOR BOSS...";}
   });
   $("stopVoiceBtn")?.addEventListener("click",()=>window.MinhajAIMain?.stopListening());
+  const chatbotPanel=$("chatbotPanel"), chatbotToggle=$("chatbotToggle");
+  const setChatbotOpen=open=>{
+    if(!chatbotPanel||!chatbotToggle)return;
+    chatbotPanel.hidden=!open;
+    chatbotToggle.setAttribute("aria-expanded",String(open));
+    chatbotToggle.classList.toggle("is-active",open);
+    if(open) setTimeout(()=>$("userInput")?.focus(),80);
+  };
+  chatbotToggle?.addEventListener("click",()=>setChatbotOpen(chatbotPanel?.hidden!==false));
+  $("chatbotClose")?.addEventListener("click",()=>setChatbotOpen(false));
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&chatbotPanel&&!chatbotPanel.hidden)setChatbotOpen(false);});
   $("sendMessageBtn")?.addEventListener("click",()=>window.MinhajAIMain?.sendMessage());
+  $("userInput")?.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();window.MinhajAIMain?.sendMessage();}});
 
   $("aiCore")?.addEventListener("click",()=>{
     const ok=window.MinhajAIMain?.startListening();
