@@ -190,7 +190,55 @@
       });
     } catch (_) { /* Audio is optional; never interrupt app controls. */ }
   }
-  window.MinhajUISounds = { play: playUiTone, setEnabled(value) { soundEnabled = !!value; } };
+  let processingOscillators = [];
+  function startProcessingSound() {
+    stopProcessingSound();
+    if (!soundEnabled) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      soundContext ||= new AudioCtx();
+      if (soundContext.state === "suspended") soundContext.resume();
+      const oscillator = soundContext.createOscillator();
+      const gain = soundContext.createGain();
+      const filter = soundContext.createBiquadFilter();
+      oscillator.type = "sine";
+      oscillator.frequency.value = 392;
+      filter.type = "lowpass";
+      filter.frequency.value = 720;
+      gain.gain.value = 0.0001;
+      oscillator.connect(filter);
+      filter.connect(gain);
+      gain.connect(soundContext.destination);
+      oscillator.start();
+      const now = soundContext.currentTime;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.012, now + 0.35);
+      oscillator.frequency.setTargetAtTime(440, now + 0.2, 1.1);
+      processingOscillators = [{ oscillator, gain }];
+    } catch (_) { processingOscillators = []; }
+  }
+  function stopProcessingSound() {
+    for (const item of processingOscillators) {
+      try {
+        const now = soundContext.currentTime;
+        item.gain.gain.cancelScheduledValues(now);
+        item.gain.gain.setTargetAtTime(0.0001, now, 0.06);
+        item.oscillator.stop(now + 0.3);
+      } catch (_) {}
+    }
+    processingOscillators = [];
+  }
+  window.MinhajUISounds = {
+    play: playUiTone,
+    startProcessing: startProcessingSound,
+    stopProcessing: stopProcessingSound,
+    setEnabled(value) { soundEnabled = !!value; if (!soundEnabled) stopProcessingSound(); }
+  };
+  // Web Audio always routes to the operating system's current default output (normally the speakers).
+  document.addEventListener("pointerdown", () => {
+    if (soundContext?.state === "suspended") soundContext.resume().catch(() => {});
+  }, { once: true });
 
   // Short click tone for interactive controls; ignore typing fields and repeated events.
   document.addEventListener("click", event => {
