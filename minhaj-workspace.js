@@ -78,7 +78,7 @@
     setCurrent("Workspace বন্ধ করা হয়েছে।","READY");
   }
   function showView(view) {
-    const allowed = ["home","media","web","code","notes","tasks"];
+    const allowed = ["home","media","web","code","notes","tasks","family"];
     if (!allowed.includes(view)) return false;
     overlay.querySelectorAll("[data-page]").forEach(p => p.hidden = p.dataset.page !== view);
     overlay.querySelectorAll(".minhaj-ws-nav [data-view]").forEach(b => b.classList.toggle("active",b.dataset.view===view));
