@@ -65,7 +65,7 @@ ipcMain.handle("minhaj:save-approved-file", async (event, payload) => {
   const content = typeof payload?.content === "string" ? payload.content : "";
   if (!content.trim()) throw new Error("Save করার মতো content নেই।");
   if (Buffer.byteLength(content, "utf8") > 2 * 1024 * 1024) throw new Error("ফাইলের আকার 2 MB-এর বেশি হতে পারবে না।");
-  const suggested = String(payload?.suggestedName || "minhaj-ai-work.txt").replace(/[\\\\/:*?"<>|\\x00-\\x1f]/g, "_").slice(0, 100);
+  const suggested = String(payload?.suggestedName || "minhaj-ai-work.txt").replace(/[<>:"/\\|?*]/g, "_").replace(/[\u0000-\u001f]/g, "_").slice(0, 100);
   const result = await dialog.showSaveDialog(owner, {
     title: "MINHAJ AI — BOSS অনুমোদিত ফাইল Save",
     defaultPath: path.join(app.getPath("documents"), suggested || "minhaj-ai-work.txt"),
