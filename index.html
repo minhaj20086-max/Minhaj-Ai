@@ -15,7 +15,7 @@
       <span><strong>MINHAJ <i>AI</i></strong><small>PERSONAL INTELLIGENCE SYSTEM</small></span>
     </a>
     <div class="system-state"><span class="live-dot"></span> SYSTEM ONLINE <b>///</b> NEURAL INTERFACE</div>
-    <div class="top-right"><span id="sessionState">SECURE SESSION</span><span class="version">V7.0</span></div>
+    <div class="top-right"><span id="sessionState">SECURE SESSION</span><span class="version">V7.0</span><button id="settingsBtn" class="bottom-icon" aria-label="Settings" title="Settings">⚙</button></div>
   </header>
 
   <main class="layout">
@@ -70,15 +70,7 @@
     </aside>
   </main>
 
-  <footer class="bottom-bar">
-    <div class="bottom-left"><span class="footer-brand">MINHAJ AI</span><span class="footer-sep">|</span><span>ALL SYSTEMS NOMINAL</span></div>
-    <div class="bottom-tools">
-      <span class="battery-item"><span class="battery-icon"><i id="batteryFill"></i></span><b id="batteryValue">--%</b></span>
-      <button id="settingsBtn" class="bottom-icon" aria-label="Settings" title="Settings">⚙</button>
-      <span id="wifiIcon" class="wifi-icon online" title="Network status">◔</span>
-      <span class="footer-time" id="clock">00:00:00</span>
-    </div>
-  </footer>
+
 </div>
 
 
@@ -103,6 +95,11 @@
 
 <dialog id="settingsDialog" class="settings-dialog">
   <div class="dialog-head"><strong>MINHAJ AI SETTINGS</strong><button id="closeSettings" aria-label="Close">×</button></div>
+  <div class="setting-row"><span>System</span><b>MINHAJ AI — ALL SYSTEMS NOMINAL</b></div>
+  <div class="setting-row"><span>Battery</span><span class="battery-item"><span class="battery-icon"><i id="batteryFill"></i></span><b id="batteryValue">--%</b></span></div>
+  <div class="setting-row"><span>Network</span><span id="wifiIcon" class="wifi-icon online" title="Network status">◔</span></div>
+  <div class="setting-row"><span>Clock</span><span class="footer-time" id="clock">00:00:00</span></div>
+
   <p>ASSISTANT & TEAM WORKSPACES</p>
   <div class="setting-row"><span>MYRA AI</span><button id="myraPageBtn" class="save-settings myra-page-button" type="button">OPEN</button></div>
   <div class="setting-row"><span>YouTube Team</span><button id="youtubeStudioBtn" class="save-settings youtube-studio-button" type="button">OPEN</button></div>
