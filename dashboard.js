@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const clock = $("clock"), wifi = $("wifiIcon"), batteryValue = $("batteryValue"), batteryFill = $("batteryFill");
   const stage = document.querySelector(".core-stage"), waveform = $("voiceAnimation");
-  function tick(){ if(clock) clock.textContent = new Date().toLocaleTimeString("en-GB",{hour12:false}); }
+  function tick(){ const now=new Date(); if(clock) clock.textContent=now.toLocaleTimeString("en-GB",{hour12:false}); const date=$("dateDisplay"); if(date) date.textContent=now.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase(); }
   tick(); setInterval(tick,1000);
 
   function network(){
@@ -77,9 +77,9 @@
   }
   typeCode();
 
-  const observer = new MutationObserver(()=>{
+  const leftEq=document.querySelector(".side-eq-left"), rightEq=document.querySelector(".side-eq-right");\n  const observer = new MutationObserver(()=>{
     const speaking=waveform?.classList.contains("active");
-    stage?.classList.toggle("speaking",!!speaking);
+    stage?.classList.toggle("speaking",!!speaking);\n    leftEq?.classList.toggle("active",!!speaking); rightEq?.classList.toggle("active",!!speaking);
     if($("voiceState")) $("voiceState").textContent=speaking?"SPEAKING":"STANDBY";
     if($("responseState")) $("responseState").textContent=speaking?"VOICE ACTIVE":"READY";
   });
@@ -137,7 +137,22 @@
     updateMemoryButton();
   });
 
-  let n=18,m=42;
+
+  const chatPanel=$("chatMediaPanel"), chatToggle=$("chatPanelToggle");
+  const setChatOpen=open=>{if(chatPanel)chatPanel.hidden=!open;if(chatToggle)chatToggle.setAttribute("aria-expanded",String(open));};
+  chatToggle?.addEventListener("click",()=>setChatOpen(!!chatPanel?.hidden));
+  $("chatPanelClose")?.addEventListener("click",()=>setChatOpen(false));
+  $("sendChatButton")?.addEventListener("click",()=>window.MinhajAIMain?.sendMessage?.());
+  const consoleLog=$("liveConsole"), replyNode=$("reply");
+  let consoleQueue=Promise.resolve();
+  function typeConsoleLine(prefix,message){
+    if(!consoleLog)return;
+    const line="["+new Date().toLocaleTimeString("en-GB")+"] "+prefix+" "+String(message||"");
+    consoleQueue=consoleQueue.then(async()=>{consoleLog.textContent+=(consoleLog.textContent?"\\n":"");for(let i=0;i<line.length;i+=2){consoleLog.textContent+=line.slice(i,i+2);consoleLog.scrollTop=consoleLog.scrollHeight;await new Promise(resolve=>setTimeout(resolve,13));}const lines=consoleLog.textContent.split("\\n");if(lines.length>8)consoleLog.textContent=lines.slice(-8).join("\\n");});
+  }
+  if(replyNode)new MutationObserver(()=>{const value=replyNode.textContent.trim();if(value)typeConsoleLine("MINHAJ AI >",value);}).observe(replyNode,{childList:true,characterData:true,subtree:true});
+  $("aiCore")?.addEventListener("click",()=>{if($("consoleState"))$("consoleState").textContent="VOICE CORE ACTIVE";typeConsoleLine("CORE >", "Central voice control toggled");});
+\n  let n=18,m=42;
   setInterval(()=>{
     n=12+Math.floor(Math.random()*28);m=36+Math.floor(Math.random()*20);
     if($("cpuValue"))$("cpuValue").textContent=n+"%";
