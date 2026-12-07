@@ -122,6 +122,35 @@ const server = http.createServer(async (req, res) => {
       chatProvider: AI_PROVIDER
     }));
   }
+  if (req.method === "POST" && pathname === "/api/upgrade/plan") {
+    try {
+      let raw = "";
+      for await (const chunk of req) {
+        raw += chunk;
+        if (raw.length > 12000) return send(res, 413, JSON.stringify({ error: "Request is too large" }));
+      }
+      const input = JSON.parse(raw || "{}");
+      const request = String(input.request || "").trim();
+      if (!request) return send(res, 400, JSON.stringify({ error: "Feature request is required" }));
+      if (request.length > 5000) return send(res, 413, JSON.stringify({ error: "Feature request exceeds 5000 characters" }));
+      const prompt = [
+        "তুমি MINHAJ AI-এর নিরাপদ Feature Upgrade Planner।",
+        "BOSS-এর অনুরোধ অনুযায়ী বিদ্যমান Windows Electron সফটওয়্যারের জন্য বাস্তবসম্মত পরিকল্পনা তৈরি করো।",
+        "তুমি কোনো কোড deploy, commit, execute বা বাস্তবে ফাইল পরিবর্তন করতে পারো না। কখনো এমন দাবি করবে না।",
+        "বর্তমান UI ও পুরোনো ফিচার অক্ষত রাখাকে অগ্রাধিকার দাও।",
+        "API key, password, ব্যক্তিগত তথ্য চাইবে না। অজানা সক্ষমতা বা বিনামূল্যের API নিশ্চিত বলে বলবে না।",
+        "বাংলায় এই শিরোনামগুলোসহ উত্তর দাও: ফিচারের নাম, কী করবে, কী কী ফাইল/অংশ বদলাতে হতে পারে, প্রয়োজনীয় API/খরচ, ঝুঁকি, পরীক্ষা, BOSS-এর অনুমতি।",
+        "যদি তথ্য অপর্যাপ্ত হয়, আগে সর্বোচ্চ ২টি সংক্ষিপ্ত প্রশ্ন করো।",
+        "BOSS-এর অনুরোধ: " + request
+      ].join("\\n");
+      const reply = await requestAI(prompt);
+      return send(res, 200, JSON.stringify({ reply }));
+    } catch (error) {
+      console.error("Upgrade planning error:", error.message);
+      const status = error.message.includes("not configured") ? 503 : 502;
+      return send(res, status, JSON.stringify({ error: error.message }));
+    }
+  }
   if (req.method === "POST" && pathname === "/api/chat") {
     const clientIp = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
     if (chatRateLimited(clientIp)) return send(res, 429, JSON.stringify({ error: "Too many chat requests. Try again in one minute." }));
