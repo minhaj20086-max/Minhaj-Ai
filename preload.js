@@ -2,5 +2,9 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("MyraDesktop", Object.freeze({
   openApp: appKey => ipcRenderer.invoke("myra:open-app", appKey),
-  openSettings: panel => ipcRenderer.invoke("myra:open-settings", panel)
+  openSettings: panel => ipcRenderer.invoke("myra:open-settings", panel),
+  pressKey: key => ipcRenderer.invoke("minhaj:press-key", key),
+  typeText: text => ipcRenderer.invoke("minhaj:type-text", text),
+  mouseMove: (x, y) => ipcRenderer.invoke("minhaj:mouse-move", { x, y }),
+  mouseClick: () => ipcRenderer.invoke("minhaj:mouse-click")
 }));
