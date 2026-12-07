@@ -56,6 +56,11 @@
         <span class="stage-label label-bottom">SYSTEM CORE / 07.0</span>
         <div class="scan-beam"></div>
       </div>
+      <div class="chat-compose" role="group" aria-label="MINHAJ AI chat">
+        <input id="userInput" type="text" autocomplete="off" maxlength="30000" placeholder="BOSS, এখানে লিখে প্রশ্ন করুন..." aria-label="আপনার প্রশ্ন লিখুন">
+        <button id="sendMessageBtn" type="button">SEND</button>
+      </div>
+      <div id="chatConnectionStatus" class="chat-connection-status" aria-live="polite">AI সার্ভারের অবস্থা যাচাই হচ্ছে…</div>
       <div class="voice-state"><div class="waveform" id="voiceAnimation"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="mainStatus">SYSTEM READY — BOSS, YOUR COMMAND?</span></div>
       <div class="center-stats"><div><small>ACTIVE MODULES</small><b>04</b></div><div><small>SECURITY</small><b class="good">MAXIMUM</b></div><div><small>AI STATUS</small><b>STANDBY</b></div></div>
     </section>
