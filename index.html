@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#030914">
+<meta name="theme-color" content="#080507">
 <title>MINHAJ AI — Neural Interface</title>
 <link rel="stylesheet" href="dashboard.css">
 </head>
@@ -11,11 +11,11 @@
 <div class="app">
   <header class="topbar">
     <a class="brand" href="#" aria-label="MINHAJ AI">
-      <span class="brand-symbol">M</span>
-      <span><strong>MINHAJ <i>AI</i></strong><small>PERSONAL INTELLIGENCE SYSTEM</small></span>
+      <span class="brand-symbol">◉</span>
+      <span><strong>MINHAJ <i>AI</i></strong><small>PERSONAL AI COMMAND SYSTEM</small></span>
     </a>
-    <div class="system-state"><span class="live-dot"></span> SYSTEM ONLINE <b>///</b> NEURAL INTERFACE</div>
-    <div class="top-right"><span id="sessionState">SECURE SESSION</span><span class="version">V7.0</span><button id="settingsBtn" class="bottom-icon" aria-label="Settings" title="Settings">⚙</button></div>
+    <div class="system-state"><span class="live-dot"></span> LISTENING</div>
+    <div class="top-right"><span id="sessionState">SECURE SESSION</span><span class="version" id="clock">00:00:00</span><button id="settingsBtn" class="bottom-icon" aria-label="Settings" title="Settings">⚙</button></div>
   </header>
 
   <main class="layout">
@@ -33,7 +33,7 @@
         <div class="metric"><div><span>MEMORY LOAD</span><b id="memoryValue">42%</b></div><div class="meter"><i id="memoryMeter"></i></div></div>
         <div class="metric"><div><span>LINK QUALITY</span><b class="good">STABLE</b></div><div class="signal"><i></i><i></i><i></i><i></i><i></i></div></div>
       </section>
-      <div class="left-foot">ENCRYPTED SESSION <span>● PROTECTED</span></div>
+      
     </aside>
 
     <section class="center-panel">
@@ -47,17 +47,17 @@
         <div class="orbit orbit-d"></div>
         <div class="core-halo"></div>
         <button class="ai-core" id="aiCore" aria-label="Activate MINHAJ AI voice">
-          <span class="core-inner"><span class="core-light"></span><b>M</b><small>AI CORE</small></span>
+          <img class="ultron-face" src="assets/ultron-core.svg" alt="MINHAJ AI neural core"><span class="core-mouth" aria-hidden="true"></span>
         </button>
-        <div class="core-name"><strong>MINHAJ <i>AI</i></strong><span>ARTIFICIAL INTELLIGENCE</span></div>
+        
         <div class="core-readout readout-left"><small>PROCESS</small><b>NEURAL ENGINE</b><small>STATUS: ACTIVE</small></div>
         <div class="core-readout readout-right"><small>RESPONSE</small><b id="responseState">READY</b><small>MODE: ASSISTANT</small></div>
-        <span class="stage-label label-top">◈ NEURAL NETWORK ◈</span>
-        <span class="stage-label label-bottom">SYSTEM CORE / 07.0</span>
+        
+        
         <div class="scan-beam"></div>
       </div>
       <div class="voice-state"><div class="waveform" id="voiceAnimation"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="mainStatus">SYSTEM READY — BOSS, YOUR COMMAND?</span></div>
-      <div class="center-stats"><div><small>ACTIVE MODULES</small><b>04</b></div><div><small>SECURITY</small><b class="good">MAXIMUM</b></div><div><small>AI STATUS</small><b>STANDBY</b></div></div>
+      
     </section>
 
     <aside class="right-panel">
@@ -66,6 +66,16 @@
         <div class="assistant-id"><div class="mini-core">M</div><div><b>MINHAJ AI</b><small>YOUR PERSONAL ASSISTANT</small></div><span class="online-tag">ONLINE</span></div>
         <div class="reply-box"><div class="reply-label">AI RESPONSE / BOSS</div><p id="reply">আসসালামু আলাইকুম BOSS। আমি প্রস্তুত আছি। আপনার নির্দেশ দিন।</p></div>
         <div class="feed-meta"><span>ASSISTANT OUTPUT</span><b id="emotion">NEUTRAL</b></div>
+      </section>
+      <section class="glass panel command-panel">
+        <div class="panel-title"><span>05 / COMMAND</span><em>READY</em></div>
+        <div class="command-shortcuts">✦ DEEP AI FILES & TASKS &nbsp; • &nbsp; GO ONLINE</div>
+        <div id="commandActivity" class="command-activity" aria-live="polite"><small>NO TASK STARTED</small></div>
+        <form id="minhajCommandForm" class="minhaj-command-form">
+          <input id="userInput" type="text" autocomplete="off" placeholder="Type a command or question..." aria-label="Write command">
+          <button type="submit" aria-label="Send command">➤</button>
+        </form>
+        <div class="command-actions"><button id="voiceCommandBtn" type="button">🎙 VOICE ACTIVE</button><button id="interruptCommandBtn" type="button">◉ INTERRUPT</button></div>
       </section>
     </aside>
   </main>
@@ -148,6 +158,7 @@
 <script src="elevenlabs-voice.js"></script>
 <script src="script.js"></script>
 <script src="dashboard.js"></script>
+<script src="ultron-dashboard.js"></script>
 <script src="ai-team.js"></script>
 <script src="meeting-room.js"></script>
 <script src="myra-page.js"></script>
