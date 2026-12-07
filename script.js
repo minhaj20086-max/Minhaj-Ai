@@ -1,5 +1,5 @@
 /* =========================================
-   MINHAJ AI / MYRA MAIN CONTROLLER
+   MINHAJ AI MAIN CONTROLLER
    Created by Minhaj Ahmed
    Integrates: AI Chat, Emotion, Memory, Teacher, Bengali Voice
    Load supporting modules before this file.
@@ -83,7 +83,7 @@
     const voiceList = await waitForDeviceVoices();
     const voice = getDeviceVoice(voiceList);
     if (!voice) {
-      setStatus("MYRA-এর মেয়েলি Backup Voice এই ডিভাইসে পাওয়া যায়নি।");
+      setStatus("MINHAJ AI-এর মেয়েলি Backup Voice এই ডিভাইসে পাওয়া যায়নি।");
       return false;
     }
     utterance.lang = voice.lang || "bn-BD";
@@ -92,7 +92,7 @@
     utterance.voice = voice;
     utterance.onstart = () => {
       voiceAnimation?.classList.add("active");
-      setStatus("MYRA female backup voice চালু");
+      setStatus("MINHAJ AI female backup voice চালু");
     };
     utterance.onend = () => {
       voiceAnimation?.classList.remove("active");
@@ -114,7 +114,7 @@
         const played = await window.MinhajElevenLabs.speak(message, "myra");
         if (played) return true;
       } catch (error) {
-        console.warn("MYRA voice service unavailable; using browser voice.", error);
+        console.warn("MINHAJ AI voice service unavailable; using browser voice.", error);
       }
     }
     return speakWithBrowser(message);
@@ -145,7 +145,7 @@
     if (emotionEl && window.MyraEmotion) {
       emotionEl.textContent = window.MyraEmotion.detectEmotion(text);
     }
-    setStatus("Myra উত্তর তৈরি করছে…");
+    setStatus("MINHAJ AI উত্তর তৈরি করছে…");
     busy = true;
 
     try {
@@ -157,7 +157,7 @@
         answer = "AI Chat Bridge লোড হয়নি। coding-assistant.js ও ai-chat-bridge.js আগে যুক্ত করো।";
       }
       addChatMessage(answer, "assistant");
-      window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "MYRA / MINHAJ AI", answer, "assistant-reply");
+      window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "MINHAJ AI", answer, "assistant-reply");
       if (options.speak !== false) await speak(answer);
       setStatus("প্রস্তুত");
       return answer;
