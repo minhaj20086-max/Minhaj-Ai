@@ -21,16 +21,20 @@
   }
 
   function open() {
+    document.getElementById("cartoonTeamPage")?.setAttribute("hidden", "");
+    document.getElementById("youtubeStudioPage")?.setAttribute("hidden", "");
+    document.getElementById("bossPrivateRoomPage")?.setAttribute("hidden", "");
+    const meetingDialog = document.getElementById("meetingDialog");
+    if (meetingDialog?.open) meetingDialog.close();
     page.hidden = false;
     document.body.classList.add("myra-page-open");
     status.textContent = "MYRA ONLINE — BOSS-এর অপেক্ষায়";
     closeBtn?.focus();
   }
   function close() {
+    powerOff();
     page.hidden = true;
     document.body.classList.remove("myra-page-open");
-    window.MinhajElevenLabs?.stop?.();
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   }
   function powerOff() {
     window.MyraCommander?.stop?.();
