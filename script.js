@@ -161,6 +161,8 @@
   async function answerUser(message, options = {}) {
     const text = String(message || "").trim();
     if (!text) return "";
+    detectLanguageCommand(text);
+    detectVoiceCommand(text);
     if (busy) {
       addChatMessage("একটু অপেক্ষা করো, আমি আগের প্রশ্নের উত্তর তৈরি করছি।");
       return "";
@@ -177,8 +179,15 @@
 
     try {
       let answer;
+      const languageInstruction = activeLanguage === "en"
+        ? "\n\nLANGUAGE MODE: Reply entirely in natural English. Keep using English until BOSS asks for Bangla."
+        : "\n\nLANGUAGE MODE: Reply in natural Bengali unless BOSS asks for English.";
+      const voiceInstruction = nextVoiceCharacter === "myra"
+        ? "\n\nVOICE COMMAND: MYRA is explicitly requested to speak. Respond as MYRA, the female assistant."
+        : nextVoiceCharacter === "minhaj"
+          ? "\n\nVOICE COMMAND: MINHAJ is explicitly requested to speak. Respond as MINHAJ, the male assistant." : "";
       if (window.MinhajAIChat?.ask) {
-        const result = await window.MinhajAIChat.ask(buildPrompt(text), options);
+        const result = await window.MinhajAIChat.ask(buildPrompt(text) + languageInstruction + voiceInstruction, options);
         answer = result.reply;
       } else {
         answer = "AI Chat Bridge লোড হয়নি। coding-assistant.js ও ai-chat-bridge.js আগে যুক্ত করো।";
