@@ -49,7 +49,7 @@
     // can use it on their next request.
     const memoryMarker = "MYRA-র শেয়ার্ড মেমোরি";
     const cleanQuestion = text.split(memoryMarker)[0].trim();
-    global.MyraMemory?.record?.("MINHAJ AI SHARED NETWORK", "BOSS / TEAM", cleanQuestion || text, "shared-message");
+    // Learn only simple, explicitly stated, low-risk preferences on this device.\n    global.MyraGFMode?.learnFromMessage?.(cleanQuestion || text);\n    global.MyraMemory?.record?.("MINHAJ AI SHARED NETWORK", "BOSS / TEAM", cleanQuestion || text, "shared-message");
     global.MinhajFamily?.recordConversation?.(cleanQuestion || text);
 
     const endpoint = global.MINHAJ_AI_CHAT_ENDPOINT;
