@@ -17,6 +17,43 @@ ipcMain.handle("myra:open-app", async (_event, appKey) => {
   await shell.openExternal(target);
   return true;
 });
+
+const bluetoothNativeSource = String.raw`
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class MinhajBluetooth {
+  [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)]
+  public struct SEARCH { public int size; [MarshalAs(UnmanagedType.Bool)] public bool authenticated; [MarshalAs(UnmanagedType.Bool)] public bool remembered; [MarshalAs(UnmanagedType.Bool)] public bool unknown; [MarshalAs(UnmanagedType.Bool)] public bool inquiry; public IntPtr radio; }
+  [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)]
+  public struct INFO { public int size; public ulong address; public uint classOfDevice; [MarshalAs(UnmanagedType.Bool)] public bool connected; [MarshalAs(UnmanagedType.Bool)] public bool remembered; [MarshalAs(UnmanagedType.Bool)] public bool authenticated; public SYSTEMTIME lastSeen; public SYSTEMTIME lastUsed; [MarshalAs(UnmanagedType.ByValTStr, SizeConst=248)] public string name; }
+  [StructLayout(LayoutKind.Sequential)] public struct SYSTEMTIME { public ushort year,month,dayOfWeek,day,hour,minute,second,milliseconds; }
+  [DllImport("bthprops.cpl", CharSet=CharSet.Unicode, SetLastError=true)] static extern IntPtr BluetoothFindFirstDevice(ref SEARCH search, ref INFO info);
+  [DllImport("bthprops.cpl", SetLastError=true)] static extern bool BluetoothFindNextDevice(IntPtr find, ref INFO info);
+  [DllImport("bthprops.cpl", SetLastError=true)] static extern bool BluetoothFindDeviceClose(IntPtr find);
+  public static string Scan() {
+    var s=new SEARCH(); s.size=Marshal.SizeOf(typeof(SEARCH)); s.authenticated=true; s.remembered=true; s.unknown=true; s.inquiry=true;
+    var d=new INFO(); d.size=Marshal.SizeOf(typeof(INFO));
+    var results=new List<string>(); IntPtr h=BluetoothFindFirstDevice(ref s,ref d);
+    if(h==IntPtr.Zero) return "[]";
+    try { do { string n=String.IsNullOrWhiteSpace(d.name) ? ("Bluetooth device " + d.address.ToString("X12")) : d.name.Trim(); results.Add("{\\"name\\":\\""+n.Replace("\\\\","\\\\\\\\").Replace("\\"","\\\\\\"")+"\\",\\"address\\":\\""+d.address.ToString("X12")+"\\",\\"paired\\":"+ (d.authenticated?"true":"false") +",\\"connected\\":"+(d.connected?"true":"false")+"}"); d=new INFO(); d.size=Marshal.SizeOf(typeof(INFO)); } while(BluetoothFindNextDevice(h,ref d)); }
+    finally { BluetoothFindDeviceClose(h); }
+    return "["+String.Join(",",results)+"]";
+  }
+}
+`;
+ipcMain.handle("myra:bluetooth-scan", async () => {
+  if (process.platform !== "win32") throw new Error("Bluetooth Scan শুধু Windows Desktop App-এ কাজ করে।");
+  const encodedSource = Buffer.from(bluetoothNativeSource, "utf8").toString("base64");
+  const script = "$ErrorActionPreference='Stop'; Add-Type -TypeDefinition ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('" + encodedSource + "'))); [MinhajBluetooth]::Scan()";
+  const encoded = Buffer.from(script, "utf16le").toString("base64");
+  return new Promise((resolve, reject) => execFile("powershell.exe", ["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-EncodedCommand",encoded], { windowsHide:true, timeout:20000, maxBuffer:1024*1024 }, (error, stdout) => {
+    if (error) reject(new Error("Bluetooth scan ব্যর্থ হয়েছে: " + (error.message || "Windows Bluetooth adapter পরীক্ষা করুন।")));
+    else { try { resolve(JSON.parse(stdout.trim())); } catch { reject(new Error("Bluetooth ডিভাইসের তালিকা পড়া যায়নি।")); } }
+  }));
+});
+
 ipcMain.handle("myra:open-settings", async (_event, panel) => {
   if (process.platform !== "win32") throw new Error("Windows Settings shortcut শুধু Windows-এ কাজ করে।");
   const targets = { settings: "ms-settings:", wifi: "ms-settings:network-wifi", bluetooth: "ms-settings:bluetooth", sound: "ms-settings:sound", display: "ms-settings:display" };
