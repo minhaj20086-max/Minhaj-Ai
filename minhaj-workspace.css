@@ -40,3 +40,14 @@
 .minhaj-ws-footer{display:flex;justify-content:space-between;gap:10px;padding:12px 2px;color:#668b9a;font:9px Orbitron,Arial,sans-serif;flex-wrap:wrap}
 body.minhaj-work-open{overflow:hidden}
 @media(max-width:900px){.minhaj-work-view{margin-top:10px}.minhaj-work-screen{max-height:190px}.minhaj-ws-top b{letter-spacing:0}.minhaj-ws-nav button{flex:1}.minhaj-ws-main{padding:12px}}
+
+
+/* MINHAJ AI work coordinator */
+.minhaj-ws-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:12px 0 18px}
+.minhaj-ws-roster-item{display:grid;gap:4px;padding:9px;background:#061a29;border:1px solid rgba(39,234,255,.2);min-width:0}
+.minhaj-ws-roster-item b{color:#27eaff;font-size:12px}
+.minhaj-ws-roster-item span{color:#8db6c7;font-size:11px;line-height:1.4}
+.minhaj-ws-label{display:block;color:#9bdcff;font-size:12px;margin:12px 0 6px}
+#minhajWsTaskInput,#minhajWsTaskResult{width:100%;box-sizing:border-box;min-height:100px;resize:vertical;background:#061524;border:1px solid rgba(39,234,255,.3);color:#e5fbff;padding:12px;font:13px/1.5 Arial,sans-serif}
+#minhajWsTaskResult{min-height:260px}
+#minhajWsPlanTask:disabled,#minhajWsYoutubeDraft:disabled{opacity:.55;cursor:wait}
