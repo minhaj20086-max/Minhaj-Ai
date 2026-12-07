@@ -79,7 +79,7 @@ ipcMain.handle("minhaj:save-approved-file", async (event, payload) => {
 
 
 const desktopApps = Object.freeze({
-  whatsapp: "https://web.whatsapp.com",
+  whatsapp: "whatsapp://",
   youtube: "https://www.youtube.com",
   facebook: "https://www.facebook.com",
   chrome: "https://www.google.com",
@@ -98,9 +98,15 @@ ipcMain.handle("myra:whatsapp-chat", async (_event, payload) => {
   const message = String(payload?.message || "").slice(0, 4000);
   if (!/^\d{8,15}$/.test(phone)) throw new Error("দেশের কোডসহ সঠিক ফোন নম্বর লিখুন (যেমন 8801XXXXXXXXX)।");
   if (!message.trim()) throw new Error("মেসেজের লেখা খালি রাখা যাবে না।");
-  const target = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
-  await shell.openExternal(target);
-  return { opened: true, requiresUserSend: true };
+  // Hand the chat off to the installed WhatsApp Desktop app via its registered URI scheme.
+  // No browser scraping, session access, or silent sending is performed.
+  const target = "whatsapp://send?phone=" + phone + "&text=" + encodeURIComponent(message);
+  try {
+    await shell.openExternal(target);
+  } catch (error) {
+    throw new Error("ইনস্টল করা WhatsApp Desktop খোলা যায়নি। Windows-এ WhatsApp ইনস্টল আছে এবং whatsapp:// লিংক খোলার অনুমতি আছে কি না দেখুন। " + String(error?.message || ""));
+  }
+  return { opened: true, app: "WhatsApp Desktop", requiresUserSend: true };
 });
 ipcMain.handle("myra:open-settings", async (_event, panel) => {
   const targets = { settings: "ms-settings:", wifi: "ms-settings:network-wifi", bluetooth: "ms-settings:bluetooth", sound: "ms-settings:sound", display: "ms-settings:display" };
