@@ -19,7 +19,7 @@
   let busy = false;
   let listeningEnabled = false;
   let restartTimer = null;
-  let nativeRecognitionPending = false;
+  let nativeRecognitionPending = false;\n  let activeLanguage = localStorage.getItem("minhaj-ai-language") || "bn";\n  let nextVoiceCharacter = null;\n\n  function detectLanguageCommand(text) {\n    const value = String(text || "").toLowerCase();\n    if (/(english|ইংরেজি|ইংলিশ).{0,24}(কথা বল|বলবে|বলো|চালু)|((speak|talk|reply).{0,18}english)/i.test(value)) { activeLanguage = "en"; localStorage.setItem("minhaj-ai-language", "en"); return "en"; }\n    if (/(বাংলা|bangla|bengali).{0,24}(কথা বল|বলবে|বলো|চালু)|((speak|talk|reply).{0,18}(bangla|bengali))/i.test(value)) { activeLanguage = "bn"; localStorage.setItem("minhaj-ai-language", "bn"); return "bn"; }\n    return null;\n  }\n\n  function detectVoiceCommand(text) {\n    const value = String(text || "").toLowerCase();\n    if (/(মায়রা|মাইরা|myra).{0,25}(কথা বল|বলো|বল|speak|talk)|((myra).{0,20}(speak|talk))/i.test(value)) { nextVoiceCharacter = "myra"; return "myra"; }\n    if (/(মিনহাজ|minhaj).{0,25}(কথা বল|বলো|বল|speak|talk)|((minhaj).{0,20}(speak|talk))/i.test(value)) { nextVoiceCharacter = "minhaj"; return "minhaj"; }\n    return null;\n  }
 
   function setStatus(message) {
     if (statusEl) statusEl.textContent = message;
@@ -93,11 +93,11 @@
     }
     const synth = window.speechSynthesis;
     synth.cancel();
-    const character = localStorage.getItem("minhaj-ai-voice-character") || "myra";
+    const character = nextVoiceCharacter || localStorage.getItem("minhaj-ai-voice-character") || "myra";\n    nextVoiceCharacter = null;
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
     const voiceList = await waitForDeviceVoices();
     const voice = getDeviceVoice(character, voiceList);
-    utterance.lang = voice?.lang || "bn-BD";
+    utterance.lang = activeLanguage === "en" ? (voice?.lang?.startsWith("en") ? voice.lang : "en-US") : (voice?.lang?.startsWith("bn") ? voice.lang : "bn-BD");
     utterance.rate = 0.92;
     utterance.pitch = character === "minhaj" ? 0.88 : 1.12;
     utterance.voice = voice;
@@ -220,7 +220,7 @@
     }
     if (!recognition) {
       recognition = new SpeechRecognition();
-      recognition.lang = "bn-BD";
+      recognition.lang = activeLanguage === "en" ? "en-US" : "bn-BD";
       recognition.continuous = false;
       recognition.interimResults = false;
       recognition.continuous = false;
@@ -243,7 +243,7 @@
         else if (!busy) setStatus("প্রস্তুত");
       };
     }
-    try { recognition.start(); return true; }
+    try { recognition.lang = activeLanguage === "en" ? "en-US" : "bn-BD"; recognition.start(); return true; }
     catch (error) {
       if (listeningEnabled) scheduleRecognitionRestart();
       setStatus("মাইক্রোফোন চালু করা যায়নি");
