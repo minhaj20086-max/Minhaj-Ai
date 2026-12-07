@@ -33,7 +33,7 @@ jobs:
       - name: Install icon tooling
         run: python -m pip install pillow
       - name: Create Windows app icon
-        run: python -c "from PIL import Image; im=Image.open('assets/minhaj-app-icon.png'); im.save('assets/minhaj-app-icon.ico', format='ICO', sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128)])"
+        run: python -c "from PIL import Image; im=Image.open('assets/minhaj-app-icon.png'); im.save('assets/minhaj-app-icon.ico', format='ICO', sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])"
       - name: Build Windows installer
         run: npx electron-builder --win nsis --x64 --publish never
       - name: Upload installer
