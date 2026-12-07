@@ -86,6 +86,7 @@
       <span class="battery-item"><span class="battery-icon"><i id="batteryFill"></i></span><b id="batteryValue">--%</b></span>
       
       <button id="controlCenterBtn" class="bottom-icon" type="button" aria-label="Open Control Center" title="PC Control / Voice Call / Automation">CONTROL</button>
+      <button id="bluetoothPageBtn" class="bottom-icon bluetooth-page-button" type="button" aria-label="Bluetooth connection" title="Bluetooth / Speaker">🔵 BLUETOOTH</button>
       <span id="wifiIcon" class="wifi-icon online" title="Network status">◔</span>
       <button id="myraPageBtn" class="bottom-icon myra-page-button" aria-label="Open MINHAJ AI" title="MINHAJ AI">MINHAJ AI</button>
       <button id="cartoonTeamBtn" class="bottom-icon cartoon-team-button" aria-label="Open Cartoon Team" title="Cartoon Team">👻 TEAM</button>
@@ -105,6 +106,20 @@
     <section class="control-card"><h3>03 / TASK AUTOMATION</h3><p>নিরাপদ পূর্বনির্ধারিত কাজ তৈরি ও চালান।</p><label for="taskPreset">কাজ নির্বাচন</label><select id="taskPreset"><option value="browser">Chrome খুলুন</option><option value="workspace">Windows Settings খুলুন</option><option value="greeting">MINHAJ AI-এর শুভেচ্ছা শুনুন</option></select><label for="taskName">কাজের নাম</label><input id="taskName" maxlength="60" value="আমার প্রথম অটোমেশন" /><div class="control-actions"><button id="taskCreateRun" type="button">▶ Create & Run</button><button id="taskPause" type="button" disabled>Ⅱ Pause</button><button id="taskResume" type="button" disabled>↻ Resume</button></div><div id="taskStatus" class="task-status" aria-live="polite">কোনো কাজ চালু নেই।</div></section>
 
     <section class="control-card"><h3>04 / KEYBOARD & MOUSE</h3><p>তোমার অনুমতিতে Windows-এ নির্দিষ্ট কী পাঠাও, লেখা টাইপ করো বা মাউস ক্লিক করো।</p><label for="pcKey">কী নির্বাচন</label><select id="pcKey"><option value="ENTER">Enter</option><option value="TAB">Tab</option><option value="ESC">Escape</option><option value="SPACE">Space</option><option value="BACKSPACE">Backspace</option><option value="UP">Arrow Up</option><option value="DOWN">Arrow Down</option><option value="LEFT">Arrow Left</option><option value="RIGHT">Arrow Right</option><option value="CTRL_C">Ctrl + C</option><option value="CTRL_V">Ctrl + V</option><option value="ALT_TAB">Alt + Tab</option></select><div class="control-actions"><button id="pcPressKey" type="button">⌨ Press Key</button></div><label for="pcTypeText">টাইপ করার লেখা</label><input id="pcTypeText" maxlength="300" placeholder="এখানে লেখা লিখো" /><div class="control-actions"><button id="pcTypeButton" type="button">Type Text</button></div><label for="pcMouseX">Mouse X / Y (screen pixels)</label><div class="mouse-coordinates"><input id="pcMouseX" type="number" min="0" max="32767" value="500" aria-label="Mouse X coordinate"/><input id="pcMouseY" type="number" min="0" max="32767" value="400" aria-label="Mouse Y coordinate"/></div><div class="control-actions"><button id="pcMouseMove" type="button">Move Mouse</button><button id="pcMouseClick" type="button">Left Click</button></div><small class="control-note">Windows Desktop App-এ কাজ করে। প্রতিটি কাজ আলাদা করে চাপতে হবে; পাসওয়ার্ড বা সংবেদনশীল তথ্য টাইপ কোরো না।</small></section>
+  </div>
+</section>
+
+<section id="bluetoothPage" class="bluetooth-page" hidden aria-label="Bluetooth and speaker connection">
+  <header class="bluetooth-page-head"><div><b>MINHAJ AI / BLUETOOTH LINK</b><small>WIRELESS DEVICE • SPEAKER OUTPUT • VOICE COMMAND</small></div><button id="bluetoothPageClose" type="button" aria-label="Close Bluetooth page">× CLOSE</button></header>
+  <div class="bluetooth-page-body">
+    <div class="bluetooth-orb" aria-hidden="true">ᛒ</div>
+    <h2>Bluetooth সংযোগ</h2>
+    <p>Windows-এর Bluetooth থেকে হেডফোন বা স্পিকার একবার Pair/Connect করুন। এরপর Windows-এর Default Output-এ সেটি থাকলে MINHAJ AI-এর কণ্ঠ স্বয়ংক্রিয়ভাবে সেই স্পিকারে শোনা যাবে।</p>
+    <div class="bluetooth-status" id="bluetoothStatus" aria-live="polite">Windows Bluetooth সেটিংস খুলে ডিভাইস সংযোগ করুন।</div>
+    <div class="bluetooth-actions"><button id="bluetoothOpenSettings" type="button">⚙ Bluetooth Pair / Connect</button><button id="bluetoothOpenSound" type="button">♫ Sound Output নির্বাচন</button></div>
+    <div class="bluetooth-howto"><b>সংযোগ করার নিয়ম</b><ol><li>স্পিকার/হেডফোন Pairing Mode-এ চালু করুন।</li><li>Bluetooth Pair / Connect চাপুন।</li><li>Windows Settings → Add device → Bluetooth থেকে ডিভাইস নির্বাচন করুন।</li><li>Sound Output-এ সেই স্পিকারকে Default করুন।</li></ol></div>
+    <div class="bluetooth-command"><b>MINHAJ AI-কে কমান্ড দিন</b><p>মাইক্রোফোন অনুমতি দিয়ে নিচের বাটনে চাপুন। যেমন: “ইউটিউব খোলো”, “ক্রোম খোলো”, “এন্টার চাপো”।</p><button id="bluetoothVoiceCommand" type="button">🎙 MINHAJ AI-কে বলুন</button><small id="bluetoothVoiceStatus" aria-live="polite">Voice command প্রস্তুত।</small></div>
+    <small class="bluetooth-note">নোট: Windows ও অ্যাপের ভলিউম চালু থাকতে হবে। Bluetooth স্পিকার প্রথমবার Windows-এ Pair করা প্রয়োজন; অ্যাপ নিজে থেকে অনুমতি ছাড়া pairing করতে পারে না।</small>
   </div>
 </section>
 
@@ -176,6 +191,7 @@
 <script src="elevenlabs-voice.js"></script>
 <script src="script.js"></script>
 <script src="dashboard.js"></script>
+<script src="bluetooth-page.js"></script>
 <script src="ai-team.js"></script>
 <script src="meeting-room.js"></script>
 <script src="myra-page.js"></script>
