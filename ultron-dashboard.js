@@ -25,6 +25,8 @@
     if(status) status.textContent="COMMAND RECEIVED — PROCESSING";
     window.MinhajUISounds?.startProcessing?.();
     try {
+      const handled = await window.MinhajUpgrade?.handle?.(message, activity, status);
+      if (handled) { log("MINHAJ: Feature upgrade plan তৈরি হয়েছে। BOSS-এর অনুমতি অপেক্ষা করছে।", "complete"); return; }
       const reply=await window.MinhajAIMain?.answerUser?.(message);
       if(!reply) throw new Error("AI উত্তর পাওয়া যায়নি।");
       log("MINHAJ: "+reply,"complete");
