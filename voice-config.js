@@ -1,7 +1,5 @@
-/* Public URL of the deployed MINHAJ AI ElevenLabs TTS service.
-   The API key remains on the server and must never be placed in this file.
+/* Public Railway URL for the MINHAJ AI voice and chat service.
+   API keys remain on Railway Variables and must never be placed in browser code.
 */
-window.MINHAJ_AI_TTS_ENDPOINT = "https://minhaj-ai-1-5q74.onrender.com/api/tts";
-
-/* Shared AI chat endpoint hosted by the same secure Render service. */
-window.MINHAJ_AI_CHAT_ENDPOINT = "https://minhaj-ai-1-5q74.onrender.com/api/chat";
+window.MINHAJ_AI_TTS_ENDPOINT = "https://minhaj-ai-voice-production.up.railway.app/api/tts";
+window.MINHAJ_AI_CHAT_ENDPOINT = "https://minhaj-ai-voice-production.up.railway.app/api/chat";
