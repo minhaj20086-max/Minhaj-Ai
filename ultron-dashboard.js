@@ -23,6 +23,7 @@
     log("BOSS: "+message);
     const status=$("mainStatus");
     if(status) status.textContent="COMMAND RECEIVED — PROCESSING";
+    window.MinhajUISounds?.startProcessing?.();
     try {
       const reply=await window.MinhajAIMain?.answerUser?.(message);
       if(!reply) throw new Error("AI উত্তর পাওয়া যায়নি।");
@@ -31,6 +32,8 @@
     } catch(error) {
       log("ERROR: "+(error?.message||"কমান্ড সম্পন্ন হয়নি"),"error");
       if(status) status.textContent="COMMAND ERROR";
+    } finally {
+      window.MinhajUISounds?.stopProcessing?.();
     }
   });
   voice?.addEventListener("click", async()=>{
