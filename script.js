@@ -104,6 +104,20 @@
     return true;
   }
 
+  async function speak(text) {
+    const message = String(text || "").trim();
+    if (!message) return false;
+    if (window.MinhajElevenLabs?.speak) {
+      try {
+        const played = await window.MinhajElevenLabs.speak(message, "myra");
+        if (played) return true;
+      } catch (error) {
+        console.warn("MYRA voice service unavailable; using browser voice.", error);
+      }
+    }
+    return speakWithBrowser(message);
+  }
+
   function buildPrompt(message) {
     let prompt = String(message || "");
     if (window.MyraEmotion?.getPrompt) prompt = window.MyraEmotion.getPrompt(prompt);
