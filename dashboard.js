@@ -85,9 +85,31 @@
   });
   if(waveform) observer.observe(waveform,{attributes:true,attributeFilter:["class"]});
 
-  $("aiCore")?.addEventListener("click",()=>{
-    const ok=window.MinhajAIMain?.startListening();
-    if(ok&&$("mainStatus"))$("mainStatus").textContent="LISTENING FOR BOSS...";
+  const aiCore=$("aiCore");
+  let commandPowerOn=false;
+  function paintCommandState(){
+    stage?.classList.toggle("command-on",commandPowerOn);
+    if(aiCore){
+      aiCore.setAttribute("aria-pressed",String(commandPowerOn));
+      aiCore.setAttribute("aria-label",commandPowerOn?"Turn MINHAJ voice command off":"Turn MINHAJ voice command on");
+      aiCore.title=commandPowerOn?"VOICE COMMAND ON — tap to turn off":"VOICE COMMAND OFF — tap to turn on";
+    }
+    if($("mainStatus"))$("mainStatus").textContent=commandPowerOn?"MINHAJ COMMAND ON — BOSS, বলুন":"SYSTEM READY — BOSS, আপনার কমান্ড দিন";
+    if($("voiceState")&&!waveform?.classList.contains("active"))$("voiceState").textContent=commandPowerOn?"LISTENING MODE ON":"STANDBY";
+  }
+  aiCore?.addEventListener("click",async()=>{
+    if(commandPowerOn){
+      commandPowerOn=false;
+      window.MinhajAIMain?.stopListening?.();
+      paintCommandState();
+      return;
+    }
+    const ok=await window.MinhajAIMain?.startListening?.();
+    if(ok){commandPowerOn=true;paintCommandState();}
+    else if($("mainStatus"))$("mainStatus").textContent="মাইক্রোফোন অনুমতি দিন, তারপর আবার টাচ করুন";
+  });
+  window.addEventListener("minhaj-voice-listening-error",()=>{
+    if(commandPowerOn){commandPowerOn=false;paintCommandState();}
   });
 
   const dialog=$("settingsDialog"), toggle=$("memoryToggle");
