@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld("MyraDesktop", Object.freeze({
   mouseMove: (x, y) => ipcRenderer.invoke("minhaj:mouse-move", { x, y }),
   mouseClick: () => ipcRenderer.invoke("minhaj:mouse-click"),
   startPhoneMic: () => ipcRenderer.invoke("minhaj:phone-mic-start"),
+  createPhoneMicQr: url => ipcRenderer.invoke("minhaj:phone-mic-qr", url),
   stopPhoneMic: () => ipcRenderer.invoke("minhaj:phone-mic-stop"),
   onPhoneTranscript: callback => { if (typeof callback !== "function") return () => {}; const listener = (_event, text) => callback(text); ipcRenderer.on("minhaj:phone-transcript", listener); return () => ipcRenderer.removeListener("minhaj:phone-transcript", listener); }
 }));
