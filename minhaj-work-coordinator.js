@@ -44,6 +44,13 @@
       "<label class='minhaj-ws-label' for='minhajWsTaskInput'>BOSS-এর কাজের নির্দেশ</label>",
       "<textarea id='minhajWsTaskInput' rows='4' placeholder='যেমন: এই ভিডিওটি সম্পাদনার পরিকল্পনা করো, টাইটেল ও বিবরণ তৈরি করো...'></textarea>",
       "<div class='minhaj-ws-editor-tools'><button id='minhajWsPlanTask' type='button'>MYRA, কাজ পরিকল্পনা করো</button><button id='minhajWsAutoRun' type='button'>নিজে নিজে বাকি কাজ শেষ করো</button><button id='minhajWsYoutubeDraft' type='button'>YouTube Title + Description</button></div>",
+      "<h3>WhatsApp যোগাযোগ</h3>",
+      "<label class='minhaj-ws-label' for='minhajWsWaPhone'>তোমার WhatsApp নম্বর (দেশের কোডসহ)</label>",
+      "<input id='minhajWsWaPhone' type='tel' inputmode='tel' placeholder='8801XXXXXXXXX' autocomplete='tel'>",
+      "<label class='minhaj-ws-label' for='minhajWsWaMessage'>WhatsApp মেসেজ</label>",
+      "<textarea id='minhajWsWaMessage' rows='3' placeholder='BOSS, আপনার কাজের আপডেট...'></textarea>",
+      "<div class='minhaj-ws-editor-tools'><button id='minhajWsWaMessageBtn' type='button'>WhatsApp-এ মেসেজ খুলুন</button><button id='minhajWsWaCallBtn' type='button'>WhatsApp কল খুলুন</button></div>",
+      "<p class='minhaj-ws-hint'>মেসেজটি আগে থেকে লেখা অবস্থায় WhatsApp খুলবে; Send তোমাকেই চাপতে হবে। কলের জন্য চ্যাট খুলবে, তারপর WhatsApp-এর Call বাটন চাপতে হবে।</p>",
       "<p id='minhajWsTaskStatus' class='minhaj-ws-hint' aria-live='polite'>কোনো কাজ শুরু হয়নি।</p>",
       "<p id='minhajWsAutoState' class='minhaj-ws-hint' aria-live='polite'>স্বয়ংক্রিয় কাজ বন্ধ। BOSS-এর নির্দেশ দিলে অনুমোদিত কাজ একটানা চলবে।</p>",
       "<label class='minhaj-ws-label' for='minhajWsTaskResult'>AI পরিকল্পনা / YouTube খসড়া</label>",
@@ -82,6 +89,34 @@
         showStatus("পরিকল্পনার খসড়া তৈরি হয়েছে। বাস্তব কাজ শুরুর আগে অনুমতি ও প্রয়োজনীয় সংযোগ লাগবে।");
       } catch (error) { showStatus("পরিকল্পনা তৈরি হয়নি: " + error.message); }
       finally { $("minhajWsPlanTask").disabled = false; }
+    });
+    const waPhone = $("minhajWsWaPhone");
+    const waMessage = $("minhajWsWaMessage");
+    try { waPhone.value = localStorage.getItem("minhaj-wa-contact-v1") || ""; } catch (_) {}
+    function getWaPhone() {
+      const phone = waPhone.value.trim();
+      if (!/^\+?[\d\s().-]{8,20}$/.test(phone)) throw new Error("দেশের কোডসহ সঠিক WhatsApp নম্বর লিখুন।");
+      const normalized = phone.replace(/[^\d]/g, "");
+      try { localStorage.setItem("minhaj-wa-contact-v1", normalized); } catch (_) {}
+      return normalized;
+    }
+    async function openWa(message) {
+      const phone = getWaPhone();
+      if (!window.MyraDesktop?.openWhatsAppChat) throw new Error("নতুন Desktop App build প্রয়োজন।");
+      await window.MyraDesktop.openWhatsAppChat({ phone, message });
+    }
+    $("minhajWsWaMessageBtn").addEventListener("click", async () => {
+      try {
+        const message = waMessage.value.trim() || "BOSS, MINHAJ AI থেকে আপনার জন্য একটি আপডেট আছে।";
+        await openWa(message);
+        showStatus("WhatsApp chat খোলা হয়েছে। মেসেজ পাঠাতে WhatsApp-এ Send চাপুন।");
+      } catch (error) { showStatus("WhatsApp খোলা যায়নি: " + error.message); }
+    });
+    $("minhajWsWaCallBtn").addEventListener("click", async () => {
+      try {
+        await openWa("BOSS, MINHAJ AI আপনার সঙ্গে WhatsApp-এ কথা বলতে চায়।");
+        showStatus("WhatsApp chat খোলা হয়েছে। কল করতে WhatsApp-এর Call বাটন চাপুন।");
+      } catch (error) { showStatus("WhatsApp খোলা যায়নি: " + error.message); }
     });
     // Autonomous mode completes low-risk, text-based work in one uninterrupted
     // backend run. It never performs external side effects or claims OS control.
