@@ -17,6 +17,8 @@
   const voiceAnimation = $("voiceAnimation");
   let recognition = null;
   let busy = false;
+  let listeningEnabled = false;
+  let restartTimer = null;
 
   function setStatus(message) {
     if (statusEl) statusEl.textContent = message;
@@ -147,7 +149,7 @@
       }
       addChatMessage(answer, "assistant");
       window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "MYRA / MINHAJ AI", answer, "assistant-reply");
-      if (options.speak !== false) speak(answer);
+      if (options.speak !== false) await speak(answer);
       setStatus("প্রস্তুত");
       return answer;
     } catch (error) {
@@ -158,10 +160,21 @@
       return message;
     } finally {
       busy = false;
+      if (listeningEnabled) scheduleRecognitionRestart();
     }
   }
 
-  function startListening() {
+  function scheduleRecognitionRestart() {
+    if (!listeningEnabled || restartTimer) return;
+    restartTimer = setTimeout(() => {
+      restartTimer = null;
+      if (!listeningEnabled) return;
+      if (busy) { scheduleRecognitionRestart(); return; }
+      startRecognitionSession();
+    }, 900);
+  }
+
+  function startRecognitionSession() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
       setStatus("Voice Recognition-এর জন্য Chrome ব্যবহার করো");
@@ -172,21 +185,45 @@
       recognition.lang = "bn-BD";
       recognition.continuous = false;
       recognition.interimResults = false;
-      recognition.onstart = () => setStatus("শুনছি…");
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.onstart = () => setStatus("BOSS, শুনছি…");
       recognition.onresult = event => {
         const spoken = event.results?.[0]?.[0]?.transcript || "";
         if (input) input.value = spoken;
-        answerUser(spoken);
+        if (spoken) answerUser(spoken);
       };
-      recognition.onerror = event => setStatus("Voice error: " + event.error);
-      recognition.onend = () => { if (!busy) setStatus("প্রস্তুত"); };
+      recognition.onerror = event => {
+        setStatus("Voice error: " + event.error);
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          listeningEnabled = false;
+          window.dispatchEvent(new Event("minhaj-voice-listening-error"));
+        }
+      };
+      recognition.onend = () => {
+        if (listeningEnabled) scheduleRecognitionRestart();
+        else if (!busy) setStatus("প্রস্তুত");
+      };
     }
     try { recognition.start(); return true; }
-    catch (error) { setStatus("মাইক্রোফোন চালু করা যায়নি"); return false; }
+    catch (error) {
+      if (listeningEnabled) scheduleRecognitionRestart();
+      setStatus("মাইক্রোফোন চালু করা যায়নি");
+      return false;
+    }
+  }
+
+  function startListening() {
+    listeningEnabled = true;
+    if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
+    return startRecognitionSession();
   }
 
   function stopListening() {
-    if (recognition) recognition.stop();
+    listeningEnabled = false;
+    if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
+    if (recognition) { try { recognition.stop(); } catch (_) {} }
+    window.MinhajElevenLabs?.stop?.();
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     voiceAnimation?.classList.remove("active");
   }
