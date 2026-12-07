@@ -18,7 +18,8 @@
     "@capacitor/cli": "^6.2.1",
     "@capacitor/android": "^6.2.1",
     "@capacitor/core": "^6.2.1",
-    "sharp": "^0.33.5"
+    "sharp": "^0.33.5",
+    "selfsigned": "^1.10.14"
   },
   "build": {
     "appId": "com.minhajahmed.minhajai",
