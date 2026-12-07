@@ -363,3 +363,27 @@
 .memory-panel{overflow:hidden}.memory-panel .memory-code{position:relative;inset:auto;z-index:auto;display:block;max-height:190px;min-height:120px;overflow:hidden;opacity:.92;color:#2fe7ff;font:10px/1.8 "Courier New",monospace;mask-image:linear-gradient(180deg,#000 75%,transparent)}.memory-panel .memory-code pre{white-space:pre-wrap;overflow-wrap:anywhere}.core-stage.command-on .orbit-a{border-color:#22dfff66}.core-stage.command-on .orbit-b{border-color:#168dff66;border-left-color:transparent;border-right-color:#27eaffaa}.core-stage.command-on .orbit-c{border-color:#27eaff88}.core-stage.command-on .orbit-d{border-color:#2ceaff88;box-shadow:0 0 32px #00dfff22,inset 0 0 32px #00dfff16}.core-stage.command-on .orbit i{background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
 
 .center-panel .ai-team-panel{margin:8px 0 10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}.center-panel .ai-team-panel .panel-title,.center-panel .ai-team-panel .team-settings{grid-column:1/-1}.center-panel .team-member{padding:7px 0}
+
+
+/* Bluetooth pairing and automatic Windows speaker output page */
+.bluetooth-page{position:fixed;z-index:190;inset:clamp(10px,3vh,28px) clamp(10px,3vw,36px);overflow:auto;padding:18px;border:1px solid #27eaff88;background:radial-gradient(circle at 50% 18%,#0d3c55 0,#061a2a 40%,#020914 100%);box-shadow:0 18px 70px #000d,0 0 32px #00dfff22;color:#e2faff}
+.bluetooth-page[hidden]{display:none}
+.bluetooth-page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid #1b6075}
+.bluetooth-page-head b{display:block;color:#55eaff;font:700 13px Orbitron,Arial;letter-spacing:1px}
+.bluetooth-page-head small{display:block;margin-top:5px;color:#8eb6c5;font:10px Rajdhani,Arial;letter-spacing:1px}
+.bluetooth-page-head button{padding:8px 12px;border:1px solid #367b8e;background:#092b3b;color:#d6faff;font:10px Orbitron;cursor:pointer}
+.bluetooth-page-body{max-width:720px;margin:20px auto;text-align:center}
+.bluetooth-orb{width:76px;height:76px;display:grid;place-items:center;margin:10px auto;border:1px solid #36eaff;border-radius:50%;background:radial-gradient(circle,#145b78,#061a2b 70%);box-shadow:0 0 32px #27dfff55;color:#8ff5ff;font:42px Arial}
+.bluetooth-page-body h2{margin:12px 0;color:#baf8ff;font:700 23px Rajdhani,Arial}
+.bluetooth-page-body>p{max-width:620px;margin:0 auto 15px;color:#a9c8d3;font:15px/1.6 Rajdhani,Arial}
+.bluetooth-status,.bluetooth-command small{display:block;margin:12px auto;padding:11px;border:1px solid #1d6075;background:#061827;color:#9df4ff;font:12px Rajdhani,Arial}
+.bluetooth-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:14px 0}
+.bluetooth-actions button,.bluetooth-command button{min-height:42px;padding:10px 16px;border:1px solid #27dfff;background:linear-gradient(145deg,#0b4054,#061a2b);color:#dffaff;font:700 11px Orbitron,Arial;cursor:pointer}
+.bluetooth-howto,.bluetooth-command{margin:14px auto;padding:16px;border:1px solid #1c5269;background:#071a29;text-align:left}
+.bluetooth-howto>b,.bluetooth-command>b{color:#55eaff;font:700 12px Orbitron,Arial}
+.bluetooth-howto ol{margin:10px 0 0;padding-left:22px;color:#b7d6df;font:14px/1.8 Rajdhani,Arial}
+.bluetooth-command p{color:#a9c8d3;font:13px/1.5 Rajdhani,Arial}
+.bluetooth-command button{width:100%}
+.bluetooth-command small{margin-bottom:0;text-align:center}
+.bluetooth-note{display:block;margin:14px auto;color:#89aebb;font:11px/1.6 Rajdhani,Arial}
+@media(max-width:620px){.bluetooth-page{inset:7px;padding:12px}.bluetooth-page-head b{font-size:10px}.bluetooth-page-body h2{font-size:20px}.bluetooth-actions button{flex:1 1 100%}.bottom-tools #bluetoothPageBtn{font-size:8px;padding:4px 6px}}
