@@ -407,3 +407,14 @@
 .phone-mic-settings label{color:#9bd9e6;font:11px Rajdhani}
 .phone-mic-settings input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #28576b;background:#04111d;color:#e4f8ff;font:11px monospace}
 .phone-mic-settings small{color:#89aebb;font:11px/1.55 Rajdhani}
+
+.phone-mic-qr-button{border-color:#35dfff!important;color:#c9f8ff!important;box-shadow:0 0 12px #00dfff22}
+.phone-mic-qr-dialog{width:min(430px,calc(100vw - 34px));text-align:center}
+.phone-mic-qr-frame{display:grid;justify-items:center;gap:12px;padding:18px;background:#061827;border:1px solid #27dfff55;border-radius:14px}
+.phone-mic-qr-frame img{width:min(250px,70vw);height:auto;min-height:180px;object-fit:contain;background:white;padding:10px;border-radius:8px}
+.phone-mic-qr-frame b{color:#54ffc2;font:11px Orbitron}
+.phone-mic-qr-help{color:#9bd9e6;font-size:12px;line-height:1.6}
+.phone-mic-qr-dialog input{width:100%;box-sizing:border-box;padding:10px;background:#04111d;color:#e4f8ff;border:1px solid #28576b}
+.phone-mic-qr-actions{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.phone-mic-qr-actions button{padding:10px 14px;background:#0b4054;border:1px solid #27dfff;color:#dffaff}
+@media(max-width:700px){.bottom-tools #phoneMicQrBtn{font-size:8px;padding:4px 5px}}
