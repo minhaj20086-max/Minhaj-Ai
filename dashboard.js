@@ -15,7 +15,7 @@
   network(); window.addEventListener("online",network); window.addEventListener("offline",network);
 
   async function checkBackendStatus(){
-    const endpoint=String(window.MINHAJ_AI_TTS_ENDPOINT||"").replace(/\\/api\\/tts(?:\\?.*)?$/,"/health");
+    const endpoint=String(window.MINHAJ_AI_TTS_ENDPOINT||"").replace(/\/api\/tts(?:\?.*)?$/,"/health");
     const status=$("chatConnectionStatus");
     if(!endpoint){if(status)status.textContent="Backend URL সেট করা হয়নি";return;}
     try{
