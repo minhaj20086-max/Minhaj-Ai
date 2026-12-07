@@ -19,7 +19,8 @@
   let busy = false;
   let listeningEnabled = false;
   let restartTimer = null;
-  let nativeRecognitionPending = false;\n  let activeLanguage = localStorage.getItem("minhaj-ai-language") || "bn";
+  let nativeRecognitionPending = false;
+  let activeLanguage = localStorage.getItem("minhaj-ai-language") || "bn";
   let nextVoiceCharacter = null;
 
   function detectLanguageCommand(text) {
