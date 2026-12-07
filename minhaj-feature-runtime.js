@@ -169,11 +169,13 @@
   if (typeof originalAsk === "function") {
     window.MinhajAIChat.ask = async function (message, options) {
       const text = String(message || "").trim();
-      if (approval.test(text)) {
+      const hasApproval = text.split(/\\r?\\n/).some(line => approval.test(line.trim()));
+      const hasRejection = text.split(/\\r?\\n/).some(line => rejection.test(line.trim()));
+      if (hasApproval) {
         const result = approvePending();
         return { ok: true, isCoding: false, reply: result.message };
       }
-      if (rejection.test(text)) {
+      if (hasRejection) {
         return { ok: true, isCoding: false, reply: rejectPending() ? "Pending feature বাতিল করা হয়েছে; কিছু ইনস্টল হয়নি।" : "বাতিল করার মতো pending feature নেই।" };
       }
       const matched = matchFeature(text);
