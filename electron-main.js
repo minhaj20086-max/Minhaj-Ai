@@ -53,9 +53,10 @@ public static class MinhajNativeInput {
 function runNativeInput(method, payload = {}) {
   if (process.platform !== "win32") return Promise.reject(new Error("Keyboard/Mouse Control শুধু Windows Desktop App-এ কাজ করে।"));
   const data = Buffer.from(JSON.stringify(payload), "utf8").toString("base64");
+  const sourceData = Buffer.from(nativeInputSource, "utf8").toString("base64");
   const script = [
     "$ErrorActionPreference='Stop'",
-    "Add-Type -TypeDefinition @'`n" + nativeInputSource + "`n'@",
+    "Add-Type -TypeDefinition ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('" + sourceData + "')))",
     "$p=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('" + data + "')) | ConvertFrom-Json",
     method
   ].join("\r\n");
