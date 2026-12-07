@@ -66,12 +66,10 @@
     const isFemale = v => femaleHints.test((v.name || "") + " " + (v.voiceURI || ""));
     const isBengali = v => (v.lang || "").toLowerCase().startsWith("bn");
 
-    // Prefer a Bengali female voice; fall back to another female voice if unavailable.
+    // Use only a voice identified as female; never silently switch to a male/default voice.
     return voices.find(v => isFemale(v) && isBengali(v))
       || voices.find(isFemale)
-      || voices.find(isBengali)
-      || voices.find(v => v.default)
-      || voices[0];
+      || null;
   }
 
   async function speakWithBrowser(text) {
@@ -84,10 +82,14 @@
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
     const voiceList = await waitForDeviceVoices();
     const voice = getDeviceVoice(voiceList);
-    utterance.lang = voice?.lang || "bn-BD";
+    if (!voice) {
+      setStatus("MYRA-এর মেয়েলি Backup Voice এই ডিভাইসে পাওয়া যায়নি।");
+      return false;
+    }
+    utterance.lang = voice.lang || "bn-BD";
     utterance.rate = 0.92;
     utterance.pitch = 1.12;
-    if (voice) utterance.voice = voice;
+    utterance.voice = voice;
     utterance.onstart = () => {
       voiceAnimation?.classList.add("active");
       setStatus("MYRA female backup voice চালু");
