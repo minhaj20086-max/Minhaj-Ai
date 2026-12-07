@@ -239,11 +239,12 @@
     }
   }
 
-  function startListening() {
+  async function startListening() {
     listeningEnabled = true;
     if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
-    startRecognitionSession();
-    return true;
+    const started = await startRecognitionSession();
+    if (!started) listeningEnabled = false;
+    return !!started;
   }
 
   function stopListening() {
