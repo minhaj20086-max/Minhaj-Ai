@@ -58,7 +58,7 @@ function runNativeInput(method, payload = {}) {
     "Add-Type -TypeDefinition @'`n" + nativeInputSource + "`n'@",
     "$p=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('" + data + "')) | ConvertFrom-Json",
     method
-  ].join("; ");
+  ].join("\r\n");
   const encoded = Buffer.from(script, "utf16le").toString("base64");
   return new Promise((resolve, reject) => {
     execFile("powershell.exe", ["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-EncodedCommand",encoded], { windowsHide:true, timeout:10000, maxBuffer:1024*1024 }, error => {
