@@ -48,34 +48,39 @@ function send(res, status, body, type = "application/json; charset=utf-8") {
 async function requestAI(message) {
   const systemPrompt = "তুমি MINHAJ AI। BOSS-কে বাংলায় সহজ, সম্মানজনক ও বাস্তবসম্মতভাবে সাহায্য করবে। দেওয়া শেয়ার্ড মেমোরি ও টিমের ভূমিকা প্রাসঙ্গিক হলে ব্যবহার করবে। নিজেকে আলাদা বাহ্যিক AI সিস্টেম বলে দাবি করবে না।";
   if (AI_PROVIDER === "gemini") {
-    if (!GEMINI_API_KEY) throw new Error("GEMINI_API_KEY is not configured on the server");
-    const url = "https://generativelanguage.googleapis.com/v1beta/models/" +
-      encodeURIComponent(GEMINI_MODEL) + ":generateContent?key=" + encodeURIComponent(GEMINI_API_KEY);
-    const upstream = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: "user", parts: [{ text: message }] }],
-        generationConfig: { temperature: 0.7 }
-      }),
-      signal: AbortSignal.timeout(60000)
-    });
-    if (!upstream.ok) {
-      const detail = await upstream.text();
-      console.error("Gemini provider error:", upstream.status, detail.slice(0, 600));
-      throw new Error("Gemini provider request failed (" + upstream.status + ")");
+    try {
+      if (!GEMINI_API_KEY) throw new Error("GEMINI_API_KEY is not configured on the server");
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/" +
+        encodeURIComponent(GEMINI_MODEL) + ":generateContent?key=" + encodeURIComponent(GEMINI_API_KEY);
+      const upstream = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: "user", parts: [{ text: message }] }],
+          generationConfig: { temperature: 0.7 }
+        }),
+        signal: AbortSignal.timeout(60000)
+      });
+      if (!upstream.ok) {
+        const detail = await upstream.text();
+        console.error("Gemini provider error:", upstream.status, detail.slice(0, 600));
+        throw new Error("Gemini provider request failed (" + upstream.status + ")");
+      }
+      const data = await upstream.json();
+      const reply = data.candidates?.[0]?.content?.parts
+        ?.map(part => part.text || "")
+        .join("")
+        .trim();
+      if (!reply) throw new Error("Gemini returned no text");
+      return reply;
+    } catch (error) {
+      if (!GROQ_API_KEY) throw error;
+      console.error("Gemini failed; falling back to Groq:", error.message);
     }
-    const data = await upstream.json();
-    const reply = data.candidates?.[0]?.content?.parts
-      ?.map(part => part.text || "")
-      .join("")
-      .trim();
-    if (!reply) throw new Error("Gemini returned no text");
-    return reply;
   }
 
-  const useGroq = AI_PROVIDER === "groq";
+  const useGroq = AI_PROVIDER === "groq" || (AI_PROVIDER === "gemini" && Boolean(GROQ_API_KEY));
   const providerKey = useGroq ? GROQ_API_KEY : AI_API_KEY;
   const providerUrl = useGroq ? "https://api.groq.com/openai/v1/chat/completions" : AI_API_URL;
   const providerModel = useGroq ? GROQ_MODEL : AI_MODEL;
@@ -108,7 +113,7 @@ const server = http.createServer(async (req, res) => {
   const pathname = new URL(req.url, "http://localhost").pathname;
   if (req.method === "OPTIONS") return send(res, 204, "");
   if (req.method === "GET" && pathname === "/health") {
-    const chatConfigured = AI_PROVIDER === "gemini" ? Boolean(GEMINI_API_KEY) : AI_PROVIDER === "groq" ? Boolean(GROQ_API_KEY) : Boolean(AI_API_KEY);
+    const chatConfigured = AI_PROVIDER === "gemini" ? Boolean(GEMINI_API_KEY || GROQ_API_KEY) : AI_PROVIDER === "groq" ? Boolean(GROQ_API_KEY) : Boolean(AI_API_KEY);
     return send(res, 200, JSON.stringify({
       ok: true,
       service: "minhaj-ai",
