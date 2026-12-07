@@ -294,3 +294,13 @@
 .chatbot-panel .chat-compose{width:100%;margin:10px 0 0;padding:0}
 .chatbot-panel .chat-connection-status{margin:7px 0 0;text-align:left}
 @media(max-width:600px){.chatbot-panel{right:8px;bottom:70px;width:calc(100vw - 16px);padding:0 11px 12px}.bottom-tools{gap:5px}.chatbot-toggle{font-size:9px!important;padding:5px 6px!important}}
+
+/* MYRA page: one voice command control beside one power control */
+.myra-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 8px}
+.myra-controls button{min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #27eaff;background:linear-gradient(145deg,#0b4054,#061a2b);color:#c8faff;cursor:pointer;box-shadow:0 0 18px #00dfff20}
+.myra-controls button>span{font-size:27px;line-height:1.1}
+.myra-controls button>b{font:700 11px Orbitron;letter-spacing:1.5px}
+.myra-controls button>small{font:11px Rajdhani;color:#8db8c5}
+.myra-controls #myraPowerBtn{border-color:#ff637c;background:linear-gradient(145deg,#481b2a,#1d101b);color:#ffb1bd;box-shadow:0 0 18px #ff526c20}
+.myra-controls #myraPowerBtn>small{color:#d79aa5}
+.myra-controls button:active{transform:scale(.98)}
