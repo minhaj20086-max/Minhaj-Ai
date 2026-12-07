@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 620">
+<defs><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".22" stop-color="#77818e"/><stop offset=".42" stop-color="#f5f6f7"/><stop offset=".68" stop-color="#343b48"/><stop offset="1" stop-color="#c5cbd2"/></linearGradient><linearGradient id="red" x2="0" y2="1"><stop stop-color="#ffb1b7"/><stop offset=".4" stop-color="#ff102c"/><stop offset="1" stop-color="#65000c"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<path d="M260 22 C145 35 80 128 68 245 L95 448 170 555 215 586 305 586 350 555 425 448 452 245 C440 128 375 35 260 22Z" fill="#07090f" stroke="#8e9aa8" stroke-width="10"/>
+<path d="M260 42 C155 58 103 145 98 247 L126 425 183 520 222 552 298 552 337 520 394 425 422 247 C417 145 365 58 260 42Z" fill="url(#metal)" stroke="#1b202b" stroke-width="10"/>
+<path d="M260 36 L242 196 260 264 278 196Z" fill="#aab2bc" stroke="#252a34" stroke-width="7"/><path d="M260 44 L250 196 260 242 270 196Z" fill="url(#red)" filter="url(#glow)"/>
+<path d="M145 138 Q190 78 244 112 L232 232 180 279 129 232Z" fill="#222936" stroke="#d7dce2" stroke-width="8"/><path d="M375 138 Q330 78 276 112 L288 232 340 279 391 232Z" fill="#222936" stroke="#d7dce2" stroke-width="8"/>
+<path d="M115 275 L222 240 245 292 188 345 128 335Z" fill="#101723" stroke="url(#metal)" stroke-width="9"/><path d="M405 275 L298 240 275 292 332 345 392 335Z" fill="#101723" stroke="url(#metal)" stroke-width="9"/>
+<path d="M127 278 Q176 240 230 274 L197 305 Q160 314 127 278Z" fill="url(#red)" filter="url(#glow)"/><path d="M393 278 Q344 240 290 274 L323 305 Q360 314 393 278Z" fill="url(#red)" filter="url(#glow)"/>
+<path d="M242 246 L260 218 278 246 291 367 260 420 229 367Z" fill="#151c28" stroke="url(#metal)" stroke-width="8"/>
+<path d="M260 280 L250 365 260 395 270 365Z" fill="#d7dce2"/><path d="M160 345 L225 323 238 405 202 488 158 431Z" fill="#262e3a" stroke="#aeb6c0" stroke-width="8"/><path d="M360 345 L295 323 282 405 318 488 362 431Z" fill="#262e3a" stroke="#aeb6c0" stroke-width="8"/>
+<path d="M215 433 L245 410 260 434 275 410 305 433 294 527 260 550 226 527Z" fill="#171e29" stroke="url(#metal)" stroke-width="9"/><path d="M235 466 L285 466 278 520 260 535 242 520Z" fill="#05080e" stroke="#8994a1" stroke-width="6"/>
+<path d="M75 190 Q45 320 120 462 M445 190 Q475 320 400 462" fill="none" stroke="#d5dce4" stroke-width="12"/><path d="M112 170 L88 295 M408 170 L432 295" stroke="#ff253e" stroke-width="5" filter="url(#glow)"/>
+</svg>
