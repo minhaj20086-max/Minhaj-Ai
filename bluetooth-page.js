@@ -58,16 +58,21 @@
     selectedAddress = device.address;
     renderDevices();
     try {
-      if (!window.MyraDesktop?.openSettings) throw new Error("Windows Desktop App প্রয়োজন।");
-      setStatus('"' + device.name + '" নির্বাচন করা হয়েছে। Windows Bluetooth পেজ খুলছি—সেখানে Pair/Connect নিশ্চিত করুন।');
-      await window.MyraDesktop.openSettings("bluetooth");
+      if (!window.MyraDesktop || !window.MyraDesktop.bluetoothPair) throw new Error("Bluetooth Pair ফিচারটি Windows Desktop App-এ পাওয়া যায়নি।");
+      setStatus('"' + device.name + '"-এর সঙ্গে Windows Bluetooth Pairing শুরু হচ্ছে…');
+      const result = await window.MyraDesktop.bluetoothPair(device.address);
+      setStatus(result && result.message ? result.message : "Pairing request সম্পন্ন। Windows Bluetooth Settings-এ Audio Connect নিশ্চিত করুন।");
+      devices = await window.MyraDesktop.bluetoothScan();
+      renderDevices();
     } catch (error) {
-      setStatus(error.message || "Windows Bluetooth Settings খোলা যায়নি।");
+      setStatus((error.message || "Pair করা যায়নি।") + " Windows Bluetooth Settings খুলছি—সেখানে Pair/Connect করুন।");
+      try { await window.MyraDesktop.openSettings("bluetooth"); } catch (ignored) {}
     }
   };
   const openPage = () => {
     if (page) page.hidden = false;
     setStatus("Search Devices চাপুন, কাছাকাছি Bluetooth ডিভাইসের নাম দেখা যাবে।");
+    scanDevices();
   };
   const closePage = () => { if (page) page.hidden = true; };
   $("bluetoothPageBtn")?.addEventListener("click", openPage);
