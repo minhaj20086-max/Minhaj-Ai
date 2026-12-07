@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("MyraDesktop", Object.freeze({
   openApp: appKey => ipcRenderer.invoke("myra:open-app", appKey),
+  openWhatsAppChat: payload => ipcRenderer.invoke("myra:whatsapp-chat", payload),
   openSettings: panel => ipcRenderer.invoke("myra:open-settings", panel),
   buildWindows: () => ipcRenderer.invoke("minhaj:build-windows"),
   saveApprovedFile: payload => ipcRenderer.invoke("minhaj:save-approved-file", payload),
