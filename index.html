@@ -110,16 +110,17 @@
 </section>
 
 <section id="bluetoothPage" class="bluetooth-page" hidden aria-label="Bluetooth and speaker connection">
-  <header class="bluetooth-page-head"><div><b>MINHAJ AI / BLUETOOTH LINK</b><small>WIRELESS DEVICE • SPEAKER OUTPUT • VOICE COMMAND</small></div><button id="bluetoothPageClose" type="button" aria-label="Close Bluetooth page">× CLOSE</button></header>
+  <header class="bluetooth-page-head"><div><b>MINHAJ AI / BLUETOOTH LINK</b><small>NEARBY DEVICE SCAN • SPEAKER OUTPUT • VOICE COMMAND</small></div><button id="bluetoothPageClose" type="button" aria-label="Close Bluetooth page">× CLOSE</button></header>
   <div class="bluetooth-page-body">
     <div class="bluetooth-orb" aria-hidden="true">ᛒ</div>
-    <h2>Bluetooth সংযোগ</h2>
-    <p>Windows-এর Bluetooth থেকে হেডফোন বা স্পিকার একবার Pair/Connect করুন। এরপর Windows-এর Default Output-এ সেটি থাকলে MINHAJ AI-এর কণ্ঠ স্বয়ংক্রিয়ভাবে সেই স্পিকারে শোনা যাবে।</p>
-    <div class="bluetooth-status" id="bluetoothStatus" aria-live="polite">Windows Bluetooth সেটিংস খুলে ডিভাইস সংযোগ করুন।</div>
-    <div class="bluetooth-actions"><button id="bluetoothOpenSettings" type="button">⚙ Bluetooth Pair / Connect</button><button id="bluetoothOpenSound" type="button">♫ Sound Output নির্বাচন</button></div>
-    <div class="bluetooth-howto"><b>সংযোগ করার নিয়ম</b><ol><li>স্পিকার/হেডফোন Pairing Mode-এ চালু করুন।</li><li>Bluetooth Pair / Connect চাপুন।</li><li>Windows Settings → Add device → Bluetooth থেকে ডিভাইস নির্বাচন করুন।</li><li>Sound Output-এ সেই স্পিকারকে Default করুন।</li></ol></div>
-    <div class="bluetooth-command"><b>MINHAJ AI-কে কমান্ড দিন</b><p>মাইক্রোফোন অনুমতি দিয়ে নিচের বাটনে চাপুন। যেমন: “ইউটিউব খোলো”, “ক্রোম খোলো”, “এন্টার চাপো”।</p><button id="bluetoothVoiceCommand" type="button">🎙 MINHAJ AI-কে বলুন</button><small id="bluetoothVoiceStatus" aria-live="polite">Voice command প্রস্তুত।</small></div>
-    <small class="bluetooth-note">নোট: Windows ও অ্যাপের ভলিউম চালু থাকতে হবে। Bluetooth স্পিকার প্রথমবার Windows-এ Pair করা প্রয়োজন; অ্যাপ নিজে থেকে অনুমতি ছাড়া pairing করতে পারে না।</small>
+    <h2>Bluetooth ডিভাইস খুঁজুন</h2>
+    <p>ফোনের মতো আশপাশের Bluetooth ডিভাইস Scan করে নামের তালিকা দেখাবে। নতুন ডিভাইস Pair করার অনুমতি Windows চাইতে পারে।</p>
+    <div class="bluetooth-status" id="bluetoothStatus" aria-live="polite">Scan চাপলে কাছাকাছি ডিভাইস খোঁজা হবে।</div>
+    <div class="bluetooth-actions"><button id="bluetoothScan" type="button">🔍 Search Devices</button><button id="bluetoothOpenSettings" type="button">⚙ Windows Bluetooth</button><button id="bluetoothOpenSound" type="button">♫ Sound Output</button></div>
+    <div class="bluetooth-device-panel"><div class="bluetooth-device-heading"><b>AVAILABLE DEVICES</b><small id="bluetoothScanCount">কোনো ডিভাইস খোঁজা হয়নি</small></div><div id="bluetoothDeviceList" class="bluetooth-device-list" aria-live="polite"><div class="bluetooth-empty">ডিভাইসের নাম এখানে দেখা যাবে</div></div></div>
+    <div class="bluetooth-howto"><b>কানেক্ট করার নিয়ম</b><ol><li>স্পিকার/হেডফোন Pairing Mode-এ চালু করুন।</li><li>Search Devices চাপুন।</li><li>তালিকা থেকে ডিভাইস বেছে Connect চাপুন।</li><li>Windows-এর Pair/Connect অনুমতি চাইলে অনুমতি দিন।</li></ol></div>
+    <div class="bluetooth-command"><b>MINHAJ AI-কে কমান্ড দিন</b><p>মাইক্রোফোন অনুমতি দিয়ে নিচের বাটনে চাপুন।</p><button id="bluetoothVoiceCommand" type="button">🎙 MINHAJ AI-কে বলুন</button><small id="bluetoothVoiceStatus" aria-live="polite">Voice command প্রস্তুত।</small></div>
+    <small class="bluetooth-note">নোট: Scan-এ পাওয়া ডিভাইস Connect করলে Windows pairing window খুলবে। স্পিকার প্রথমবার Pair করা এবং Windows-এ Audio Output হিসেবে সেট করা প্রয়োজন।</small>
   </div>
 </section>
 
