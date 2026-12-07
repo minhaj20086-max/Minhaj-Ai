@@ -27,7 +27,7 @@
       if (pattern.test(command)) {
         try {
           if (api) await api.openApp({ packageName });
-          else if (desktop && appKey) await desktop().openApp(appKey);
+          else if (desktop()?.openApp && appKey) await desktop().openApp(appKey);
           else { say("এই অ্যাপ খোলার সুবিধাটি এই সংস্করণে নেই।"); return true; }
           say("ঠিক আছে BOSS, অ্যাপটি খুলছি।");
         }
@@ -37,7 +37,7 @@
     }
     if (/সেটিংস খুল|open settings/.test(command)) {
       if (api) await api.openSettings({ panel: "settings" });
-      else if (desktop) await desktop().openSettings("settings");
+      else if (desktop()?.openSettings) await desktop().openSettings("settings");
       else say("Settings খুলতে ডিভাইসের Settings ব্যবহার করুন।");
       return true;
     }
