@@ -113,7 +113,7 @@
   });
 
   const dialog=$("settingsDialog"), toggle=$("memoryToggle");
-  // MYRA is the only supported assistant voice; no character switch is exposed.
+  // MINHAJ AI is the only supported assistant voice; no character switch is exposed.
   function updateMemoryButton(){
     const enabled=!!window.MyraMemory?.isEnabled?.();
     if(toggle){toggle.textContent=enabled?"ON":"OFF";toggle.style.background=enabled?"#07513f":"#08283a";}
