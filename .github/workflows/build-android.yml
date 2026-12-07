@@ -29,6 +29,8 @@ jobs:
         run: npm run prepare:web
       - name: Add Android platform
         run: npx cap add android
+      - name: Install MYRA native voice commander
+        run: node scripts/prepare-android-native.js
       - name: Sync Android platform
         run: npx cap sync android
       - name: Build debug APK
