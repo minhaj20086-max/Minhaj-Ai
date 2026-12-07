@@ -24,9 +24,9 @@ In the service's **Environment** tab, add:
 
 - `ELEVENLABS_API_KEY` = paste the API key from your ElevenLabs account
 - `MYRA_ELEVENLABS_VOICE_ID` = `uyfkySFC5J00qZ6iLAdh`
-- `MINHAJ_ELEVENLABS_VOICE_ID` = `3OUAuH7CeDSQhCCijs1Y`
+- `MINHAJ_ELEVENLABS_VOICE_ID` = `7b9mYhmnp0y2qSH1FnBL`
 
-The two Voice ID values above are already the server defaults, so those two variables are optional. Only the API key is required.
+These are the selected voice IDs. If you set them as environment variables, they override the same defaults in the server code. Only the API key is required for the server to authenticate.
 
 For the Electron desktop app, leave `ALLOWED_ORIGIN` unset (the server allows the app's file origin). If you later use a browser-hosted dashboard, set `ALLOWED_ORIGIN` to that exact website origin.
 
