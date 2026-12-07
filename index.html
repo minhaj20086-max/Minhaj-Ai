@@ -7,6 +7,7 @@
 <title>MINHAJ AI — Neural Interface</title>
 <link rel="stylesheet" href="dashboard.css">
 <link rel="stylesheet" href="feature-lab.css">
+<link rel="stylesheet" href="minhaj-health-dashboard.css">
 </head>
 <body>
 <div class="app">
@@ -125,6 +126,8 @@
   <div class="setting-row"><span>Battery</span><span class="battery-item"><span class="battery-icon"><i id="batteryFill"></i></span><b id="batteryValue">--%</b></span></div>
   <div class="setting-row"><span>Network</span><span id="wifiIcon" class="wifi-icon online" title="Network status">◔</span></div>
 
+  <p>SYSTEM DIAGNOSTICS</p>
+  <div class="setting-row"><span>Startup Self-Check / System Health</span><button id="minhajHealthOpen" class="minhaj-health-open" type="button">CHECK</button></div>
   <p>ASSISTANT & TEAM WORKSPACES</p>
   <div class="setting-row"><span>MYRA AI</span><button id="myraPageBtn" class="save-settings myra-page-button" type="button">OPEN</button></div>
   <div class="setting-row"><span>YouTube Team</span><button id="youtubeStudioBtn" class="save-settings youtube-studio-button" type="button">OPEN</button></div>
@@ -134,6 +137,14 @@
   <small>Memory stays in this browser. You can switch it off at any time.</small>
   <p>TEAM MEMBERS / মোট সদস্য</p><div class="setting-row"><span>সব টিম + উপদেষ্টা + MYRA</span><b id="totalMemberCount" style="color:#27eaff">১৬ জন</b></div><small>৭ YouTube + ৬ Ghost Cartoon + ২ উপদেষ্টা + MYRA। BOSS গণনায় অন্তর্ভুক্ত নন।</small>
   <p>MYRA SHARED MEMORY</p><div class="setting-row"><span>সব রুমের কথা ও কাজ অটো সেভ</span><b id="myraMemoryStatus" style="color:#54ffc2">ON</b></div><small>এই ডিভাইসের ব্রাউজারে সংরক্ষিত হবে; Memory OFF করলে নতুন লগ সেভ হবে না।</small>
+</dialog>
+
+<dialog id="minhajHealthDialog" class="minhaj-health-dialog">
+  <div class="minhaj-health-head"><h2>MINHAJ AI — SYSTEM HEALTH</h2><button id="minhajHealthClose" type="button">×</button></div>
+  <p>এটি read-only পরীক্ষা। কোনো ফাইল, সেটিংস বা ব্যক্তিগত তথ্য পরিবর্তন/আপলোড করে না।</p>
+  <div id="minhajHealthReport" aria-live="polite"></div>
+  <div class="minhaj-health-actions"><button id="minhajHealthRefresh" type="button">আবার পরীক্ষা করো</button></div>
+  <small id="minhajHealthStatus" aria-live="polite"></small>
 </dialog>
 
 <dialog id="meetingDialog" class="settings-dialog meeting-dialog">
@@ -169,11 +180,13 @@
 <script src="coding-assistant.js"></script>
 <script src="ai-chat-bridge.js"></script>
 <script src="myra-memory.js"></script>
+<script src="myra-system-health.js"></script>
 <script src="voice-config.js"></script>
 <script src="elevenlabs-voice.js"></script>
 <script src="script.js"></script>
 <script src="feature-upgrade.js"></script>
 <script src="autonomous-feature-lab.js"></script>
+<script src="minhaj-health-dashboard.js"></script>
 <script src="command-router.js"></script>
 <script src="dashboard.js"></script>
 <script src="ultron-dashboard.js"></script>
