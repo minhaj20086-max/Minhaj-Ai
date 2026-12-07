@@ -14,7 +14,9 @@ The screen capture control is implemented, but the existing MINHAJ and MYRA chat
 
 ## WhatsApp Personal
 
-- Existing integration remains a manual handoff: opens a WhatsApp chat with prefilled text; the user presses Send.
+- The app shortcut now invokes the installed WhatsApp Desktop app using the Windows-registered `whatsapp://` URI scheme; it no longer deliberately opens WhatsApp Web.
+- The contact helper hands off `whatsapp://send?phone=...&text=...` to WhatsApp Desktop with a prefilled message; the user presses Send.
+- This depends on WhatsApp Desktop being installed and registered as the handler for `whatsapp://`. If Windows has no handler, the app reports an error rather than silently switching to the web app.
 - WhatsApp Personal does not provide a general official public API for a third-party desktop app to silently read all personal chats or send arbitrary automatic replies.
 - Do not use WhatsApp Web DOM scraping, session-cookie extraction, browser injection, or reverse-engineered clients.
 - Automatic inbound-message processing and replies are not implemented. Do not represent the manual handoff as automation.
