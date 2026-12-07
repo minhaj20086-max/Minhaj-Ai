@@ -57,6 +57,27 @@ ipcMain.handle("minhaj:build-windows", async event => {
 });
 
 
+// Save only user-approved text through the native Save dialog. Renderer never
+// supplies an arbitrary path; the user chooses the destination in the dialog.
+ipcMain.handle("minhaj:save-approved-file", async (event, payload) => {
+  const owner = BrowserWindow.fromWebContents(event.sender);
+  if (!owner || owner.isDestroyed()) throw new Error("MINHAJ AI window is unavailable.");
+  const content = typeof payload?.content === "string" ? payload.content : "";
+  if (!content.trim()) throw new Error("Save করার মতো content নেই।");
+  if (Buffer.byteLength(content, "utf8") > 2 * 1024 * 1024) throw new Error("ফাইলের আকার 2 MB-এর বেশি হতে পারবে না।");
+  const suggested = String(payload?.suggestedName || "minhaj-ai-work.txt").replace(/[\\\\/:*?"<>|\\x00-\\x1f]/g, "_").slice(0, 100);
+  const result = await dialog.showSaveDialog(owner, {
+    title: "MINHAJ AI — BOSS অনুমোদিত ফাইল Save",
+    defaultPath: path.join(app.getPath("documents"), suggested || "minhaj-ai-work.txt"),
+    buttonLabel: "Save approved file",
+    filters: [{ name: "Text files", extensions: ["txt", "md", "json", "csv"] }, { name: "All files", extensions: ["*"] }]
+  });
+  if (result.canceled || !result.filePath) return { canceled: true };
+  await fs.promises.writeFile(result.filePath, content, { encoding: "utf8", flag: "w" });
+  return { canceled: false, filePath: result.filePath };
+});
+
+
 const desktopApps = Object.freeze({
   whatsapp: "https://web.whatsapp.com",
   youtube: "https://www.youtube.com",
