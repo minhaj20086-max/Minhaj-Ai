@@ -32,6 +32,14 @@ public static class MinhajBluetooth {
   [DllImport("bthprops.cpl", CharSet=CharSet.Unicode, SetLastError=true)] static extern IntPtr BluetoothFindFirstDevice(ref SEARCH search, ref INFO info);
   [DllImport("bthprops.cpl", SetLastError=true)] static extern bool BluetoothFindNextDevice(IntPtr find, ref INFO info);
   [DllImport("bthprops.cpl", SetLastError=true)] static extern bool BluetoothFindDeviceClose(IntPtr find);
+  [DllImport("bthprops.cpl", CharSet=CharSet.Unicode, SetLastError=true)] static extern uint BluetoothAuthenticateDevice(IntPtr hwndParent, ref INFO device, string passkey, uint passkeyLength);
+  public static int Pair(string address) {
+    ulong target;
+    if(!UInt64.TryParse(address, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out target)) return 87;
+    var d=new INFO(); d.size=Marshal.SizeOf(typeof(INFO)); d.address=target;
+    uint result=BluetoothAuthenticateDevice(IntPtr.Zero, ref d, null, 0);
+    return (int)result;
+  }
   public static string Scan() {
     var s=new SEARCH(); s.size=Marshal.SizeOf(typeof(SEARCH)); s.authenticated=true; s.remembered=true; s.unknown=true; s.inquiry=true;
     var d=new INFO(); d.size=Marshal.SizeOf(typeof(INFO));
@@ -52,6 +60,23 @@ ipcMain.handle("myra:bluetooth-scan", async () => {
     if (error) reject(new Error("Bluetooth scan ব্যর্থ হয়েছে: " + (error.message || "Windows Bluetooth adapter পরীক্ষা করুন।")));
     else { try { resolve(JSON.parse(stdout.trim())); } catch { reject(new Error("Bluetooth ডিভাইসের তালিকা পড়া যায়নি।")); } }
   }));
+});
+
+ipcMain.handle("myra:bluetooth-pair", async (_event, address) => {
+  if (process.platform !== "win32") throw new Error("Bluetooth Pair শুধু Windows Desktop App-এ কাজ করে।");
+  const clean = String(address || "").replace(/[^0-9a-f]/gi, "");
+  if (!/^[0-9a-f]{12}$/i.test(clean)) throw new Error("Bluetooth device address সঠিক নয়।");
+  const encodedSource = Buffer.from(bluetoothNativeSource, "utf8").toString("base64");
+  const payload = Buffer.from(clean, "utf8").toString("base64");
+  const script = "$ErrorActionPreference='Stop'; Add-Type -TypeDefinition ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('" + encodedSource + "'))); $a=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('" + payload + "')); [MinhajBluetooth]::Pair($a)";
+  const encoded = Buffer.from(script, "utf16le").toString("base64");
+  const result = await new Promise((resolve, reject) => execFile("powershell.exe", ["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-EncodedCommand",encoded], { windowsHide:true, timeout:30000, maxBuffer:1024*1024 }, (error, stdout) => {
+    if (error) reject(new Error("Windows Bluetooth Pairing চালু হয়নি: " + (error.message || "Windows Settings থেকে Pair করুন।")));
+    else { const code=Number(String(stdout).trim()); if (!Number.isFinite(code)) reject(new Error("Windows Pairing ফলাফল পাওয়া যায়নি।")); else resolve(code); }
+  }));
+  if (result !== 0) throw new Error("Windows Pairing সম্পন্ন হয়নি (কোড " + result + ")। ডিভাইসটি Pairing Mode-এ রাখুন এবং Windows Bluetooth Settings-এ Pair করুন।");
+  await shell.openExternal("ms-settings:bluetooth");
+  return { paired:true, message:"Windows Pairing সম্পন্ন। Bluetooth Settings-এ Audio Connect নিশ্চিত করুন।" };
 });
 
 ipcMain.handle("myra:open-settings", async (_event, panel) => {
