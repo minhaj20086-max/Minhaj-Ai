@@ -108,7 +108,7 @@
     }
     const synth = window.speechSynthesis;
     synth.cancel();
-    const character = nextVoiceCharacter || localStorage.getItem("minhaj-ai-voice-character") || "myra";\n    nextVoiceCharacter = null;
+    const character = nextVoiceCharacter || "myra";\n    nextVoiceCharacter = null;
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
     const voiceList = await waitForDeviceVoices();
     const voice = getDeviceVoice(character, voiceList);
@@ -137,7 +137,7 @@
     if (!message) return;
     if (window.MinhajElevenLabs?.speak) {
       try {
-        const selectedCharacter = localStorage.getItem("minhaj-ai-voice-character") || "myra";
+        const selectedCharacter = nextVoiceCharacter || "myra";
         const played = await window.MinhajElevenLabs.speak(message, selectedCharacter);
         if (played) return;
       } catch (error) {
@@ -179,13 +179,15 @@
 
     try {
       let answer;
-      const languageInstruction = activeLanguage === "en"
-        ? "\n\nLANGUAGE MODE: Reply entirely in natural English. Keep using English until BOSS asks for Bangla."
-        : "\n\nLANGUAGE MODE: Reply in natural Bengali unless BOSS asks for English.";
-      const voiceInstruction = nextVoiceCharacter === "myra"
-        ? "\n\nVOICE COMMAND: MYRA is explicitly requested to speak. Respond as MYRA, the female assistant."
-        : nextVoiceCharacter === "minhaj"
-          ? "\n\nVOICE COMMAND: MINHAJ is explicitly requested to speak. Respond as MINHAJ, the male assistant." : "";
+      const requestedCharacter = nextVoiceCharacter || "myra";
+      const languageInstruction = requestedCharacter === "myra"
+        ? "\n\nLANGUAGE MODE: MYRA GF MODE IS ALWAYS ON. Reply naturally using BOTH Bengali and English in every response, mixing them conversationally. Do not require Settings changes. If BOSS explicitly asks for only one language for a specific reply, follow that request for that reply."
+        : activeLanguage === "en"
+          ? "\n\nLANGUAGE MODE: Reply entirely in natural English until BOSS asks for Bangla."
+          : "\n\nLANGUAGE MODE: Reply in natural Bengali unless BOSS asks for English.";
+      const voiceInstruction = requestedCharacter === "myra"
+        ? "\n\nCHARACTER MODE: MYRA, the female assistant, is speaking. Keep GF mode enabled by default. Be warm, affectionate, respectful, and natural; do not claim to be a real human."
+        : "\n\nCHARACTER MODE: MINHAJ, the male assistant, is speaking.";
       if (window.MinhajAIChat?.ask) {
         const result = await window.MinhajAIChat.ask(buildPrompt(text) + languageInstruction + voiceInstruction, options);
         answer = result.reply;
