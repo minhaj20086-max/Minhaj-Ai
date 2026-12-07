@@ -14,6 +14,28 @@
   }
   network(); window.addEventListener("online",network); window.addEventListener("offline",network);
 
+  async function checkBackendStatus(){
+    const endpoint=String(window.MINHAJ_AI_TTS_ENDPOINT||"").replace(/\\/api\\/tts(?:\\?.*)?$/,"/health");
+    const status=$("chatConnectionStatus");
+    if(!endpoint){if(status)status.textContent="Backend URL সেট করা হয়নি";return;}
+    try{
+      const response=await fetch(endpoint,{cache:"no-store",signal:AbortSignal.timeout(10000)});
+      if(!response.ok)throw new Error("HTTP "+response.status);
+      const health=await response.json();
+      const networkLabel=$("networkState");
+      if(networkLabel){networkLabel.textContent=health.chatConfigured?"AI READY":health.ttsConfigured?"VOICE READY":"KEY NEEDED";networkLabel.className=health.chatConfigured||health.ttsConfigured?"good":"";}
+      if($("voiceState"))$("voiceState").textContent=health.ttsConfigured?"ONLINE":"KEY NEEDED";
+      if(status)status.textContent=health.chatConfigured?"AI CHAT CONNECTED • VOICE "+(health.ttsConfigured?"READY":"NEEDS KEY"):health.ttsConfigured?"VOICE READY • AI CHAT NEEDS GEMINI_API_KEY":"SERVER ONLINE • API KEYS NEEDED";
+    }catch(error){
+      if($("networkState")){ $("networkState").textContent="BACKEND OFFLINE"; $("networkState").className=""; }
+      if(status)status.textContent="AI সার্ভার এখন পাওয়া যাচ্ছে না — "+(error.message||"connection error");
+    }
+  }
+  checkBackendStatus();
+  window.addEventListener("online",checkBackendStatus);
+  setInterval(checkBackendStatus,60000);
+
+
   if(navigator.getBattery){
     navigator.getBattery().then(battery=>{
       const update=()=>{
@@ -68,6 +90,8 @@
     if(ok){if($("voiceState"))$("voiceState").textContent="LISTENING";if($("mainStatus"))$("mainStatus").textContent="LISTENING FOR BOSS...";}
   });
   $("stopVoiceBtn")?.addEventListener("click",()=>window.MinhajAIMain?.stopListening());
+  $("sendMessageBtn")?.addEventListener("click",()=>window.MinhajAIMain?.sendMessage());
+
   $("aiCore")?.addEventListener("click",()=>{
     const ok=window.MinhajAIMain?.startListening();
     if(ok&&$("mainStatus"))$("mainStatus").textContent="LISTENING FOR BOSS...";
