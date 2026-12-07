@@ -155,6 +155,12 @@
   if(replyNode)new MutationObserver(()=>{const value=replyNode.textContent.trim();if(value)typeConsoleLine("MINHAJ AI >",value);}).observe(replyNode,{childList:true,characterData:true,subtree:true});
   $("aiCore")?.addEventListener("click",()=>{if($("consoleState"))$("consoleState").textContent="VOICE CORE ACTIVE";typeConsoleLine("CORE >", "Central voice control toggled");});
 
+  const phoneState=$("phoneMicState"),phoneUrl=$("phoneMicUrl"),phoneConnect=$("phoneMicConnect"),phoneDisconnect=$("phoneMicDisconnect"),phoneCopy=$("phoneMicCopy");
+  function paintPhoneMic(connected){if(phoneState){phoneState.textContent=connected?"WAITING FOR PHONE":"DISCONNECTED";phoneState.style.color=connected?"#54ffc2":"#ffcf70";}if(phoneConnect)phoneConnect.disabled=connected;if(phoneDisconnect)phoneDisconnect.disabled=!connected;if(phoneCopy)phoneCopy.disabled=!connected;}
+  phoneConnect?.addEventListener("click",async()=>{if(phoneState)phoneState.textContent="STARTING…";phoneConnect.disabled=true;try{const result=await window.MyraDesktop?.startPhoneMic?.();if(!result?.url)throw new Error("Phone microphone server চালু হয়নি।");if(phoneUrl)phoneUrl.value=result.url;paintPhoneMic(true);if(phoneState)phoneState.textContent="SERVER READY";if($("phoneMicHelp"))$("phoneMicHelp").textContent="ফোনে একই Hotspot-এ যুক্ত থেকে Chrome খুলে উপরের লিংকটি দিন। Certificate warning এলে Advanced → Proceed করুন; তারপর Start Microphone চাপুন।";}catch(error){paintPhoneMic(false);if(phoneState)phoneState.textContent="ERROR";if($("phoneMicHelp"))$("phoneMicHelp").textContent=error.message||"সংযোগ চালু হয়নি।";}});
+  phoneDisconnect?.addEventListener("click",async()=>{try{await window.MyraDesktop?.stopPhoneMic?.();}catch{}if(phoneUrl)phoneUrl.value="";paintPhoneMic(false);if(phoneState)phoneState.textContent="DISCONNECTED";});
+  phoneCopy?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(phoneUrl?.value||"");if($("phoneMicHelp"))$("phoneMicHelp").textContent="লিংক কপি হয়েছে। ফোনের Chrome-এ খুলুন।";}catch{phoneUrl?.select();if($("phoneMicHelp"))$("phoneMicHelp").textContent="লিংকটি নির্বাচন করে কপি করুন।";}});
+  window.MyraDesktop?.onPhoneTranscript?.(text=>{const input=$("userInput");if(input){input.value=String(text||"");input.dispatchEvent(new Event("input",{bubbles:true}));$("sendChatButton")?.click();}else if($("mainStatus"))$("mainStatus").textContent="PHONE: "+text;});
   let n=18,m=42;
   setInterval(()=>{
     n=12+Math.floor(Math.random()*28);m=36+Math.floor(Math.random()*20);
