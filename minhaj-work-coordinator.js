@@ -32,6 +32,7 @@
     if (!nav || !main || $("minhajWsTaskPage")) return;
     const tab = document.createElement("button");
     tab.type = "button"; tab.dataset.view = "tasks"; tab.textContent = "AI TASK CENTER";
+    tab.addEventListener("click", () => window.MinhajWorkView?.showView("tasks"));
     nav.append(tab);
     const page = document.createElement("section");
     page.id = "minhajWsTaskPage"; page.className = "minhaj-ws-page";
