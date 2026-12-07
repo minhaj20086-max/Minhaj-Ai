@@ -6,6 +6,8 @@
   const status = $("myraPageStatus");
   const output = $("myraPageReply");
   const native = () => window.Capacitor?.Plugins?.MyraCommander;
+  let activeRecognition = null;
+  let poweredOff = false;
   const desktop = () => window.MyraDesktop;
   const say = text => {
     if (output) output.textContent = text;
@@ -72,6 +74,7 @@
     return false;
   }
   async function listen() {
+    poweredOff = false;
     if (status) status.textContent = "MYRA শুনছে…";
     try {
       let transcript = "";
@@ -83,15 +86,19 @@
         if (!SR) { say("এই কম্পিউটারে Chrome/Edge-এর মাইক্রোফোন ভয়েস সুবিধা ব্যবহার করুন।"); return; }
         transcript = await new Promise((resolve, reject) => {
           const recognition = new SR();
+          activeRecognition = recognition;
           recognition.lang = "bn-BD"; recognition.continuous = false; recognition.interimResults = false;
           recognition.onresult = e => resolve(e.results?.[0]?.[0]?.transcript || "");
           recognition.onerror = e => reject(new Error(e.error));
+          recognition.onend = () => { if (activeRecognition === recognition) activeRecognition = null; };
           recognition.start();
         });
       }
+      if (poweredOff) return;
       if (!transcript) { say("BOSS, আপনার কথা বুঝতে পারিনি। আবার বলুন।"); return; }
       if (status) status.textContent = "আপনি বলেছেন: " + transcript;
       const handled = await execute(transcript);
+      if (poweredOff) return;
       if (!handled) {
         const answer = await window.MinhajAIMain?.answerUser?.(transcript);
         if (answer && output) output.textContent = answer;
@@ -101,5 +108,11 @@
     }
   }
   button?.addEventListener("click", listen);
-  window.MyraCommander = Object.freeze({ listen, execute, stop: () => { if (window.MinhajAIMain?.stopListening) window.MinhajAIMain.stopListening(); } });
+  function stop() {
+    poweredOff = true;
+    try { activeRecognition?.abort?.(); } catch (_) {}
+    activeRecognition = null;
+    window.MinhajAIMain?.stopListening?.();
+  }
+  window.MyraCommander = Object.freeze({ listen, execute, stop });
 })();
