@@ -347,3 +347,5 @@
 .control-card select,.control-card input{width:100%;min-height:36px;padding:8px;border:1px solid #28576b;border-radius:4px;background:#04111d;color:#e4f8ff;font:13px Rajdhani,Arial}
 @media(max-width:900px){.control-center-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.control-center{inset:7px;padding:12px}.control-center-grid{grid-template-columns:1fr}.control-card p{min-height:0}.control-center-head b{font-size:10px}.bottom-tools #controlCenterBtn{font-size:8px;padding:4px 6px}}
+
+.mouse-coordinates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
