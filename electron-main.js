@@ -2,6 +2,60 @@
 const { app, BrowserWindow, shell, dialog, ipcMain } = require("electron");
 const path = require("path");
 const fs = require("fs");
+const os = require("os");
+const { spawn } = require("child_process");
+
+function runBuildCommand(command, args, options = {}) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { windowsHide: true, ...options });
+    let output = "";
+    child.stdout?.on("data", chunk => { output += chunk.toString(); });
+    child.stderr?.on("data", chunk => { output += chunk.toString(); });
+    child.on("error", reject);
+    child.on("close", code => code === 0 ? resolve(output) : reject(new Error(output.slice(-5000) || command + " failed (" + code + ")")));
+  });
+}
+
+ipcMain.handle("minhaj:build-windows", async event => {
+  if (process.platform !== "win32") throw new Error("Local Windows Setup Build শুধু Windows কম্পিউটারে চালানো যাবে।");
+  const answer = await dialog.showMessageBox(BrowserWindow.fromWebContents(event.sender), {
+    type: "question", buttons: ["Build শুরু করো", "বাতিল"], defaultId: 0, cancelId: 1,
+    title: "MINHAJ AI — নিজের Setup তৈরি",
+    message: "MINHAJ AI GitHub থেকে Source Code নামাবে, dependency install করবে এবং Windows Setup তৈরি করবে। এতে ইন্টারনেট ও ডিস্ক স্পেস লাগবে। শুরু করব?"
+  });
+  if (answer.response !== 0) return { ok: false, cancelled: true, message: "Build বাতিল করা হয়েছে।" };
+
+  const workspace = path.join(app.getPath("userData"), "self-build");
+  const source = path.join(workspace, "Minhaj-Ai");
+  const git = process.env.GIT_EXE || "git";
+  const npm = process.env.NPM_CLI || "npm.cmd";
+  const sendProgress = message => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (win && !win.isDestroyed()) win.webContents.send("minhaj:build-progress", message);
+  };
+  try {
+    await fs.promises.mkdir(workspace, { recursive: true });
+    if (fs.existsSync(source)) await fs.promises.rm(source, { recursive: true, force: true });
+    sendProgress("GitHub থেকে MINHAJ AI Source Code নামানো হচ্ছে...");
+    await runBuildCommand(git, ["clone", "--depth", "1", "https://github.com/minhaj20086-max/Minhaj-Ai.git", source], { cwd: workspace });
+    sendProgress("Node.js dependencies install হচ্ছে...");
+    await runBuildCommand(npm, ["install", "--no-audit", "--no-fund"], { cwd: source });
+    sendProgress("Windows Installer তৈরি হচ্ছে; কিছু সময় লাগতে পারে...");
+    await runBuildCommand(npm, ["exec", "--yes", "--", "electron-builder", "--win", "nsis", "--x64", "--publish", "never"], { cwd: source });
+    const dist = path.join(source, "dist");
+    const files = (await fs.promises.readdir(dist)).filter(name => name.toLowerCase().endsWith(".exe"));
+    if (!files.length) throw new Error("Build শেষ হলেও dist ফোল্ডারে Setup .exe পাওয়া যায়নি।");
+    const installer = path.join(dist, files[0]);
+    sendProgress("Setup তৈরি হয়েছে: " + installer);
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (win && !win.isDestroyed()) await shell.showItemInFolder(installer);
+    return { ok: true, installer, message: "নিজের Windows Setup সফলভাবে তৈরি হয়েছে। ফাইলটি Explorer-এ দেখানো হয়েছে।" };
+  } catch (error) {
+    sendProgress("Build ব্যর্থ: " + error.message);
+    throw new Error("Local Build ব্যর্থ। Git ও Node.js (npm-সহ) ইনস্টল আছে কি না দেখুন। " + error.message.slice(-1500));
+  }
+});
+
 
 const desktopApps = Object.freeze({
   whatsapp: "https://web.whatsapp.com",
