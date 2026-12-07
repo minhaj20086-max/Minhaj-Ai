@@ -86,7 +86,7 @@
     return voices.find(bn) || voices.find(en) || voices.find(v => v.default) || voices[0];
   }
 
-  function speakWithBrowser(text) {
+  async function speakWithBrowser(text) {
     if (!("speechSynthesis" in window)) {
       setStatus("এই ডিভাইসে Voice Output নেই");
       return false;
@@ -129,7 +129,7 @@
         console.warn("ElevenLabs voice unavailable; using browser voice.", error);
       }
     }
-    speakWithBrowser(message);
+    await speakWithBrowser(message);
   }
 
   function buildPrompt(message) {
