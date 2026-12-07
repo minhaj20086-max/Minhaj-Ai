@@ -14,7 +14,7 @@ const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 const AI_PROVIDER = String(process.env.AI_PROVIDER || (GEMINI_API_KEY ? "gemini" : "openai")).toLowerCase();
 const VOICES = {
   myra: process.env.MYRA_ELEVENLABS_VOICE_ID || "uyfkySFC5J00qZ6iLAdh",
-  minhaj: process.env.MINHAJ_ELEVENLABS_VOICE_ID || "3OUAuH7CeDSQhCCijs1Y"
+  minhaj: process.env.MINHAJ_ELEVENLABS_VOICE_ID || "7b9mYhmnp0y2qSH1FnBL"
 };
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "*";
 const chatRateLimits = new Map();
