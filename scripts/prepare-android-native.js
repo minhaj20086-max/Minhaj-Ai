@@ -10,14 +10,14 @@ const activityPath = path.join(javaDir, "MainActivity.java");
 let activity = fs.readFileSync(activityPath, "utf8");
 if (!activity.includes("MyraCommanderPlugin.class")) {
   activity = activity.replace(/(package [^;]+;)/, "$1\n\nimport com.minhajahmed.minhajai.MyraCommanderPlugin;");
-  activity = activity.replace(/(public class MainActivity extends BridgeActivity\\s*\\{)/, "$1\n  @Override\n  public void onCreate(android.os.Bundle savedInstanceState) {\n    registerPlugin(MyraCommanderPlugin.class);\n    super.onCreate(savedInstanceState);\n  }");
+  activity = activity.replace(/(public class MainActivity extends BridgeActivity\s*\{)/, "$1\n  @Override\n  public void onCreate(android.os.Bundle savedInstanceState) {\n    registerPlugin(MyraCommanderPlugin.class);\n    super.onCreate(savedInstanceState);\n  }");
   fs.writeFileSync(activityPath, activity);
 }
 const manifestPath = path.join(android, "app/src/main/AndroidManifest.xml");
 let manifest = fs.readFileSync(manifestPath, "utf8");
 if (!manifest.includes("android.permission.RECORD_AUDIO")) {
   manifest = manifest.replace("<manifest", '<manifest\n    xmlns:tools="http://schemas.android.com/tools"');
-  manifest = manifest.replace("<application", '<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n    <application');
+  manifest = manifest.replace("<application", '<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <queries><intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n    <application');
   fs.writeFileSync(manifestPath, manifest);
 }
 console.log("Installed MYRA Android voice-command bridge.");
