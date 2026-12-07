@@ -1,4 +1,4 @@
-/* MYRA consent-based voice commander for Android and desktop. */
+/* MINHAJ AI consent-based voice commander for Android and desktop. */
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -53,7 +53,7 @@
     if (alarm && api) {
       const digits = value => Number(String(value).replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)));
       const hour = digits(alarm[1]) % 24, minute = digits(alarm[2] || 0);
-      try { await api.setAlarm({ hour, minute, message: "MYRA থেকে অ্যালার্ম" }); say("অ্যালার্ম সেট করার স্ক্রিন খুলেছি, BOSS।"); }
+      try { await api.setAlarm({ hour, minute, message: "MINHAJ AI থেকে অ্যালার্ম" }); say("অ্যালার্ম সেট করার স্ক্রিন খুলেছি, BOSS।"); }
       catch (e) { say(e.message || "অ্যালার্ম সেট করা যায়নি।"); }
       return true;
     }
@@ -67,7 +67,7 @@
     const sms = command.match(/মেসেজ লিখে দাও\s*(\+?[0-9০-৯ -]{6,})/);
     if (sms && api) {
       const number = sms[1].replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/[ -]/g, "");
-      await api.composeSms({ number, message: "BOSS-এর নির্দেশে MYRA থেকে খসড়া" });
+      await api.composeSms({ number, message: "BOSS-এর নির্দেশে MINHAJ AI থেকে খসড়া" });
       say("মেসেজের খসড়া খুলেছি। পাঠানোর আগে নিজে যাচাই করে নিন, BOSS।");
       return true;
     }
@@ -75,7 +75,7 @@
   }
   async function listen() {
     poweredOff = false;
-    if (status) status.textContent = "MYRA শুনছে…";
+    if (status) status.textContent = "MINHAJ AI শুনছে…";
     try {
       let transcript = "";
       if (native()?.recognizeOnce) {
