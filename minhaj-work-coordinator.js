@@ -43,8 +43,9 @@
       "<div id='minhajWsRoster' class='minhaj-ws-roster'></div>",
       "<label class='minhaj-ws-label' for='minhajWsTaskInput'>BOSS-এর কাজের নির্দেশ</label>",
       "<textarea id='minhajWsTaskInput' rows='4' placeholder='যেমন: এই ভিডিওটি সম্পাদনার পরিকল্পনা করো, টাইটেল ও বিবরণ তৈরি করো...'></textarea>",
-      "<div class='minhaj-ws-editor-tools'><button id='minhajWsPlanTask' type='button'>MYRA, কাজ পরিকল্পনা করো</button><button id='minhajWsYoutubeDraft' type='button'>YouTube Title + Description</button></div>",
+      "<div class='minhaj-ws-editor-tools'><button id='minhajWsPlanTask' type='button'>MYRA, কাজ পরিকল্পনা করো</button><button id='minhajWsAutoRun' type='button'>নিজে নিজে বাকি কাজ শেষ করো</button><button id='minhajWsYoutubeDraft' type='button'>YouTube Title + Description</button></div>",
       "<p id='minhajWsTaskStatus' class='minhaj-ws-hint' aria-live='polite'>কোনো কাজ শুরু হয়নি।</p>",
+      "<p id='minhajWsAutoState' class='minhaj-ws-hint' aria-live='polite'>স্বয়ংক্রিয় কাজ বন্ধ। BOSS-এর নির্দেশ দিলে অনুমোদিত কাজ একটানা চলবে।</p>",
       "<label class='minhaj-ws-label' for='minhajWsTaskResult'>AI পরিকল্পনা / YouTube খসড়া</label>",
       "<textarea id='minhajWsTaskResult' rows='12' placeholder='AI-এর তৈরি ফলাফল এখানে দেখা যাবে...'></textarea>",
       "<div class='minhaj-ws-editor-tools'><button id='minhajWsSaveApproved' type='button'>অনুমতি দিয়ে কম্পিউটারে Save</button><button id='minhajWsCopyResult' type='button'>COPY</button></div>",
@@ -81,6 +82,50 @@
         showStatus("পরিকল্পনার খসড়া তৈরি হয়েছে। বাস্তব কাজ শুরুর আগে অনুমতি ও প্রয়োজনীয় সংযোগ লাগবে।");
       } catch (error) { showStatus("পরিকল্পনা তৈরি হয়নি: " + error.message); }
       finally { $("minhajWsPlanTask").disabled = false; }
+    });
+    // Autonomous mode completes low-risk, text-based work in one uninterrupted
+    // backend run. It never performs external side effects or claims OS control.
+    const autoState = $("minhajWsAutoState");
+    const autoButton = $("minhajWsAutoRun");
+    const AUTO_KEY = "minhaj-autonomous-job-v1";
+    try {
+      const saved = JSON.parse(localStorage.getItem(AUTO_KEY) || "null");
+      if (saved && saved.status) autoState.textContent = "শেষ স্বয়ংক্রিয় কাজ: " + saved.status + (saved.updatedAt ? " • " + saved.updatedAt : "");
+    } catch (_) {}
+    autoButton.addEventListener("click", async () => {
+      const task = $("minhajWsTaskInput").value.trim();
+      if (!task) { showStatus("BOSS, আগে অসমাপ্ত কাজের নির্দেশ লিখুন।"); return; }
+      const job = { task, status: "চলছে", updatedAt: new Date().toLocaleString(), checkpoint: "কাজ গ্রহণ করা হয়েছে" };
+      try { localStorage.setItem(AUTO_KEY, JSON.stringify(job)); } catch (_) {}
+      autoState.textContent = "MYRA নিজে পরিকল্পনা করে অনুমোদিত কাজগুলো একটানা করছে… এই ট্যাব খোলা রাখুন।";
+      showStatus("স্বয়ংক্রিয় কাজ চলছে। মাঝপথে তোমাকে বারবার ডাকবে না।");
+      autoButton.disabled = true;
+      const prompt = [
+        "তুমি MINHAJ AI-এর Autonomous Work Mode সমন্বয়কারী। BOSS অসুস্থ/অনুপস্থিত; তাঁকে মাঝপথে প্রশ্ন বা অনুমতির জন্য ডাকবে না।",
+        "মূল নির্দেশ: " + task,
+        "নিজে যুক্তি দিয়ে কাজকে ধাপে ভাগ করো, সঠিক ক্রম ঠিক করো, প্রতিটি নিরাপদ ও সম্ভব ধাপ সম্পন্ন করে ফলাফল দাও। কেবল পরিকল্পনা লিখে থেমে যেও না—এই উত্তরের মধ্যেই যতটা সম্ভব বাস্তব টেক্সট/কোড/খসড়া তৈরি করো।",
+        "অনুমোদিত: বিশ্লেষণ, গবেষণার সারাংশ (যদি উপলব্ধ তথ্য থাকে), পরিকল্পনা, লেখা, কোড/কনফিগ খসড়া, যাচাই-চেকলিস্ট, পরবর্তী ধাপ, অসমাপ্ত অংশের checkpoint।",
+        "নিষিদ্ধ—আলাদা অনুমতি ছাড়া: টাকা খরচ/পেমেন্ট, অ্যাকাউন্টে লগইন বা credential ব্যবহার, ফাইল/ডেটা স্থায়ীভাবে মুছে ফেলা বা overwrite, কাউকে মেসেজ/ইমেইল পাঠানো, অনলাইনে Publish/Upload, Public deploy, বাইরের সিস্টেমে পরিবর্তন, নিরাপত্তা/গোপনীয়তা ঝুঁকির কাজ। এসবের প্রয়োজন হলে কাজ থামিয়ে শুধু 'BOSS অনুমতি প্রয়োজন' লিখে রাখবে; পুরো কাজের বাকি নিরাপদ অংশ চালিয়ে যাবে।",
+        "বাস্তব সক্ষমতার বাইরে কিছু করেছ বলে দাবি করবে না। কোনো tool/backend/ফাইল access না থাকলে স্পষ্টভাবে BLOCKED লিখবে।",
+        "শেষে দাও: সম্পন্ন কাজ, তৈরি করা ফলাফল, যাচাইয়ের অবস্থা, অনুমতি-প্রয়োজনীয় কাজ, অসমাপ্ত কাজ ও নির্দিষ্ট resume checkpoint। BOSS-কে কোনো প্রশ্ন করবে না।"
+      ].join("\\n\\n");
+      try {
+        const result = await window.MinhajAIChat.ask(prompt);
+        if (!result?.ok || !result.reply) throw new Error(result?.reply || "AI backend সংযুক্ত নয়।");
+        $("minhajWsTaskResult").value = result.reply;
+        job.status = "শেষ"; job.checkpoint = "AI ফলাফল তৈরি; বাহ্যিক কাজগুলো অনুমতি/সংযোগের অপেক্ষায়";
+        job.updatedAt = new Date().toLocaleString();
+        try { localStorage.setItem(AUTO_KEY, JSON.stringify(job)); } catch (_) {}
+        autoState.textContent = "স্বয়ংক্রিয় রান শেষ। ফলাফল সংরক্ষিত; বাহ্যিক/ঝুঁকিপূর্ণ কাজ অনুমতির অপেক্ষায়।";
+        showStatus("MYRA একটানা AI কাজ শেষ করেছে। ফলাফল উপরে দেখো; বাস্তব ফাইল/অ্যাপ পরিবর্তন আলাদা অনুমতি ও সংযোগ ছাড়া হয়নি।");
+        window.MinhajWorkView?.log("Autonomous Mode-এর AI রান সম্পন্ন হয়েছে।", "AUTO MODE");
+      } catch (error) {
+        job.status = "থেমেছে: " + error.message; job.checkpoint = "ত্রুটির পর এখান থেকে পুনরায় শুরু করতে হবে";
+        job.updatedAt = new Date().toLocaleString();
+        try { localStorage.setItem(AUTO_KEY, JSON.stringify(job)); } catch (_) {}
+        autoState.textContent = "স্বয়ংক্রিয় কাজ থেমেছে: " + error.message + " • নির্দেশ ও checkpoint রাখা হয়েছে।";
+        showStatus("স্বয়ংক্রিয় কাজ সম্পন্ন হয়নি: " + error.message);
+      } finally { autoButton.disabled = false; }
     });
     $("minhajWsYoutubeDraft").addEventListener("click", async () => {
       const task = $("minhajWsTaskInput").value.trim();
