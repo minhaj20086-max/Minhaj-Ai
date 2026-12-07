@@ -25,6 +25,8 @@
     if(status) status.textContent="COMMAND RECEIVED — PROCESSING";
     window.MinhajUISounds?.startProcessing?.();
     try {
+      const builtIn = window.MinhajCommandRouter?.handle?.(message);
+      if (builtIn?.handled) { log("MINHAJ: "+builtIn.message, builtIn.ok ? "complete" : "error"); if(status) status.textContent=builtIn.ok ? "COMMAND PROCESSED" : "COMMAND NOT AVAILABLE"; return; }
       const handled = await window.MinhajUpgrade?.handle?.(message, activity, status);
       if (handled) { log("MINHAJ: Feature upgrade plan তৈরি হয়েছে। BOSS-এর অনুমতি অপেক্ষা করছে।", "complete"); return; }
       const reply=await window.MinhajAIMain?.answerUser?.(message);
