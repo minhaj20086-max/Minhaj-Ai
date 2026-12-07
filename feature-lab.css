@@ -1,0 +1,25 @@
+/* MINHAJ AI Feature Lab — isolated styles; existing dashboard CSS remains unchanged */
+.feature-lab-open{width:100%;margin-top:10px;padding:10px;border:1px solid rgba(74,218,255,.42);border-radius:7px;background:rgba(8,31,48,.8);color:#b8f5ff;font:600 11px/1.3 inherit;letter-spacing:.08em;cursor:pointer}
+.feature-lab-open:hover{background:rgba(16,66,87,.9)}
+.feature-lab-dialog{width:min(760px,calc(100vw - 28px));max-height:86vh;overflow:auto;padding:20px;border:1px solid rgba(76,220,255,.4);border-radius:14px;background:#08121e;color:#e9faff;box-shadow:0 20px 80px #000b}
+.feature-lab-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
+.feature-lab-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.feature-lab-header h2{margin:0;font-size:18px;letter-spacing:.06em}
+.feature-lab-header button,.feature-lab-actions button,.feature-proposal-actions button,.feature-app-form button{border:1px solid rgba(77,215,255,.4);border-radius:6px;padding:8px 11px;background:#102b3d;color:#dffaff;cursor:pointer}
+.feature-lab-intro,.feature-lab-status,.feature-empty{color:#9bb8c7;font-size:12px;line-height:1.6}
+.feature-lab-stats{display:flex;gap:10px;align-items:center;margin:12px 0;padding:10px;border:1px solid #18384a;border-radius:8px;color:#9cc8d7;font-size:12px}
+.feature-lab-stats strong{color:#7cecff;font-size:18px}
+.feature-app-form{display:grid;grid-template-columns:1fr 1.5fr auto;gap:8px;margin:14px 0}
+.feature-app-form input{min-width:0;padding:10px;border:1px solid #24495b;border-radius:6px;background:#07101a;color:#eafaff}
+.feature-proposal-list{display:grid;gap:9px;margin-top:10px}
+.feature-proposal-card{padding:12px;border:1px solid #1d4357;border-radius:9px;background:linear-gradient(135deg,rgba(13,35,51,.92),rgba(6,17,29,.92))}
+.feature-proposal-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.feature-proposal-head strong{font-size:13px;color:#e6fbff}
+.feature-state{font-size:9px;letter-spacing:.08em;color:#7cecff}
+.feature-proposal-card small{display:block;margin-top:5px;color:#86a8b8;font-size:10px}
+.feature-proposal-card p{margin:8px 0 0;color:#c1d8e2;font-size:12px;line-height:1.5;white-space:pre-wrap}
+.feature-proposal-actions,.feature-lab-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.feature-proposal-actions button{font-size:11px}
+.feature-proposal-actions button:hover,.feature-lab-actions button:hover,.feature-app-form button:hover{filter:brightness(1.25)}
+.feature-lab-status{min-height:18px;margin-top:12px}
+@media(max-width:600px){.feature-app-form{grid-template-columns:1fr}.feature-lab-dialog{padding:14px}}
