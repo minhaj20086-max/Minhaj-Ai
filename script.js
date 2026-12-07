@@ -19,7 +19,22 @@
   let busy = false;
   let listeningEnabled = false;
   let restartTimer = null;
-  let nativeRecognitionPending = false;\n  let activeLanguage = localStorage.getItem("minhaj-ai-language") || "bn";\n  let nextVoiceCharacter = null;\n\n  function detectLanguageCommand(text) {\n    const value = String(text || "").toLowerCase();\n    if (/(english|ইংরেজি|ইংলিশ).{0,24}(কথা বল|বলবে|বলো|চালু)|((speak|talk|reply).{0,18}english)/i.test(value)) { activeLanguage = "en"; localStorage.setItem("minhaj-ai-language", "en"); return "en"; }\n    if (/(বাংলা|bangla|bengali).{0,24}(কথা বল|বলবে|বলো|চালু)|((speak|talk|reply).{0,18}(bangla|bengali))/i.test(value)) { activeLanguage = "bn"; localStorage.setItem("minhaj-ai-language", "bn"); return "bn"; }\n    return null;\n  }\n\n  function detectVoiceCommand(text) {\n    const value = String(text || "").toLowerCase();\n    if (/(মায়রা|মাইরা|myra).{0,25}(কথা বল|বলো|বল|speak|talk)|((myra).{0,20}(speak|talk))/i.test(value)) { nextVoiceCharacter = "myra"; return "myra"; }\n    if (/(মিনহাজ|minhaj).{0,25}(কথা বল|বলো|বল|speak|talk)|((minhaj).{0,20}(speak|talk))/i.test(value)) { nextVoiceCharacter = "minhaj"; return "minhaj"; }\n    return null;\n  }
+  let nativeRecognitionPending = false;\n  let activeLanguage = localStorage.getItem("minhaj-ai-language") || "bn";
+  let nextVoiceCharacter = null;
+
+  function detectLanguageCommand(text) {
+    const value = String(text || "").toLowerCase();
+    if (/(english|ইংরেজি|ইংলিশ).{0,24}(কথা বল|বলবে|বলো|চালু)|((speak|talk|reply).{0,18}english)/i.test(value)) { activeLanguage = "en"; localStorage.setItem("minhaj-ai-language", "en"); return "en"; }
+    if (/(বাংলা|bangla|bengali).{0,24}(কথা বল|বলবে|বলো|চালু)|((speak|talk|reply).{0,18}(bangla|bengali))/i.test(value)) { activeLanguage = "bn"; localStorage.setItem("minhaj-ai-language", "bn"); return "bn"; }
+    return null;
+  }
+
+  function detectVoiceCommand(text) {
+    const value = String(text || "").toLowerCase();
+    if (/(মায়রা|মাইরা|myra).{0,25}(কথা বল|বলো|বল|speak|talk)|((myra).{0,20}(speak|talk))/i.test(value)) { nextVoiceCharacter = "myra"; return "myra"; }
+    if (/(মিনহাজ|minhaj).{0,25}(কথা বল|বলো|বল|speak|talk)|((minhaj).{0,20}(speak|talk))/i.test(value)) { nextVoiceCharacter = "minhaj"; return "minhaj"; }
+    return null;
+  }
 
   function setStatus(message) {
     if (statusEl) statusEl.textContent = message;
