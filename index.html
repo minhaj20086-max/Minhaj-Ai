@@ -76,10 +76,6 @@
       <span class="battery-item"><span class="battery-icon"><i id="batteryFill"></i></span><b id="batteryValue">--%</b></span>
       <button id="settingsBtn" class="bottom-icon" aria-label="Settings" title="Settings">⚙</button>
       <span id="wifiIcon" class="wifi-icon online" title="Network status">◔</span>
-      <button id="myraPageBtn" class="bottom-icon myra-page-button" aria-label="Open MYRA AI" title="MYRA AI">MYRA</button>
-      <button id="cartoonTeamBtn" class="bottom-icon cartoon-team-button" aria-label="Open Cartoon Team" title="Cartoon Team">👻 TEAM</button>
-      <button id="youtubeStudioBtn" class="bottom-icon youtube-studio-button" aria-label="Open YouTube Studio" title="YouTube Studio">🎬 YT</button>
-      <button id="bossPrivateRoomBtn" class="bottom-icon room03-button" aria-label="Open BOSS Private Room 03" title="BOSS Private Room 03">🏛️ 03</button>
       <span class="footer-time" id="clock">00:00:00</span>
     </div>
   </footer>
@@ -107,6 +103,11 @@
 
 <dialog id="settingsDialog" class="settings-dialog">
   <div class="dialog-head"><strong>MINHAJ AI SETTINGS</strong><button id="closeSettings" aria-label="Close">×</button></div>
+  <p>ASSISTANT & TEAM WORKSPACES</p>
+  <div class="setting-row"><span>MYRA AI</span><button id="myraPageBtn" class="save-settings myra-page-button" type="button">OPEN</button></div>
+  <div class="setting-row"><span>YouTube Team</span><button id="youtubeStudioBtn" class="save-settings youtube-studio-button" type="button">OPEN</button></div>
+  <div class="setting-row"><span>Ghost Cartoon Team</span><button id="cartoonTeamBtn" class="save-settings cartoon-team-button" type="button">OPEN</button></div>
+  <div class="setting-row"><span>BOSS Private Room 03</span><button id="bossPrivateRoomBtn" class="save-settings room03-button" type="button">OPEN</button></div>
   <p>VOICE CHARACTER</p><div class="setting-row voice-setting"><label for="voiceCharacter">Choose speaking voice</label><select id="voiceCharacter" class="voice-select"><option value="myra">Female — MYRA</option><option value="minhaj">Male — MINHAJ</option></select></div><button id="saveVoiceSettings" class="save-settings">SAVE VOICE SETTINGS</button><small id="voiceSaveStatus" aria-live="polite">Saved choice will be used for AI speech.</small><p>LOCAL MEMORY</p><div class="setting-row"><span>Enable assistant memory</span><button id="memoryToggle" class="toggle">OFF</button></div>
   <small>Memory stays in this browser. You can switch it off at any time.</small>
   <p>TEAM MEMBERS / মোট সদস্য</p><div class="setting-row"><span>সব টিম + উপদেষ্টা + MYRA</span><b id="totalMemberCount" style="color:#27eaff">১৬ জন</b></div><small>৭ YouTube + ৬ Ghost Cartoon + ২ উপদেষ্টা + MYRA। BOSS গণনায় অন্তর্ভুক্ত নন।</small>
