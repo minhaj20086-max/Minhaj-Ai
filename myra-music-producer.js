@@ -21,7 +21,11 @@
     { id: "custom", name: "Custom / Imported Vocal", kind: "custom" }
   ];
 
-  let project = { title: "My Song", bpm: 100, key: "C", voice: "male-1", tracks: [], markers: [] };\n  const undoStack = [];\n  const redoStack = [];\n  let mediaRecorder = null;\n  let recordingChunks = [];
+  let project = { title: "My Song", bpm: 100, key: "C", voice: "male-1", tracks: [], markers: [] };
+  const undoStack = [];
+  const redoStack = [];
+  let mediaRecorder = null;
+  let recordingChunks = [];
   let audioContext = null;
   let provider = null;
   const buffers = new Map();
@@ -76,7 +80,8 @@
     }; mediaRecorder.stop(); });
   }
   function setProjectInfo(patch = {}) {
-    snapshot();\n    if (patch.title != null) project.title = String(patch.title).slice(0, 120);
+    snapshot();
+    if (patch.title != null) project.title = String(patch.title).slice(0, 120);
     if (patch.bpm != null) project.bpm = Math.max(40, Math.min(240, Number(patch.bpm) || 100));
     if (patch.key != null) project.key = String(patch.key).slice(0, 8);
     if (patch.voice != null && VOICES.some(v => v.id === patch.voice)) project.voice = patch.voice;
@@ -123,7 +128,8 @@
   }
 
   function updateTrack(id, patch = {}) {
-    snapshot();\n    const track = project.tracks.find(t => t.id === id);
+    snapshot();
+    const track = project.tracks.find(t => t.id === id);
     if (!track) throw new Error("Track পাওয়া যায়নি।");
     if (patch.name != null) track.name = String(patch.name);
     if (patch.startAt != null) track.startAt = Math.max(0, Number(patch.startAt) || 0);
@@ -134,7 +140,10 @@
     }
     if (patch.gain != null) track.gain = Math.max(0, Math.min(2, Number(patch.gain)));
     if (patch.pan != null) track.pan = Math.max(-1, Math.min(1, Number(patch.pan)));
-    if (patch.muted != null) track.muted = !!patch.muted;\n    if (patch.fadeIn != null) track.fadeIn = Math.max(0, Math.min(30, Number(patch.fadeIn) || 0));\n    if (patch.fadeOut != null) track.fadeOut = Math.max(0, Math.min(30, Number(patch.fadeOut) || 0));\n    if (patch.color != null) track.color = String(patch.color).slice(0, 20);
+    if (patch.muted != null) track.muted = !!patch.muted;
+    if (patch.fadeIn != null) track.fadeIn = Math.max(0, Math.min(30, Number(patch.fadeIn) || 0));
+    if (patch.fadeOut != null) track.fadeOut = Math.max(0, Math.min(30, Number(patch.fadeOut) || 0));
+    if (patch.color != null) track.color = String(patch.color).slice(0, 20);
     save(); return getProject();
   }
 
@@ -216,7 +225,9 @@
 
   window.MinhajAIMusicProducer = {
     name: "MINHAJ AI Music Producer", voices: VOICES,
-    getProject, setProjectInfo, load, save, setProvider, askProducer,\n    undo, redo, addMarker, removeMarker, exportProject, importProjectFile,\n    startVocalRecording, stopVocalRecording,
+    getProject, setProjectInfo, load, save, setProvider, askProducer,
+    undo, redo, addMarker, removeMarker, exportProject, importProjectFile,
+    startVocalRecording, stopVocalRecording,
     createProducerPrompt, addAudioFile, updateTrack, removeTrack,
     play, stop, exportWav, downloadBlob
   };
