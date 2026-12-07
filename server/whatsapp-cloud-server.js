@@ -99,13 +99,12 @@ async function handleOwnerMessage(message) {
     return;
   }
   if (["অনুমতি কল", "allow calls", "calls allow"].includes(cmd)) {
-    consent.calls = true; await saveConsent();
-    await sendText(owner, "ধন্যবাদ! কলের অনুমতি রেকর্ড করা হয়েছে। তবে Meta Calling API ও WebRTC মিডিয়া সার্ভার সংযুক্ত না হওয়া পর্যন্ত MYRA কল করতে পারবে না। বন্ধ করতে STOP লিখো।");
+    await sendText(owner, "তোমার ইচ্ছা বুঝেছি। কিন্তু শুধু এই মেসেজ Meta-এর WhatsApp Calling permission নয়। Meta Calling API-তে আলাদা call-permission request এবং তোমার platform confirmation পাওয়ার পরই কল চালু হবে। এই সার্ভারে calling/WebRTC এখনো সংযুক্ত হয়নি।");
     return;
   }
   if (["অনুমতি দুটো", "দুটোর অনুমতি", "allow both", "allow all"].includes(cmd)) {
-    consent.messages = true; consent.calls = true; await saveConsent();
-    await sendText(owner, "মেসেজ ও কল—দুটোর অনুমতি রেকর্ড করা হয়েছে। কল চালু হওয়ার জন্য আলাদা Calling API/WebRTC সেটআপ এখনো প্রয়োজন। বন্ধ করতে STOP লিখো।");
+    consent.messages = true; await saveConsent();
+    await sendText(owner, "মেসেজের অনুমতি চালু হয়েছে। কলের ইচ্ছাও বুঝেছি, তবে Meta-এর আলাদা Calling permission confirmation এবং WebRTC media setup ছাড়া কল চালু হবে না। বন্ধ করতে STOP লিখো।");
     return;
   }
 
