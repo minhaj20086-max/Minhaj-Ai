@@ -1,0 +1,6 @@
+/* Family introduction and consent UI */
+#minhajFamilyForm{display:grid;gap:8px;max-width:560px}
+#minhajFamilyName,#minhajFamilyRelation{width:100%;box-sizing:border-box;padding:11px;background:#061524;color:#e5fbff;border:1px solid rgba(39,234,255,.3)}
+.minhaj-family-consent{display:flex;align-items:flex-start;gap:9px;color:#b7d4df;font-size:12px;margin:8px 0}
+#minhajFamilyForm button,#minhajFamilyList button{padding:8px 12px;background:#07344a;color:#dffaff;border:1px solid rgba(39,234,255,.4);cursor:pointer}
+#minhajFamilyList{display:grid;gap:8px;max-width:560px}
