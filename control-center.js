@@ -120,9 +120,13 @@
     try {
       const result = await automation.runTask(task.id);
       setText("taskStatus", result.status === "completed" ? "সম্পন্ন: " + result.name : "অবস্থা: " + result.status);
-    } catch (error) { setText("taskStatus", "ব্যর্থ: " + (error.message || "অজানা সমস্যা")); }
-    $("taskPause").disabled = true;
-    $("taskResume").disabled = true;
+      $("taskPause").disabled = result.status !== "running";
+      $("taskResume").disabled = result.status !== "paused";
+    } catch (error) {
+      setText("taskStatus", "ব্যর্থ: " + (error.message || "অজানা সমস্যা"));
+      $("taskPause").disabled = true;
+      $("taskResume").disabled = true;
+    }
   });
   $("taskPause")?.addEventListener("click", () => {
     if (activeTaskId && automation?.pauseTask(activeTaskId)) {
@@ -137,8 +141,13 @@
     $("taskPause").disabled = false;
     try {
       const result = await automation.resumeTask(activeTaskId);
-      setText("taskStatus", "সম্পন্ন: " + result.name);
-    } catch (error) { setText("taskStatus", "চালানো যায়নি: " + (error.message || "ত্রুটি")); }
-    $("taskPause").disabled = true;
+      setText("taskStatus", result.status === "completed" ? "সম্পন্ন: " + result.name : "অবস্থা: " + result.status);
+      $("taskPause").disabled = result.status !== "running";
+      $("taskResume").disabled = result.status !== "paused";
+    } catch (error) {
+      setText("taskStatus", "চালানো যায়নি: " + (error.message || "ত্রুটি"));
+      $("taskPause").disabled = true;
+      $("taskResume").disabled = true;
+    }
   });
 })();
