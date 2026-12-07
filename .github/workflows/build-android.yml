@@ -35,6 +35,8 @@ jobs:
           java-version: "17"
       - name: Install dependencies
         run: npm install
+      - name: Render MINHAJ AI source icon
+        run: npm run prepare:icon
       - name: Prepare web app
         run: npm run prepare:web
       - name: Add Android platform
