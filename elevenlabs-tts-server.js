@@ -99,8 +99,9 @@ async function requestAI(message) {
 }
 
 const server = http.createServer(async (req, res) => {
+  const pathname = new URL(req.url, "http://localhost").pathname;
   if (req.method === "OPTIONS") return send(res, 204, "");
-  if (req.method === "GET" && req.url === "/health") {
+  if (req.method === "GET" && pathname === "/health") {
     const chatConfigured = AI_PROVIDER === "gemini" ? Boolean(GEMINI_API_KEY) : Boolean(AI_API_KEY);
     return send(res, 200, JSON.stringify({
       ok: true,
@@ -110,7 +111,7 @@ const server = http.createServer(async (req, res) => {
       chatProvider: AI_PROVIDER
     }));
   }
-  if (req.method === "POST" && req.url === "/api/chat") {
+  if (req.method === "POST" && pathname === "/api/chat") {
     const clientIp = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
     if (chatRateLimited(clientIp)) return send(res, 429, JSON.stringify({ error: "Too many chat requests. Try again in one minute." }));
     try {
@@ -131,7 +132,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, status, JSON.stringify({ error: error.message }));
     }
   }
-  if (req.method !== "POST" || req.url !== "/api/tts") {
+  if (req.method !== "POST" || pathname !== "/api/tts") {
     return send(res, 404, JSON.stringify({ error: "Not found" }));
   }
   if (!API_KEY) return send(res, 503, JSON.stringify({ error: "ELEVENLABS_API_KEY is not configured on the server" }));
