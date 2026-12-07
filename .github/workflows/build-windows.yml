@@ -3,6 +3,8 @@ name: Build MINHAJ AI Windows installer
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -18,8 +20,20 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Validate JavaScript syntax
+        run: Get-ChildItem -Recurse -Filter *.js | Where-Object { $_.FullName -notmatch 'node_modules' } | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
       - name: Install dependencies
         run: npm install
+      - name: Render MINHAJ AI source icon
+        run: npm run prepare:icon
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install icon tooling
+        run: python -m pip install pillow
+      - name: Create Windows app icon
+        run: python -c "from PIL import Image; im=Image.open('assets/minhaj-app-icon.png'); im.save('assets/minhaj-app-icon.ico', format='ICO', sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])"
       - name: Build Windows installer
         run: npx electron-builder --win nsis --x64 --publish never
       - name: Upload installer

@@ -1,4 +1,4 @@
-/* MYRA SHARED MEMORY — all rooms and team activity, stored locally on this device. */
+/* MINHAJ AI SHARED MEMORY — all rooms and team activity, stored locally on this device. */
 (() => {
   "use strict";
   if (window.MyraMemory) return;
@@ -15,7 +15,7 @@
     const current = getAll();
     const next = { ...current, ...data, updatedAt: new Date().toISOString() };
     try { localStorage.setItem(KEY, JSON.stringify(next)); return true; }
-    catch (error) { console.error("MYRA memory save failed:", error); return false; }
+    catch (error) { console.error("MINHAJ AI memory save failed:", error); return false; }
   }
   function record(source, speaker, content, kind = "conversation") {
     const value = String(content || "").trim();
@@ -41,11 +41,11 @@
       if (!enabled) return "";
       const d = getAll();
       const recent = (d.activity || []).slice(-35).map(x => "[" + x.source + " / " + x.speaker + "] " + x.content);
-      return "MYRA-র শেয়ার্ড মেমোরি (আগের কথাবার্তা ও কাজের লগ): " + JSON.stringify({ profile: d.profile, preferences: d.preferences, importantFacts: d.importantFacts.slice(-30), recentActivity: recent });
+      return "MINHAJ AI-এর শেয়ার্ড মেমোরি (আগের কথাবার্তা ও কাজের লগ): " + JSON.stringify({ profile: d.profile, preferences: d.preferences, importantFacts: d.importantFacts.slice(-30), recentActivity: recent });
     },
     clear() { try { localStorage.removeItem(KEY); return true; } catch { return false; } }
   };
   window.MyraMemory = api;
   window.dispatchEvent(new CustomEvent("myra-memory-ready"));
-  console.info("MYRA shared memory ready; automatic local memory is " + (enabled ? "ON" : "OFF"));
+  console.info("MINHAJ AI shared memory ready; automatic local memory is " + (enabled ? "ON" : "OFF"));
 })();

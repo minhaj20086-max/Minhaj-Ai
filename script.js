@@ -1,5 +1,5 @@
 /* =========================================
-   MINHAJ AI / MYRA MAIN CONTROLLER
+   MINHAJ AI MAIN CONTROLLER
    Created by Minhaj Ahmed
    Integrates: AI Chat, Emotion, Memory, Teacher, Bengali Voice
    Load supporting modules before this file.
@@ -57,53 +57,42 @@
     });
   }
 
-  function getDeviceVoice(character, availableVoices) {
+  function getDeviceVoice(availableVoices) {
     if (!("speechSynthesis" in window)) return null;
     const voices = availableVoices || window.speechSynthesis.getVoices() || [];
     if (!voices.length) return null;
 
-    const savedURI = localStorage.getItem(character === "minhaj" ? "minhaj-backup-voice-uri" : "myra-backup-voice-uri") || "";
-    const saved = voices.find(v => v.voiceURI === savedURI);
-    if (saved) return saved;
-
-    const maleHints = /\b(male|man|david|daniel|alex|james|george|mark|tom|aaron|guy|lee)\b/i;
-    const femaleHints = /\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny)\b/i;
-    const isMale = v => maleHints.test((v.name || "") + " " + (v.voiceURI || ""));
+    const femaleHints = /\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny|sara|sonia)\b/i;
     const isFemale = v => femaleHints.test((v.name || "") + " " + (v.voiceURI || ""));
-    const bn = v => (v.lang || "").toLowerCase().startsWith("bn");
-    const en = v => (v.lang || "").toLowerCase().startsWith("en");
+    const isBengali = v => (v.lang || "").toLowerCase().startsWith("bn");
 
-    if (character === "minhaj") {
-      return voices.find(v => isMale(v) && bn(v))
-        || voices.find(v => isMale(v) && en(v))
-        || voices.find(v => isMale(v))
-        || voices.find(v => !isFemale(v) && bn(v))
-        || voices.find(v => !isFemale(v) && en(v))
-        || voices.find(v => !isFemale(v))
-        || voices.find(v => v.default)
-        || voices[0];
-    }
-    return voices.find(bn) || voices.find(en) || voices.find(v => v.default) || voices[0];
+    // Use only a voice identified as female; never silently switch to a male/default voice.
+    return voices.find(v => isFemale(v) && isBengali(v))
+      || voices.find(isFemale)
+      || null;
   }
 
-  function speakWithBrowser(text) {
+  async function speakWithBrowser(text) {
     if (!("speechSynthesis" in window)) {
       setStatus("এই ডিভাইসে Voice Output নেই");
       return false;
     }
     const synth = window.speechSynthesis;
     synth.cancel();
-    const character = localStorage.getItem("minhaj-ai-voice-character") || "myra";
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
     const voiceList = await waitForDeviceVoices();
-    const voice = getDeviceVoice(character, voiceList);
-    utterance.lang = voice?.lang || "bn-BD";
+    const voice = getDeviceVoice(voiceList);
+    if (!voice) {
+      setStatus("MINHAJ AI-এর মেয়েলি Backup Voice এই ডিভাইসে পাওয়া যায়নি।");
+      return false;
+    }
+    utterance.lang = voice.lang || "bn-BD";
     utterance.rate = 0.92;
-    utterance.pitch = character === "minhaj" ? 0.88 : 1.12;
+    utterance.pitch = 1.12;
     utterance.voice = voice;
     utterance.onstart = () => {
       voiceAnimation?.classList.add("active");
-      setStatus(character === "minhaj" ? "MINHAJ backup device voice চালু" : "MYRA backup device voice চালু");
+      setStatus("MINHAJ AI female backup voice চালু");
     };
     utterance.onend = () => {
       voiceAnimation?.classList.remove("active");
@@ -117,19 +106,19 @@
     return true;
   }
 
-  async function speak(text) {
+  async function speak(text, character = "myra") {
     const message = String(text || "").trim();
-    if (!message) return;
+    if (!message) return false;
+    const voiceCharacter = character === "minhaj" ? "minhaj" : "myra";
     if (window.MinhajElevenLabs?.speak) {
       try {
-        const selectedCharacter = localStorage.getItem("minhaj-ai-voice-character") || "myra";
-        const played = await window.MinhajElevenLabs.speak(message, selectedCharacter);
-        if (played) return;
+        const played = await window.MinhajElevenLabs.speak(message, voiceCharacter);
+        if (played) return true;
       } catch (error) {
-        console.warn("ElevenLabs voice unavailable; using browser voice.", error);
+        console.warn("MINHAJ AI voice service unavailable; using browser voice.", error);
       }
     }
-    speakWithBrowser(message);
+    return speakWithBrowser(message);
   }
 
   function buildPrompt(message) {
@@ -157,8 +146,9 @@
     if (emotionEl && window.MyraEmotion) {
       emotionEl.textContent = window.MyraEmotion.detectEmotion(text);
     }
-    setStatus("Myra উত্তর তৈরি করছে…");
+    setStatus("MINHAJ AI উত্তর তৈরি করছে…");
     busy = true;
+    window.MinhajProcessingSound?.start?.();
 
     try {
       let answer;
@@ -169,7 +159,9 @@
         answer = "AI Chat Bridge লোড হয়নি। coding-assistant.js ও ai-chat-bridge.js আগে যুক্ত করো।";
       }
       addChatMessage(answer, "assistant");
-      window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "MYRA / MINHAJ AI", answer, "assistant-reply");
+      window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "MINHAJ AI", answer, "assistant-reply");
+      window.MinhajProcessingSound?.stop?.();
+      window.MinhajProcessingSound?.success?.();
       if (options.speak !== false) await speak(answer);
       setStatus("প্রস্তুত");
       return answer;
@@ -180,6 +172,7 @@
       setStatus("সংযোগ সমস্যা");
       return message;
     } finally {
+      window.MinhajProcessingSound?.stop?.();
       busy = false;
       if (listeningEnabled) scheduleRecognitionRestart();
     }
@@ -251,11 +244,12 @@
     }
   }
 
-  function startListening() {
+  async function startListening() {
     listeningEnabled = true;
     if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
-    startRecognitionSession();
-    return true;
+    const started = await startRecognitionSession();
+    if (!started) listeningEnabled = false;
+    return !!started;
   }
 
   function stopListening() {
@@ -346,7 +340,7 @@
     }
   });
 
-  window.MinhajAIMain = { answerUser, sendMessage, speak, startListening, stopListening, buildPrompt };
+  window.MinhajAIMain = { answerUser, sendMessage, speak, speakAs: (text) => speak(text, "minhaj"), speakMyra: (text) => speak(text, "myra"), startListening, stopListening, buildPrompt };
   window.MinhajAIVoice = { speak, answerUser, startListening, stopListening };
   window.addEventListener("load", () => setStatus("MINHAJ AI প্রস্তুত"));
 

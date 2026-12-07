@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#030914">
+<link rel="icon" type="image/png" sizes="128x128" href="assets/minhaj-app-icon.png">
+<link rel="apple-touch-icon" href="assets/minhaj-app-icon.png">
 <title>MINHAJ AI — Neural Interface</title>
 <link rel="stylesheet" href="dashboard.css">
 </head>
@@ -33,13 +35,13 @@
         <div class="metric"><div><span>MEMORY LOAD</span><b id="memoryValue">42%</b></div><div class="meter"><i id="memoryMeter"></i></div></div>
         <div class="metric"><div><span>LINK QUALITY</span><b class="good">STABLE</b></div><div class="signal"><i></i><i></i><i></i><i></i><i></i></div></div>
       </section>
-      <div class="left-foot">ENCRYPTED SESSION <span>● PROTECTED</span></div>
+      <section class="glass panel memory-panel"><div class="panel-title"><span>03 / AI MEMORY</span><em>LOCAL</em></div><div class="memory-readout"><b>SHARED MEMORY BANK</b><span>Conversation context • Saved locally</span></div><div class="memory-readout"><b>PROGRAMMING CONSOLE</b><span>READ ONLY • LIVE CODE STREAM</span></div><div class="code-rain memory-code" aria-hidden="true"><pre id="codeText"></pre><span class="cursor">▌</span></div></section><div class="left-foot">ENCRYPTED SESSION <span>● PROTECTED</span></div>
     </aside>
 
     <section class="center-panel">
       <div class="center-heading"><span>NEURAL CORE INTERFACE</span><span>MINHAJ AI // ACTIVE</span></div>
       <div class="core-stage">
-        <div class="code-rain" aria-hidden="true"><pre id="codeText"></pre><span class="cursor">▌</span></div>
+        
         <div class="corner corner-a"></div><div class="corner corner-b"></div><div class="corner corner-c"></div><div class="corner corner-d"></div>
         <div class="orbit orbit-a"><i></i><i></i><i></i></div>
         <div class="orbit orbit-b"><i></i><i></i></div>
@@ -56,7 +58,14 @@
         <span class="stage-label label-bottom">SYSTEM CORE / 07.0</span>
         <div class="scan-beam"></div>
       </div>
-      <div class="voice-state"><div class="waveform" id="voiceAnimation"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="mainStatus">SYSTEM READY — BOSS, YOUR COMMAND?</span></div>
+      <div class="voice-state"><div class="side-eq side-eq-left" aria-hidden="true"></div><div class="waveform" id="voiceAnimation"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="side-eq side-eq-right" aria-hidden="true"></div><span id="mainStatus">SYSTEM READY — BOSS, YOUR COMMAND?</span></div>
+      <section class="glass command-console"><div class="console-heading"><span>CONSOLE / LIVE COMMAND LOG</span><em id="consoleState">SYSTEM READY</em></div><pre id="liveConsole" aria-live="polite">[BOOT] Initializing MINHAJ AI...\n[CORE] Loading neural interface...\n[VOICE] Bengali voice module standby...\n[READY] Tap the central core to speak.</pre></section>      <section class="glass panel ai-team-panel"><div class="panel-title"><span>05 / AI TEAM</span><em>TEAM ONLINE</em></div>
+        <div class="team-member"><i>01</i><span><b>RESEARCH TEAM</b><small>Information & analysis</small></span><em>READY</em></div>
+        <div class="team-member"><i>02</i><span><b>CODING TEAM</b><small>Code & development</small></span><em>READY</em></div>
+        <div class="team-member"><i>03</i><span><b>DATA TEAM</b><small>Data & memory support</small></span><em>READY</em></div>
+        <div class="team-member"><i>04</i><span><b>TESTING TEAM</b><small>Quality & diagnostics</small></span><em>READY</em></div>
+        <button id="settingsBtn" class="team-settings" type="button">⚙ SETTINGS & ALL MODULES</button>
+      </section>
       <div class="center-stats"><div><small>ACTIVE MODULES</small><b>04</b></div><div><small>SECURITY</small><b class="good">MAXIMUM</b></div><div><small>AI STATUS</small><b>STANDBY</b></div></div>
     </section>
 
@@ -67,31 +76,60 @@
         <div class="reply-box"><div class="reply-label">AI RESPONSE / BOSS</div><p id="reply">আসসালামু আলাইকুম BOSS। আমি প্রস্তুত আছি। আপনার নির্দেশ দিন।</p></div>
         <div class="feed-meta"><span>ASSISTANT OUTPUT</span><b id="emotion">NEUTRAL</b></div>
       </section>
+
     </aside>
   </main>
 
   <footer class="bottom-bar">
-    <div class="bottom-left"><span class="footer-brand">MINHAJ AI</span><span class="footer-sep">|</span><span>ALL SYSTEMS NOMINAL</span></div>
+    <div class="bottom-left"><span class="footer-brand">MINHAJ AI</span><button id="chatPanelToggle" class="bottom-icon chat-toggle" type="button" aria-expanded="false">CHAT / MEDIA</button><span class="footer-sep">|</span><span>ALL SYSTEMS NOMINAL</span></div>
     <div class="bottom-tools">
       <span class="battery-item"><span class="battery-icon"><i id="batteryFill"></i></span><b id="batteryValue">--%</b></span>
-      <button id="settingsBtn" class="bottom-icon" aria-label="Settings" title="Settings">⚙</button>
+      
+      <button id="controlCenterBtn" class="bottom-icon" type="button" aria-label="Open Control Center" title="PC Control / Voice Call / Automation">CONTROL</button>
+      <button id="bluetoothPageBtn" class="bottom-icon bluetooth-page-button" type="button" aria-label="Bluetooth connection" title="Bluetooth / Speaker">🔵 BLUETOOTH</button>
+      <button id="phoneMicQrBtn" class="bottom-icon phone-mic-qr-button" type="button" title="Connect phone microphone with QR">▦ PHONE MIC</button>
       <span id="wifiIcon" class="wifi-icon online" title="Network status">◔</span>
-      <button id="myraPageBtn" class="bottom-icon myra-page-button" aria-label="Open MYRA AI" title="MYRA AI">MYRA</button>
       <button id="cartoonTeamBtn" class="bottom-icon cartoon-team-button" aria-label="Open Cartoon Team" title="Cartoon Team">👻 TEAM</button>
       <button id="youtubeStudioBtn" class="bottom-icon youtube-studio-button" aria-label="Open YouTube Studio" title="YouTube Studio">🎬 YT</button>
       <button id="bossPrivateRoomBtn" class="bottom-icon room03-button" aria-label="Open BOSS Private Room 03" title="BOSS Private Room 03">🏛️ 03</button>
-      <span class="footer-time" id="clock">00:00:00</span>
+      <span class="footer-date" id="dateDisplay">-- --- ----</span><span class="footer-time" id="clock">00:00:00</span>
     </div>
   </footer>
 </div>
 
 
+
+<section id="chatMediaPanel" class="chat-media-panel" hidden aria-label="MINHAJ AI chat and media"><header><b>MINHAJ AI / CHAT & MEDIA</b><button id="chatPanelClose" type="button" aria-label="Close chat panel">×</button></header><div id="chatAttachmentPreview" class="chat-attachment-preview"></div><div class="chat-media-actions"><button id="attachImageButton" type="button">▧ IMAGE</button><button id="attachAudioButton" type="button">♫ VOICE FILE</button><input id="chatImageInput" type="file" accept="image/*" hidden><input id="chatAudioInput" type="file" accept="audio/*,.webm,.wav,.mp3,.m4a" hidden></div><div class="chat-entry"><input id="userInput" type="text" maxlength="2000" placeholder="BOSS, MINHAJ AI-কে লিখুন..." autocomplete="off"><button id="sendChatButton" type="button">SEND</button></div><small id="chatAttachmentStatus" aria-live="polite">ছবি বা ভয়েস ফাইল বেছে নিয়ে পাঠাতে পারো।</small></section><section id="controlCenter" class="control-center" hidden aria-label="MINHAJ AI control center">
+  <header class="control-center-head"><div><b>MINHAJ AI CONTROL CENTER</b><small>PC CONTROL • TASK AUTOMATION</small></div><button id="controlCenterClose" type="button" aria-label="Close control center">×</button></header>
+  <div class="control-center-grid">
+    <section class="control-card"><h3>01 / PC CONTROL</h3><p>অনুমোদিত অ্যাপ ও Windows Settings খুলুন।</p><div class="control-actions"><button type="button" data-open-app="chrome">🌐 Default Browser</button><button type="button" data-open-app="youtube">▶ YouTube</button><button type="button" data-open-app="whatsapp">✉ WhatsApp</button><button type="button" data-open-app="gmail">✉ Gmail</button><button type="button" data-open-app="facebook">f Facebook</button></div><div class="control-actions"><button type="button" data-open-setting="settings">⚙ Windows Settings</button><button type="button" data-open-setting="wifi">Wi-Fi</button><button type="button" data-open-setting="sound">Sound</button><button type="button" data-open-setting="display">Display</button></div><small class="control-note">নিরাপত্তার জন্য এই সংস্করণে অনুমোদিত শর্টকাটই চালু; পুরো Windows জুড়ে নির্বিচারে mouse/keyboard control চালু নয়।</small></section>
+    <section class="control-card"><h3>03 / TASK AUTOMATION</h3><p>নিরাপদ পূর্বনির্ধারিত কাজ তৈরি ও চালান।</p><label for="taskPreset">কাজ নির্বাচন</label><select id="taskPreset"><option value="browser">Chrome খুলুন</option><option value="workspace">Windows Settings খুলুন</option><option value="greeting">MINHAJ AI-এর শুভেচ্ছা শুনুন</option></select><label for="taskName">কাজের নাম</label><input id="taskName" maxlength="60" value="আমার প্রথম অটোমেশন" /><div class="control-actions"><button id="taskCreateRun" type="button">▶ Create & Run</button><button id="taskPause" type="button" disabled>Ⅱ Pause</button><button id="taskResume" type="button" disabled>↻ Resume</button></div><div id="taskStatus" class="task-status" aria-live="polite">কোনো কাজ চালু নেই।</div></section>
+
+    <section class="control-card"><h3>04 / KEYBOARD & MOUSE</h3><p>তোমার অনুমতিতে Windows-এ নির্দিষ্ট কী পাঠাও, লেখা টাইপ করো বা মাউস ক্লিক করো।</p><label for="pcKey">কী নির্বাচন</label><select id="pcKey"><option value="ENTER">Enter</option><option value="TAB">Tab</option><option value="ESC">Escape</option><option value="SPACE">Space</option><option value="BACKSPACE">Backspace</option><option value="UP">Arrow Up</option><option value="DOWN">Arrow Down</option><option value="LEFT">Arrow Left</option><option value="RIGHT">Arrow Right</option><option value="CTRL_C">Ctrl + C</option><option value="CTRL_V">Ctrl + V</option><option value="ALT_TAB">Alt + Tab</option></select><div class="control-actions"><button id="pcPressKey" type="button">⌨ Press Key</button></div><label for="pcTypeText">টাইপ করার লেখা</label><input id="pcTypeText" maxlength="300" placeholder="এখানে লেখা লিখো" /><div class="control-actions"><button id="pcTypeButton" type="button">Type Text</button></div><label for="pcMouseX">Mouse X / Y (screen pixels)</label><div class="mouse-coordinates"><input id="pcMouseX" type="number" min="0" max="32767" value="500" aria-label="Mouse X coordinate"/><input id="pcMouseY" type="number" min="0" max="32767" value="400" aria-label="Mouse Y coordinate"/></div><div class="control-actions"><button id="pcMouseMove" type="button">Move Mouse</button><button id="pcMouseClick" type="button">Left Click</button></div><small class="control-note">Windows Desktop App-এ কাজ করে। প্রতিটি কাজ আলাদা করে চাপতে হবে; পাসওয়ার্ড বা সংবেদনশীল তথ্য টাইপ কোরো না।</small></section>
+  </div>
+</section>
+
+<section id="bluetoothPage" class="bluetooth-page" hidden aria-label="Bluetooth and speaker connection">
+  <header class="bluetooth-page-head"><div><b>MINHAJ AI / BLUETOOTH LINK</b><small>NEARBY DEVICE SCAN • SPEAKER OUTPUT • VOICE COMMAND</small></div><button id="bluetoothPageClose" type="button" aria-label="Close Bluetooth page">× CLOSE</button></header>
+  <div class="bluetooth-page-body">
+    <div class="bluetooth-orb" aria-hidden="true">ᛒ</div>
+    <h2>Bluetooth ডিভাইস খুঁজুন</h2>
+    <p>ফোনের মতো আশপাশের Bluetooth ডিভাইস Scan করে নামের তালিকা দেখাবে। নতুন ডিভাইস Pair করার অনুমতি Windows চাইতে পারে।</p>
+    <div class="bluetooth-status" id="bluetoothStatus" aria-live="polite">Scan চাপলে কাছাকাছি ডিভাইস খোঁজা হবে।</div>
+    <div class="bluetooth-actions"><button id="bluetoothScan" type="button">🔍 Search Devices</button><button id="bluetoothOpenSettings" type="button">⚙ Windows Bluetooth</button><button id="bluetoothOpenSound" type="button">♫ Sound Output</button></div>
+    <div class="bluetooth-device-panel"><div class="bluetooth-device-heading"><b>AVAILABLE DEVICES</b><small id="bluetoothScanCount">কোনো ডিভাইস খোঁজা হয়নি</small></div><div id="bluetoothDeviceList" class="bluetooth-device-list" aria-live="polite"><div class="bluetooth-empty">ডিভাইসের নাম এখানে দেখা যাবে</div></div></div>
+    <div class="bluetooth-howto"><b>কানেক্ট করার নিয়ম</b><ol><li>স্পিকার/হেডফোন Pairing Mode-এ চালু করুন।</li><li>Search Devices চাপুন।</li><li>তালিকা থেকে ডিভাইস বেছে Connect চাপুন।</li><li>Windows-এর Pair/Connect অনুমতি চাইলে অনুমতি দিন।</li></ol></div>
+    <div class="bluetooth-command"><b>MINHAJ AI-কে কমান্ড দিন</b><p>মাইক্রোফোন অনুমতি দিয়ে নিচের বাটনে চাপুন।</p><button id="bluetoothVoiceCommand" type="button">🎙 MINHAJ AI-কে বলুন</button><small id="bluetoothVoiceStatus" aria-live="polite">Voice command প্রস্তুত।</small></div>
+    <small class="bluetooth-note">নোট: Scan-এ পাওয়া ডিভাইস Connect করলে Windows pairing window খুলবে। স্পিকার প্রথমবার Pair করা এবং Windows-এ Audio Output হিসেবে সেট করা প্রয়োজন।</small>
+  </div>
+</section>
+
 <section id="cartoonTeamPage" class="cartoon-team-page" hidden aria-label="Ghost cartoon production team"></section>
 <section id="youtubeStudioPage" class="youtube-studio-page" hidden aria-label="YouTube Studio team"></section>
 <section id="bossPrivateRoomPage" class="boss-private-room-page" hidden aria-label="BOSS Private Room 03"></section>
 
-<section id="myraPage" class="myra-page" hidden aria-label="MYRA AI companion page">
-  <header class="myra-page-header"><div><b>MYRA <i>AI</i></b><small>PERSONAL DIGITAL COMPANION</small></div><button id="myraPageClose" type="button" aria-label="Close MYRA page">× CLOSE</button></header>
+<section id="myraPage" class="myra-page" hidden aria-label="MINHAJ AI assistant page">
+  <header class="myra-page-header"><div><b>MINHAJ <i>AI</i></b><small>PERSONAL DIGITAL COMPANION</small></div><button id="myraPageClose" type="button" aria-label="Close MYRA page">× CLOSE</button></header>
   <div class="myra-page-content">
     <div class="myra-avatar-scene" role="img" aria-label="Fictional adult Slavic-inspired digital woman avatar with animated face and body">
       <div class="myra-aura"></div><div class="myra-avatar">
@@ -99,18 +137,37 @@
         <div class="myra-arm myra-arm-left"></div><div class="myra-arm myra-arm-right"></div>
         <div class="myra-head"><div class="myra-hair-top"></div><i class="myra-brow myra-brow-left"></i><i class="myra-brow myra-brow-right"></i><i class="myra-eye myra-eye-left"></i><i class="myra-eye myra-eye-right"></i><i class="myra-nose"></i><i class="myra-mouth"></i></div>
       </div>
-      <div class="myra-nameplate"><b>MYRA</b><span>AI ASSISTANT • ONLINE</span></div>
+      <div class="myra-nameplate"><b>MINHAJ AI</b><span>AI ASSISTANT • ONLINE</span></div>
     </div>
-    <div class="myra-page-side"><span class="myra-overline">◈ DIGITAL HUMAN INTERFACE</span><h2>আসসালামু আলাইকুম, BOSS</h2><p id="myraPageReply">আমি MYRA। আপনার সঙ্গে কথা বলার জন্য প্রস্তুত।</p><div class="myra-status-line"><i></i><span id="myraPageStatus">MYRA ONLINE — BOSS-এর অপেক্ষায়</span></div><div class="myra-global-command-note">MINHAJ GLOBAL COMMAND-এর মাধ্যমে BOSS-এর নির্দেশ গ্রহণ করছি।</div></div>
+    <div class="myra-page-side"><span class="myra-overline">◈ DIGITAL HUMAN INTERFACE</span><h2>আসসালামু আলাইকুম, BOSS</h2><p id="myraPageReply">আমি MINHAJ AI। আপনার সঙ্গে কথা বলার জন্য প্রস্তুত।</p><div class="myra-status-line"><i></i><span id="myraPageStatus">MINHAJ AI ONLINE — BOSS-এর অপেক্ষায়</span></div><div class="myra-global-command-note">MINHAJ GLOBAL COMMAND-এর মাধ্যমে BOSS-এর নির্দেশ গ্রহণ করছি।</div></div>
   </div>
 </section>
 
 <dialog id="settingsDialog" class="settings-dialog">
   <div class="dialog-head"><strong>MINHAJ AI SETTINGS</strong><button id="closeSettings" aria-label="Close">×</button></div>
-  <p>VOICE CHARACTER</p><div class="setting-row voice-setting"><label for="voiceCharacter">Choose speaking voice</label><select id="voiceCharacter" class="voice-select"><option value="myra">Female — MYRA</option><option value="minhaj">Male — MINHAJ</option></select></div><button id="saveVoiceSettings" class="save-settings">SAVE VOICE SETTINGS</button><small id="voiceSaveStatus" aria-live="polite">Saved choice will be used for AI speech.</small><p>LOCAL MEMORY</p><div class="setting-row"><span>Enable assistant memory</span><button id="memoryToggle" class="toggle">OFF</button></div>
+  <p>VOICE</p><div class="setting-row"><span>Assistant voice</span><b style="color:#27eaff">FEMALE — MINHAJ AI</b></div><small>MINHAJ AI-এর মেয়েলি কণ্ঠ সবসময় সক্রিয় থাকবে।</small><p>LOCAL MEMORY</p><div class="setting-row"><span>Enable assistant memory</span><button id="memoryToggle" class="toggle">OFF</button></div>
   <small>Memory stays in this browser. You can switch it off at any time.</small>
-  <p>TEAM MEMBERS / মোট সদস্য</p><div class="setting-row"><span>সব টিম + উপদেষ্টা + MYRA</span><b id="totalMemberCount" style="color:#27eaff">১৬ জন</b></div><small>৭ YouTube + ৬ Ghost Cartoon + ২ উপদেষ্টা + MYRA। BOSS গণনায় অন্তর্ভুক্ত নন।</small>
-  <p>MYRA SHARED MEMORY</p><div class="setting-row"><span>সব রুমের কথা ও কাজ অটো সেভ</span><b id="myraMemoryStatus" style="color:#54ffc2">ON</b></div><small>এই ডিভাইসের ব্রাউজারে সংরক্ষিত হবে; Memory OFF করলে নতুন লগ সেভ হবে না।</small>
+  <p>TEAM MEMBERS / মোট সদস্য</p><div class="setting-row"><span>সব টিম + উপদেষ্টা + MINHAJ AI</span><b id="totalMemberCount" style="color:#27eaff">১৬ জন</b></div><small>৭ YouTube + ৬ Ghost Cartoon + ২ উপদেষ্টা + MINHAJ AI। BOSS গণনায় অন্তর্ভুক্ত নন।</small>
+  <p>MINHAJ AI SHARED MEMORY</p><div class="setting-row"><span>সব রুমের কথা ও কাজ অটো সেভ</span><b id="myraMemoryStatus" style="color:#54ffc2">ON</b></div><small>এই ডিভাইসের ব্রাউজারে সংরক্ষিত হবে; Memory OFF করলে নতুন লগ সেভ হবে না।</small>
+  <p>PHONE MICROPHONE</p>
+  <div class="setting-row"><span>Connect phone over this PC's Wi-Fi hotspot</span><b id="phoneMicState" style="color:#ffcf70">DISCONNECTED</b></div>
+  <div class="phone-mic-settings">
+    <button id="phoneMicConnect" type="button">CONNECT PHONE</button>
+    <button id="phoneMicDisconnect" type="button" disabled>DISCONNECT</button>
+    <label for="phoneMicUrl">Open this secure link in Chrome on your phone</label>
+    <input id="phoneMicUrl" type="text" readonly placeholder="Connect Phone চাপলে লিংক আসবে">
+    <button id="phoneMicCopy" type="button" disabled>COPY LINK</button>
+    <small id="phoneMicHelp">কম্পিউটারে ফোনের Hotspot চালু রেখে কানেক্ট করুন। প্রথমবার ফোনে certificate warning এলে Advanced → Proceed করতে হতে পারে। এরপর Start Microphone চাপুন।</small>
+  </div>
+</dialog>
+
+<dialog id="phoneMicQrDialog" class="settings-dialog phone-mic-qr-dialog">
+  <div class="dialog-head"><strong>MINHAJ AI / PHONE MICROPHONE</strong><button id="phoneMicQrClose" aria-label="Close">×</button></div>
+  <p>ফোনের Hotspot-এ কম্পিউটার যুক্ত করে QR কোড স্ক্যান করুন।</p>
+  <div class="phone-mic-qr-frame"><img id="phoneMicQrImage" alt="MINHAJ AI phone microphone connection QR code"><b id="phoneMicQrState">QR CODE প্রস্তুত হচ্ছে…</b></div>
+  <p id="phoneMicQrHelp" class="phone-mic-qr-help">ফোনে Chrome দিয়ে স্ক্যান করুন, নিরাপত্তা সতর্কতা এলে এগিয়ে যান এবং Microphone অনুমতি দিন।</p>
+  <input id="phoneMicQrUrl" type="text" readonly aria-label="Phone microphone link">
+  <div class="phone-mic-qr-actions"><button id="phoneMicQrCopy" type="button" disabled>COPY LINK</button><button id="phoneMicQrStop" type="button">DISCONNECT</button></div>
 </dialog>
 
 <dialog id="meetingDialog" class="settings-dialog meeting-dialog">
@@ -144,12 +201,18 @@
 </dialog>
 
 <script src="coding-assistant.js"></script>
+<script src="pc-control.js"></script>
+<script src="voice-call.js"></script>
+<script src="myra-task-automation.js"></script>
+<script src="control-center.js"></script>
 <script src="ai-chat-bridge.js"></script>
 <script src="myra-memory.js"></script>
 <script src="voice-config.js"></script>
 <script src="elevenlabs-voice.js"></script>
+<script src="processing-sound.js"></script>
 <script src="script.js"></script>
 <script src="dashboard.js"></script>
+<script src="bluetooth-page.js"></script>
 <script src="ai-team.js"></script>
 <script src="meeting-room.js"></script>
 <script src="myra-page.js"></script>

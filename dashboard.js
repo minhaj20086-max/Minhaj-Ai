@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const clock = $("clock"), wifi = $("wifiIcon"), batteryValue = $("batteryValue"), batteryFill = $("batteryFill");
   const stage = document.querySelector(".core-stage"), waveform = $("voiceAnimation");
-  function tick(){ if(clock) clock.textContent = new Date().toLocaleTimeString("en-GB",{hour12:false}); }
+  function tick(){ const now=new Date(); if(clock) clock.textContent=now.toLocaleTimeString("en-GB",{hour12:false}); const date=$("dateDisplay"); if(date) date.textContent=now.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase(); }
   tick(); setInterval(tick,1000);
 
   function network(){
@@ -77,9 +77,11 @@
   }
   typeCode();
 
+  const leftEq=document.querySelector(".side-eq-left"), rightEq=document.querySelector(".side-eq-right");
   const observer = new MutationObserver(()=>{
     const speaking=waveform?.classList.contains("active");
     stage?.classList.toggle("speaking",!!speaking);
+    leftEq?.classList.toggle("active",!!speaking); rightEq?.classList.toggle("active",!!speaking);
     if($("voiceState")) $("voiceState").textContent=speaking?"SPEAKING":"STANDBY";
     if($("responseState")) $("responseState").textContent=speaking?"VOICE ACTIVE":"READY";
   });
@@ -113,15 +115,7 @@
   });
 
   const dialog=$("settingsDialog"), toggle=$("memoryToggle");
-  const voiceSelect=$("voiceCharacter"), voiceSaveStatus=$("voiceSaveStatus");
-  const savedVoice=()=>localStorage.getItem("minhaj-ai-voice-character")||"myra";
-  if(voiceSelect) voiceSelect.value=savedVoice();
-  $("saveVoiceSettings")?.addEventListener("click",()=>{
-    const choice=voiceSelect?.value==="minhaj"?"minhaj":"myra";
-    localStorage.setItem("minhaj-ai-voice-character",choice);
-    if(voiceSaveStatus) voiceSaveStatus.textContent=choice==="minhaj"?"Saved: MINHAJ male voice selected.":"Saved: MYRA female voice selected.";
-    if($("mainStatus")) $("mainStatus").textContent=choice==="minhaj"?"MINHAJ VOICE SELECTED":"MYRA VOICE SELECTED";
-  });
+  // MINHAJ AI is the only supported assistant voice; no character switch is exposed.
   function updateMemoryButton(){
     const enabled=!!window.MyraMemory?.isEnabled?.();
     if(toggle){toggle.textContent=enabled?"ON":"OFF";toggle.style.background=enabled?"#07513f":"#08283a";}
@@ -145,6 +139,49 @@
     updateMemoryButton();
   });
 
+
+  const chatPanel=$("chatMediaPanel"), chatToggle=$("chatPanelToggle");
+  const setChatOpen=open=>{if(chatPanel)chatPanel.hidden=!open;if(chatToggle)chatToggle.setAttribute("aria-expanded",String(open));};
+  chatToggle?.addEventListener("click",()=>setChatOpen(!!chatPanel?.hidden));
+  $("chatPanelClose")?.addEventListener("click",()=>setChatOpen(false));
+  $("sendChatButton")?.addEventListener("click",()=>window.MinhajAIMain?.sendMessage?.());
+  const consoleLog=$("liveConsole"), replyNode=$("reply");
+  let consoleQueue=Promise.resolve();
+  function typeConsoleLine(prefix,message){
+    if(!consoleLog)return;
+    const line="["+new Date().toLocaleTimeString("en-GB")+"] "+prefix+" "+String(message||"");
+    consoleQueue=consoleQueue.then(async()=>{consoleLog.textContent+=(consoleLog.textContent?"\n":"");for(let i=0;i<line.length;i+=2){consoleLog.textContent+=line.slice(i,i+2);consoleLog.scrollTop=consoleLog.scrollHeight;await new Promise(resolve=>setTimeout(resolve,13));}const lines=consoleLog.textContent.split("\n");if(lines.length>8)consoleLog.textContent=lines.slice(-8).join("\n");});
+  }
+  if(replyNode)new MutationObserver(()=>{const value=replyNode.textContent.trim();if(value)typeConsoleLine("MINHAJ AI >",value);}).observe(replyNode,{childList:true,characterData:true,subtree:true});
+  $("aiCore")?.addEventListener("click",()=>{if($("consoleState"))$("consoleState").textContent="VOICE CORE ACTIVE";typeConsoleLine("CORE >", "Central voice control toggled");});
+
+  const phoneState=$("phoneMicState"),phoneUrl=$("phoneMicUrl"),phoneConnect=$("phoneMicConnect"),phoneDisconnect=$("phoneMicDisconnect"),phoneCopy=$("phoneMicCopy");
+  function paintPhoneMic(connected){if(phoneState){phoneState.textContent=connected?"WAITING FOR PHONE":"DISCONNECTED";phoneState.style.color=connected?"#54ffc2":"#ffcf70";}if(phoneConnect)phoneConnect.disabled=connected;if(phoneDisconnect)phoneDisconnect.disabled=!connected;if(phoneCopy)phoneCopy.disabled=!connected;}
+  phoneConnect?.addEventListener("click",async()=>{if(phoneState)phoneState.textContent="STARTING…";phoneConnect.disabled=true;try{const result=await window.MyraDesktop?.startPhoneMic?.();if(!result?.url)throw new Error("Phone microphone server চালু হয়নি।");if(phoneUrl)phoneUrl.value=result.url;paintPhoneMic(true);if(phoneState)phoneState.textContent="SERVER READY";if($("phoneMicHelp"))$("phoneMicHelp").textContent="ফোনে একই Hotspot-এ যুক্ত থেকে Chrome খুলে উপরের লিংকটি দিন। Certificate warning এলে Advanced → Proceed করুন; তারপর Start Microphone চাপুন।";}catch(error){paintPhoneMic(false);if(phoneState)phoneState.textContent="ERROR";if($("phoneMicHelp"))$("phoneMicHelp").textContent=error.message||"সংযোগ চালু হয়নি।";}});
+  phoneDisconnect?.addEventListener("click",async()=>{try{await window.MyraDesktop?.stopPhoneMic?.();}catch{}if(phoneUrl)phoneUrl.value="";paintPhoneMic(false);if(phoneState)phoneState.textContent="DISCONNECTED";});
+  phoneCopy?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(phoneUrl?.value||"");if($("phoneMicHelp"))$("phoneMicHelp").textContent="লিংক কপি হয়েছে। ফোনের Chrome-এ খুলুন।";}catch{phoneUrl?.select();if($("phoneMicHelp"))$("phoneMicHelp").textContent="লিংকটি নির্বাচন করে কপি করুন।";}});
+  const phoneQrDialog=$("phoneMicQrDialog"),phoneQrButton=$("phoneMicQrBtn"),phoneQrImage=$("phoneMicQrImage"),phoneQrState=$("phoneMicQrState"),phoneQrUrl=$("phoneMicQrUrl"),phoneQrCopy=$("phoneMicQrCopy");
+  phoneQrButton?.addEventListener("click",async()=>{
+    phoneQrDialog?.showModal();
+    if(phoneQrState)phoneQrState.textContent="HOTSPOT CONNECTION CHECKING…";
+    try{
+      const result=await window.MyraDesktop?.startPhoneMic?.();
+      if(!result?.url)throw new Error("Phone microphone server চালু হয়নি।");
+      const qr=await window.MyraDesktop?.createPhoneMicQr?.(result.url);
+      if(!qr)throw new Error("QR কোড তৈরি করা যায়নি।");
+      if(phoneQrImage)phoneQrImage.src=qr;
+      if(phoneQrUrl)phoneQrUrl.value=result.url;
+      if(phoneQrCopy)phoneQrCopy.disabled=false;
+      if(phoneQrState)phoneQrState.textContent="SCAN QR • ALLOW MICROPHONE";
+      paintPhoneMic(true);
+      if(phoneUrl)phoneUrl.value=result.url;
+      if($("phoneMicHelp"))$("phoneMicHelp").textContent="QR স্ক্যান করে ফোনে Chrome খুলুন, Certificate warning এলে Advanced → Proceed করুন এবং Start Microphone চাপুন।";
+    }catch(error){if(phoneQrState)phoneQrState.textContent=error.message||"QR CONNECTION ERROR";}
+  });
+  $("phoneMicQrClose")?.addEventListener("click",()=>phoneQrDialog?.close());
+  $("phoneMicQrCopy")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(phoneQrUrl?.value||"");if(phoneQrState)phoneQrState.textContent="LINK COPIED";}catch{phoneQrUrl?.select();}});
+  $("phoneMicQrStop")?.addEventListener("click",async()=>{try{await window.MyraDesktop?.stopPhoneMic?.();}catch{}if(phoneQrImage)phoneQrImage.removeAttribute("src");if(phoneQrUrl)phoneQrUrl.value="";if(phoneQrCopy)phoneQrCopy.disabled=true;paintPhoneMic(false);if(phoneQrState)phoneQrState.textContent="DISCONNECTED";phoneQrDialog?.close();});
+  window.MyraDesktop?.onPhoneTranscript?.(text=>{const input=$("userInput");if(input){input.value=String(text||"");input.dispatchEvent(new Event("input",{bubbles:true}));$("sendChatButton")?.click();}else if($("mainStatus"))$("mainStatus").textContent="PHONE: "+text;});
   let n=18,m=42;
   setInterval(()=>{
     n=12+Math.floor(Math.random()*28);m=36+Math.floor(Math.random()*20);

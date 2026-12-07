@@ -67,7 +67,8 @@
       };
 
       this.recognition.onerror = (event) => {
-        console.warn("Minhaj AI Voice Error:", event.error);
+        console.warn("MINHAJ AI Voice Error:", event.error);
+        if (["not-allowed", "service-not-allowed", "audio-capture"].includes(event.error)) this.stop();
       };
 
       this.recognition.onend = () => {
@@ -80,8 +81,16 @@
         }
       };
 
-      this.recognition.start();
-      return "Minhaj AI Voice Call Started!";
+      try {
+        this.recognition.start();
+      } catch (error) {
+        this.isCalling = false;
+        this.isMuted = false;
+        this.recognition = null;
+        this.onTranscript = null;
+        throw error;
+      }
+      return "MINHAJ AI Voice Chat Started!";
     },
 
     mute() {
