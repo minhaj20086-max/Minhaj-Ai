@@ -62,7 +62,7 @@
     const voices = availableVoices || window.speechSynthesis.getVoices() || [];
     if (!voices.length) return null;
 
-    const femaleHints = /\\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny|sara|sonia)\\b/i;
+    const femaleHints = /\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny|sara|sonia)\b/i;
     const isFemale = v => femaleHints.test((v.name || "") + " " + (v.voiceURI || ""));
     const isBengali = v => (v.lang || "").toLowerCase().startsWith("bn");
 
