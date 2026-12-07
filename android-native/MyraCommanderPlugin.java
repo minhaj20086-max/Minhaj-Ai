@@ -6,7 +6,7 @@ import android.net.Uri;
 import android.provider.AlarmClock;
 import android.provider.Settings;
 import android.speech.RecognizerIntent;
-import com.getcapacitor.ActivityResult;
+import androidx.activity.result.ActivityResult;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
