@@ -1,5 +1,5 @@
 /* MINHAJ AI desktop entry — Windows 10 x64 installer */
-const { app, BrowserWindow, shell, dialog, ipcMain } = require("electron");
+const { app, BrowserWindow, shell, dialog, ipcMain, Tray, Menu, nativeImage, Notification } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const os = require("os");
@@ -110,6 +110,42 @@ ipcMain.handle("myra:open-settings", async (_event, panel) => {
   return true;
 });
 
+// Keep MYRA alive in the Windows notification area when the dashboard window is closed.
+let myraTray = null;
+let isQuitting = false;
+let closeNoticeShown = false;
+
+function createTray() {
+  if (myraTray || process.platform !== "win32") return;
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#07111f" stroke="#27eaff" stroke-width="2"/><path d="M8 23V9l8 9 8-9v14" fill="none" stroke="#27eaff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const icon = nativeImage.createFromDataURL("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
+  myraTray = new Tray(icon);
+  myraTray.setToolTip("MINHAJ AI — MYRA background mode");
+  const refreshMenu = () => {
+    const startupEnabled = !!app.getLoginItemSettings().openAtLogin;
+    myraTray.setContextMenu(Menu.buildFromTemplate([
+      { label: "Open MINHAJ AI", click: () => {
+        const win = BrowserWindow.getAllWindows()[0];
+        if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+        else createWindow();
+      }},
+      { type: "separator" },
+      { label: "Start MYRA with Windows", type: "checkbox", checked: startupEnabled, click: item => {
+        app.setLoginItemSettings({ openAtLogin: item.checked });
+        refreshMenu();
+      }},
+      { type: "separator" },
+      { label: "Quit MYRA completely", click: () => { isQuitting = true; app.quit(); }}
+    ]));
+  };
+  refreshMenu();
+  myraTray.on("double-click", () => {
+    const win = BrowserWindow.getAllWindows()[0];
+    if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+    else createWindow();
+  });
+}
+
 function createWindow() {
   const indexPath = path.join(__dirname, "index.html");
   const win = new BrowserWindow({
@@ -131,6 +167,17 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//i.test(url) || url === "ms-settings:bluetooth" || url === "ms-settings:sound") shell.openExternal(url);
     return { action: "deny" };
+  });
+
+  win.on("close", event => {
+    if (!isQuitting && process.platform === "win32") {
+      event.preventDefault();
+      win.hide();
+      if (!closeNoticeShown && Notification.isSupported()) {
+        closeNoticeShown = true;
+        new Notification({ title: "MYRA background mode", body: "ড্যাশবোর্ড লুকানো হয়েছে। MYRA ব্যাকগ্রাউন্ডে চলছে। পুরোপুরি বন্ধ করতে system tray থেকে Quit MYRA বেছে নাও।" }).show();
+      }
+    }
   });
 
   if (fs.existsSync(indexPath)) {
