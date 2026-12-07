@@ -77,9 +77,11 @@
   }
   typeCode();
 
-  const leftEq=document.querySelector(".side-eq-left"), rightEq=document.querySelector(".side-eq-right");\n  const observer = new MutationObserver(()=>{
+  const leftEq=document.querySelector(".side-eq-left"), rightEq=document.querySelector(".side-eq-right");
+  const observer = new MutationObserver(()=>{
     const speaking=waveform?.classList.contains("active");
-    stage?.classList.toggle("speaking",!!speaking);\n    leftEq?.classList.toggle("active",!!speaking); rightEq?.classList.toggle("active",!!speaking);
+    stage?.classList.toggle("speaking",!!speaking);
+    leftEq?.classList.toggle("active",!!speaking); rightEq?.classList.toggle("active",!!speaking);
     if($("voiceState")) $("voiceState").textContent=speaking?"SPEAKING":"STANDBY";
     if($("responseState")) $("responseState").textContent=speaking?"VOICE ACTIVE":"READY";
   });
@@ -148,11 +150,12 @@
   function typeConsoleLine(prefix,message){
     if(!consoleLog)return;
     const line="["+new Date().toLocaleTimeString("en-GB")+"] "+prefix+" "+String(message||"");
-    consoleQueue=consoleQueue.then(async()=>{consoleLog.textContent+=(consoleLog.textContent?"\\n":"");for(let i=0;i<line.length;i+=2){consoleLog.textContent+=line.slice(i,i+2);consoleLog.scrollTop=consoleLog.scrollHeight;await new Promise(resolve=>setTimeout(resolve,13));}const lines=consoleLog.textContent.split("\\n");if(lines.length>8)consoleLog.textContent=lines.slice(-8).join("\\n");});
+    consoleQueue=consoleQueue.then(async()=>{consoleLog.textContent+=(consoleLog.textContent?"\n":"");for(let i=0;i<line.length;i+=2){consoleLog.textContent+=line.slice(i,i+2);consoleLog.scrollTop=consoleLog.scrollHeight;await new Promise(resolve=>setTimeout(resolve,13));}const lines=consoleLog.textContent.split("\n");if(lines.length>8)consoleLog.textContent=lines.slice(-8).join("\n");});
   }
   if(replyNode)new MutationObserver(()=>{const value=replyNode.textContent.trim();if(value)typeConsoleLine("MINHAJ AI >",value);}).observe(replyNode,{childList:true,characterData:true,subtree:true});
   $("aiCore")?.addEventListener("click",()=>{if($("consoleState"))$("consoleState").textContent="VOICE CORE ACTIVE";typeConsoleLine("CORE >", "Central voice control toggled");});
-\n  let n=18,m=42;
+
+  let n=18,m=42;
   setInterval(()=>{
     n=12+Math.floor(Math.random()*28);m=36+Math.floor(Math.random()*20);
     if($("cpuValue"))$("cpuValue").textContent=n+"%";
