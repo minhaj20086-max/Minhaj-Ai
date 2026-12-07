@@ -67,10 +67,10 @@
     const preset = $("taskPreset")?.value || "browser";
     const name = ($("taskName")?.value || "").trim() || "MINHAJ AI Task";
     const steps = preset === "workspace"
-      ? [{ action:"openSetting", args:{ key:"settings" } }]
+      ? [{ action:"openSetting", args:{ key:"settings" } }, { action:"speak", args:{ text:"Windows Settings খোলা হয়েছে।" } }]
       : preset === "greeting"
         ? [{ action:"speak", args:{ text:"আসসালামু আলাইকুম BOSS। MINHAJ AI প্রস্তুত।" } }]
-        : [{ action:"openApp", args:{ key:"chrome" } }];
+        : [{ action:"openApp", args:{ key:"chrome" } }, { action:"speak", args:{ text:"Browser খোলার নির্দেশ পাঠানো হয়েছে।" } }];
     const task = automation.createTask(name, steps);
     activeTaskId = task.id;
     setText("taskStatus", "চলছে: " + task.name);
