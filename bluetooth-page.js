@@ -1,29 +1,90 @@
-/* MINHAJ AI Bluetooth pairing page and speaker routing helper. */
+/* MINHAJ AI Bluetooth discovery and speaker routing UI. */
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
   const page = $("bluetoothPage");
   const setStatus = message => { const node = $("bluetoothStatus"); if (node) node.textContent = message; };
   const setVoiceStatus = message => { const node = $("bluetoothVoiceStatus"); if (node) node.textContent = message; };
+  let devices = [];
+  let selectedAddress = null;
+  const renderDevices = () => {
+    const list = $("bluetoothDeviceList");
+    const count = $("bluetoothScanCount");
+    if (!list) return;
+    if (count) count.textContent = devices.length + "টি ডিভাইস পাওয়া গেছে";
+    if (!devices.length) {
+      list.innerHTML = '<div class="bluetooth-empty">কোনো ডিভাইস পাওয়া যায়নি। স্পিকার Pairing Mode-এ দিয়ে আবার Scan করুন।</div>';
+      return;
+    }
+    list.replaceChildren();
+    devices.forEach(device => {
+      const row = document.createElement("div");
+      row.className = "bluetooth-device-row";
+      const info = document.createElement("div");
+      info.className = "bluetooth-device-info";
+      const name = document.createElement("b");
+      name.textContent = device.name || "Unknown Bluetooth device";
+      const detail = document.createElement("small");
+      detail.textContent = (device.connected ? "Connected" : device.paired ? "আগে Pair করা" : "নতুন ডিভাইস") + " • " + device.address;
+      info.append(name, detail);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = selectedAddress === device.address ? "Selected" : "Connect";
+      button.addEventListener("click", () => connectDevice(device));
+      row.append(info, button);
+      list.append(row);
+    });
+  };
+  const scanDevices = async () => {
+    const button = $("bluetoothScan");
+    if (!window.MyraDesktop?.bluetoothScan) {
+      setStatus("Bluetooth Scan শুধু Windows Desktop App-এ পাওয়া যাবে।");
+      return;
+    }
+    if (button) { button.disabled = true; button.textContent = "⏳ Scanning…"; }
+    setStatus("আশপাশের Bluetooth ডিভাইস খোঁজা হচ্ছে…");
+    try {
+      devices = await window.MyraDesktop.bluetoothScan();
+      selectedAddress = null;
+      renderDevices();
+      setStatus(devices.length ? "ডিভাইস পাওয়া গেছে। তালিকা থেকে স্পিকার নির্বাচন করুন।" : "কোনো ডিভাইস পাওয়া যায়নি। স্পিকার Pairing Mode-এ আছে কি না দেখুন।");
+    } catch (error) {
+      setStatus(error.message || "Bluetooth Scan করা যায়নি।");
+    } finally {
+      if (button) { button.disabled = false; button.textContent = "🔍 Search Devices"; }
+    }
+  };
+  const connectDevice = async device => {
+    selectedAddress = device.address;
+    renderDevices();
+    try {
+      if (!window.MyraDesktop?.openSettings) throw new Error("Windows Desktop App প্রয়োজন।");
+      setStatus('"' + device.name + '" নির্বাচন করা হয়েছে। Windows Bluetooth পেজ খুলছি—সেখানে Pair/Connect নিশ্চিত করুন।');
+      await window.MyraDesktop.openSettings("bluetooth");
+    } catch (error) {
+      setStatus(error.message || "Windows Bluetooth Settings খোলা যায়নি।");
+    }
+  };
   const openPage = () => {
     if (page) page.hidden = false;
-    setStatus(window.MyraDesktop ? "Windows Desktop App প্রস্তুত। Bluetooth সেটিংস থেকে ডিভাইস Pair/Connect করুন।" : "এই পেজটি Windows Desktop App-এ Bluetooth Settings খুলতে পারবে।");
+    setStatus("Search Devices চাপুন, কাছাকাছি Bluetooth ডিভাইসের নাম দেখা যাবে।");
   };
   const closePage = () => { if (page) page.hidden = true; };
   $("bluetoothPageBtn")?.addEventListener("click", openPage);
   $("bluetoothPageClose")?.addEventListener("click", closePage);
+  $("bluetoothScan")?.addEventListener("click", scanDevices);
   $("bluetoothOpenSettings")?.addEventListener("click", async () => {
     try {
-      if (!window.MyraDesktop?.openSettings) throw new Error("Bluetooth pairing-এর জন্য Windows Desktop App চালু করুন।");
+      if (!window.MyraDesktop?.openSettings) throw new Error("Windows Desktop App-এ চালু করুন।");
       await window.MyraDesktop.openSettings("bluetooth");
-      setStatus("Windows Bluetooth Settings খোলা হয়েছে। Add device → Bluetooth থেকে আপনার স্পিকার নির্বাচন করুন।");
+      setStatus("Windows Bluetooth Settings খোলা হয়েছে। Pair/Connect সম্পন্ন করে আবার Scan করুন।");
     } catch (error) { setStatus(error.message || "Bluetooth Settings খোলা যায়নি।"); }
   });
   $("bluetoothOpenSound")?.addEventListener("click", async () => {
     try {
-      if (!window.MyraDesktop?.openSettings) throw new Error("Sound Output নির্বাচন করতে Windows Desktop App চালু করুন।");
+      if (!window.MyraDesktop?.openSettings) throw new Error("Windows Desktop App-এ চালু করুন।");
       await window.MyraDesktop.openSettings("sound");
-      setStatus("Windows Sound Settings খোলা হয়েছে। Output তালিকা থেকে Bluetooth স্পিকার নির্বাচন করে Default করুন।");
+      setStatus("Sound Settings থেকে Bluetooth স্পিকারকে Output হিসেবে নির্বাচন করুন।");
     } catch (error) { setStatus(error.message || "Sound Settings খোলা যায়নি।"); }
   });
   $("bluetoothVoiceCommand")?.addEventListener("click", async () => {
@@ -33,11 +94,15 @@
     try {
       if (!window.MyraCommander?.listen) throw new Error("Voice command module পাওয়া যায়নি।");
       await window.MyraCommander.listen();
-      setVoiceStatus("কমান্ড গ্রহণের চেষ্টা সম্পন্ন। MINHAJ AI-এর উত্তর Windows-এর Default Output-এ শোনা যাবে।");
+      setVoiceStatus("কমান্ড গ্রহণের চেষ্টা সম্পন্ন। Windows-এর Default Audio Output-এ উত্তর শোনা যাবে।");
     } catch (error) {
       setVoiceStatus("কমান্ড চালু হয়নি: " + (error.message || "Microphone permission পরীক্ষা করুন।"));
     } finally {
       if (button) button.disabled = false;
     }
   });
+  // Initial discovery is informational; Windows remains responsible for reconnecting paired audio profiles.
+  window.addEventListener("DOMContentLoaded", () => {
+    if (window.MyraDesktop?.bluetoothScan) scanDevices();
+  }, { once: true });
 })();
