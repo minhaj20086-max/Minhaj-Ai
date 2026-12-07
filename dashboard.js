@@ -157,4 +157,55 @@
   window.addEventListener("load",()=>{
     if($("mainStatus"))$("mainStatus").textContent="SYSTEM READY — BOSS, YOUR COMMAND?";
   });
+  
+  // MINHAJ AI interface sound effects (Web Audio; no external sound files).
+  let soundContext;
+  let soundEnabled = true;
+  function playUiTone(kind = "click") {
+    if (!soundEnabled) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      soundContext ||= new AudioCtx();
+      if (soundContext.state === "suspended") soundContext.resume();
+      const now = soundContext.currentTime;
+      const notes = kind === "success" ? [660, 880] :
+        kind === "error" ? [220, 165] :
+        kind === "startup" ? [440, 660, 880] :
+        kind === "work" ? [520, 740] :
+        kind === "complete" ? [740, 990] :
+        kind === "off" ? [520, 330] : [820];
+      notes.forEach((frequency, index) => {
+        const oscillator = soundContext.createOscillator();
+        const gain = soundContext.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(frequency, now + index * 0.075);
+        gain.gain.setValueAtTime(0.0001, now + index * 0.075);
+        gain.gain.exponentialRampToValueAtTime(kind === "click" ? 0.035 : 0.045, now + index * 0.075 + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.075 + (kind === "click" ? 0.075 : 0.19));
+        oscillator.connect(gain);
+        gain.connect(soundContext.destination);
+        oscillator.start(now + index * 0.075);
+        oscillator.stop(now + index * 0.075 + (kind === "click" ? 0.08 : 0.2));
+      });
+    } catch (_) { /* Audio is optional; never interrupt app controls. */ }
+  }
+  window.MinhajUISounds = { play: playUiTone, setEnabled(value) { soundEnabled = !!value; } };
+
+  // Short click tone for interactive controls; ignore typing fields and repeated events.
+  document.addEventListener("click", event => {
+    const control = event.target.closest("button, a, select, input[type='checkbox'], input[type='radio'], [role='button']");
+    if (!control || control.disabled) return;
+    playUiTone("click");
+  }, true);
+
+  // Distinct system cues for startup, network changes and voice-command activation.
+  window.addEventListener("load", () => setTimeout(() => playUiTone("startup"), 250));
+  window.addEventListener("online", () => playUiTone("success"));
+  window.addEventListener("offline", () => playUiTone("error"));
+  aiCore?.addEventListener("click", () => {
+    setTimeout(() => playUiTone(commandPowerOn ? "work" : "off"), 0);
+  });
+  window.addEventListener("minhaj-voice-listening-error", () => playUiTone("error"));
+
 })();
