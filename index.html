@@ -149,6 +149,16 @@
   <small>Memory stays in this browser. You can switch it off at any time.</small>
   <p>TEAM MEMBERS / মোট সদস্য</p><div class="setting-row"><span>সব টিম + উপদেষ্টা + MINHAJ AI</span><b id="totalMemberCount" style="color:#27eaff">১৬ জন</b></div><small>৭ YouTube + ৬ Ghost Cartoon + ২ উপদেষ্টা + MINHAJ AI। BOSS গণনায় অন্তর্ভুক্ত নন।</small>
   <p>MINHAJ AI SHARED MEMORY</p><div class="setting-row"><span>সব রুমের কথা ও কাজ অটো সেভ</span><b id="myraMemoryStatus" style="color:#54ffc2">ON</b></div><small>এই ডিভাইসের ব্রাউজারে সংরক্ষিত হবে; Memory OFF করলে নতুন লগ সেভ হবে না।</small>
+  <p>PHONE MICROPHONE</p>
+  <div class="setting-row"><span>Connect phone over this PC's Wi-Fi hotspot</span><b id="phoneMicState" style="color:#ffcf70">DISCONNECTED</b></div>
+  <div class="phone-mic-settings">
+    <button id="phoneMicConnect" type="button">CONNECT PHONE</button>
+    <button id="phoneMicDisconnect" type="button" disabled>DISCONNECT</button>
+    <label for="phoneMicUrl">Open this secure link in Chrome on your phone</label>
+    <input id="phoneMicUrl" type="text" readonly placeholder="Connect Phone চাপলে লিংক আসবে">
+    <button id="phoneMicCopy" type="button" disabled>COPY LINK</button>
+    <small id="phoneMicHelp">কম্পিউটারে ফোনের Hotspot চালু রেখে কানেক্ট করুন। প্রথমবার ফোনে certificate warning এলে Advanced → Proceed করতে হতে পারে। এরপর Start Microphone চাপুন।</small>
+  </div>
 </dialog>
 
 <dialog id="meetingDialog" class="settings-dialog meeting-dialog">
