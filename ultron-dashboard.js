@@ -61,11 +61,11 @@
       if (sessionStorage.getItem("minhaj-welcome-spoken") === "yes") return;
       const utterance = new SpeechSynthesisUtterance(greeting);
       utterance.lang = "en-US";
-      utterance.rate = 0.92;
-      utterance.pitch = 1.12;
+      utterance.rate = 0.86;
+      utterance.pitch = 0.72;
       const voices = window.speechSynthesis.getVoices();
-      const female = voices.find(v => /female|zira|samantha|aria|jenny|susan/i.test(v.name));
-      if (female) utterance.voice = female;
+      const male = voices.find(v => /male|david|mark|guy|daniel|george|alex/i.test(v.name) && !/female/i.test(v.name));
+      if (male) utterance.voice = male;
       utterance.onend = () => sessionStorage.setItem("minhaj-welcome-spoken", "yes");
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(utterance);
