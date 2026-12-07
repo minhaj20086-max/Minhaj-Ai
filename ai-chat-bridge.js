@@ -17,6 +17,16 @@
     const text = String(message || "").trim();
     if (!text) throw new Error("প্রথমে একটি প্রশ্ন লিখো।");
 
+    const gf = global.MyraGFMode;
+    if (gf && gf.isStopCommand(text)) {
+      gf.stopContact();
+      return { ok: true, isCoding: false, reply: "ঠিক আছে, BOSS। STOP — আমার সব স্বয়ংক্রিয় যোগাযোগ বন্ধ থাকবে। তুমি সরাসরি কথা বললে আমি উত্তর দেব।" };
+    }
+    if (gf && gf.isResumeCommand(text)) {
+      gf.resumeContact();
+      return { ok: true, isCoding: false, reply: "আচ্ছা BOSS, যোগাযোগের STOP বিরতি তুলে নেওয়া হলো।" };
+    }
+
     const coding = global.MinhajAICoding;
     const isCoding = !!(coding && coding.isCodingRequest(text));
     const prompt = isCoding && typeof coding.getPrompt === "function"
