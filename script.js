@@ -38,9 +38,28 @@
     if (replyEl) replyEl.textContent = String(message);
   }
 
-  function getDeviceVoice(character) {
+  function waitForDeviceVoices() {
+    return new Promise(resolve => {
+      if (!("speechSynthesis" in window)) return resolve([]);
+      const synth = window.speechSynthesis;
+      const current = synth.getVoices() || [];
+      if (current.length) return resolve(current);
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        synth.removeEventListener?.("voiceschanged", onChanged);
+        resolve(synth.getVoices() || []);
+      };
+      const onChanged = () => done();
+      synth.addEventListener?.("voiceschanged", onChanged);
+      setTimeout(done, 1500);
+    });
+  }
+
+  function getDeviceVoice(character, availableVoices) {
     if (!("speechSynthesis" in window)) return null;
-    const voices = window.speechSynthesis.getVoices() || [];
+    const voices = availableVoices || window.speechSynthesis.getVoices() || [];
     if (!voices.length) return null;
 
     const savedURI = localStorage.getItem(character === "minhaj" ? "minhaj-backup-voice-uri" : "myra-backup-voice-uri") || "";
@@ -76,8 +95,9 @@
     synth.cancel();
     const character = localStorage.getItem("minhaj-ai-voice-character") || "myra";
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
-    const voice = getDeviceVoice(character);
-    utterance.lang = voice?.lang || (character === "minhaj" ? "en-US" : "bn-BD");
+    const voiceList = await waitForDeviceVoices();
+    const voice = getDeviceVoice(character, voiceList);
+    utterance.lang = voice?.lang || "bn-BD";
     utterance.rate = 0.92;
     utterance.pitch = character === "minhaj" ? 0.88 : 1.12;
     utterance.voice = voice;
