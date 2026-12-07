@@ -106,12 +106,13 @@
     return true;
   }
 
-  async function speak(text) {
+  async function speak(text, character = "myra") {
     const message = String(text || "").trim();
     if (!message) return false;
+    const voiceCharacter = character === "minhaj" ? "minhaj" : "myra";
     if (window.MinhajElevenLabs?.speak) {
       try {
-        const played = await window.MinhajElevenLabs.speak(message, "myra");
+        const played = await window.MinhajElevenLabs.speak(message, voiceCharacter);
         if (played) return true;
       } catch (error) {
         console.warn("MINHAJ AI voice service unavailable; using browser voice.", error);
@@ -339,7 +340,7 @@
     }
   });
 
-  window.MinhajAIMain = { answerUser, sendMessage, speak, startListening, stopListening, buildPrompt };
+  window.MinhajAIMain = { answerUser, sendMessage, speak, speakAs: (text) => speak(text, "minhaj"), speakMyra: (text) => speak(text, "myra"), startListening, stopListening, buildPrompt };
   window.MinhajAIVoice = { speak, answerUser, startListening, stopListening };
   window.addEventListener("load", () => setStatus("MINHAJ AI প্রস্তুত"));
 
