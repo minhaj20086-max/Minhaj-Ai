@@ -19,6 +19,10 @@ const VOICES = {
   minhaj: process.env.MINHAJ_ELEVENLABS_VOICE_ID || "3OUAuH7CeDSQhCCijs1Y"
 };
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "*";
+const GITHUB_BUILD_TOKEN = process.env.GITHUB_BUILD_TOKEN;
+const GITHUB_BUILD_REPO = process.env.GITHUB_BUILD_REPO || "minhaj20086-max/Minhaj-Ai";
+const GITHUB_BUILD_WORKFLOW = process.env.GITHUB_BUILD_WORKFLOW || "build-windows.yml";
+let lastBuildDispatchAt = 0;
 const chatRateLimits = new Map();
 
 function chatRateLimited(ip) {
@@ -121,6 +125,39 @@ const server = http.createServer(async (req, res) => {
       chatConfigured,
       chatProvider: AI_PROVIDER
     }));
+  }
+  if (req.method === "POST" && pathname === "/api/build/windows") {
+    const now = Date.now();
+    if (now - lastBuildDispatchAt < 10 * 60 * 1000) {
+      return send(res, 429, JSON.stringify({ error: "নিরাপত্তার জন্য ১০ মিনিটে একবার Windows Build চালানো যাবে।" }));
+    }
+    if (!GITHUB_BUILD_TOKEN) {
+      return send(res, 503, JSON.stringify({ error: "Server-এ GITHUB_BUILD_TOKEN সেট করা হয়নি। GitHub Actions write permission প্রয়োজন।" }));
+    }
+    try {
+      const upstream = await fetch("https://api.github.com/repos/" + GITHUB_BUILD_REPO + "/actions/workflows/" + encodeURIComponent(GITHUB_BUILD_WORKFLOW) + "/dispatches", {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + GITHUB_BUILD_TOKEN,
+          "Accept": "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+          "Content-Type": "application/json",
+          "User-Agent": "MINHAJ-AI-Build-Controller"
+        },
+        body: JSON.stringify({ ref: "main" }),
+        signal: AbortSignal.timeout(20000)
+      });
+      if (!upstream.ok) {
+        const detail = await upstream.text();
+        console.error("GitHub build dispatch failed:", upstream.status, detail.slice(0, 500));
+        return send(res, 502, JSON.stringify({ error: "GitHub Build চালু করতে পারেনি (" + upstream.status + ")। Token permission ও workflow নাম যাচাই করুন।" }));
+      }
+      lastBuildDispatchAt = now;
+      return send(res, 202, JSON.stringify({ ok: true, message: "Windows Build GitHub Actions-এ পাঠানো হয়েছে। Build শেষ হতে কয়েক মিনিট লাগতে পারে।", workflow: GITHUB_BUILD_WORKFLOW, repository: GITHUB_BUILD_REPO }));
+    } catch (error) {
+      console.error("GitHub build dispatch error:", error.message);
+      return send(res, 502, JSON.stringify({ error: "GitHub Build request পাঠানো যায়নি।" }));
+    }
   }
   if (req.method === "POST" && pathname === "/api/upgrade/plan") {
     try {
