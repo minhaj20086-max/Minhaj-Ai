@@ -108,7 +108,8 @@
     }
     const synth = window.speechSynthesis;
     synth.cancel();
-    const character = nextVoiceCharacter || "myra";\n    nextVoiceCharacter = null;
+    const character = nextVoiceCharacter || "myra";
+    nextVoiceCharacter = null;
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
     const voiceList = await waitForDeviceVoices();
     const voice = getDeviceVoice(character, voiceList);
