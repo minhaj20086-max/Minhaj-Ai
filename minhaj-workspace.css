@@ -1,8 +1,9 @@
-/* MINHAJ AI — In-Dashboard Work View. Isolated styles; dashboard.css remains untouched. */
+/* MINHAJ AI — isolated workspace styles; dashboard.css remains untouched. */
 .minhaj-work-view{margin-top:12px;padding:12px;border:1px solid rgba(39,234,255,.24);background:linear-gradient(145deg,rgba(5,22,38,.96),rgba(3,10,20,.96));box-shadow:inset 0 0 18px rgba(0,207,255,.05);min-width:0}
-.minhaj-work-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:9px;border-bottom:1px solid rgba(39,234,255,.16)}
+.minhaj-work-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:9px;border-bottom:1px solid rgba(39,234,255,.16)}
 .minhaj-work-head strong{font:10px Orbitron,Arial,sans-serif;letter-spacing:1px;color:#27eaff}
 .minhaj-work-state{font:8px Orbitron,Arial,sans-serif;color:#54ffc2}
+.minhaj-work-head button,.minhaj-ws-nav button,.minhaj-ws-top button,.minhaj-ws-tiles button,.minhaj-ws-main button{background:#08263a;border:1px solid rgba(39,234,255,.35);color:#27eaff;padding:8px 11px;font:9px Orbitron,Arial,sans-serif;cursor:pointer}
 .minhaj-work-now{margin:9px 0;color:#b8dce6;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
 .minhaj-work-screen{position:relative;min-height:112px;aspect-ratio:16/9;max-height:220px;background:radial-gradient(ellipse at center,#10344a,#030914 72%);border:1px solid rgba(39,234,255,.18);display:grid;place-items:center;overflow:hidden}
 .minhaj-work-screen iframe{width:100%;height:100%;min-height:112px;border:0;background:#020711}
@@ -15,4 +16,27 @@
 .minhaj-work-log-item{padding:6px 8px;background:rgba(12,37,53,.55);border-left:2px solid #168dff;color:#9fc3d0;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
 .minhaj-work-log-item time{display:block;color:#547f91;font:8px Orbitron,Arial,sans-serif;margin-bottom:3px}
 .minhaj-work-note{display:block;margin-top:7px;color:#668b9a;font-size:9px;line-height:1.4}
-@media(max-width:900px){.minhaj-work-view{margin-top:10px}.minhaj-work-screen{max-height:190px}}
+.minhaj-work-overlay[hidden]{display:none!important}
+.minhaj-work-overlay{position:fixed;inset:0;z-index:99999;background:#030914;color:#dffaff;display:flex;flex-direction:column;padding:clamp(10px,2vw,24px);overflow:auto;font-family:Arial,sans-serif}
+.minhaj-ws-top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(39,234,255,.25);padding:8px 0 14px}
+.minhaj-ws-top b{display:block;color:#27eaff;font:clamp(12px,2vw,18px) Orbitron,Arial,sans-serif;letter-spacing:1px}
+.minhaj-ws-top small{display:block;color:#8db6c7;margin-top:6px}
+.minhaj-ws-nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0}
+.minhaj-ws-nav button.active{background:#0b526c;color:#fff;border-color:#27eaff}
+.minhaj-ws-main{flex:1;min-height:0;border:1px solid rgba(39,234,255,.2);background:radial-gradient(ellipse at 50% 20%,rgba(11,52,73,.35),#050d18 72%);padding:clamp(12px,3vw,30px);overflow:auto}
+.minhaj-ws-page{max-width:1100px;margin:0 auto;min-height:55vh}
+.minhaj-ws-page h2{color:#27eaff;font:clamp(15px,2vw,22px) Orbitron,Arial,sans-serif;letter-spacing:1px}
+.minhaj-ws-welcome{padding:clamp(20px,7vw,70px) 10px;text-align:center}
+.minhaj-ws-welcome>span{color:#54ffc2;font:10px Orbitron,Arial,sans-serif;letter-spacing:2px}
+.minhaj-ws-welcome h2{font-size:clamp(20px,4vw,34px)}
+.minhaj-ws-welcome p,.minhaj-ws-hint{color:#8db6c7;line-height:1.6}
+.minhaj-ws-tiles{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:28px}
+.minhaj-ws-main form,.minhaj-ws-editor-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.minhaj-ws-main input,.minhaj-ws-main select,.minhaj-ws-main textarea{background:#061524;border:1px solid rgba(39,234,255,.3);color:#e5fbff;padding:12px;font:13px Arial,sans-serif;min-width:0}
+.minhaj-ws-main form input{flex:1}
+.minhaj-ws-stage{height:min(58vh,560px);min-height:220px;border:1px solid rgba(39,234,255,.25);background:#020711;display:grid;place-items:center;color:#7297a8;overflow:hidden}
+.minhaj-ws-stage iframe{width:100%;height:100%;min-height:220px;border:0;background:#020711}
+#minhajWsCode,#minhajWsNotes{width:100%;min-height:50vh;resize:vertical;box-sizing:border-box;font:13px/1.55 Consolas,monospace;tab-size:2}
+.minhaj-ws-footer{display:flex;justify-content:space-between;gap:10px;padding:12px 2px;color:#668b9a;font:9px Orbitron,Arial,sans-serif;flex-wrap:wrap}
+body.minhaj-work-open{overflow:hidden}
+@media(max-width:900px){.minhaj-work-view{margin-top:10px}.minhaj-work-screen{max-height:190px}.minhaj-ws-top b{letter-spacing:0}.minhaj-ws-nav button{flex:1}.minhaj-ws-main{padding:12px}}
