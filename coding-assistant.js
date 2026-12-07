@@ -78,7 +78,7 @@ ${languages.join(", ")}।
       "ব্যবহারকারীর coding request:",
       String(message || ""),
       "এখন প্রয়োজন অনুযায়ী পূর্ণাঙ্গ, নির্ভুল ও নিরাপদ সমাধান দাও।"
-    ].join("\\n\\n");
+    ].join("\n\n");
   }
 
   function getProjectStructure(projectName, language) {
