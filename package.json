@@ -7,23 +7,37 @@
   "main": "electron-main.js",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win nsis --x64"
+    "dist:win": "electron-builder --win nsis --x64",
+    "prepare:web": "node scripts/prepare-web.js",
+    "android:sync": "npm run prepare:web && cap sync android"
   },
   "devDependencies": {
     "electron": "30.5.1",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "@capacitor/cli": "^6.2.1",
+    "@capacitor/android": "^6.2.1",
+    "@capacitor/core": "^6.2.1"
   },
   "build": {
     "appId": "com.minhajahmed.minhajai",
     "productName": "MINHAJ AI",
-    "directories": { "output": "dist" },
+    "directories": {
+      "output": "dist"
+    },
     "files": [
       "**/*",
       "!dist/**",
       "!node_modules/.cache/**"
     ],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "artifactName": "MINHAJ-AI-Setup-${version}-Windows-10-x64.${ext}"
     },
     "nsis": {
