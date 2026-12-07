@@ -1,7 +1,28 @@
 /* MINHAJ AI desktop entry — Windows 10 x64 installer */
-const { app, BrowserWindow, shell, dialog } = require("electron");
+const { app, BrowserWindow, shell, dialog, ipcMain } = require("electron");
 const path = require("path");
 const fs = require("fs");
+
+const desktopApps = Object.freeze({
+  whatsapp: "https://web.whatsapp.com",
+  youtube: "https://www.youtube.com",
+  facebook: "https://www.facebook.com",
+  chrome: "https://www.google.com",
+  gmail: "https://mail.google.com"
+});
+ipcMain.handle("myra:open-app", async (_event, appKey) => {
+  const target = desktopApps[String(appKey || "").toLowerCase()];
+  if (!target) throw new Error("এই অ্যাপের ডেস্কটপ শর্টকাট অনুমোদিত নয়।");
+  await shell.openExternal(target);
+  return true;
+});
+ipcMain.handle("myra:open-settings", async (_event, panel) => {
+  const targets = { settings: "ms-settings:", wifi: "ms-settings:network-wifi", bluetooth: "ms-settings:bluetooth", sound: "ms-settings:sound", display: "ms-settings:display" };
+  const target = targets[String(panel || "settings")];
+  if (!target) throw new Error("এই Settings প্যানেলটি অনুমোদিত নয়।");
+  await shell.openExternal(target);
+  return true;
+});
 
 function createWindow() {
   const indexPath = path.join(__dirname, "index.html");
@@ -16,7 +37,8 @@ function createWindow() {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      sandbox: true
+      sandbox: true,
+      preload: path.join(__dirname, "preload.js")
     }
   });
 
