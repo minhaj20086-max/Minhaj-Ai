@@ -3,6 +3,20 @@ const { app, BrowserWindow, shell, dialog, ipcMain } = require("electron");
 const { execFile } = require("node:child_process");
 const path = require("node:path");
 const fs = require("node:fs");
+const { createPhoneMicServer } = require("./phone-mic-server");
+let phoneMicSession = null;
+let mainWindow = null;
+ipcMain.handle("minhaj:phone-mic-start", async () => {
+  if (phoneMicSession) return { url: phoneMicSession.url };
+  phoneMicSession = await createPhoneMicServer(text => {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send("minhaj:phone-transcript", text);
+  });
+  return { url: phoneMicSession.url };
+});
+ipcMain.handle("minhaj:phone-mic-stop", async () => {
+  if (phoneMicSession) { const session = phoneMicSession; phoneMicSession = null; await new Promise(resolve => session.server.close(resolve)); }
+  return true;
+});
 
 const desktopApps = Object.freeze({
   whatsapp: "https://web.whatsapp.com",
@@ -165,6 +179,9 @@ function createWindow() {
       preload: path.join(__dirname, "preload.js")
     }
   });
+
+  mainWindow = win;
+  win.on("closed", () => { mainWindow = null; if (phoneMicSession) { phoneMicSession.server.close(); phoneMicSession = null; } });
 
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//i.test(url) || url.startsWith("ms-settings:")) shell.openExternal(url);
