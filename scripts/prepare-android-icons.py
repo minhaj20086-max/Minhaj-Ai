@@ -23,9 +23,12 @@ for folder, size in densities.items():
     resized = icon.resize((size, size), Image.Resampling.LANCZOS)
     resized.save(target / "ic_launcher.png")
     resized.save(target / "ic_launcher_round.png")
-    canvas = Image.new("RGBA", (size * 3, size * 3), (0, 0, 0, 0))
-    foreground = icon.resize((size * 2, size * 2), Image.Resampling.LANCZOS)
-    canvas.alpha_composite(foreground, (size // 2, size // 2))
+    canvas_size = round(size * 2.25)
+    foreground_size = round(size * 1.5)
+    canvas = Image.new("RGBA", (canvas_size, canvas_size), (0, 0, 0, 0))
+    foreground = icon.resize((foreground_size, foreground_size), Image.Resampling.LANCZOS)
+    offset = (canvas_size - foreground_size) // 2
+    canvas.alpha_composite(foreground, (offset, offset))
     canvas.save(target / "ic_launcher_foreground.png")
 
 colors = res / "values"
