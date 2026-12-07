@@ -24,6 +24,8 @@ jobs:
         run: Get-ChildItem -Recurse -Filter *.js | Where-Object { $_.FullName -notmatch 'node_modules' } | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
       - name: Install dependencies
         run: npm install
+      - name: Render MINHAJ AI source icon
+        run: npm run prepare:icon
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
