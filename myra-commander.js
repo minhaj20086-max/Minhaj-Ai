@@ -6,41 +6,51 @@
   const status = $("myraPageStatus");
   const output = $("myraPageReply");
   const native = () => window.Capacitor?.Plugins?.MyraCommander;
+  const desktop = () => window.MyraDesktop;
   const say = text => {
     if (output) output.textContent = text;
     if (status) status.textContent = text;
     window.MinhajAIMain?.speak?.(text);
   };
   const packageMap = [
-    [/^(হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ|whatsapp)( খুল| ওপেন| open)?$/i, "com.whatsapp"],
-    [/^(ইউটিউব|youtube)( খুল| ওপেন| open)?$/i, "com.google.android.youtube"],
-    [/^(ফেসবুক|facebook)( খুল| ওপেন| open)?$/i, "com.facebook.katana"],
-    [/^(ক্রোম|chrome)( খুল| ওপেন| open)?$/i, "com.android.chrome"],
-    [/^(জিমেইল|gmail)( খুল| ওপেন| open)?$/i, "com.google.android.gm"],
+    [/^(হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ|whatsapp)( খুল| ওপেন| open)?$/i, "com.whatsapp", "whatsapp"],
+    [/^(ইউটিউব|youtube)( খুল| ওপেন| open)?$/i, "com.google.android.youtube", "youtube"],
+    [/^(ফেসবুক|facebook)( খুল| ওপেন| open)?$/i, "com.facebook.katana", "facebook"],
+    [/^(ক্রোম|chrome)( খুল| ওপেন| open)?$/i, "com.android.chrome", "chrome"],
+    [/^(জিমেইল|gmail)( খুল| ওপেন| open)?$/i, "com.google.android.gm", "gmail"],
     [/^(ক্যামেরা|camera)( খুল| ওপেন| open)?$/i, "com.android.camera2"]
   ];
   async function execute(text) {
     const command = String(text || "").trim().toLowerCase();
     const api = native();
-    for (const [pattern, packageName] of packageMap) {
+    for (const [pattern, packageName, appKey] of packageMap) {
       if (pattern.test(command)) {
-        if (!api) { say("এই কমান্ডটি ফোনের MYRA APK-তে ব্যবহার করতে হবে।"); return true; }
-        try { await api.openApp({ packageName }); say("ঠিক আছে BOSS, অ্যাপটি খুলছি।"); }
+        try {
+          if (api) await api.openApp({ packageName });
+          else if (desktop && appKey) await desktop().openApp(appKey);
+          else { say("এই অ্যাপ খোলার সুবিধাটি এই সংস্করণে নেই।"); return true; }
+          say("ঠিক আছে BOSS, অ্যাপটি খুলছি।");
+        }
         catch (e) { say(e.message || "অ্যাপটি খোলা যায়নি।"); }
         return true;
       }
     }
     if (/সেটিংস খুল|open settings/.test(command)) {
-      if (api) await api.openSettings({ panel: "settings" }); else window.open("ms-settings:", "_blank");
+      if (api) await api.openSettings({ panel: "settings" });
+      else if (desktop) await desktop().openSettings("settings");
+      else say("Settings খুলতে ডিভাইসের Settings ব্যবহার করুন।");
       return true;
     }
     if (/ওয়াই.?ফাই সেটিংস|wifi settings/.test(command)) {
-      if (api) await api.openSettings({ panel: "wifi" }); else say("কম্পিউটারের Wi-Fi Settings খুলতে Windows Settings ব্যবহার করুন।");
+      if (api) await api.openSettings({ panel: "wifi" });
+      else if (desktop) await desktop().openSettings("wifi");
+      else say("Wi-Fi Settings খুলতে ডিভাইসের Settings ব্যবহার করুন।");
       return true;
     }
     const alarm = command.match(/(?:অ্যালার্ম|alarm).{0,12}(\d{1,2})(?:[:টা ]+)(\d{1,2})?/);
     if (alarm && api) {
-      const hour = Number(alarm[1]) % 24, minute = Number(alarm[2] || 0);
+      const digits = value => Number(String(value).replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)));
+      const hour = digits(alarm[1]) % 24, minute = digits(alarm[2] || 0);
       try { await api.setAlarm({ hour, minute, message: "MYRA থেকে অ্যালার্ম" }); say("অ্যালার্ম সেট করার স্ক্রিন খুলেছি, BOSS।"); }
       catch (e) { say(e.message || "অ্যালার্ম সেট করা যায়নি।"); }
       return true;
