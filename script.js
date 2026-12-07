@@ -19,6 +19,7 @@
   let busy = false;
   let listeningEnabled = false;
   let restartTimer = null;
+  let nativeRecognitionPending = false;
 
   function setStatus(message) {
     if (statusEl) statusEl.textContent = message;
@@ -174,7 +175,24 @@
     }, 900);
   }
 
-  function startRecognitionSession() {
+  async function startRecognitionSession() {
+    if (!listeningEnabled) return false;
+    const nativeCommander = window.Capacitor?.Plugins?.MyraCommander;
+    if (nativeCommander?.recognizeOnce) {
+      if (nativeRecognitionPending) return true;
+      nativeRecognitionPending = true;
+      setStatus("BOSS, শুনছি…");
+      try {
+        const result = await nativeCommander.recognizeOnce();
+        if (listeningEnabled && result?.text) await answerUser(result.text);
+      } catch (error) {
+        if (listeningEnabled) setStatus("Voice error: " + (error?.message || "মাইক্রোফোন পরীক্ষা করুন"));
+      } finally {
+        nativeRecognitionPending = false;
+        if (listeningEnabled) scheduleRecognitionRestart();
+      }
+      return true;
+    }
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
       setStatus("Voice Recognition-এর জন্য Chrome ব্যবহার করো");
@@ -216,7 +234,8 @@
   function startListening() {
     listeningEnabled = true;
     if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
-    return startRecognitionSession();
+    startRecognitionSession();
+    return true;
   }
 
   function stopListening() {
