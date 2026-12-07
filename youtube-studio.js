@@ -17,6 +17,7 @@
     page.hidden=false;
     window.MyraMemory?.record?.("YOUTUBE STUDIO", "সিস্টেম", "BOSS YouTube Studio খুলেছেন; সাত সদস্যের কাজের পেজে প্রবেশ করেছেন।", "workspace-open");
     $("cartoonTeamPage")?.setAttribute("hidden","");
+    $("bossPrivateRoomPage")?.setAttribute("hidden","");
     $("myraPage")?.setAttribute("hidden","");
     render();
   }
