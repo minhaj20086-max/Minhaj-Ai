@@ -1,5 +1,5 @@
 /* MINHAJ AI desktop entry — Windows 10 x64 installer */
-const { app, BrowserWindow, shell, dialog, ipcMain } = require("electron");
+const { app, BrowserWindow, shell, dialog, ipcMain, Tray, Menu, nativeImage, Notification } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const os = require("os");
@@ -57,6 +57,27 @@ ipcMain.handle("minhaj:build-windows", async event => {
 });
 
 
+// Save only user-approved text through the native Save dialog. Renderer never
+// supplies an arbitrary path; the user chooses the destination in the dialog.
+ipcMain.handle("minhaj:save-approved-file", async (event, payload) => {
+  const owner = BrowserWindow.fromWebContents(event.sender);
+  if (!owner || owner.isDestroyed()) throw new Error("MINHAJ AI window is unavailable.");
+  const content = typeof payload?.content === "string" ? payload.content : "";
+  if (!content.trim()) throw new Error("Save করার মতো content নেই।");
+  if (Buffer.byteLength(content, "utf8") > 2 * 1024 * 1024) throw new Error("ফাইলের আকার 2 MB-এর বেশি হতে পারবে না।");
+  const suggested = String(payload?.suggestedName || "minhaj-ai-work.txt").replace(/[<>:"/\\|?*]/g, "_").replace(/[\u0000-\u001f]/g, "_").slice(0, 100);
+  const result = await dialog.showSaveDialog(owner, {
+    title: "MINHAJ AI — BOSS অনুমোদিত ফাইল Save",
+    defaultPath: path.join(app.getPath("documents"), suggested || "minhaj-ai-work.txt"),
+    buttonLabel: "Save approved file",
+    filters: [{ name: "Text files", extensions: ["txt", "md", "json", "csv"] }, { name: "All files", extensions: ["*"] }]
+  });
+  if (result.canceled || !result.filePath) return { canceled: true };
+  await fs.promises.writeFile(result.filePath, content, { encoding: "utf8", flag: "w" });
+  return { canceled: false, filePath: result.filePath };
+});
+
+
 const desktopApps = Object.freeze({
   whatsapp: "https://web.whatsapp.com",
   youtube: "https://www.youtube.com",
@@ -70,6 +91,17 @@ ipcMain.handle("myra:open-app", async (_event, appKey) => {
   await shell.openExternal(target);
   return true;
 });
+// Open an explicitly selected WhatsApp contact with a prefilled message.
+// WhatsApp requires the user to press Send; this does not silently message or call.
+ipcMain.handle("myra:whatsapp-chat", async (_event, payload) => {
+  const phone = String(payload?.phone || "").replace(/[\s()+.-]/g, "");
+  const message = String(payload?.message || "").slice(0, 4000);
+  if (!/^\d{8,15}$/.test(phone)) throw new Error("দেশের কোডসহ সঠিক ফোন নম্বর লিখুন (যেমন 8801XXXXXXXXX)।");
+  if (!message.trim()) throw new Error("মেসেজের লেখা খালি রাখা যাবে না।");
+  const target = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+  await shell.openExternal(target);
+  return { opened: true, requiresUserSend: true };
+});
 ipcMain.handle("myra:open-settings", async (_event, panel) => {
   const targets = { settings: "ms-settings:", wifi: "ms-settings:network-wifi", bluetooth: "ms-settings:bluetooth", sound: "ms-settings:sound", display: "ms-settings:display" };
   const target = targets[String(panel || "settings")];
@@ -77,6 +109,42 @@ ipcMain.handle("myra:open-settings", async (_event, panel) => {
   await shell.openExternal(target);
   return true;
 });
+
+// Keep MYRA alive in the Windows notification area when the dashboard window is closed.
+let myraTray = null;
+let isQuitting = false;
+let closeNoticeShown = false;
+
+function createTray() {
+  if (myraTray || process.platform !== "win32") return;
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#07111f" stroke="#27eaff" stroke-width="2"/><path d="M8 23V9l8 9 8-9v14" fill="none" stroke="#27eaff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const icon = nativeImage.createFromDataURL("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
+  myraTray = new Tray(icon);
+  myraTray.setToolTip("MINHAJ AI — MYRA background mode");
+  const refreshMenu = () => {
+    const startupEnabled = !!app.getLoginItemSettings().openAtLogin;
+    myraTray.setContextMenu(Menu.buildFromTemplate([
+      { label: "Open MINHAJ AI", click: () => {
+        const win = BrowserWindow.getAllWindows()[0];
+        if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+        else createWindow();
+      }},
+      { type: "separator" },
+      { label: "Start MYRA with Windows", type: "checkbox", checked: startupEnabled, click: item => {
+        app.setLoginItemSettings({ openAtLogin: item.checked });
+        refreshMenu();
+      }},
+      { type: "separator" },
+      { label: "Quit MYRA completely", click: () => { isQuitting = true; app.quit(); }}
+    ]));
+  };
+  refreshMenu();
+  myraTray.on("double-click", () => {
+    const win = BrowserWindow.getAllWindows()[0];
+    if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+    else createWindow();
+  });
+}
 
 function createWindow() {
   const indexPath = path.join(__dirname, "index.html");
@@ -99,6 +167,17 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//i.test(url) || url === "ms-settings:bluetooth" || url === "ms-settings:sound") shell.openExternal(url);
     return { action: "deny" };
+  });
+
+  win.on("close", event => {
+    if (!isQuitting && process.platform === "win32") {
+      event.preventDefault();
+      win.hide();
+      if (!closeNoticeShown && Notification.isSupported()) {
+        closeNoticeShown = true;
+        new Notification({ title: "MYRA background mode", body: "ড্যাশবোর্ড লুকানো হয়েছে। MYRA ব্যাকগ্রাউন্ডে চলছে। পুরোপুরি বন্ধ করতে system tray থেকে Quit MYRA বেছে নাও।" }).show();
+      }
+    }
   });
 
   if (fs.existsSync(indexPath)) {

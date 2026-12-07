@@ -1,0 +1,12 @@
+/* Isolated styles for the system health dialog; dashboard.css is untouched. */
+.minhaj-health-dialog{width:min(680px,calc(100% - 28px));max-height:82vh;overflow:auto;border:1px solid #3978c7;border-radius:16px;background:#071426;color:#eaf4ff;padding:20px;box-shadow:0 20px 70px #000b}
+.minhaj-health-dialog::backdrop{background:#020713c9;backdrop-filter:blur(5px)}
+.minhaj-health-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.minhaj-health-head h2{font-size:16px;letter-spacing:.08em}
+.minhaj-health-head button,.minhaj-health-actions button,.minhaj-health-open{border:1px solid #3978c7;border-radius:8px;background:#102b4d;color:#eaf4ff;padding:9px 12px;cursor:pointer}
+.minhaj-health-summary{padding:12px;border:1px solid #285c8f;border-radius:10px;background:#0b2340}
+.minhaj-health-item{padding:10px 12px;margin:8px 0;border:1px solid #244361;border-radius:9px;background:#091d34}
+.minhaj-health-item strong{color:#8be8ff}
+.minhaj-health-item p{margin:5px 0 0;color:#c2d2e5;font-size:13px;overflow-wrap:anywhere}
+.minhaj-health-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#minhajHealthStatus{display:block;margin-top:12px;color:#9db7d3;font-size:12px}

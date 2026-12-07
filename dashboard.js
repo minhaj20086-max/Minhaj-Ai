@@ -91,26 +91,28 @@
     stage?.classList.toggle("command-on",commandPowerOn);
     if(aiCore){
       aiCore.setAttribute("aria-pressed",String(commandPowerOn));
-      aiCore.setAttribute("aria-label",commandPowerOn?"Turn MINHAJ voice command off":"Turn MINHAJ voice command on");
-      aiCore.title=commandPowerOn?"VOICE COMMAND ON — tap to turn off":"VOICE COMMAND OFF — tap to turn on";
+      aiCore.setAttribute("aria-label","Retry MINHAJ microphone permission");
+      aiCore.title=commandPowerOn?"MINHAJ ALWAYS LISTENING — tap only if microphone needs permission":"MICROPHONE PERMISSION NEEDED — tap to retry";
     }
-    if($("mainStatus"))$("mainStatus").textContent=commandPowerOn?"MINHAJ COMMAND ON — BOSS, বলুন":"SYSTEM READY — BOSS, আপনার কমান্ড দিন";
-    if($("voiceState")&&!waveform?.classList.contains("active"))$("voiceState").textContent=commandPowerOn?"LISTENING MODE ON":"STANDBY";
+    if($("mainStatus"))$("mainStatus").textContent=commandPowerOn?"MINHAJ ACTIVE — BOSS, আমি শুনছি":"মাইক্রোফোন অনুমতি দিন, MINHAJ শুনতে প্রস্তুত";
+    if($("voiceState")&&!waveform?.classList.contains("active"))$("voiceState").textContent=commandPowerOn?"LISTENING MODE ON":"MIC PERMISSION NEEDED";
   }
-  aiCore?.addEventListener("click",async()=>{
-    if(commandPowerOn){
-      commandPowerOn=false;
-      window.MinhajAIMain?.stopListening?.();
-      paintCommandState();
-      return;
-    }
+  async function ensureVoiceListening(){
     const ok=await window.MinhajAIMain?.startListening?.();
-    if(ok){commandPowerOn=true;paintCommandState();}
-    else if($("mainStatus"))$("mainStatus").textContent="মাইক্রোফোন অনুমতি দিন, তারপর আবার টাচ করুন";
-  });
+    commandPowerOn=!!ok;
+    paintCommandState();
+    if(!ok && $("mainStatus"))$("mainStatus").textContent="মাইক্রোফোন অনুমতি দিন, তারপর MINHAJ কোরে চাপ দিন";
+    return !!ok;
+  }
+  // The core is no longer an ON/OFF switch. It only retries permission/startup.
+  aiCore?.addEventListener("click",ensureVoiceListening);
   window.addEventListener("minhaj-voice-listening-error",()=>{
-    if(commandPowerOn){commandPowerOn=false;paintCommandState();}
+    commandPowerOn=false;
+    paintCommandState();
   });
+  window.addEventListener("load",()=>setTimeout(ensureVoiceListening,700));
+  window.addEventListener("pagehide",()=>{commandPowerOn=false;});
+
 
   const dialog=$("settingsDialog"), toggle=$("memoryToggle");
   const voiceSelect=$("voiceCharacter"), voiceSaveStatus=$("voiceSaveStatus");
