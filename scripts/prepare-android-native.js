@@ -16,7 +16,7 @@ for (const [folder, size] of Object.entries(mipmapSizes)) {
 }
 const adaptiveDir = path.join(resDir, "mipmap-anydpi-v26");
 if (fs.existsSync(adaptiveDir)) {
-  const adaptive = '<?xml version="1.0" encoding="utf-8"?>\\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\\n  <background android:drawable="@android:color/black"/>\\n  <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\\n</adaptive-icon>\\n';
+  const adaptive = '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n  <background android:drawable="@android:color/black"/>\n  <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n';
   for (const name of ["ic_launcher.xml", "ic_launcher_round.xml"]) fs.writeFileSync(path.join(adaptiveDir, name), adaptive);
 }
 
