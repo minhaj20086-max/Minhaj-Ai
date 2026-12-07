@@ -387,3 +387,16 @@
 .bluetooth-command small{margin-bottom:0;text-align:center}
 .bluetooth-note{display:block;margin:14px auto;color:#89aebb;font:11px/1.6 Rajdhani,Arial}
 @media(max-width:620px){.bluetooth-page{inset:7px;padding:12px}.bluetooth-page-head b{font-size:10px}.bluetooth-page-body h2{font-size:20px}.bluetooth-actions button{flex:1 1 100%}.bottom-tools #bluetoothPageBtn{font-size:8px;padding:4px 6px}}
+
+
+/* Phone-style Bluetooth discovery list */
+.bluetooth-device-panel{width:min(760px,100%);margin:18px auto;padding:16px;border:1px solid rgba(39,234,255,.22);border-radius:16px;background:rgba(4,18,34,.72);text-align:left}
+.bluetooth-device-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#baf8ff;margin-bottom:12px}
+.bluetooth-device-heading small,.bluetooth-device-info small{color:#8faebe;font-size:12px}
+.bluetooth-device-list{display:grid;gap:9px}
+.bluetooth-device-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid rgba(120,210,235,.16);border-radius:12px;background:rgba(255,255,255,.035)}
+.bluetooth-device-info{display:grid;gap:4px;min-width:0}
+.bluetooth-device-info b{color:#effcff;overflow-wrap:anywhere}
+.bluetooth-device-row button{flex:0 0 auto;padding:8px 14px;border:1px solid rgba(39,234,255,.45);border-radius:9px;background:rgba(39,234,255,.12);color:#baf8ff;cursor:pointer}
+.bluetooth-empty{padding:20px;text-align:center;color:#9ab4c2;border:1px dashed rgba(120,210,235,.2);border-radius:10px}
+.bluetooth-actions button:disabled{opacity:.55;cursor:wait}
