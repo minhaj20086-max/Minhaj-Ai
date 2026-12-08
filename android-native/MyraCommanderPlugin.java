@@ -7,7 +7,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.provider.AlarmClock;\nimport android.provider.Settings;
+import android.provider.AlarmClock;
+import android.provider.Settings;
 import android.provider.DocumentsContract;
 import android.content.pm.ResolveInfo;
 import android.content.pm.PackageManager;
@@ -279,4 +280,5 @@ public class MyraCommanderPlugin extends Plugin {
     try { Intent i = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); getActivity().startActivity(i); call.resolve(); }
     catch (Exception e) { call.reject("Notification Access settings খোলা যায়নি: " + e.getMessage()); }
   }
-\n}\n
+
+}
