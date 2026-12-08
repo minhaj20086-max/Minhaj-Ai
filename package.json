@@ -7,6 +7,7 @@
   "main": "electron-main.js",
   "scripts": {
     "start": "electron .",
+    "test:all": "node scripts/test-all.js",
     "dist:win": "electron-builder --win nsis --x64 --publish never",
     "prepare:web": "node scripts/prepare-web.js",
     "android:sync": "npm run prepare:web && cap sync android && node scripts/prepare-android-native.js && cap sync android"
