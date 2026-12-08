@@ -47,7 +47,7 @@
 
   function detectMessageLanguage(message) {
     const value = String(message || "");
-    const bengali = (value.match(/[\\u0980-\\u09FF]/g) || []).length;
+    const bengali = (value.match(/[\u0980-\u09FF]/g) || []).length;
     const latin = (value.match(/[A-Za-z]/g) || []).length;
     if (bengali > latin) return "bn";
     if (latin > bengali) return "en";
@@ -187,6 +187,30 @@
     if (window.MyraCommander?.execute) {
       const deviceCommandHandled = await window.MyraCommander.execute(text);
       if (deviceCommandHandled) return "";
+    }
+
+    // Route spoken commands through the same local command engine as typed commands.
+    if (window.MinhajYouTubeMusic?.isPlaybackRequest?.(text)) {
+      const query = window.MinhajYouTubeMusic.extractQuery(text);
+      let commandReply;
+      if (!query) {
+        commandReply = "BOSS, কোন গানটি শুনবেন? গানের নাম বলুন।";
+      } else {
+        const opened = await window.MinhajYouTubeMusic.play(query);
+        if (!opened?.ok) throw new Error(opened?.message || "YouTube Music খোলা যায়নি।");
+        commandReply = "BOSS, YouTube Music-এ " + query + " খুঁজে দিয়েছি। ফলাফল থেকে গানটি নির্বাচন করে Play চাপুন।";
+      }
+      addChatMessage(commandReply, "assistant");
+      if (options.speak !== false) await speak(commandReply);
+      setStatus("YouTube Music command processed");
+      return commandReply;
+    }
+    const builtInCommand = window.MinhajCommandRouter?.handle?.(text);
+    if (builtInCommand?.handled) {
+      addChatMessage(builtInCommand.message, "assistant");
+      if (options.speak !== false) await speak(builtInCommand.message);
+      setStatus(builtInCommand.ok ? "কমান্ড সম্পন্ন হয়েছে" : "কমান্ডটি পাওয়া যায়নি");
+      return builtInCommand.message;
     }
     if (busy) {
       addChatMessage("একটু অপেক্ষা করো, আমি আগের প্রশ্নের উত্তর তৈরি করছি।");
