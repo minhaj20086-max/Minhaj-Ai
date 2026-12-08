@@ -235,6 +235,13 @@
     setProcessingVolume(value) {
       processingVolume = Math.max(0, Math.min(100, Number(value) || 0));
       localStorage.setItem("minhaj-processing-sound-volume", String(processingVolume));
+      for (const item of processingOscillators) {
+        try {
+          const now = soundContext.currentTime;
+          item.gain.gain.cancelScheduledValues(now);
+          item.gain.gain.setTargetAtTime(processingVolume === 0 ? 0.0001 : 0.024 * (processingVolume / 100), now, 0.04);
+        } catch (_) {}
+      }
       if (processingVolume === 0) stopProcessingSound();
       return processingVolume;
     },
