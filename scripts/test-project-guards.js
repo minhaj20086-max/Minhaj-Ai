@@ -6,6 +6,7 @@ const server = fs.readFileSync("elevenlabs-tts-server.js", "utf8");
 const panel = fs.readFileSync("feature-command-panel.js", "utf8");
 const team = fs.readFileSync("ai-team.js", "utf8");
 const studio = fs.readFileSync("youtube-studio.js", "utf8");
+const roomServer = fs.readFileSync("elevenlabs-tts-server.js", "utf8");
 const room03 = fs.readFileSync("boss-private-room.js", "utf8");
 
 function routeBlock(path, nextPath) {
@@ -38,5 +39,6 @@ assert.match(room03, /const speakers=selectedPresent\.length\?selectedPresent:pr
 assert.match(room03, /if\(!attendance\.size\)[\s\S]*?attendance=new Set\(members\.map\(m=>m\.id\)\)/, "ROOM 03 first question must auto-invite the team when attendance is empty");
 assert.match(room03, /for\(let index=0;index<speakers\.length;index\+\+\)/, "ROOM 03 must request each selected member reply in sequence");
 assert.match(team, /window\.MinhajAIMain\?\.speak/, "Team speech must use MYRA voice when available");
+assert.match(roomServer, /const ALLOWED_ORIGIN = process\.env\.ALLOWED_ORIGIN \|\| "\*"/, "Hosted app clients must pass CORS by default");
 
 console.log("MINHAJ security and 16-member team tests passed.");
