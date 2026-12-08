@@ -30,6 +30,10 @@ jobs:
             node --check $file.FullName
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+      - name: Test YouTube Music command parsing
+        run: node scripts/test-youtube-music.js
+      - name: Test security guards and 16-member team
+        run: node scripts/test-project-guards.js
       - name: Validate package metadata
         run: node -e "JSON.parse(require('fs').readFileSync('package.json','utf8')); console.log('package.json valid')"
       - name: Install dependencies

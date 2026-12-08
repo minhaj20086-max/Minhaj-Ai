@@ -331,6 +331,8 @@ const server = http.createServer(async (req, res) => {
     }));
   }
   if (req.method === "POST" && pathname === "/api/build/windows") {
+    if (!requireBoss(req, res)) return;
+    if (featureRateLimited(req, res, "build")) return;
     const now = Date.now();
     if (now - lastBuildDispatchAt < 10 * 60 * 1000) {
       return send(res, 429, JSON.stringify({ error: "নিরাপত্তার জন্য ১০ মিনিটে একবার Windows Build চালানো যাবে।" }));
@@ -365,6 +367,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === "POST" && pathname === "/api/upgrade/propose") {
+    if (!requireBoss(req, res)) return;
     if (featureRateLimited(req, res, "propose")) return;
     try {
       let raw = "";
@@ -383,6 +386,8 @@ const server = http.createServer(async (req, res) => {
     }
   }
   if (req.method === "POST" && pathname === "/api/upgrade/apply") {
+    // GitHub-writing actions require the server-side BOSS secret; never trust a client-side approve flag alone.
+    if (!requireBoss(req, res)) return;
     if (featureRateLimited(req, res, "apply")) return;
     try {
       let raw = "";
@@ -401,6 +406,7 @@ const server = http.createServer(async (req, res) => {
     }
   }
   if (req.method === "POST" && pathname === "/api/upgrade/plan") {
+    if (featureRateLimited(req, res, "plan")) return;
     try {
       let raw = "";
       for await (const chunk of req) {

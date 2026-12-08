@@ -75,6 +75,37 @@
     if(status) status.textContent="COMMAND RECEIVED — PROCESSING";
     window.MinhajUISounds?.startProcessing?.();
     try {
+      if (/^(?:নিজের\s*উন্নতি\s*যাচাই|নিজেকে\s*পরীক্ষা\s*করো|সিস্টেম\s*অডিট|সমস্যা\s*খুঁজে\s*দেখো|self\s*audit|run\s*system\s*check)$/i.test(message)) {
+        const audit = window.MinhajFeatureLab?.runSystemAudit?.();
+        if (!audit) throw new Error("Self-audit module পাওয়া যায়নি।");
+        const passed = audit.checks.length - audit.failed.length;
+        log("MINHAJ SELF-AUDIT: " + passed + "/" + audit.checks.length + " local checks passed." +
+          (audit.failed.length ? " Attention: " + audit.failed.join(", ") : " সব স্থানীয় মডিউল প্রস্তুত।") +
+          " — কোনো কোড পরিবর্তন করা হয়নি।", audit.failed.length ? "error" : "complete");
+        if(status) status.textContent = audit.failed.length ? "SELF-AUDIT FOUND ISSUES" : "SELF-AUDIT PASSED";
+        return;
+      }
+      if (/^(?:ইউটিউব\s*)?(?:চ্যানেল\s*)?(?:খুলে\s*দাও|খুলো|তৈরি\s*করো|create\s*channel|open\s*channel)$/i.test(message) ||
+          /(?:youtube|ইউটিউব).*(?:চ্যানেল).*(?:খুলো|খুলে\s*দাও|তৈরি\s*করো|create|open)/i.test(message)) {
+        const result = await window.MinhajYouTubeMusic?.openChannelSetup?.();
+        if (!result?.ok) throw new Error(result?.message || "YouTube channel setup খোলা যায়নি।");
+        log("MINHAJ: BOSS, YouTube-এর official channel setup খুলেছি। Google account দিয়ে সাইন ইন করে channel name ও details নিজে নিশ্চিত করুন।", "complete");
+        if(status) status.textContent = "YOUTUBE CHANNEL SETUP OPENED";
+        return;
+      }
+      if (window.MinhajYouTubeMusic?.isPlaybackRequest?.(message)) {
+        const query = window.MinhajYouTubeMusic.extractQuery(message);
+        if (!query) {
+          log("MINHAJ: BOSS, কোন গানটি চালাব? গানের নাম লিখুন—যেমন: YouTube-এ Shape of You চালাও।", "work");
+          if(status) status.textContent = "YOUTUBE MUSIC — SONG NAME REQUIRED";
+          return;
+        }
+        const result = await window.MinhajYouTubeMusic.play(query);
+        if (!result?.ok) throw new Error(result?.message || "YouTube Music খোলা যায়নি।");
+        log("MINHAJ: BOSS, YouTube Music-এ “" + query + "” খুঁজে খুলেছি। গানটি চালাতে ফলাফল থেকে পছন্দের ভিডিওতে চাপুন।", "complete");
+        if(status) status.textContent = "YOUTUBE MUSIC SEARCH OPENED";
+        return;
+      }
       if (zipUpdateTrigger.test(message)) {
         const result = await window.MyraDesktop?.importUpdateZip?.();
         if (!result) throw new Error("Windows EXE-এর ZIP Update সুবিধা পাওয়া যায়নি।");
@@ -163,6 +194,13 @@
     listening=false;
     voice.textContent="🎙 VOICE ACTIVE";
     log("Current voice/action interrupted","complete");
+  });
+  window.addEventListener("minhaj-feature-audit-complete", event => {
+    const audit = event.detail;
+    if (!audit || audit.source !== "daily") return;
+    const passed = audit.checks.length - audit.failed.length;
+    log("MINHAJ DAILY SELF-AUDIT: " + passed + "/" + audit.checks.length + " checks passed." +
+      (audit.failed.length ? " Attention: " + audit.failed.join(", ") : " সব স্থানীয় মডিউল প্রস্তুত।"), audit.failed.length ? "error" : "complete");
   });
   // First-entry welcome greeting. Browser speech may wait for the first user interaction if autoplay is blocked.
   function welcomeBoss() {
