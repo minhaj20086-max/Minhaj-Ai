@@ -133,11 +133,6 @@ ipcMain.handle("myra:open-app", async (_event, appKey) => {
   if (error) throw new Error("অ্যাপটি খোলা যায়নি: " + error);
   return true;
 });
-  const target = desktopApps[String(appKey || "").toLowerCase()];
-  if (!target) throw new Error("এই অ্যাপের ডেস্কটপ শর্টকাট অনুমোদিত নয়।");
-  await shell.openExternal(target);
-  return true;
-});
 ipcMain.handle("myra:open-settings", async (_event, panel) => {
   const targets = { settings: "ms-settings:", wifi: "ms-settings:network-wifi", bluetooth: "ms-settings:bluetooth", sound: "ms-settings:sound", display: "ms-settings:display" };
   const target = targets[String(panel || "settings")];
