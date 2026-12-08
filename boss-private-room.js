@@ -82,8 +82,6 @@
     if(!present.length){status("আগে সদস্যদের ডাকুন, তারপর প্রশ্ন পাঠান।");return;}
     if(!window.MinhajAIChat?.ask){status("AI Backend সংযুক্ত নেই। সদস্যদের উপস্থিতি ও ফাইল ম্যানেজমেন্ট কাজ করছে; AI উত্তর পেতে Backend লাগবে।");return;}
     busy=true;input.value="";log("BOSS",question,"question");
-    // Reply to every selected, present member in order. If none is selected,
-    // keep the existing single-speaker fallback (MYRA, then first present).
     const speakers=present.filter(m=>selected.has(m.id));
     if(!speakers.length)speakers.push(present.find(m=>m.id==="myra")||present[0]);
     status(speakers.length+" জন সদস্যের কাছে প্রশ্ন পাঠানো হচ্ছে…");
