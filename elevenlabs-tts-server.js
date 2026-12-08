@@ -11,6 +11,9 @@ const AI_API_URL = process.env.AI_API_URL || "https://api.openai.com/v1/chat/com
 const AI_MODEL = process.env.AI_MODEL || "gpt-4o-mini";
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
+const CLOUDFLARE_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
+const CLOUDFLARE_MODEL = process.env.CLOUDFLARE_MODEL || "@cf/zai-org/glm-4.7-flash";
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 const GROQ_MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
 const AI_PROVIDER = String(process.env.AI_PROVIDER || (GEMINI_API_KEY ? "gemini" : "openai")).toLowerCase();
@@ -49,8 +52,44 @@ function send(res, status, body, type = "application/json; charset=utf-8") {
   res.end(body);
 }
 
+async function requestCloudflare(message, systemPrompt) {
+  if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
+    throw new Error("CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are not configured on the server");
+  }
+  const url = "https://api.cloudflare.com/client/v4/accounts/" +
+    encodeURIComponent(CLOUDFLARE_ACCOUNT_ID) + "/ai/v1/chat/completions";
+  const upstream = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Authorization": "Bearer " + CLOUDFLARE_API_TOKEN,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      model: CLOUDFLARE_MODEL,
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: message }
+      ],
+      temperature: 0.7
+    }),
+    signal: AbortSignal.timeout(60000)
+  });
+  if (!upstream.ok) {
+    const detail = await upstream.text();
+    console.error("Cloudflare Workers AI error:", upstream.status, detail.slice(0, 600));
+    throw new Error("Cloudflare Workers AI request failed (" + upstream.status + ")");
+  }
+  const data = await upstream.json();
+  const reply = data.choices?.[0]?.message?.content;
+  if (typeof reply !== "string" || !reply.trim()) throw new Error("Cloudflare Workers AI returned no text");
+  return reply.trim();
+}
+
 async function requestAI(message) {
   const systemPrompt = "তুমি MINHAJ AI। BOSS-কে বাংলায় সহজ, সম্মানজনক ও বাস্তবসম্মতভাবে সাহায্য করবে। দেওয়া শেয়ার্ড মেমোরি ও টিমের ভূমিকা প্রাসঙ্গিক হলে ব্যবহার করবে। নিজেকে আলাদা বাহ্যিক AI সিস্টেম বলে দাবি করবে না।";
+  if (AI_PROVIDER === "cloudflare") {
+    return requestCloudflare(message, systemPrompt);
+  }
   if (AI_PROVIDER === "gemini") {
     try {
       if (!GEMINI_API_KEY) throw new Error("GEMINI_API_KEY is not configured on the server");
@@ -79,6 +118,10 @@ async function requestAI(message) {
       if (!reply) throw new Error("Gemini returned no text");
       return reply;
     } catch (error) {
+      if (CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN) {
+        console.error("Gemini failed; falling back to Cloudflare Workers AI:", error.message);
+        return await requestCloudflare(message, systemPrompt);
+      }
       if (!GROQ_API_KEY) throw error;
       console.error("Gemini failed; falling back to Groq:", error.message);
     }
@@ -117,13 +160,15 @@ const server = http.createServer(async (req, res) => {
   const pathname = new URL(req.url, "http://localhost").pathname;
   if (req.method === "OPTIONS") return send(res, 204, "");
   if (req.method === "GET" && pathname === "/health") {
-    const chatConfigured = AI_PROVIDER === "gemini" ? Boolean(GEMINI_API_KEY || GROQ_API_KEY) : AI_PROVIDER === "groq" ? Boolean(GROQ_API_KEY) : Boolean(AI_API_KEY);
+    const chatConfigured = AI_PROVIDER === "cloudflare" ? Boolean(CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN) : AI_PROVIDER === "gemini" ? Boolean(GEMINI_API_KEY || GROQ_API_KEY || (CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN)) : AI_PROVIDER === "groq" ? Boolean(GROQ_API_KEY) : Boolean(AI_API_KEY);
     return send(res, 200, JSON.stringify({
       ok: true,
       service: "minhaj-ai",
       ttsConfigured: Boolean(API_KEY),
       chatConfigured,
-      chatProvider: AI_PROVIDER
+      chatProvider: AI_PROVIDER,
+      cloudflareConfigured: Boolean(CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN),
+      cloudflareModel: CLOUDFLARE_MODEL
     }));
   }
   if (req.method === "POST" && pathname === "/api/build/windows") {
