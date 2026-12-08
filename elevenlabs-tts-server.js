@@ -7,6 +7,8 @@ const http = require("node:http");
 const PORT = Number(process.env.PORT || 8787);
 const API_KEY = process.env.ELEVENLABS_API_KEY;
 const AI_API_KEY = process.env.AI_API_KEY;
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 const AI_API_URL = process.env.AI_API_URL || "https://api.openai.com/v1/chat/completions";
 const AI_MODEL = process.env.AI_MODEL || "gpt-4o-mini";
 const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
@@ -50,6 +52,40 @@ function send(res, status, body, type = "application/json; charset=utf-8") {
     "Cache-Control": "no-store"
   });
   res.end(body);
+}
+
+async function requestGemini(message, systemPrompt) {
+  if (!GEMINI_API_KEY) throw new Error("GEMINI_API_KEY is not configured on the server");
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/" +
+    encodeURIComponent(GEMINI_MODEL) + ":generateContent";
+  const upstream = await fetch(url, {
+    method: "POST",
+    headers: {
+      "x-goog-api-key": GEMINI_API_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ role: "user", parts: [{ text: message }] }],
+      generationConfig: { temperature: 0.7 }
+    }),
+    signal: AbortSignal.timeout(60000)
+  });
+  if (!upstream.ok) {
+    const detail = await upstream.text();
+    console.error("Gemini provider error:", upstream.status, detail.slice(0, 600));
+    throw new Error("Gemini request failed (" + upstream.status + ")");
+  }
+  const data = await upstream.json();
+  const reply = (data.candidates?.[0]?.content?.parts || [])
+    .map(part => part.text || "")
+    .join("\\n")
+    .trim();
+  if (!reply) {
+    const reason = data.promptFeedback?.blockReason || data.candidates?.[0]?.finishReason || "no text";
+    throw new Error("Gemini returned no text (" + reason + ")");
+  }
+  return reply;
 }
 
 async function requestCloudflare(message, systemPrompt) {
@@ -140,6 +176,7 @@ async function requestLegacyAI(message, systemPrompt) {
 async function requestAI(message) {
   const systemPrompt = "তুমি MINHAJ AI। BOSS-কে বাংলায় সহজ, সম্মানজনক ও বাস্তবসম্মতভাবে সাহায্য করবে। দেওয়া শেয়ার্ড মেমোরি ও টিমের ভূমিকা প্রাসঙ্গিক হলে ব্যবহার করবে। নিজেকে আলাদা বাহ্যিক AI সিস্টেম বলে দাবি করবে না।";
   const providers = [
+    { name: "Gemini", enabled: Boolean(GEMINI_API_KEY), run: () => requestGemini(message, systemPrompt) },
     { name: "Groq", enabled: Boolean(GROQ_API_KEY), run: () => requestGroq(message, systemPrompt) },
     { name: "Cloudflare Workers AI", enabled: Boolean(CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN), run: () => requestCloudflare(message, systemPrompt) },
     { name: "Legacy AI", enabled: Boolean(AI_API_KEY), run: () => requestLegacyAI(message, systemPrompt) }
@@ -264,13 +301,15 @@ const server = http.createServer(async (req, res) => {
   const pathname = new URL(req.url, "http://localhost").pathname;
   if (req.method === "OPTIONS") return send(res, 204, "");
   if (req.method === "GET" && pathname === "/health") {
-    const chatConfigured = Boolean((CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN) || GROQ_API_KEY || AI_API_KEY);
+    const chatConfigured = Boolean(GEMINI_API_KEY || (CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN) || GROQ_API_KEY || AI_API_KEY);
     return send(res, 200, JSON.stringify({
       ok: true,
       service: "minhaj-ai",
       ttsConfigured: Boolean(API_KEY),
       chatConfigured,
-      chatProvider: "groq > cloudflare > legacy",
+      chatProvider: "gemini > groq > cloudflare > legacy",
+      geminiConfigured: Boolean(GEMINI_API_KEY),
+      geminiModel: GEMINI_MODEL,
       cloudflareConfigured: Boolean(CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN),
       cloudflareModel: CLOUDFLARE_MODEL
     }));
