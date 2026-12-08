@@ -197,7 +197,7 @@
   });
   window.addEventListener("minhaj-feature-audit-complete", event => {
     const audit = event.detail;
-    if (!audit) return;
+    if (!audit || audit.source !== "daily") return;
     const passed = audit.checks.length - audit.failed.length;
     log("MINHAJ DAILY SELF-AUDIT: " + passed + "/" + audit.checks.length + " checks passed." +
       (audit.failed.length ? " Attention: " + audit.failed.join(", ") : " সব স্থানীয় মডিউল প্রস্তুত।"), audit.failed.length ? "error" : "complete");
