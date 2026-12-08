@@ -82,15 +82,17 @@
     if(!present.length){status("আগে সদস্যদের ডাকুন, তারপর প্রশ্ন পাঠান।");return;}
     if(!window.MinhajAIChat?.ask){status("AI Backend সংযুক্ত নেই। সদস্যদের উপস্থিতি ও ফাইল ম্যানেজমেন্ট কাজ করছে; AI উত্তর পেতে Backend লাগবে।");return;}
     busy=true;input.value="";log("BOSS",question,"question");
-    const speakers=present.filter(m=>selected.has(m.id));
-    if(!speakers.length)speakers.push(present.find(m=>m.id==="myra")||present[0]);
+    const selectedPresent=present.filter(m=>selected.has(m.id));
+    // If BOSS has not selected individual cards, address every member who is present.
+    const speakers=selectedPresent.length?selectedPresent:present;
     status(speakers.length+" জন সদস্যের কাছে প্রশ্ন পাঠানো হচ্ছে…");
     try{
       const memory=window.MyraMemory?.getPrompt?.()||"";
       let completed=0;
       const failures=[];
-      for(const speaker of speakers){
-        status(speaker.name+" উত্তর তৈরি করছে ("+(completed+1)+"/"+speakers.length+")…");
+      for(let index=0;index<speakers.length;index++){
+        const speaker=speakers[index];
+        status(speaker.name+" উত্তর তৈরি করছে ("+(index+1)+"/"+speakers.length+")…");
         const prompt="তুমি ROOM 03-এ "+speaker.name+"। টিম: "+speaker.teamName+"। দায়িত্ব: "+speaker.role+". BOSS-এর সঙ্গে বাংলায় সম্মানজনকভাবে কথা বলবে, তাঁকে BOSS বলবে। শুধু নিজের দায়িত্ব ও দৃষ্টিভঙ্গি থেকে উত্তর দেবে; অন্য সদস্যদের হয়ে কথা বলবে না। উত্তরটি সরাসরি, নির্দিষ্ট ও কার্যকর হবে.\n"+memory+"\nBOSS-এর নির্দেশ: "+question;
         try{
           const result=await window.MinhajAIChat.ask(prompt);
