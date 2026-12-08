@@ -474,3 +474,8 @@ body{background:radial-gradient(ellipse at 50% 43%,#26070d 0,#100407 46%,#020102
 .myra-avatar-scene:after{content:"";position:absolute;inset:12% 8% 8%;border-radius:50%;background:radial-gradient(ellipse,#04dfff16 0%,transparent 68%);z-index:1;pointer-events:none}
 @keyframes myraHoloFloat{0%,100%{transform:translate3d(0,2px,0) scale(1)}50%{transform:translate3d(0,-7px,0) scale(1.012)}}
 @media(prefers-reduced-motion:reduce){.myra-avatar-scene>.myra-hologram-art{animation:none}}
+
+/* MYRA settings: full-screen workspace */
+#settingsDialog.settings-dialog{width:100vw;max-width:100vw;height:100vh;max-height:100vh;margin:0;padding:24px 5vw;border:1px solid rgba(0,220,255,.28);border-radius:0;box-sizing:border-box;overflow:auto;background:linear-gradient(145deg,#041326,#010712);color:#e5faff}
+#settingsDialog .dialog-head{position:sticky;top:-24px;z-index:5;background:rgba(3,13,27,.96);padding:14px 0;border-bottom:1px solid rgba(0,220,255,.25)}
+#settingsDialog .setting-row,#settingsDialog>p,#settingsDialog>small{max-width:1100px;margin-left:auto;margin-right:auto}
