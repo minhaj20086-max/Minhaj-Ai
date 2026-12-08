@@ -85,58 +85,38 @@ async function requestCloudflare(message, systemPrompt) {
   return reply.trim();
 }
 
-async function requestAI(message) {
-  const systemPrompt = "তুমি MINHAJ AI। BOSS-কে বাংলায় সহজ, সম্মানজনক ও বাস্তবসম্মতভাবে সাহায্য করবে। দেওয়া শেয়ার্ড মেমোরি ও টিমের ভূমিকা প্রাসঙ্গিক হলে ব্যবহার করবে। নিজেকে আলাদা বাহ্যিক AI সিস্টেম বলে দাবি করবে না।";
-  if (AI_PROVIDER === "cloudflare") {
-    return requestCloudflare(message, systemPrompt);
-  }
-  if (AI_PROVIDER === "gemini") {
-    try {
-      if (!GEMINI_API_KEY) throw new Error("GEMINI_API_KEY is not configured on the server");
-      const url = "https://generativelanguage.googleapis.com/v1beta/models/" +
-        encodeURIComponent(GEMINI_MODEL) + ":generateContent?key=" + encodeURIComponent(GEMINI_API_KEY);
-      const upstream = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ role: "user", parts: [{ text: message }] }],
-          generationConfig: { temperature: 0.7 }
-        }),
-        signal: AbortSignal.timeout(60000)
-      });
-      if (!upstream.ok) {
-        const detail = await upstream.text();
-        console.error("Gemini provider error:", upstream.status, detail.slice(0, 600));
-        throw new Error("Gemini provider request failed (" + upstream.status + ")");
-      }
-      const data = await upstream.json();
-      const reply = data.candidates?.[0]?.content?.parts
-        ?.map(part => part.text || "")
-        .join("")
-        .trim();
-      if (!reply) throw new Error("Gemini returned no text");
-      return reply;
-    } catch (error) {
-      if (CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN) {
-        console.error("Gemini failed; falling back to Cloudflare Workers AI:", error.message);
-        return await requestCloudflare(message, systemPrompt);
-      }
-      if (!GROQ_API_KEY) throw error;
-      console.error("Gemini failed; falling back to Groq:", error.message);
-    }
-  }
-
-  const useGroq = AI_PROVIDER === "groq" || (AI_PROVIDER === "gemini" && Boolean(GROQ_API_KEY));
-  const providerKey = useGroq ? GROQ_API_KEY : AI_API_KEY;
-  const providerUrl = useGroq ? "https://api.groq.com/openai/v1/chat/completions" : AI_API_URL;
-  const providerModel = useGroq ? GROQ_MODEL : AI_MODEL;
-  if (!providerKey) throw new Error((useGroq ? "GROQ_API_KEY" : "AI_API_KEY") + " is not configured on the server");
-  const upstream = await fetch(providerUrl, {
+async function requestGemini(message, systemPrompt) {
+  if (!GEMINI_API_KEY) throw new Error("GEMINI_API_KEY is not configured on the server");
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/" +
+    encodeURIComponent(GEMINI_MODEL) + ":generateContent?key=" + encodeURIComponent(GEMINI_API_KEY);
+  const upstream = await fetch(url, {
     method: "POST",
-    headers: { "Authorization": "Bearer " + providerKey, "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: providerModel,
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ role: "user", parts: [{ text: message }] }],
+      generationConfig: { temperature: 0.7 }
+    }),
+    signal: AbortSignal.timeout(60000)
+  });
+  if (!upstream.ok) {
+    const detail = await upstream.text();
+    console.error("Gemini provider error:", upstream.status, detail.slice(0, 600));
+    throw new Error("Gemini provider request failed (" + upstream.status + ")");
+  }
+  const data = await upstream.json();
+  const reply = data.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
+  if (!reply) throw new Error("Gemini returned no text");
+  return reply;
+}
+
+async function requestGroq(message, systemPrompt) {
+  if (!GROQ_API_KEY) throw new Error("GROQ_API_KEY is not configured on the server");
+  const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + GROQ_API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: GROQ_MODEL,
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: message }
@@ -147,26 +127,75 @@ async function requestAI(message) {
   });
   if (!upstream.ok) {
     const detail = await upstream.text();
-    console.error("AI provider error:", upstream.status, detail.slice(0, 600));
-    throw new Error("AI provider request failed (" + upstream.status + ")");
+    console.error("Groq provider error:", upstream.status, detail.slice(0, 600));
+    throw new Error("Groq provider request failed (" + upstream.status + ")");
+  }
+  const data = await upstream.json();
+  const reply = data.choices?.[0]?.message?.content;
+  if (typeof reply !== "string" || !reply.trim()) throw new Error("Groq returned no text");
+  return reply.trim();
+}
+
+async function requestLegacyAI(message, systemPrompt) {
+  if (!AI_API_KEY) throw new Error("No AI provider is configured: add Cloudflare, Gemini, or Groq credentials");
+  const upstream = await fetch(AI_API_URL, {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + AI_API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: AI_MODEL,
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: message }
+      ],
+      temperature: 0.7
+    }),
+    signal: AbortSignal.timeout(60000)
+  });
+  if (!upstream.ok) {
+    const detail = await upstream.text();
+    console.error("Legacy AI provider error:", upstream.status, detail.slice(0, 600));
+    throw new Error("Legacy AI provider request failed (" + upstream.status + ")");
   }
   const data = await upstream.json();
   const reply = data.choices?.[0]?.message?.content || data.output_text || data.reply;
-  if (typeof reply !== "string" || !reply.trim()) throw new Error("AI provider returned no text");
+  if (typeof reply !== "string" || !reply.trim()) throw new Error("Legacy AI provider returned no text");
   return reply.trim();
+}
+
+async function requestAI(message) {
+  const systemPrompt = "তুমি MINHAJ AI। BOSS-কে বাংলায় সহজ, সম্মানজনক ও বাস্তবসম্মতভাবে সাহায্য করবে। দেওয়া শেয়ার্ড মেমোরি ও টিমের ভূমিকা প্রাসঙ্গিক হলে ব্যবহার করবে। নিজেকে আলাদা বাহ্যিক AI সিস্টেম বলে দাবি করবে না।";
+  const providers = [
+    { name: "Cloudflare Workers AI", enabled: Boolean(CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN), run: () => requestCloudflare(message, systemPrompt) },
+    { name: "Gemini", enabled: Boolean(GEMINI_API_KEY), run: () => requestGemini(message, systemPrompt) },
+    { name: "Groq", enabled: Boolean(GROQ_API_KEY), run: () => requestGroq(message, systemPrompt) },
+    { name: "Legacy AI", enabled: Boolean(AI_API_KEY), run: () => requestLegacyAI(message, systemPrompt) }
+  ];
+  const errors = [];
+  for (const provider of providers) {
+    if (!provider.enabled) continue;
+    try {
+      const reply = await provider.run();
+      console.log("MINHAJ AI chat provider:", provider.name);
+      return reply;
+    } catch (error) {
+      errors.push(provider.name + ": " + error.message);
+      console.error(provider.name + " failed; trying next provider:", error.message);
+    }
+  }
+  throw new Error(errors.length ? "All configured AI providers failed: " + errors.join(" | ") : "No AI provider is configured on the server");
 }
 
 const server = http.createServer(async (req, res) => {
   const pathname = new URL(req.url, "http://localhost").pathname;
   if (req.method === "OPTIONS") return send(res, 204, "");
   if (req.method === "GET" && pathname === "/health") {
-    const chatConfigured = AI_PROVIDER === "cloudflare" ? Boolean(CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN) : AI_PROVIDER === "gemini" ? Boolean(GEMINI_API_KEY || GROQ_API_KEY || (CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN)) : AI_PROVIDER === "groq" ? Boolean(GROQ_API_KEY) : Boolean(AI_API_KEY);
+    const chatConfigured = Boolean((CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN) || GEMINI_API_KEY || GROQ_API_KEY || AI_API_KEY);
     return send(res, 200, JSON.stringify({
       ok: true,
       service: "minhaj-ai",
       ttsConfigured: Boolean(API_KEY),
       chatConfigured,
-      chatProvider: AI_PROVIDER,
+      chatProvider: "cloudflare > gemini > groq > legacy",
       cloudflareConfigured: Boolean(CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN),
       cloudflareModel: CLOUDFLARE_MODEL
     }));
