@@ -47,7 +47,7 @@
           ]
         }
       ],
-      "artifactName": "MINHAJ-AI-Setup-${version}-Windows-10-x64.${ext}",
+      "artifactName": "MYRA-AI-Setup-${version}-Windows-10-x64.${ext}",
       "icon": "assets/minhaj-ai-icon.ico"
     },
     "nsis": {
@@ -55,7 +55,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "MINHAJ AI"
+      "shortcutName": "MYRA AI"
     }
-  }
+  },
+  "productName": "MYRA AI"
 }
