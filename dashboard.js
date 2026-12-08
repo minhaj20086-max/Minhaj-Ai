@@ -144,6 +144,12 @@
     if(count)count.textContent=total+" জন";
   }
   $("settingsBtn")?.addEventListener("click",()=>{updateMemoryButton();updateMemberCount();dialog?.showModal();});
+  document.querySelectorAll("[data-dock-target]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const target=$(button.dataset.dockTarget);
+      target?.click();
+    });
+  });
   $("closeSettings")?.addEventListener("click",()=>dialog?.close());
   dialog?.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
   dialog?.addEventListener("cancel",()=>{ /* Native Escape closes the full-screen settings page. */ });
