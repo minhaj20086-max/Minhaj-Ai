@@ -127,6 +127,11 @@
       <section class="glass panel command-panel">
         <div class="panel-title"><span>COMMANDER BOX</span><em>COMMAND LINK READY</em></div>
         <div class="command-shortcuts">◈ COMMAND CONTROL &nbsp; • &nbsp; VOICE &nbsp; • &nbsp; TASKS</div>
+        <div class="commander-modes" role="group" aria-label="Commander task modes">
+          <button id="commanderPcMode" type="button" aria-pressed="false">🛠 PC PROBLEM SOLVER</button>
+          <button id="commanderFeatureMode" type="button" aria-pressed="false">✦ FEATURE UPLOAD</button>
+          <span id="commanderModeStatus" aria-live="polite">GENERAL COMMAND MODE</span>
+        </div>
         <div id="commandActivity" class="command-activity" aria-live="polite"><small>NO TASK STARTED</small></div>
         <form id="minhajCommandForm" class="minhaj-command-form">
           <input id="userInput" type="text" autocomplete="off" placeholder="Type a command or question..." aria-label="Write command">
