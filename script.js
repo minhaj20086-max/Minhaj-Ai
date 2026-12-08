@@ -206,6 +206,11 @@
       addChatMessage(message, "assistant");
       window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "সিস্টেম", message, "error");
       setStatus("সংযোগ সমস্যা");
+      // Keep the voice conversation responsive even when the remote AI server is unavailable.
+      // The device voice can read the connection notice; it cannot replace the remote AI reply.
+      if (options.speak !== false) {
+        try { await speak(message); } catch (voiceError) { console.warn("Fallback voice unavailable:", voiceError); }
+      }
       return message;
     } finally {
       busy = false;
@@ -284,6 +289,11 @@
     if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
     startRecognitionSession();
     return true;
+  }
+
+  // Hands-free conversation: listen, answer aloud, then automatically listen again.
+  function startConversation() {
+    return startListening();
   }
 
   function stopListening() {
@@ -374,8 +384,8 @@
     }
   });
 
-  window.MinhajAIMain = { answerUser, sendMessage, speak, startListening, stopListening, buildPrompt };
-  window.MinhajAIVoice = { speak, answerUser, startListening, stopListening };
+  window.MinhajAIMain = { answerUser, sendMessage, speak, startListening, startConversation, stopListening, buildPrompt };
+  window.MinhajAIVoice = { speak, answerUser, startListening, startConversation, stopListening };
   window.addEventListener("load", () => setStatus("MINHAJ AI প্রস্তুত"));
 
   // Load Dreama companion UI when the main controller is present.
