@@ -112,6 +112,7 @@
     poweredOff = true;
     try { activeRecognition?.abort?.(); } catch (_) {}
     activeRecognition = null;
+    try { native()?.stopRecognition?.(); } catch (_) {}
     window.MinhajAIMain?.stopListening?.();
   }
   window.MyraCommander = Object.freeze({ listen, execute, stop });
