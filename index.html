@@ -48,7 +48,62 @@
         <div class="orbit orbit-d"></div>
         <div class="core-halo"></div>
         <button class="ai-core" id="aiCore" aria-label="Activate MINHAJ AI voice">
-          <img class="ultron-face" src="assets/ultron-core.svg" alt="MINHAJ AI neural core"><span class="core-mouth" aria-hidden="true"></span>
+          <svg class="ultron-face" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 620">
+<defs>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7fbff"/><stop offset=".12" stop-color="#626d7a"/><stop offset=".25" stop-color="#e8edf2"/><stop offset=".43" stop-color="#596574"/><stop offset=".58" stop-color="#171e29"/><stop offset=".76" stop-color="#c4ccd5"/><stop offset=".9" stop-color="#424c59"/><stop offset="1" stop-color="#edf2f7"/></linearGradient>
+ <linearGradient id="darkMetal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#758292"/><stop offset=".22" stop-color="#171e29"/><stop offset=".52" stop-color="#3b4654"/><stop offset=".78" stop-color="#090d14"/><stop offset="1" stop-color="#aab4c0"/></linearGradient>
+ <linearGradient id="red" x2="0" y2="1"><stop stop-color="#fff0f2"/><stop offset=".15" stop-color="#ff596d"/><stop offset=".42" stop-color="#ff092b"/><stop offset=".75" stop-color="#a00018"/><stop offset="1" stop-color="#260008"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffb3bd"/><stop offset=".25" stop-color="#ff1838"/><stop offset=".65" stop-color="#c00022"/><stop offset="1" stop-color="#39000a"/></linearGradient>
+ <radialGradient id="eyeGlow"><stop stop-color="#ffb5bd"/><stop offset=".22" stop-color="#ff2948"/><stop offset=".62" stop-color="#ed001f"/><stop offset="1" stop-color="#4d0010"/></radialGradient>
+ <radialGradient id="faceShade" cx=".5" cy=".34" r=".7"><stop stop-color="#aab5c1" stop-opacity=".25"/><stop offset=".65" stop-color="#080d16" stop-opacity=".05"/><stop offset="1" stop-color="#02040a" stop-opacity=".85"/></radialGradient>
+ <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="10" result="b"/><feColorMatrix in="b" type="matrix" values="1 0 0 0 .25 0 .08 0 0 0 0 0 .12 0 0 0 0 0 1 0" result="r"/><feMerge><feMergeNode in="r"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+ <filter id="texture"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="2" seed="8" result="noise"/><feColorMatrix in="noise" type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .11"/></feComponentTransfer><feBlend in="SourceGraphic" mode="soft-light"/></filter>
+ <filter id="bevel" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="4" result="blur"/><feSpecularLighting in="blur" surfaceScale="5" specularConstant=".8" specularExponent="18" lighting-color="#fff" result="spec"><fePointLight x="-180" y="-120" z="260"/></feSpecularLighting><feComposite in="spec" in2="SourceAlpha" operator="in" result="spec"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="spec"/></feMerge></filter>
+</defs>
+<!-- deep silhouette and cast shadow -->
+<ellipse cx="260" cy="566" rx="172" ry="30" fill="#000" opacity=".65" filter="url(#shadow)"/>
+<path d="M260 22 C145 35 80 128 68 245 L95 448 170 555 215 586 305 586 350 555 425 448 452 245 C440 128 375 35 260 22Z" fill="#05080e" stroke="#111923" stroke-width="17"/>
+<path d="M260 42 C155 58 103 145 98 247 L126 425 183 520 222 552 298 552 337 520 394 425 422 247 C417 145 365 58 260 42Z" fill="url(#metal)" stroke="#080d15" stroke-width="12" filter="url(#bevel)"/>
+<path d="M260 48 C164 62 112 151 108 247 L135 418 188 506 226 539 294 539 332 506 385 418 412 247 C408 151 356 62 260 48Z" fill="url(#faceShade)"/>
+<!-- crown armor -->
+<path d="M260 36 L242 196 260 264 278 196Z" fill="url(#darkMetal)" stroke="#dce4ed" stroke-opacity=".65" stroke-width="4"/>
+<path d="M260 44 L250 196 260 242 270 196Z" fill="url(#red)" filter="url(#glow)"/>
+<path d="M260 52 L256 183" stroke="#fff" stroke-opacity=".8" stroke-width="3"/>
+<path d="M145 138 Q190 78 244 112 L232 232 180 279 129 232Z" fill="url(#darkMetal)" stroke="#d7e0e9" stroke-width="8" filter="url(#bevel)"/>
+<path d="M375 138 Q330 78 276 112 L288 232 340 279 391 232Z" fill="url(#darkMetal)" stroke="#d7e0e9" stroke-width="8" filter="url(#bevel)"/>
+<path d="M153 145 Q190 105 229 127 M367 145 Q330 105 291 127" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4"/>
+<!-- temples and cheek plates -->
+<path d="M115 275 L222 240 245 292 188 345 128 335Z" fill="url(#darkMetal)" stroke="url(#metal)" stroke-width="9" filter="url(#bevel)"/>
+<path d="M405 275 L298 240 275 292 332 345 392 335Z" fill="url(#darkMetal)" stroke="url(#metal)" stroke-width="9" filter="url(#bevel)"/>
+<path d="M127 278 Q176 240 230 274 L197 305 Q160 314 127 278Z" fill="url(#eyeGlow)" stroke="#ff9aa8" stroke-width="2" filter="url(#glow)"/>
+<path d="M393 278 Q344 240 290 274 L323 305 Q360 314 393 278Z" fill="url(#eyeGlow)" stroke="#ff9aa8" stroke-width="2" filter="url(#glow)"/>
+<path d="M143 277 Q178 258 211 276 M377 277 Q342 258 309 276" stroke="#fff" stroke-opacity=".8" stroke-width="3" fill="none"/>
+<!-- nose bridge and central facial mechanics -->
+<path d="M242 246 L260 218 278 246 291 367 260 420 229 367Z" fill="url(#darkMetal)" stroke="url(#metal)" stroke-width="8" filter="url(#bevel)"/>
+<path d="M260 280 L250 365 260 395 270 365Z" fill="url(#metal)"/>
+<path d="M260 292 L260 382" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+<path d="M160 345 L225 323 238 405 202 488 158 431Z" fill="url(#darkMetal)" stroke="#aeb9c6" stroke-width="8" filter="url(#bevel)"/>
+<path d="M360 345 L295 323 282 405 318 488 362 431Z" fill="url(#darkMetal)" stroke="#aeb9c6" stroke-width="8" filter="url(#bevel)"/>
+<path d="M174 359 L215 345 M346 359 L305 345" stroke="#e8eef5" stroke-opacity=".65" stroke-width="4"/>
+<!-- mouth / jaw armor -->
+<g id="ultronJaw">
+ <path d="M215 433 L245 410 260 434 275 410 305 433 294 527 260 550 226 527Z" fill="url(#darkMetal)" stroke="url(#metal)" stroke-width="9" filter="url(#bevel)"/>
+ <path d="M235 466 L285 466 278 520 260 535 242 520Z" fill="#03060b" stroke="#8994a1" stroke-width="6"/>
+ <path id="ultronMouthOpening" d="M244 463 Q260 453 276 463 L273 475 Q260 469 247 475Z" fill="#010205" stroke="#ff233f" stroke-width="1.8" opacity="0"/>
+ <path d="M244 478 L276 478 M247 489 L273 489 M250 500 L270 500" stroke="#8e9ba9" stroke-width="3" opacity=".8"/>
+</g>
+<!-- side armor rails and red status lights -->
+<path d="M75 190 Q45 320 120 462 M445 190 Q475 320 400 462" fill="none" stroke="#111923" stroke-width="22"/>
+<path d="M75 190 Q45 320 120 462 M445 190 Q475 320 400 462" fill="none" stroke="url(#metal)" stroke-width="10"/>
+<path d="M112 170 L88 295 M408 170 L432 295" stroke="#ff253e" stroke-width="5" filter="url(#glow)"/>
+<path d="M92 340 L119 410 M428 340 L401 410" stroke="#e6edf5" stroke-opacity=".7" stroke-width="3"/>
+<!-- fine machined seams, rivets and specular accents -->
+<g fill="#080d14" stroke="#d8e0e9" stroke-width="2"><circle cx="116" cy="236" r="5"/><circle cx="404" cy="236" r="5"/><circle cx="145" cy="398" r="5"/><circle cx="375" cy="398" r="5"/><circle cx="210" cy="525" r="4"/><circle cx="310" cy="525" r="4"/></g>
+<g fill="none" stroke="#f3f7fb" stroke-opacity=".38" stroke-width="2"><path d="M118 249 L137 408 185 493"/><path d="M402 249 L383 408 335 493"/><path d="M180 112 Q215 82 241 93"/><path d="M340 112 Q305 82 279 93"/></g>
+<!-- subtle brushed-metal grain -->
+<path d="M98 247 L126 425 183 520 222 552 298 552 337 520 394 425 422 247 C417 145 365 58 260 42 C155 58 103 145 98 247Z" fill="url(#metal)" opacity=".12" filter="url(#texture)"/>
+</svg><span class="core-mouth" aria-hidden="true"></span>
         </button>
         
         <div class="core-readout readout-left"><small>PROCESS</small><b>NEURAL ENGINE</b><small>STATUS: ACTIVE</small></div>
