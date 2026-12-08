@@ -365,7 +365,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.method === "POST" && pathname === "/api/upgrade/propose") {
-    if (!requireBoss(req, res)) return;
+    if (featureRateLimited(req, res, "propose")) return;
     try {
       let raw = "";
       for await (const chunk of req) { raw += chunk; if (raw.length > 12000) return send(res, 413, JSON.stringify({ error: "Request is too large" })); }
@@ -383,7 +383,7 @@ const server = http.createServer(async (req, res) => {
     }
   }
   if (req.method === "POST" && pathname === "/api/upgrade/apply") {
-    if (!requireBoss(req, res)) return;
+    if (featureRateLimited(req, res, "apply")) return;
     try {
       let raw = "";
       for await (const chunk of req) { raw += chunk; if (raw.length > 4000) return send(res, 413, JSON.stringify({ error: "Request is too large" })); }
