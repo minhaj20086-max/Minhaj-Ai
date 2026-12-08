@@ -83,7 +83,7 @@ async function findWindowsAppShortcut(appName) {
     }
   }
   for (const root of roots) await walk(root, 0);
-  const normalized = value => value.toLowerCase().replace(/\\.(lnk|appref-ms|exe)$/i, "").replace(/[^a-z0-9\\u0980-\\u09ff]/g, "");
+  const normalized = value => value.toLowerCase().replace(/\\.(lnk|appref-ms|exe)$/i, "").replace(/[^a-z0-9\u0980-\u09ff]/g, "");
   const target = normalized(wanted);
   return candidates.find(file => normalized(path.basename(file)) === target)
     || candidates.find(file => normalized(path.basename(file)).includes(target) || target.includes(normalized(path.basename(file))));
