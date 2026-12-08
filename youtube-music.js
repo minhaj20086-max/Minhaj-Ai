@@ -18,6 +18,7 @@
     value = value.replace(/^(?:গান|মিউজিক|song|music)\s*/i, "");
     value = value.replace(/^(?:চালাও|বাজাও|শোনাও|play)\s*/i, "");
     value = value.replace(/\s*(?:ইউটিউবে|youtube(?:\s+music)?(?:\s+এ|\s+তে)?|on\s+youtube)$/i, "");
+    value = value.replace(/^play\s+/i, "");
     value = value.replace(/\s*(?:গান|মিউজিক|song|music)?\s*(?:চালাও|বাজাও|শোনাও|play)$/i, "");
     value = value.replace(/^(?:গান|মিউজিক|song|music)\s*(?:চালাও|বাজাও|শোনাও|play)$/i, "");
     return value.replace(/^[\s:：,.-]+|[\s:：,.-]+$/g, "").slice(0, 180);
@@ -36,5 +37,15 @@
     return { ok: true, url, query: title };
   }
 
-  window.MinhajYouTubeMusic = Object.freeze({ isPlaybackRequest, extractQuery, play });
+  async function openChannelSetup() {
+    const url = "https://www.youtube.com/create_channel";
+    if (window.MyraDesktop?.openBrowser) {
+      await window.MyraDesktop.openBrowser(url);
+      return { ok: true, url };
+    }
+    const opened = window.open(url, "_blank", "noopener,noreferrer");
+    return opened ? { ok: true, url } : { ok: false, message: "ব্রাউজার YouTube channel setup খুলতে দেয়নি।" };
+  }
+
+  window.MinhajYouTubeMusic = Object.freeze({ isPlaybackRequest, extractQuery, play, openChannelSetup });
 })();
