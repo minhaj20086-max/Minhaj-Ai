@@ -19,8 +19,8 @@
     "@capacitor/core": "^6.2.1"
   },
   "build": {
-    "appId": "com.minhajahmed.minhajai",
-    "productName": "MINHAJ AI",
+    "appId": "com.minhajahmed.myra",
+    "productName": "MYRA AI",
     "directories": {
       "output": "dist"
     },
