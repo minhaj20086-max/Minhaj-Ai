@@ -81,19 +81,35 @@
     const present=members.filter(m=>attendance.has(m.id));
     if(!present.length){status("আগে সদস্যদের ডাকুন, তারপর প্রশ্ন পাঠান।");return;}
     if(!window.MinhajAIChat?.ask){status("AI Backend সংযুক্ত নেই। সদস্যদের উপস্থিতি ও ফাইল ম্যানেজমেন্ট কাজ করছে; AI উত্তর পেতে Backend লাগবে।");return;}
-    busy=true;input.value="";log("BOSS",question,"question");status("নির্বাচিত বক্তার উত্তর তৈরি হচ্ছে…");
-    const speaker=present.find(m=>selected.has(m.id))||present.find(m=>m.id==="myra")||present[0];
+    busy=true;input.value="";log("BOSS",question,"question");
+    // Reply to every selected, present member in order. If none is selected,
+    // keep the existing single-speaker fallback (MYRA, then first present).
+    const speakers=present.filter(m=>selected.has(m.id));
+    if(!speakers.length)speakers.push(present.find(m=>m.id==="myra")||present[0]);
+    status(speakers.length+" জন সদস্যের কাছে প্রশ্ন পাঠানো হচ্ছে…");
     try{
       const memory=window.MyraMemory?.getPrompt?.()||"";
-      const prompt="তুমি ROOM 03-এ "+speaker.name+"। টিম: "+speaker.teamName+"। দায়িত্ব: "+speaker.role+". BOSS-এর সঙ্গে বাংলায় সম্মানজনকভাবে কথা বলবে, তাঁকে BOSS বলবে। একবারে শুধু নিজের উত্তর দেবে; অন্য সদস্যদের হয়ে কথা বলবে না।\n"+memory+"\nBOSS-এর নির্দেশ: "+question;
-      const result=await window.MinhajAIChat.ask(prompt);
-      if(!result.ok)throw new Error(result.error||result.reply||"উত্তর পাওয়া যায়নি");
-      log(speaker.name,result.reply,"reply");
-      const feed=$("room03Feed");if(feed){const item=document.createElement("article");item.className="room03-feed-item";const b=document.createElement("b");b.textContent=speaker.name;const p=document.createElement("p");p.textContent=result.reply;item.append(b,p);feed.prepend(item);}
-      status(speaker.name+" উত্তর দিয়েছে।");
-      if($("room03AutoVoice")?.checked){if(speaker.team==="youtube"&&window.MinhajAITeam?.speak)await window.MinhajAITeam.speak(speaker.id,result.reply);else await window.MinhajAIMain?.speak?.(result.reply);}
-    }catch(e){status("AI উত্তর পাওয়া যায়নি: "+(e.message||"Backend সমস্যা"));}
-    finally{busy=false;}
+      let completed=0;
+      const failures=[];
+      for(const speaker of speakers){
+        status(speaker.name+" উত্তর তৈরি করছে ("+(completed+1)+"/"+speakers.length+")…");
+        const prompt="তুমি ROOM 03-এ "+speaker.name+"। টিম: "+speaker.teamName+"। দায়িত্ব: "+speaker.role+". BOSS-এর সঙ্গে বাংলায় সম্মানজনকভাবে কথা বলবে, তাঁকে BOSS বলবে। শুধু নিজের দায়িত্ব ও দৃষ্টিভঙ্গি থেকে উত্তর দেবে; অন্য সদস্যদের হয়ে কথা বলবে না। উত্তরটি সরাসরি, নির্দিষ্ট ও কার্যকর হবে.\n"+memory+"\nBOSS-এর নির্দেশ: "+question;
+        try{
+          const result=await window.MinhajAIChat.ask(prompt);
+          if(!result?.ok)throw new Error(result?.error||result?.reply||"উত্তর পাওয়া যায়নি");
+          log(speaker.name,result.reply,"reply");
+          const feed=$("room03Feed");
+          if(feed){const item=document.createElement("article");item.className="room03-feed-item";const b=document.createElement("b");b.textContent=speaker.name;const p=document.createElement("p");p.textContent=result.reply;item.append(b,p);feed.prepend(item);}
+          completed++;
+          if($("room03AutoVoice")?.checked&&window.MinhajAIMain?.speak)await window.MinhajAIMain.speak(result.reply);
+        }catch(error){
+          failures.push(speaker.name+": "+(error.message||"Backend সমস্যা"));
+          log(speaker.name,"উত্তর পাওয়া যায়নি: "+(error.message||"Backend সমস্যা"),"error");
+        }
+      }
+      status(completed+" জন উত্তর দিয়েছে"+(failures.length?" • "+failures.length+" জনের উত্তর পাওয়া যায়নি":"")+"।"+(speakers.length>1?" নির্বাচিত সদস্যদের সবাইকে আলাদা করে উত্তর চাওয়া হয়েছে।":""));
+      if(!completed&&failures.length)status("কোনো উত্তর পাওয়া যায়নি। Backend URL, সার্ভার ও API quota পরীক্ষা করুন। "+failures[0]);
+    }finally{busy=false;}
   }
   function open(){const page=$("bossPrivateRoomPage");if(!page)return;page.hidden=false;$("cartoonTeamPage")?.setAttribute("hidden","");$("youtubeStudioPage")?.setAttribute("hidden","");$("myraPage")?.setAttribute("hidden","");renderMembers();renderSummary();renderFiles();log("সিস্টেম","BOSS ROOM 03 খুলেছেন","open");}
   function close(){const page=$("bossPrivateRoomPage");if(page)page.hidden=true;}
