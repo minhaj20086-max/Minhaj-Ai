@@ -35,6 +35,7 @@ assert.equal((studioBlock[1].match(/\{id:/g) || []).length, 16, "YouTube Studio 
 
 assert.match(room03, /const selectedPresent=present\.filter\(m=>selected\.has\(m\.id\)\)/, "ROOM 03 must identify all selected present members");
 assert.match(room03, /const speakers=selectedPresent\.length\?selectedPresent:present/, "ROOM 03 must address every present member when none is individually selected");
+assert.match(room03, /if\(!attendance\.size\)[\s\S]*?attendance=new Set\(members\.map\(m=>m\.id\)\)/, "ROOM 03 first question must auto-invite the team when attendance is empty");
 assert.match(room03, /for\(let index=0;index<speakers\.length;index\+\+\)/, "ROOM 03 must request each selected member reply in sequence");
 assert.match(team, /window\.MinhajAIMain\?\.speak/, "Team speech must use MYRA voice when available");
 
