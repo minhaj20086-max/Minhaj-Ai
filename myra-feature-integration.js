@@ -28,6 +28,25 @@
     return result.reply;
   }
 
+  // Route legacy specialist modules through the same secure backend bridge.
+  // These adapters generate text/plans only; they do not publish or render audio.
+  if (typeof window.MinhajAIRequest !== "function") {
+    window.MinhajAIRequest = async prompt => {
+      const bridge = window.MinhajAIChat;
+      if (!bridge?.ask) throw new Error("AI Chat Bridge এখনো প্রস্তুত নয়।");
+      const result = await bridge.ask(String(prompt || ""));
+      if (!result?.ok || !result.reply) throw new Error(result?.error || "AI backend উত্তর দেয়নি।");
+      return result.reply;
+    };
+  }
+  if (window.MinhajAIMusicProducer?.setProvider) {
+    window.MinhajAIMusicProducer.setProvider(async ({ prompt }) => {
+      const reply = await window.MinhajAIRequest(prompt);
+      return { connected: true, provider: "MINHAJ AI shared backend", reply,
+        audioGenerated: false, message: "AI production plan তৈরি হয়েছে; অডিও render করতে আলাদা audio-generation engine প্রয়োজন।" };
+    });
+  }
+
   const orchestrator = window.MinhajAITaskOrchestrator;
   const multiAgent = window.MyraMultiAgent;
   const registered = [];
