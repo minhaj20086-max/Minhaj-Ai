@@ -30,3 +30,7 @@ services:
         value: uyfkySFC5J00qZ6iLAdh
       - key: MINHAJ_ELEVENLABS_VOICE_ID
         value: 3OUAuH7CeDSQhCCijs1Y
+      - key: GITHUB_BUILD_TOKEN
+        sync: false
+      - key: MINHAJ_ADMIN_TOKEN
+        sync: false
