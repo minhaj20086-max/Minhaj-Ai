@@ -94,7 +94,7 @@
   function paintCommandState(){
     stage?.classList.toggle("command-on",commandPowerOn);
     document.body.classList.toggle("voice-mode",commandPowerOn);
-    const mic=$( "hudMicBtn" );if(mic){mic.classList.toggle("is-on",commandPowerOn);mic.classList.toggle("is-speaking",!!waveform?.classList.contains("active"));mic.setAttribute("aria-pressed",String(commandPowerOn));}
+    const mic=$( "hudMicBtn" );if(mic){mic.classList.toggle("is-on",commandPowerOn);mic.classList.toggle("is-speaking",!!waveform?.classList.contains("active"));mic.setAttribute("aria-pressed",String(commandPowerOn));mic.setAttribute("aria-label",commandPowerOn?"Turn microphone off":"Turn microphone on");const label=mic.querySelector(".mic-label");if(label)label.textContent=commandPowerOn?"MIC ON":"MIC OFF";}
     if(aiCore){
       aiCore.setAttribute("aria-pressed",String(commandPowerOn));
       aiCore.setAttribute("aria-label",commandPowerOn?"Turn MINHAJ voice command off":"Turn MINHAJ voice command on");
