@@ -1,4 +1,4 @@
-/* MINHAJ AI — Seven-member YouTube & Music team registry.
+/* MINHAJ AI — 16-member YouTube & Music team registry.
    This file defines the team and a common issue-escalation channel.
    Agent reasoning, meetings, and publishing require connected AI/YouTube providers.
 */
@@ -8,16 +8,25 @@
 
   const agents = [
     { id: "editor", name: "সম্পাদক", role: "ভিডিও এডিটিং, কাটিং, সাবটাইটেল ও থাম্বনেইল" },
-    { id: "trend", name: "ট্রেন্ড", role: "অনলাইন ট্রেন্ড, জনপ্রিয় বিষয় ও খবর পর্যবেক্ষণ" },
-    { id: "writer", name: "লেখক", role: "ভিডিওর স্ক্রিপ্ট, শিরোনাম ও বর্ণনা লেখা" },
-    { id: "manager", name: "পরিচালক", role: "YouTube চ্যানেল, প্রকাশনা পরিকল্পনা ও রিপোর্ট" },
-    { id: "composer", name: "সুরকার", role: "নতুন মিউজিক ও ব্যাকগ্রাউন্ড স্কোর তৈরি" },
-    { id: "audio", name: "শব্দশিল্পী", role: "ভয়েস, সাউন্ড ইফেক্ট ও অডিও মিক্সিং" },
-    { id: "songwriter", name: "গীতিকার", role: "গানের কথা, সুরের ধারণা ও গান তৈরির পরিকল্পনা" }
+    { id: "trend", name: "ট্রেন্ড বিশ্লেষক", role: "অনলাইন ট্রেন্ড, ভাইরাল বিষয়, খবর ও দর্শকের আগ্রহ পর্যবেক্ষণ" },
+    { id: "writer", name: "স্ক্রিপ্ট লেখক", role: "ভিডিও স্ক্রিপ্ট, গল্প, হুক, শিরোনাম ও বর্ণনা লেখা" },
+    { id: "manager", name: "চ্যানেল পরিচালক", role: "YouTube চ্যানেল পরিকল্পনা, প্রকাশনা ক্যালেন্ডার ও সামগ্রিক ব্যবস্থাপনা" },
+    { id: "composer", name: "সুরকার", role: "মৌলিক সুর, ব্যাকগ্রাউন্ড স্কোর ও মিউজিক অ্যারেঞ্জমেন্ট" },
+    { id: "audio", name: "অডিও ইঞ্জিনিয়ার", role: "ভয়েস রেকর্ডিং, সাউন্ড ইফেক্ট, মিক্সিং ও মাস্টারিং" },
+    { id: "songwriter", name: "গীতিকার", role: "মৌলিক গানের কথা, কোরাস ও গান তৈরির পরিকল্পনা" },
+    { id: "thumbnail", name: "থাম্বনেইল ডিজাইনার", role: "ভিডিও কভার, ব্র্যান্ডিং ও ক্লিকযোগ্য থাম্বনেইল ডিজাইন" },
+    { id: "shorts", name: "শর্টস প্রডিউসার", role: "YouTube Shorts, Reels-ধাঁচের ছোট ভিডিও ও ক্লিপ তৈরি" },
+    { id: "seo", name: "SEO বিশেষজ্ঞ", role: "কীওয়ার্ড, ট্যাগ, শিরোনাম, বর্ণনা ও সার্চ অপ্টিমাইজেশন" },
+    { id: "factcheck", name: "তথ্য যাচাইকারী", role: "স্ক্রিপ্টের তথ্য, সূত্র, তারিখ ও দাবির সত্যতা যাচাই" },
+    { id: "analyst", name: "চ্যানেল বিশ্লেষক", role: "ভিউ, ওয়াচ-টাইম, দর্শক ধরে রাখা ও পারফরম্যান্স রিপোর্ট" },
+    { id: "community", name: "কমিউনিটি ম্যানেজার", role: "কমেন্ট, দর্শকের প্রশ্ন, কমিউনিটি পোস্ট ও প্রতিক্রিয়া পরিচালনা" },
+    { id: "animator", name: "অ্যানিমেশন শিল্পী", role: "২D/৩D অ্যানিমেশন, মোশন গ্রাফিক্স ও দৃশ্য পরিকল্পনা" },
+    { id: "voice", name: "ভয়েস ডিরেক্টর", role: "ভয়েসওভার নির্দেশনা, উচ্চারণ, আবেগ ও বর্ণনার মান নিয়ন্ত্রণ" },
+    { id: "rights", name: "কপিরাইট ও নীতি পরিদর্শক", role: "কপিরাইট, লাইসেন্স, YouTube নীতি ও প্রকাশের আগে ঝুঁকি যাচাই" }
   ];
 
   const advisors = [
-    { id: "gemini-advisor", name: "জেমিনি", brand: "GEMINI", role: "গবেষণা, তথ্য যাচাই, নতুন আইডিয়া ও সাতজনের কাজ উন্নত করার পরামর্শ", style: "gemini" },
+    { id: "gemini-advisor", name: "জেমিনি", brand: "GEMINI", role: "গবেষণা, তথ্য যাচাই, নতুন আইডিয়া ও ১৬ জনের কাজ উন্নত করার পরামর্শ", style: "gemini" },
     { id: "chatgpt-advisor", name: "চ্যাটজিপিটি", brand: "ChatGPT", role: "কোডিং, পরিকল্পনা, সমস্যা সমাধান, যুক্তি ও টিমের দক্ষতা বাড়ানোর পরামর্শ", style: "chatgpt" }
   ];
 
@@ -77,7 +86,7 @@
     section.id = "aiTeamSettings";
     section.innerHTML = `
       <p>AI TEAM / YOUTUBE & MUSIC</p>
-      <div class="setting-row"><span>মূল টিম + বিশেষ উপদেষ্টা</span><b style="color:#27eaff">৭ + ২</b></div>
+      <div class="setting-row"><span>১৬ জনের মূল টিম + ২ উপদেষ্টা</span><b style="color:#27eaff">১৬ + ২</b></div>
       <div id="aiTeamRoster" style="display:grid;gap:8px;margin-top:10px"></div>
       <div style="margin-top:12px;padding:10px;border:1px solid #285b83;background:#061326">
         <b style="color:#9bdcff;font-size:12px">বিশেষ AI উপদেষ্টা — চেয়ার ছাড়া</b>
@@ -86,10 +95,10 @@
       </div>
       <div style="margin-top:12px;padding:10px;border:1px solid #164254;background:#030e19">
         <b style="color:#27eaff;font-size:12px">মিটিং ও কথোপকথন মেমোরি</b>
-        <p style="margin:6px 0;color:#9bbbc6;font-size:11px">আলাদা বা সাতজনকে নিয়ে গ্রুপ মিটিংয়ের বিষয়, নোট ও সিদ্ধান্ত এখানে সেভ থাকবে।</p>
+        <p style="margin:6px 0;color:#9bbbc6;font-size:11px">আলাদা বা ১৬ জনকে নিয়ে গ্রুপ মিটিংয়ের বিষয়, নোট ও সিদ্ধান্ত এখানে সেভ থাকবে।</p>
         <label for="aiTeamMeetingWho" style="display:block;color:#9bbbc6;font-size:11px;margin:8px 0 4px">মিটিং কার সঙ্গে?</label>
         <select id="aiTeamMeetingWho" style="width:100%;padding:9px;background:#081d2b;color:#d8f7ff;border:1px solid #164254;border-radius:5px">
-          <option value="group">সাতজনের Group Meeting</option>
+          <option value="group">১৬ জনের Group Meeting</option>
           ${agents.map(agent => `<option value="${agent.id}">${agent.name}</option>`).join("")}
         </select>
         <textarea id="aiTeamMeetingNotes" rows="3" placeholder="মিটিংয়ের বিষয়, আলোচনা বা সিদ্ধান্ত লিখুন..." style="box-sizing:border-box;width:100%;margin-top:8px;padding:9px;background:#081d2b;color:#d8f7ff;border:1px solid #164254;border-radius:5px;resize:vertical"></textarea>
@@ -166,7 +175,7 @@
         id: Date.now().toString(36),
         type: value === "group" ? "group" : "individual",
         agentId: agent?.id || null,
-        title: value === "group" ? "সাতজনের Group Meeting" : agent.name + "-এর সঙ্গে মিটিং",
+        title: value === "group" ? "১৬ জনের Group Meeting" : agent.name + "-এর সঙ্গে মিটিং",
         notes: notes.slice(0, 5000),
         createdAt: new Date().toISOString()
       };
