@@ -2,9 +2,9 @@
 (() => {
   "use strict";
   const base = String(window.MINHAJ_AI_UPGRADE_ENDPOINT || "").replace(/\/plan\/?$/, "");
-  let currentKey = "";
+
   let proposalId = null;
-  const headers = () => ({ "Content-Type": "application/json", "X-Minhaj-Admin-Key": currentKey });
+  const headers = () => ({ "Content-Type": "application/json" });
   async function request(path, body, timeout = 120000) {
     if (!base) throw new Error("Feature coder API endpoint configured নয়।");
     const response = await fetch(base + path, { method: "POST", headers: headers(), body: JSON.stringify(body), signal: AbortSignal.timeout(timeout) });
@@ -24,7 +24,7 @@
       return { id: p.id, summary: String(p.title || "Feature proposal") + ": " + String(p.summary || ""), files: Array.isArray(p.files) ? p.files : [] };
     },
     async approve() {
-      if (!proposalId || !currentKey) throw new Error("Pending proposal বা access key পাওয়া যায়নি।");
+      if (!proposalId) throw new Error("Pending proposal পাওয়া যায়নি।");
       const data = await request("/apply", { proposalId, approve: true }, 60000);
       proposalId = null;
       return { number: data.number, url: data.url, branch: data.branch };
