@@ -1,0 +1,17 @@
+{
+  "name": "MINHAJ AI",
+  "short_name": "MINHAJ AI",
+  "description": "MINHAJ AI — Myara personal assistant",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#080507",
+  "theme_color": "#080507",
+  "icons": [
+    {
+      "src": "assets/minhaj-ai-icon.png",
+      "sizes": "64x64",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
