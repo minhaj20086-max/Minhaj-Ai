@@ -43,3 +43,8 @@ body.voice-speaking .core-stage:after{color:#ffb9c7;text-shadow:0 0 15px #ff1748
 .core-stage.speaking .ai-core .myra-mouth{height:13px;background:#7d3748;animation:myraTalk .2s ease-in-out infinite alternate}
 @media(max-width:700px){.ai-core{width:min(270px,72%)!important;height:min(330px,80%)!important}.ai-core .myra-avatar{scale:.60}}
 @media(prefers-reduced-motion:reduce){.ai-core .myra-avatar,.ai-core .myra-aura{animation:none!important}}
+
+/* Drive the central MYRA face animation from the shared voice-speaking state. */
+body.voice-speaking .ai-core .myra-avatar{animation:myraSpeak .5s ease-in-out infinite alternate!important}
+body.voice-speaking .ai-core .myra-mouth{height:13px;background:#7d3748;animation:myraTalk .2s ease-in-out infinite alternate}
+body.voice-speaking .ai-core .myra-eye{animation:myraBlink 3s infinite}
