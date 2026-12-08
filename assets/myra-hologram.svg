@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 620" fill="none">
+<defs>
+ <radialGradient id="aura"><stop stop-color="#00E9FF" stop-opacity=".28"/><stop offset="1" stop-color="#00A8FF" stop-opacity="0"/></radialGradient>
+ <linearGradient id="body" x1="130" y1="230" x2="400" y2="590" gradientUnits="userSpaceOnUse"><stop stop-color="#D8FFFF" stop-opacity=".86"/><stop offset=".38" stop-color="#42DFFF" stop-opacity=".58"/><stop offset="1" stop-color="#087CFF" stop-opacity=".05"/></linearGradient>
+ <linearGradient id="hair" x1="70" y1="65" x2="420" y2="330" gradientUnits="userSpaceOnUse"><stop stop-color="#E8FFFF"/><stop offset=".32" stop-color="#5CEBFF"/><stop offset=".7" stop-color="#00B9F4"/><stop offset="1" stop-color="#087BFF" stop-opacity=".2"/></linearGradient>
+ <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="8" result="b"/><feColorMatrix in="b" values="0 0 0 0 0.05 0 0 0 0 0.8 0 0 0 0 1 0 0 0 .8 0"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<ellipse cx="264" cy="338" rx="218" ry="245" fill="url(#aura)" filter="url(#soft)"/>
+<!-- translucent shoulders and upper body -->
+<path d="M102 566c15-91 67-151 139-170 24-7 44-7 67 0 80 24 121 91 137 170l-7 22H94z" fill="url(#body)" opacity=".52" filter="url(#glow)"/>
+<path d="M152 574c12-70 54-122 105-139 50 17 94 69 107 139" stroke="#65EFFF" stroke-opacity=".65" stroke-width="5" stroke-linecap="round" filter="url(#glow)"/>
+<!-- head silhouette -->
+<path d="M185 180c0-72 35-119 83-119 55 0 91 48 91 119 0 78-34 132-88 132-51 0-86-54-86-132z" fill="url(#body)" opacity=".35" filter="url(#glow)"/>
+<!-- long wind-swept hair mass -->
+<path d="M354 224c44-49 44-116 3-158-38-39-106-48-158-20-52 28-79 80-71 143 6 46-12 89-46 128-22 26-33 59-27 92 27-38 57-56 92-67 40-13 61-39 75-70 20 48 56 79 103 94 44 14 69 40 84 79 13-56-5-105-48-136-26-19-36-48-7-85z" fill="url(#hair)" opacity=".8" filter="url(#glow)"/>
+<g stroke="url(#hair)" stroke-linecap="round" filter="url(#glow)">
+ <path d="M341 84C264 27 180 62 149 133c-19 44-47 70-88 87" stroke-width="13" opacity=".82">
+  <animate attributeName="d" dur="5.4s" repeatCount="indefinite" values="M341 84C264 27 180 62 149 133c-19 44-47 70-88 87;M341 84C264 32 175 68 142 141c-20 45-43 66-81 79;M341 84C264 27 180 62 149 133c-19 44-47 70-88 87"/>
+ </path>
+ <path d="M365 111C294 74 225 100 192 158c-25 44-59 67-112 80" stroke-width="10" opacity=".9">
+  <animate attributeName="d" dur="4.8s" repeatCount="indefinite" values="M365 111C294 74 225 100 192 158c-25 44-59 67-112 80;M365 111C294 80 219 108 183 168c-26 44-54 62-103 73;M365 111C294 74 225 100 192 158c-25 44-59 67-112 80"/>
+ </path>
+ <path d="M374 157C316 127 257 147 226 194c-28 42-65 64-119 74" stroke-width="8" opacity=".78">
+  <animate attributeName="d" dur="5.8s" repeatCount="indefinite" values="M374 157C316 127 257 147 226 194c-28 42-65 64-119 74;M374 157C316 133 252 154 217 204c-30 42-61 59-110 67;M374 157C316 127 257 147 226 194c-28 42-65 64-119 74"/>
+ </path>
+ <path d="M387 205c-48-24-91-13-121 22-34 39-70 58-124 61" stroke-width="6" opacity=".75"/>
+ <path d="M366 247c-36-16-68-7-91 20-31 35-65 52-111 54" stroke-width="5" opacity=".62"/>
+</g>
+<!-- holographic face plane intentionally abstract and faceless -->
+<path d="M216 139c18-31 42-46 69-45 34 1 57 26 63 62 7 42-7 91-36 119-15 14-30 21-47 20-35-3-61-42-64-91-1-25 4-48 15-65z" fill="#BDFBFF" fill-opacity=".08" stroke="#A9F7FF" stroke-opacity=".24" stroke-width="2"/>
+<path d="M234 174c21-22 46-30 73-24" stroke="#D8FFFF" stroke-opacity=".22" stroke-width="5" stroke-linecap="round" filter="url(#glow)"/>
+<!-- flowing shoulder light trails -->
+<g stroke="#42E8FF" stroke-linecap="round" filter="url(#glow)">
+ <path d="M105 422c76 70 192 93 292 26" stroke-width="8" opacity=".72"/>
+ <path d="M126 454c67 52 157 68 238 28" stroke-width="4" opacity=".62"/>
+ <path d="M150 486c55 29 119 37 178 20" stroke-width="3" opacity=".48"/>
+</g>
+<g fill="#C9FFFF" filter="url(#glow)"><circle cx="127" cy="322" r="3"/><circle cx="396" cy="352" r="2.5"/><circle cx="165" cy="514" r="2"/><circle cx="339" cy="84" r="3"/><circle cx="416" cy="270" r="2"/></g>
+</svg>
