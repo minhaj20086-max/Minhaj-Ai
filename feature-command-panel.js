@@ -4,11 +4,26 @@
   const base = String(window.MINHAJ_AI_UPGRADE_ENDPOINT || "").replace(/\/plan\/?$/, "");
 
   let proposalId = null;
-  const headers = () => ({ "Content-Type": "application/json" });
+  let bossKey = "";
+
+  function getBossKey() {
+    if (bossKey) return bossKey;
+    const entered = window.prompt("BOSS authentication key লিখুন। এটি Render-এর MINHAJ_ADMIN_TOKEN-এর সঙ্গে মিলতে হবে। Key শুধু এই অ্যাপের বর্তমান session-এর memory-তে থাকবে; কোথাও save হবে না।");
+    if (!entered || !entered.trim()) throw new Error("BOSS authentication key ছাড়া GitHub-এ প্রস্তাব বা PR তৈরি করা যাবে না।");
+    bossKey = entered.trim();
+    return bossKey;
+  }
+
+  const headers = () => ({
+    "Content-Type": "application/json",
+    "X-Minhaj-Admin-Key": getBossKey()
+  });
   async function request(path, body, timeout = 120000) {
     if (!base) throw new Error("Feature coder API endpoint configured নয়।");
     const response = await fetch(base + path, { method: "POST", headers: headers(), body: JSON.stringify(body), signal: AbortSignal.timeout(timeout) });
     const data = await response.json().catch(() => ({}));
+    if (response.status === 401) { bossKey = ""; throw new Error("BOSS key সঠিক নয়। আবার চেষ্টা করুন।"); }
+    if (response.status === 503 && /MINHAJ_ADMIN_TOKEN/.test(data.error || "")) throw new Error("Render Environment-এ MINHAJ_ADMIN_TOKEN সেট করা নেই। Server owner-কে এটি নিরাপদে সেট করতে হবে।");
     if (!response.ok) throw new Error(data.error || "Feature coding request ব্যর্থ হয়েছে।");
     return data;
   }
