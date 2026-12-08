@@ -466,3 +466,11 @@ body{background:radial-gradient(ellipse at 50% 43%,#26070d 0,#100407 46%,#020102
 #settingsDialog .setting-row{padding:16px 10px;font-size:15px;}
 #settingsDialog>small{font-size:12px;line-height:1.7;}
 #settingsDialog .setting-row button{cursor:pointer;}
+
+/* MYRA holographic character — abstract female silhouette, no hijab, no cartoon styling */
+.myra-avatar-scene{isolation:isolate}
+.myra-avatar-scene>.myra-hologram-art{position:absolute;inset:2% 0 0;width:100%;height:100%;object-fit:contain;z-index:5;pointer-events:none;filter:drop-shadow(0 0 16px #16dfffaa);animation:myraHoloFloat 6s ease-in-out infinite}
+.myra-avatar-scene>:not(.myra-hologram-art){visibility:hidden!important}
+.myra-avatar-scene:after{content:"";position:absolute;inset:12% 8% 8%;border-radius:50%;background:radial-gradient(ellipse,#04dfff16 0%,transparent 68%);z-index:1;pointer-events:none}
+@keyframes myraHoloFloat{0%,100%{transform:translate3d(0,2px,0) scale(1)}50%{transform:translate3d(0,-7px,0) scale(1.012)}}
+@media(prefers-reduced-motion:reduce){.myra-avatar-scene>.myra-hologram-art{animation:none}}
