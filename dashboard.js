@@ -125,7 +125,9 @@
     if(commandPowerOn){commandPowerOn=false;paintCommandState();}
   });
 
-  $("meetingRoomSettingsBtn")?.addEventListener("click",()=>{dialog?.close(); if(window.MinhajMeetingRoom?.open)window.MinhajMeetingRoom.open(); else $("meetingRoomBtn")?.click();});\n\n  const dialog=$("settingsDialog"), toggle=$("memoryToggle");
+  $("meetingRoomSettingsBtn")?.addEventListener("click",()=>{dialog?.close(); if(window.MinhajMeetingRoom?.open)window.MinhajMeetingRoom.open(); else $("meetingRoomBtn")?.click();});
+
+  const dialog=$("settingsDialog"), toggle=$("memoryToggle");
   // MYRA is the only assistant voice; discard any legacy male-voice selection.
   localStorage.setItem("minhaj-ai-voice-character", "myra");
   function updateMemoryButton(){
