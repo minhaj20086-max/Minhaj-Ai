@@ -30,3 +30,16 @@ body.voice-speaking .core-stage:after{color:#ffb9c7;text-shadow:0 0 15px #ff1748
 .bottom-bar,.system-footer{border:2px solid #078fce;box-shadow:0 0 16px #00cfff44}
 @media(max-width:900px){.app{padding:0 7px!important}.layout{grid-template-columns:1fr!important}.left-panel,.right-panel{display:grid;grid-template-columns:1fr 1fr}.core-stage{min-height:390px!important}.topbar{height:54px!important}.brand small{display:none}.system-state{display:none}}
 @media(max-width:560px){.left-panel,.right-panel{display:flex}.core-stage{min-height:340px!important}.orbit-a{width:300px!important;height:300px!important}.orbit-b{width:255px!important;height:255px!important}.orbit-c{width:210px!important;height:210px!important}.orbit-d{width:160px!important;height:160px!important}.top-right #sessionState{display:none}}
+
+
+/* BOSS-approved MYRA female avatar in the main neural core. */
+.ai-core{width:min(330px,58%)!important;height:min(390px,84%)!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+.ai-core:before,.ai-core:after{content:none!important;display:none!important}
+.ai-core .main-core-avatar{width:100%;height:100%;min-height:0!important;border:0!important;background:transparent!important;overflow:visible!important;perspective:900px}
+.ai-core .myra-aura{width:220px;height:320px;background:#27dfff24}
+.ai-core .myra-avatar{scale:.70;transform-origin:center;}
+.ai-core .myra-nameplate{display:none!important}
+.core-stage.speaking .ai-core .myra-avatar{animation:myraSpeak .5s ease-in-out infinite alternate}
+.core-stage.speaking .ai-core .myra-mouth{height:13px;background:#7d3748;animation:myraTalk .2s ease-in-out infinite alternate}
+@media(max-width:700px){.ai-core{width:min(270px,72%)!important;height:min(330px,80%)!important}.ai-core .myra-avatar{scale:.60}}
+@media(prefers-reduced-motion:reduce){.ai-core .myra-avatar,.ai-core .myra-aura{animation:none!important}}
