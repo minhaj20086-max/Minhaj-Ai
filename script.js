@@ -172,6 +172,11 @@
     if (!text) return "";
     detectLanguageCommand(text);
     detectVoiceCommand(text);
+    // Share the same safe device actions with the main MINHAJ voice as well as MYRA.
+    if (window.MyraCommander?.execute) {
+      const deviceCommandHandled = await window.MyraCommander.execute(text);
+      if (deviceCommandHandled) return "";
+    }
     if (busy) {
       addChatMessage("একটু অপেক্ষা করো, আমি আগের প্রশ্নের উত্তর তৈরি করছি।");
       return "";
