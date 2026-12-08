@@ -20,4 +20,11 @@ if (!manifest.includes("android.permission.RECORD_AUDIO")) {
   manifest = manifest.replace("<application", '<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <queries><intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n    <application');
   fs.writeFileSync(manifestPath, manifest);
 }
-console.log("Installed MYRA Android voice-command bridge.");
+const listenerPath = path.join(javaDir, "MyraWhatsAppNotificationService.java");
+fs.copyFileSync(path.join(root, "android-native/MyraWhatsAppNotificationService.java"), listenerPath);
+let finalManifest = fs.readFileSync(manifestPath, "utf8");
+if (!finalManifest.includes("MyraWhatsAppNotificationService")) {
+  finalManifest = finalManifest.replace("</application>", '    <service android:name=".MyraWhatsAppNotificationService" android:label="MYRA WhatsApp Assistant" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true"><intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter></service>\\n  </application>');
+  fs.writeFileSync(manifestPath, finalManifest);
+}
+console.log("Installed MYRA Android voice and WhatsApp notification reply services.");
