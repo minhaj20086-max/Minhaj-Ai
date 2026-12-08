@@ -67,7 +67,7 @@ class MinhajAI:
   $("v65Mic").addEventListener("click",()=>{$("hudMicBtn")?.click();});
   const syncMic=()=>{const active=$("hudMicBtn")?.classList.contains("is-on");const speaking=$("hudMicBtn")?.classList.contains("is-speaking");$("v65Mic").classList.toggle("is-on",!!active);$("v65Mic").classList.toggle("is-speaking",!!speaking);$("v65Mic").setAttribute("aria-pressed",String(!!active));$("v65Reactor").classList.toggle("speaking",!!speaking);};
   const micObserver=new MutationObserver(syncMic);if($("hudMicBtn"))micObserver.observe($("hudMicBtn"),{attributes:true,attributeFilter:["class"]});syncMic();
-  $("v65CommandForm").addEventListener("submit",event=>{event.preventDefault();const value=$("v65CommandInput").value.trim();if(!value)return;const input=$("userInput"),form=$("minhajCommandForm");if(input&&form){input.value=value;form.requestSubmit();$("v65CommandStatus").textContent="Command sent: "+value;log("Command submitted");}else{$("v65CommandStatus").textContent="Command input is not available";}});
+  $("v65CommandForm").addEventListener("submit",async event=>{event.preventDefault();const value=$("v65CommandInput").value.trim();if(!value)return;const input=$("userInput");if(input&&window.MinhajAIMain?.sendMessage){input.value=value;$("v65CommandStatus").textContent="Command sent";log("Command submitted");try{await window.MinhajAIMain.sendMessage();}catch(error){$("v65CommandStatus").textContent=error?.message||"Command failed";log("Command failed");}}else{$("v65CommandStatus").textContent="Chat engine is not ready";log("Chat engine unavailable");}});
   const editor=$("v65CodeEditor");
   const savedCode=localStorage.getItem("minhaj-v65-code-draft");
   if(savedCode!==null)editor.value=savedCode;
