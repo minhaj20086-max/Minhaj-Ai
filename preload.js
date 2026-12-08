@@ -1,6 +1,9 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("MyraDesktop", Object.freeze({
+  openFiles: location => ipcRenderer.invoke("myra:open-files", location),
+  openBrowser: url => ipcRenderer.invoke("myra:open-browser", url),
+  listApps: () => ipcRenderer.invoke("myra:list-apps"),
   openApp: appKey => ipcRenderer.invoke("myra:open-app", appKey),
   openSettings: panel => ipcRenderer.invoke("myra:open-settings", panel),
   buildWindows: () => ipcRenderer.invoke("minhaj:build-windows"),
