@@ -104,7 +104,8 @@
     if($("voiceState")&&!waveform?.classList.contains("active"))$("voiceState").textContent=commandPowerOn?"LISTENING MODE ON":"STANDBY";
   }
   async function toggleMic(){
-    if(commandPowerOn){commandPowerOn=false;window.MinhajAIMain?.stopListening?.();paintCommandState();return;}\n    const ok=await window.MinhajAIMain?.startListening?.();if(ok){commandPowerOn=true;paintCommandState();}else if($( "mainStatus" ))$( "mainStatus" ).textContent="মাইক্রোফোন অনুমতি দিন, তারপর আবার চাপুন";
+    if(commandPowerOn){commandPowerOn=false;window.MinhajAIMain?.stopListening?.();paintCommandState();return;}
+    const ok=await window.MinhajAIMain?.startListening?.();if(ok){commandPowerOn=true;paintCommandState();}else if($( "mainStatus" ))$( "mainStatus" ).textContent="মাইক্রোফোন অনুমতি দিন, তারপর আবার চাপুন";
   }
   $( "hudMicBtn" )?.addEventListener("click",toggleMic);
   $( "voiceCommandBtn" )?.addEventListener("click",toggleMic);
