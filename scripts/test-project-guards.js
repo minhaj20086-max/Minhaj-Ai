@@ -6,6 +6,8 @@ const server = fs.readFileSync("elevenlabs-tts-server.js", "utf8");
 const panel = fs.readFileSync("feature-command-panel.js", "utf8");
 const team = fs.readFileSync("ai-team.js", "utf8");
 const studio = fs.readFileSync("youtube-studio.js", "utf8");
+const roomServer = fs.readFileSync("elevenlabs-tts-server.js", "utf8");
+const room03 = fs.readFileSync("boss-private-room.js", "utf8");
 
 function routeBlock(path, nextPath) {
   const start = server.indexOf('pathname === "' + path + '"');
@@ -31,5 +33,12 @@ const studioBlock = studio.match(/const members = \[([\s\S]*?)\n  \];/);
 assert.ok(agentsBlock && studioBlock, "team registries must exist");
 assert.equal((agentsBlock[1].match(/\{ id:/g) || []).length, 16, "AI Team must contain exactly 16 agents");
 assert.equal((studioBlock[1].match(/\{id:/g) || []).length, 16, "YouTube Studio must display exactly 16 members");
+
+assert.match(room03, /const selectedPresent=present\.filter\(m=>selected\.has\(m\.id\)\)/, "ROOM 03 must identify all selected present members");
+assert.match(room03, /const speakers=selectedPresent\.length\?selectedPresent:present/, "ROOM 03 must address every present member when none is individually selected");
+assert.match(room03, /if\(!attendance\.size\)[\s\S]*?attendance=new Set\(members\.map\(m=>m\.id\)\)/, "ROOM 03 first question must auto-invite the team when attendance is empty");
+assert.match(room03, /for\(let index=0;index<speakers\.length;index\+\+\)/, "ROOM 03 must request each selected member reply in sequence");
+assert.match(team, /window\.MinhajAIMain\?\.speak/, "Team speech must use MYRA voice when available");
+assert.match(roomServer, /const ALLOWED_ORIGIN = process\.env\.ALLOWED_ORIGIN \|\| "\*"/, "Hosted app clients must pass CORS by default");
 
 console.log("MINHAJ security and 16-member team tests passed.");
