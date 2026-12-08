@@ -56,3 +56,39 @@ body.v65-mode .app{display:none!important}
 .v65-code-actions button:hover,.v65-code-actions button.active{background:#064064;box-shadow:0 0 12px #00cfff66}
 .v65-code-actions button:disabled{opacity:.5;cursor:wait}
 @media(max-width:850px){.v65-code-editor{min-height:220px}.v65-code-tools{align-items:flex-start}}
+
+
+/* Layout hooks used by the V6.5 dashboard markup. */
+.v65-top-left{display:flex;align-items:center;gap:12px;color:#a9faff;font:700 13px Orbitron,sans-serif;letter-spacing:.12em}
+.v65-code-mark{display:grid;place-items:center;width:34px;height:34px;border:1px solid #18dfff;color:#18eaff;font:700 15px ui-monospace,monospace;box-shadow:0 0 12px #00cfff44}
+.v65-center-panel{position:relative;display:flex;min-width:0;min-height:520px;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;text-align:center;background:radial-gradient(ellipse at center,#0b3760aa,transparent 62%),linear-gradient(145deg,#031a35,#010817);border:1px solid #087cbd;box-shadow:0 0 16px #00bfff2b,inset 0 0 22px #00cfff12}
+.v65-center-name{display:flex;flex-direction:column;gap:5px;margin:14px 0;color:#b8faff;font:700 18px Orbitron,sans-serif;letter-spacing:.18em;text-shadow:0 0 12px #00dfff}
+.v65-center-name small,.v65-center-name i{font:9px Orbitron,sans-serif;letter-spacing:.14em;color:#6fc5d9}
+.v65-center-name i{font-style:normal;color:#5bf3d1}
+.v65-ring.r4{inset:5%;border:1px dotted #24cfff66;animation-duration:30s}
+.v65-brain{position:relative;z-index:2;display:grid;place-items:center;width:31%;height:31%;border-radius:50%;background:radial-gradient(circle,#f1ffff 0 7%,#21edff 18%,#087fc0 46%,#032344 76%);box-shadow:0 0 25px #00eaff,0 0 75px #00bfff99,inset 0 0 25px #eaffff;color:#fff;font-size:clamp(28px,4vw,48px);animation:v65pulse 3s ease-in-out infinite}
+.v65-reactor.speaking .v65-brain{filter:brightness(1.45);box-shadow:0 0 35px #fff,0 0 90px #00eaff}
+.v65-command-form{width:min(88%,520px);margin:8px auto 18px;padding:12px;border:1px solid #087cbd;background:#020d20dd;text-align:left}
+.v65-command-form label{display:block;margin-bottom:8px;color:#18eaff;font:9px Orbitron,sans-serif;letter-spacing:.15em}
+.v65-command-form>div{display:flex;gap:7px}
+.v65-command-form input{min-width:0;flex:1;padding:11px;border:1px solid #12618d;background:#010817;color:#d9fbff;outline:none}
+.v65-command-form input:focus{border-color:#19eaff}
+.v65-command-form button{width:42px;border:1px solid #19eaff;background:#05304b;color:#a9faff;cursor:pointer}
+.v65-command-form small{display:block;margin-top:8px;color:#65b6ca;font:9px Rajdhani,Arial,sans-serif}
+.v65-right-column{display:flex;min-width:0;flex-direction:column;gap:12px}
+.v65-right-column>.v65-panel{flex:1;min-height:130px}
+.v65-log{min-height:110px;overflow:auto}
+.v65-equalizer{display:flex;align-items:center;justify-content:center;gap:4px;height:42px;padding:5px;border:1px solid #087cbd;background:#03152b}
+.v65-equalizer i{width:4px;height:35%;border-radius:3px;background:#19eaff;box-shadow:0 0 8px #00dfff;animation:v65eq .8s ease-in-out infinite alternate}
+.v65-equalizer i:nth-child(3n){animation-delay:.2s}.v65-equalizer i:nth-child(3n+1){animation-delay:.4s}
+.v65-globe{display:grid;place-items:center;min-height:82px;border:1px solid #087cbd;background:radial-gradient(circle,#0c4770,#03152b 68%);font-size:42px;filter:drop-shadow(0 0 12px #00cfff)}
+.v65-bottom>button{padding:8px 11px;border:1px solid #087cbd;background:#041c34;color:#9cefff;font:8px Orbitron,sans-serif;cursor:pointer}
+.v65-bottom>button:hover,.v65-bottom>button.is-on{background:#064064;box-shadow:0 0 12px #00cfff66}
+.v65-bottom>div{display:flex;align-items:center;gap:7px;color:#78c9dc;font:9px Orbitron,sans-serif}
+.v65-bottom b{color:#b9faff;font-variant-numeric:tabular-nums}
+.v65-network i{width:7px;height:7px;border-radius:50%;background:#54ffc2;box-shadow:0 0 8px #54ffc2}
+.v65-network.offline i{background:#ff647c;box-shadow:0 0 8px #ff647c}
+.v65-mic.is-speaking{border-color:#54ffc2!important;box-shadow:0 0 15px #54ffc2!important}
+@keyframes v65eq{to{height:90%}}
+@media(max-width:850px){.v65-center-panel{min-height:520px;grid-row:1}.v65-right-column{display:grid;grid-template-columns:1fr 1fr}.v65-equalizer,.v65-globe{grid-column:1/-1}.v65-command-form{width:92%}}
+@media(prefers-reduced-motion:reduce){.v65-brain,.v65-equalizer i{animation:none}}
