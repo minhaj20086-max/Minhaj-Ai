@@ -472,13 +472,13 @@
   async function announceWelcome() {
     if (sessionStorage.getItem("minhaj-welcome-announced") === "yes") return;
     sessionStorage.setItem("minhaj-welcome-announced", "yes");
-    const greeting = "Welcome to your world, Boss.";
+    const greeting = "আসসালামু আলাইকুম, মিনহাজ! আমি মায়রা। আমাকে তৈরি করেছেন Minhaj Ahmed। কেমন আছো? আজ তোমাকে কীভাবে সাহায্য করব?";
     let weather = "";
     try { weather = await getWelcomeWeather(); }
     catch (_) { weather = "BOSS, এই মুহূর্তে আবহাওয়ার তথ্য পাওয়া যাচ্ছে না।"; }
     const announcement = greeting + " " + weather;
     if (replyEl) replyEl.textContent = announcement;
-    setStatus("BOSS-এর জন্য স্বাগতম ও আবহাওয়ার আপডেট প্রস্তুত");
+    setStatus("MYRA প্রস্তুত — Minhaj-এর সঙ্গে কথা বলছি");
     // Attempt spoken greeting; some mobile browsers require the first screen tap before audio.
     await speak(announcement);
   }
