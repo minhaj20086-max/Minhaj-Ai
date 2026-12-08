@@ -24,12 +24,14 @@ jobs:
       - name: Validate JavaScript syntax
         shell: pwsh
         run: |
-          $files = Get-ChildItem -Path . -Filter *.js -File
+          $files = Get-ChildItem -Path . -Recurse -Filter *.js -File | Where-Object { $_.FullName -notmatch '[\\\\/](node_modules|www|android|dist)[\\\\/]' }
           foreach ($file in $files) {
             Write-Host "Checking $($file.Name)"
             node --check $file.FullName
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+      - name: Validate local assets and app icons
+        run: node scripts/test-local-assets.js
       - name: Test YouTube Music command parsing
         run: node scripts/test-youtube-music.js
       - name: Test security guards and 16-member team
