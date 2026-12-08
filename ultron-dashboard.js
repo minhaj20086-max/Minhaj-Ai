@@ -10,7 +10,7 @@
   const featureTrigger = /(?:নতুন\s*ফিচার|ফিচার\s*আপলোড|ফিচার\s*যোগ|feature\s*upload|add\s+(?:a\s+)?feature|implement\s+feature)/i;
   const pcTrigger = /(?:কম্পিউটার|পিসি|pc|windows|ল্যাপটপ).*(?:সমস্যা|error|সমাধান|slow|ধীর|চালু হচ্ছে না)|(?:সমস্যা|error|slow|ধীর).*(?:কম্পিউটার|পিসি|pc|windows|ল্যাপটপ)|(?:ইন্টারনেট|নেটওয়ার্ক|ওয়াই.?ফাই|dns|internet|network|wifi).*(?:সমস্যা|চলছে না|কাজ করছে না|error|slow|disconnect)|(?:সমস্যা|চলছে না|কাজ করছে না|error|slow|disconnect).*(?:ইন্টারনেট|নেটওয়ার্ক|ওয়াই.?ফাই|dns|internet|network|wifi)/i;
   const approvalTrigger = /^(?:ok|okay|ঠিক\s*আছে|অনুমোদন(?:\s*করো)?|approve(?:\s*it)?|হ্যাঁ\s*অনুমোদন)$/i;
-  const repairTrigger = /^(?:সমাধান\\s*করো|ঠিক\\s*করো|মেরামত\\s*করো|নিজে\\s*সমাধান\\s*করো|fix\\s*it|repair\\s*it)$/i;
+  const repairTrigger = /^(?:সমাধান\s*করো|ঠিক\s*করো|মেরামত\s*করো|নিজে\s*সমাধান\s*করো|fix\s*it|repair\s*it)$/i;
   function log(message, kind="work") {
     if (activity) {
       const row=document.createElement("div");
