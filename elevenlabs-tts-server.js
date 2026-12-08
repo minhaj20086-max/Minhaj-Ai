@@ -345,7 +345,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 502, JSON.stringify({ error: error.message }));
     }
   }
-\n  if (req.method === "POST" && pathname === "/api/upgrade/plan") {
+  if (req.method === "POST" && pathname === "/api/upgrade/plan") {
     try {
       let raw = "";
       for await (const chunk of req) {
