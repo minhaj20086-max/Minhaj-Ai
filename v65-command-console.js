@@ -1,65 +1,76 @@
-/* MINHAJ AI V6.5 visual console. All original feature modules and DOM remain intact. */
+/* MINHAJ AI V6.5 reference-matched dashboard. Original feature modules remain loaded. */
 (() => {
   "use strict";
   if (document.getElementById("v65Console")) return;
   const shell=document.createElement("section");
-  shell.id="v65Console";shell.className="v65-shell";shell.hidden=true;
+  shell.id="v65Console";shell.className="v65-shell";
   shell.innerHTML=`
     <header class="v65-top">
-      <div class="v65-brand">M.I.N.H.A.J V6.5<small>UNIVERSAL COGNITIVE OS & CORE ACCELERATOR</small></div>
-      <div class="v65-session">LOCAL SESSION · <b>READY</b></div>
-      <button class="v65-exit" id="v65Exit" type="button">EXIT ↗</button>
+      <div class="v65-top-left"><span class="v65-code-mark">&lt;/&gt;</span><b>Programming Console</b></div>
+      <div class="v65-session">SERVER : LOCAL &nbsp; | &nbsp; <b>ACCESS GRANTED</b></div>
     </header>
     <main class="v65-grid">
-      <section class="v65-panel"><div class="v65-panel-head"><span>PROGRAMMING CONSOLE</span><em>LIVE</em></div>
-        <pre class="v65-code" id="v65Code">import core.system
+      <section class="v65-panel v65-code-panel">
+        <div class="v65-panel-head"><span>PROGRAMMING CONSOLE</span><em>EDITABLE</em></div>
+        <textarea class="v65-code-editor" id="v65CodeEditor" spellcheck="false" aria-label="Code editor">import core.system
 from minhaj import assistant
 
-class MINHAJ:
+class MinhajAI:
     def initialize(self):
-        self.core = "ACTIVE"
-        self.memory = "LOCAL"
-        self.voice = "MYRA"
-        self.security = "ENABLED"
+        self.name = "MINHAJ AI"
+        self.version = "V6.5"
+        self.developer = "Minhaj Ahmed"
+        self.status = "ONLINE"
 
-    def listen(self, command):
-        return self.assistant.process(command)
+    def command(self, text):
+        return assistant.process(text)
 
-<span class="dim"># Existing features stay connected</span>
-<span class="dim"># Awaiting BOSS command...</span></pre>
+# Write code or describe a new feature here...
+</textarea>
+        <div class="v65-code-tools"><span id="v65EditorStatus">READY TO EDIT</span><button id="v65TextButton" type="button">TEXT</button></div>
       </section>
-      <section class="v65-panel v65-center">
-        <div class="v65-title">M.I.N.H.A.J V6.5</div><div class="v65-subtitle">UNIVERSAL COGNITIVE OS & CORE ACCELERATOR</div>
-        <div class="v65-reactor" aria-label="Animated MINHAJ AI core"><i class="v65-ring"></i><i class="v65-ring r2"></i><i class="v65-ring r3"></i><div class="v65-core"></div></div>
-        <div class="v65-readouts"><div>CORE ENGINE<b>OPERATIONAL</b>MEMORY BANK · LOCAL</div><div style="text-align:right">VOICE MODULE<b>MYRA · FEMALE</b>SESSION · ACTIVE</div></div>
-        <div class="v65-progress"><i></i></div>
+      <section class="v65-center-panel">
+        <div class="v65-title">MINHAJ AI V6.5</div><div class="v65-subtitle">ARTIFICIAL INTELLIGENCE ASSISTANT</div>
+        <div class="v65-reactor" id="v65Reactor" aria-label="Animated MINHAJ AI core"><i class="v65-ring"></i><i class="v65-ring r2"></i><i class="v65-ring r3"></i><i class="v65-ring r4"></i><div class="v65-brain">✧</div></div>
+        <div class="v65-center-name">MINHAJ AI <small>Always Here...</small><i>For You ♡</i></div>
+        <form class="v65-command-form" id="v65CommandForm"><label for="v65CommandInput">CONSOLE</label><div><input id="v65CommandInput" autocomplete="off" placeholder="Say something or type a command..."><button type="submit" aria-label="Send command">➤</button></div><small id="v65CommandStatus">System Ready! Say Something...</small></form>
       </section>
-      <section class="v65-panel"><div class="v65-panel-head"><span>SECURE SYSTEM CONSOLE</span><em>LOCAL</em></div>
-        <div class="v65-server"><div>CORE LINK : <strong>CONNECTED</strong></div><div>MEMORY : <strong>LOCAL STORAGE</strong></div><div>VOICE : <strong>MYRA</strong></div><div>NETWORK : <strong id="v65Network">CHECKING</strong></div><div class="v65-access">LOCAL INTERFACE READY</div><div>COMMAND CHANNEL</div><div id="v65CommandStatus">Waiting for your command...</div></div>
-        <div class="v65-console-actions"><button id="v65Voice" type="button">VOICE COMMAND</button><button id="v65Settings" type="button">SYSTEM SETTINGS</button><button id="v65Features" type="button">FEATURE LAB</button></div>
+      <section class="v65-right-column">
+        <section class="v65-panel"><div class="v65-panel-head"><span>SYSTEM INFO</span><em>LIVE</em></div><div class="v65-server"><div>CPU <strong>—</strong></div><div>RAM <strong>—</strong></div><div>TEMP <strong>N/A</strong></div><div>UPTIME <strong id="v65Uptime">00:00:00</strong></div></div></section>
+        <section class="v65-panel"><div class="v65-panel-head"><span>ACTIVITY LOG</span><em>● LIVE</em></div><div class="v65-server v65-log" id="v65Activity"><div>[INFO] System Ready</div><div>[INFO] AI Online</div><div>[INFO] Awaiting Input...</div></div></section>
+        <div class="v65-equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="v65-globe" aria-hidden="true">🌐</div>
       </section>
     </main>
-    <footer class="v65-bottom"><nav class="v65-tabs" aria-label="Console shortcuts">
-      <button type="button" data-v65-action="programming">⚒ PROGRAMMING CONSOLE</button>
-      <button type="button" data-v65-action="coding">▣ CODING CONSOLE</button>
-      <button type="button" data-v65-action="tasks">◈ TASK CONSOLE</button>
-    </nav><div class="v65-power">▰ POWER &nbsp; · &nbsp; SYSTEM ONLINE</div></footer>`;
+    <footer class="v65-bottom">
+      <button id="v65Settings" type="button">⚙ <span>SETTINGS</span></button>
+      <div class="v65-battery">▰ <b id="v65Battery">--%</b></div>
+      <div class="v65-network"><i></i><span id="v65Network">NETWORK</span></div>
+      <button id="v65Mic" type="button" aria-pressed="false">🎙 <span>MICROPHONE</span></button>
+      <div class="v65-clock">◷ <b id="v65Clock">--:--:--</b></div>
+    </footer>`;
   document.body.appendChild(shell);
-  const original=document.querySelector(".app");
-  function enter(){document.body.classList.add("v65-mode");shell.hidden=false;const net=document.getElementById("v65Network");if(net)net.textContent=navigator.onLine?"ONLINE":"OFFLINE";}
-  function exit(){shell.hidden=true;document.body.classList.remove("v65-mode");}
-  document.getElementById("v65Exit").addEventListener("click",exit);
-  document.getElementById("v65Voice").addEventListener("click",()=>document.getElementById("voiceCommandBtn")?.click());
-  document.getElementById("v65Settings").addEventListener("click",()=>document.getElementById("settingsBtn")?.click());
-  document.getElementById("v65Features").addEventListener("click",()=>document.getElementById("featureLabDialog")?.showModal());
-  shell.querySelectorAll("[data-v65-action]").forEach(btn=>btn.addEventListener("click",()=>{
-    const action=btn.dataset.v65Action;
-    if(action==="coding") document.getElementById("featureLabDialog")?.showModal();
-    else if(action==="tasks"){exit();document.getElementById("userInput")?.focus();}
-    else {const status=document.getElementById("v65CommandStatus");if(status)status.textContent="Programming console ready — use COMMANDER BOX for commands.";}
-  }));
-  window.addEventListener("online",()=>{const n=document.getElementById("v65Network");if(n)n.textContent="ONLINE";});
-  window.addEventListener("offline",()=>{const n=document.getElementById("v65Network");if(n)n.textContent="OFFLINE";});
-  // New console is the landing screen; EXIT returns to the unchanged original dashboard.
-  enter();
+  const app=document.querySelector(".app");
+  // Keep the existing full-screen Settings and Feature Lab dialogs available above the new dashboard.
+  ["settingsDialog","featureLabDialog"].forEach(id=>{const d=document.getElementById(id);if(d&&d.parentElement!==document.body)document.body.appendChild(d);});
+  document.body.classList.add("v65-mode");
+  const $=id=>document.getElementById(id);
+  const log=(message)=>{const el=$("v65Activity");if(!el)return;const row=document.createElement("div");row.textContent="[INFO] "+message;el.appendChild(row);while(el.children.length>7)el.firstElementChild.remove();};
+  const updateClock=()=>{$("v65Clock").textContent=new Date().toLocaleTimeString("en-GB");};
+  updateClock();setInterval(updateClock,1000);
+  const started=Date.now();setInterval(()=>{$("v65Uptime").textContent=new Date(Date.now()-started).toISOString().slice(11,19);},1000);
+  if(navigator.getBattery){navigator.getBattery().then(b=>{const paint=()=>{$("v65Battery").textContent=Math.round(b.level*100)+"%";};paint();b.addEventListener("levelchange",paint);}).catch(()=>{});}
+  $("v65Network").textContent=navigator.onLine?"ONLINE":"OFFLINE";
+  addEventListener("online",()=>{$("v65Network").textContent="ONLINE";log("Network connected");});
+  addEventListener("offline",()=>{$("v65Network").textContent="OFFLINE";log("Network disconnected");});
+  $("v65Settings").addEventListener("click",()=>{$("settingsDialog")?.showModal();});
+  $("v65Mic").addEventListener("click",()=>{$("hudMicBtn")?.click();});
+  const syncMic=()=>{const active=$("hudMicBtn")?.classList.contains("is-on");const speaking=$("hudMicBtn")?.classList.contains("is-speaking");$("v65Mic").classList.toggle("is-on",!!active);$("v65Mic").classList.toggle("is-speaking",!!speaking);$("v65Mic").setAttribute("aria-pressed",String(!!active));$("v65Reactor").classList.toggle("speaking",!!speaking);};
+  const micObserver=new MutationObserver(syncMic);if($("hudMicBtn"))micObserver.observe($("hudMicBtn"),{attributes:true,attributeFilter:["class"]});syncMic();
+  $("v65CommandForm").addEventListener("submit",event=>{event.preventDefault();const value=$("v65CommandInput").value.trim();if(!value)return;const input=$("userInput"),form=$("minhajCommandForm");if(input&&form){input.value=value;form.requestSubmit();$("v65CommandStatus").textContent="Command sent: "+value;log("Command submitted");}else{$("v65CommandStatus").textContent="Command input is not available";}});
+  $("v65TextButton").addEventListener("click",()=>{const editor=$("v65CodeEditor");const text=editor.value.trim();const lab=$("featureLabDialog");if(lab){lab.showModal();const idea=$("featureAppIdea");if(idea&&text)idea.value=text.slice(0,500);const name=$("featureAppName");if(name&&!name.value)name.value="MINHAJ AI";$("v65EditorStatus").textContent="TEXT SENT TO FEATURE LAB";log("Feature idea opened for review");}});
+  $("v65CodeEditor").addEventListener("input",()=>{$("v65EditorStatus").textContent="UNSAVED EDITS";});
+  // Preserve the existing app modules and their handlers; only the old dashboard view is hidden.
+  if(app)app.setAttribute("aria-hidden","true");
+  log("New V6.5 dashboard loaded");
 })();
