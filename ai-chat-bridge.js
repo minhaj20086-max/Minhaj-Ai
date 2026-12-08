@@ -47,12 +47,21 @@
       };
     }
 
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: finalPrompt, mode: isCoding ? "coding" : "chat" }),
-      signal: options && options.signal
-    });
+    // Keep the same processing ambience active for team/room requests that
+    // call this shared bridge directly, not only the main dashboard chat.
+    const processingSound = global.MinhajUISounds;
+    processingSound?.startProcessing?.();
+    let response;
+    try {
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: finalPrompt, mode: isCoding ? "coding" : "chat" }),
+        signal: options && options.signal
+      });
+    } finally {
+      processingSound?.stopProcessing?.();
+    }
 
     if (!response.ok) {
       throw new Error("AI সার্ভার সমস্যা: " + (await response.text()));
