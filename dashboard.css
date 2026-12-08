@@ -366,3 +366,80 @@ html,body{background:#080507;color:#eee}body{background:radial-gradient(ellipse 
 .ultron-face{filter:drop-shadow(0 16px 26px rgba(0,0,0,.78)) drop-shadow(0 0 18px rgba(255,35,64,.24))}
 @media(max-width:800px){.right-panel .command-panel{min-height:260px}}
 @media(max-width:520px){.right-panel .command-panel{min-height:280px}}
+
+
+/* BOSS-approved red Ultron dashboard skin */
+:root{
+  --bg:#050304;--panel:rgba(17,5,8,.88);--line:rgba(255,35,55,.32);
+  --cyan:#ff263f;--blue:#b40020;--muted:#9a626b;--white:#f4e9eb;
+  --green:#ff5266;--red:#ff263f;
+}
+html,body{background:#050304;color:#f4e9eb}
+body{background:radial-gradient(ellipse at 50% 43%,#26070d 0,#100407 46%,#020102 100%)}
+.app{background-image:radial-gradient(circle at 50% 44%,#ff173008 0 2px,transparent 3px),linear-gradient(#ff263f08 1px,transparent 1px),linear-gradient(90deg,#ff263f08 1px,transparent 1px);background-size:53px 53px,38px 38px,38px 38px}
+.topbar{border-bottom-color:#ff263f45}
+.brand-symbol{border-color:#ff263f;color:#ff263f;box-shadow:0 0 18px #ff173955,inset 0 0 12px #ff173922}
+.brand strong i,.bottom-icon,.version,.center-heading,.panel-title,.reply-label{color:#ff4056}
+.system-state,.top-right{color:#b98b91}
+.live-dot{background:#ff263f;box-shadow:0 0 10px #ff263f}
+.glass{background:linear-gradient(145deg,rgba(30,8,13,.94),rgba(9,3,6,.96));border-color:#ff263f45;box-shadow:inset 0 0 22px #ff173908,0 8px 28px #0008}
+.glass:before{background:#ff263f;box-shadow:0 0 10px #ff263f}
+.panel-title{border-bottom-color:#ff263f30}
+.panel-title em,.good,.online-tag{color:#ff6b7c!important}
+.status-line b,.metric b{color:#ffdce1}
+.meter{background:#351018}.meter i{background:linear-gradient(90deg,#8c0018,#ff263f);box-shadow:0 0 8px #ff263f}
+.signal i{background:#ff4056}
+.center-heading span+span{color:#a86b75}
+.core-stage{border-color:#ff263f55;background:radial-gradient(ellipse at center,#35081199 0,transparent 62%),linear-gradient(135deg,#100509,#030102)}
+.core-stage:before{background-image:linear-gradient(#ff263f0b 1px,transparent 1px),linear-gradient(90deg,#ff263f0b 1px,transparent 1px)}
+.code-rain{color:#ff4a60;opacity:.2}
+.orbit-a{border-color:#ff263f88}
+.orbit-b{border-color:#d4002e99;border-left-color:transparent;border-right-color:#ff526c}
+.orbit-c{border-color:#ff263f99}
+.orbit-d{border-color:#ff526c99;box-shadow:0 0 32px #ff173933,inset 0 0 32px #ff173922}
+.orbit i{background:#ff4056;box-shadow:0 0 12px #ff263f}
+.orbit-b i{background:#ff9aa6;box-shadow:0 0 12px #ff263f}
+.core-halo{background:#ff173f35;filter:blur(30px)}
+.ai-core{
+  width:min(330px,58%);height:min(390px,84%);
+  border:0;border-radius:0;background:transparent;
+  box-shadow:none;animation:none;padding:0;overflow:visible;
+}
+.ai-core:hover,.ai-core:focus-visible{box-shadow:none;filter:drop-shadow(0 0 20px #ff263f88);outline:1px solid #ff526655;outline-offset:8px}
+.ai-core .ultron-face{
+  display:block;width:100%;height:100%;object-fit:contain;
+  filter:drop-shadow(0 0 8px #ff173f55) drop-shadow(0 0 24px #b00022aa);
+}
+.core-mouth{display:none}
+.core-name strong,.core-readout b{color:#ff4056;text-shadow:0 0 14px #ff173f}
+.core-readout small,.stage-label{color:#a86b75}
+.corner{border-color:#ff4056}
+.scan-beam{background:linear-gradient(transparent 48%,#ff173f0b 50%,transparent 52%);background-size:100% 7px}
+.voice-state{color:#c18b94}
+.waveform i{background:#9b2638}
+.waveform.active i{background:#ff4056;box-shadow:0 0 7px #ff263f}
+.core-stage.speaking .ai-core{animation:none;filter:drop-shadow(0 0 15px #ff263f) drop-shadow(0 0 35px #b00022)}
+.core-stage.speaking .core-halo{animation:haloSpeak .85s ease-in-out infinite alternate;background:#ff173f55}
+.reply-box{border-color:#57202a;background:#100509}
+.reply-box p{color:#f0dce0}
+.feed-meta{border-bottom-color:#4a1721}
+.mini-core{border-color:#ff4056;color:#ff4056;box-shadow:0 0 13px #ff173f55}
+.online-tag{border-color:#ff405688}
+.command-panel input,.minhaj-command-form input{background:#0d0508;color:#f4e9eb;border-color:#61202c}
+.command-panel button,.minhaj-command-form button,.command-actions button,.feature-lab-open{border-color:#a82138;background:#250910;color:#ff9aa6}
+.bottom-bar{border-top-color:#ff263f45;color:#a86b75}
+.bottom-icon{color:#ff4056}
+.settings-dialog{border-color:#ff405655;background:#100509;color:#f4e9eb}
+.settings-dialog::backdrop{background:#000d}
+.dialog-head,.settings-dialog p{color:#ff526c}
+.setting-row{border-color:#4a1721}
+.save-settings{border-color:#ff4056;background:#300b14;color:#ff9aa6}
+.voice-select{border-color:#ff4056;background:#18070c;color:#f4e9eb}
+.meeting-stage{border-color:#8e1b31;background:radial-gradient(ellipse at 50% 45%,#42101d 0,#1b0710 46%,#070204 100%)}
+.meeting-actions button{background:#300b14;color:#ff9aa6;border-color:#a82138}
+@media(max-width:700px){
+  .ai-core{width:min(270px,72%);height:min(330px,80%)}
+  .core-stage{min-height:420px}
+  .orbit-a{width:320px;height:320px}.orbit-b{width:275px;height:275px}
+  .orbit-c{width:225px;height:225px}.orbit-d{width:175px;height:175px}
+}
