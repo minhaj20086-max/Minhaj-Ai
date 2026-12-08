@@ -8,7 +8,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.AlarmClock;\nimport android.provider.Settings;
-import android.provider.Settings;
 import android.provider.DocumentsContract;
 import android.content.pm.ResolveInfo;
 import android.content.pm.PackageManager;
