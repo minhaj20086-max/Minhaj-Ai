@@ -157,6 +157,12 @@
   <div class="setting-row sound-volume-setting"><label for="processingSoundVolume">Processing Sound Volume</label><strong id="processingSoundVolumeValue">50%</strong></div>
   <div class="setting-row sound-volume-control"><input id="processingSoundVolume" type="range" min="0" max="100" step="1" value="50" aria-label="Processing sound volume"></div>
   <small>কাজ চলার সময়ের প্রসেসিং সাউন্ড কমাতে বা বাড়াতে স্লাইডার সরান। ০% করলে প্রসেসিং সাউন্ড বন্ধ থাকবে।</small>
+<section class="myra-wa-settings">
+  <p>MYRA WHATSAPP AUTO-REPLY</p><small>WhatsApp নোটিফিকেশন থেকে মেসেজ বুঝে মায়রা AI উত্তর পাঠাবে। Android Notification Access ও HTTPS AI Worker প্রয়োজন।</small>
+  <label for="myraWhatsAppEndpoint">Cloudflare Worker URL (শেষে /api/chat নয়)</label><input id="myraWhatsAppEndpoint" type="url" placeholder="https://your-worker.workers.dev">
+  <div class="setting-row"><button id="myraWhatsAppSave" class="save-settings" type="button">SAVE & ENABLE</button><button id="myraWhatsAppDisable" class="save-settings" type="button">DISABLE</button></div>
+  <div class="setting-row"><button id="myraWhatsAppAccess" class="save-settings" type="button">ALLOW NOTIFICATION ACCESS</button></div><small id="myraWhatsAppStatus" aria-live="polite">সেটআপ সম্পন্ন হয়নি।</small>
+</section>
   <p>VOICE CHARACTER</p><div class="setting-row"><span>Assistant voice</span><b>MYRA — FEMALE (ALWAYS ON)</b></div><small>MYRA is the only assistant character and speaking voice.</small><p>LOCAL MEMORY</p><div class="setting-row"><span>Enable assistant memory</span><button id="memoryToggle" class="toggle">OFF</button></div>
   <small>Memory stays in this browser. You can switch it off at any time.</small>
   <p>TEAM MEMBERS / মোট সদস্য</p><div class="setting-row"><span>সব টিম + উপদেষ্টা + MYRA</span><b id="totalMemberCount" style="color:#27eaff">১৬ জন</b></div><small>৭ YouTube + ৬ Ghost Cartoon + ২ উপদেষ্টা + MYRA। BOSS গণনায় অন্তর্ভুক্ত নন।</small>
@@ -193,7 +199,7 @@
   <small id="meetingStatus" aria-live="polite">AI Backend সংযুক্ত হলে স্বয়ংক্রিয় আলোচনা চালু হবে।</small>
 </dialog>
 
-<script src="coding-assistant.js"></script>
+<script src="coding-assistant.js"></script>\n<script src="myra-whatsapp-assistant.js"></script>
 <script src="ai-chat-bridge.js"></script>
 <script src="myra-memory.js"></script>
 <script src="voice-config.js"></script>
