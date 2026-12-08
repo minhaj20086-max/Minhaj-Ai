@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080507">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/png" href="assets/minhaj-ai-icon.png">
 <link rel="apple-touch-icon" href="assets/minhaj-ai-icon.png">
 <link rel="manifest" href="manifest.json">
-<title>MINHAJ AI — Neural Interface</title>
+<title>MINHAJ AI — Assistant</title>
 <link rel="stylesheet" href="dashboard.css">
 <link rel="stylesheet" href="reference-dashboard.css">
 <link rel="stylesheet" href="feature-lab.css">
@@ -16,120 +16,49 @@
 <link rel="stylesheet" href="screenshot-dashboard.css">
 </head>
 <body>
-<div class="app">
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="MINHAJ AI">
-      <span class="brand-symbol">◉</span>
-      <span><strong>MINHAJ <i>AI</i></strong><small>PERSONAL AI COMMAND SYSTEM</small></span>
-    </a>
-    <div class="system-state"><span class="live-dot"></span> LISTENING</div>
-    <div class="top-right"><span id="sessionState">SECURE SESSION</span><span class="version" id="clock">00:00:00</span><button id="settingsBtn" class="bottom-icon" aria-label="Settings" title="Settings">⚙</button></div>
+<main class="minhaj-simple-app" aria-label="MINHAJ AI assistant">
+  <header>
+    <h1>MINHAJ AI</h1>
+    <p>MYRA — Personal AI Assistant</p>
+    <span id="sessionState">SECURE SESSION</span>
+    <time id="clock">00:00:00</time>
+    <button id="settingsBtn" type="button">Settings</button>
   </header>
-
-  <main class="layout">
-    <aside class="left-panel">
-      <section class="glass panel programming-console">
-        <div class="panel-title"><span>PROGRAMMING CONSOLE</span><em>LIVE</em></div>
-        <pre class="program-code">import myra
-class MinhajAI:
-    intelligent = True
-    version = "V6.5"
-    developer = "Minhaj Ahmed"
-
-    def initialize(self):
-        self.status = "Online"
-        self.load_modules()
-        self.connect_to_system()
-
->>> Initializing AI Core...
->>> Loading Modules...
->>> Connecting to System...
->>> Ready!</pre>
-      </section>
-      <section class="glass panel">
-        <div class="panel-title"><span>01 / SYSTEM STATUS</span><em>LIVE</em></div>
-        <div class="status-line"><span>CORE ENGINE</span><b class="good">OPERATIONAL</b></div>
-        <div class="status-line"><span>AI NETWORK</span><b id="networkState">CHECKING</b></div>
-        <div class="status-line"><span>VOICE MODULE</span><b id="voiceState">STANDBY</b></div>
-        <div class="status-line"><span>MEMORY BANK</span><b>LOCAL</b></div>
-      </section>
-      <section class="glass panel telemetry">
-        <div class="panel-title"><span>02 / LIVE TELEMETRY</span><em>MONITOR</em></div>
-        <div class="metric"><div><span>CPU USAGE (BROWSER LIMIT)</span><b id="cpuValue">18%</b></div><div class="meter"><i id="cpuMeter"></i></div></div>
-        <div class="metric"><div><span>MEMORY (BROWSER LIMIT)</span><b id="memoryValue">42%</b></div><div class="meter"><i id="memoryMeter"></i></div></div>
-        <div class="metric"><div><span>LINK QUALITY</span><b class="good">STABLE</b></div><div class="signal"><i></i><i></i><i></i><i></i><i></i></div></div>
-      </section>
-      
-    </aside>
-
-    <section class="center-panel">
-      <div class="center-heading"><span>NEURAL CORE INTERFACE</span><span>MINHAJ AI // ACTIVE</span></div>
-      <div class="core-stage">
-        <div class="code-rain" aria-hidden="true"><pre id="codeText"></pre><span class="cursor">▌</span></div>
-        <div class="corner corner-a"></div><div class="corner corner-b"></div><div class="corner corner-c"></div><div class="corner corner-d"></div>
-        <div class="orbit orbit-a"><i></i><i></i><i></i></div>
-        <div class="orbit orbit-b"><i></i><i></i></div>
-        <div class="orbit orbit-c"><i></i></div>
-        <div class="orbit orbit-d"></div>
-        <div class="core-halo"></div>
-        <button class="ai-core" id="aiCore" aria-label="Activate MINHAJ AI voice">
-          <div class="myra-avatar-scene main-core-avatar" role="img" aria-label="MYRA, a fictional female AI assistant avatar">
-  <div class="myra-aura"></div><div class="myra-avatar">
-    <div class="myra-hair-back"></div><div class="myra-neck"></div><div class="myra-torso"><i class="myra-jacket"></i><i class="myra-neckline"></i></div>
-    <div class="myra-arm myra-arm-left"></div><div class="myra-arm myra-arm-right"></div>
-    <div class="myra-head"><div class="myra-hair-top"></div><i class="myra-brow myra-brow-left"></i><i class="myra-brow myra-brow-right"></i><i class="myra-eye myra-eye-left"></i><i class="myra-eye myra-eye-right"></i><i class="myra-nose"></i><i class="myra-mouth"></i></div>
-  </div>
-</div>
-        </button>
-        <button id="hudMicBtn" class="hud-mic core-mic" type="button" aria-label="Turn microphone on" aria-pressed="false"><span class="mic-light" aria-hidden="true"></span><span class="mic-glyph">🎙</span><span class="mic-label">MIC OFF</span></button>
-        
-        <div class="core-readout readout-left"><small>PROCESS</small><b>NEURAL ENGINE</b><small>STATUS: ACTIVE</small></div>
-        <div class="core-readout readout-right"><small>RESPONSE</small><b id="responseState">READY</b><small>MODE: ASSISTANT</small></div>
-        
-        
-        <div class="scan-beam"></div>
-      </div>
-      <div class="voice-state"><div class="waveform" id="voiceAnimation"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="mainStatus">SYSTEM READY — BOSS, YOUR COMMAND?</span></div>
-      
-    </section>
-
-    <aside class="right-panel">
-      <section class="glass panel intelligence">
-        <div class="panel-title"><span>SYSTEM INFO / AI STATUS</span><em>● LIVE</em></div>
-        <div class="assistant-id"><div class="mini-core">M</div><div><b>MINHAJ AI</b><small>YOUR PERSONAL ASSISTANT</small></div><span class="online-tag">ONLINE</span></div>
-        <div class="reply-box"><div class="reply-label">AI RESPONSE / BOSS</div><p id="reply">আসসালামু আলাইকুম BOSS। আমি প্রস্তুত আছি। আপনার নির্দেশ দিন।</p></div>
-        <div class="feed-meta"><span>ASSISTANT OUTPUT</span><b id="emotion">NEUTRAL</b></div>
-      </section>
-      <section class="glass panel command-panel">
-        <div class="panel-title"><span>ACTIVITY LOG / CONSOLE</span><em>COMMAND LINK READY</em></div>
-        <div class="command-shortcuts">◈ COMMAND CONTROL &nbsp; • &nbsp; VOICE &nbsp; • &nbsp; TASKS</div><div id="commandActivity" class="command-activity" aria-live="polite"><small>NO TASK STARTED</small></div>
-        <form id="minhajCommandForm" class="minhaj-command-form">
-          <input id="userInput" type="text" autocomplete="off" placeholder="Type a command or question..." aria-label="Write command">
-          <button type="submit" aria-label="Send command">➤</button>
-        </form>
-        <div class="command-actions"><button id="voiceCommandBtn" type="button">🎙 VOICE ACTIVE</button><button id="interruptCommandBtn" type="button">◉ INTERRUPT</button></div></section>
-    </aside>
-  </main>
-
-  <nav class="dashboard-app-dock" aria-label="Apps and workspaces">
-    <span class="dock-label">APPS & WORKSPACES</span>
-    <button type="button" data-dock-target="myraPageBtn">MYRA AI</button>
-    <button type="button" data-dock-target="youtubeStudioBtn">YOUTUBE TEAM</button>
-    <button type="button" data-dock-target="cartoonTeamBtn">GHOST CARTOON</button>
-    <button type="button" data-dock-target="bossPrivateRoomBtn">PRIVATE ROOM</button>
-    <button type="button" data-dock-target="settingsBtn">SETTINGS</button>
+  <section aria-label="Assistant status">
+    <p>Network: <b id="networkState">CHECKING</b></p>
+    <p>Voice: <b id="voiceState">STANDBY</b></p>
+    <p>Response: <b id="responseState">READY</b></p>
+    <p id="mainStatus" aria-live="polite">SYSTEM READY — BOSS, YOUR COMMAND?</p>
+    <p id="reply" aria-live="polite">আসসালামু আলাইকুম BOSS। আমি প্রস্তুত আছি। আপনার নির্দেশ দিন।</p>
+    <p id="emotion" hidden>NEUTRAL</p>
+    <p id="commandActivity" aria-live="polite">NO TASK STARTED</p>
+    <button id="aiCore" type="button">MYRA Voice</button>
+    <button id="hudMicBtn" type="button" aria-label="Turn microphone on" aria-pressed="false">MIC OFF</button>
+    <button id="voiceCommandBtn" type="button">Voice Command</button>
+    <button id="interruptCommandBtn" type="button">Interrupt</button>
+    <span id="voiceAnimation" hidden></span>
+  </section>
+  <form id="minhajCommandForm">
+    <label for="userInput">Message MYRA</label>
+    <input id="userInput" type="text" autocomplete="off" placeholder="Type a command or question..." />
+    <button type="submit">Send</button>
+  </form>
+  <nav aria-label="App workspaces">
+    <button type="button" id="hudSettingsBtn">Settings</button>
+    <button type="button" id="myraPageBtn">MYRA AI</button>
+    <button type="button" id="youtubeStudioBtn">YouTube Team</button>
+    <button type="button" id="cartoonTeamBtn">Ghost Cartoon Team</button>
+    <button type="button" id="bossPrivateRoomBtn">Private Room</button>
   </nav>
-
-<footer class="hud-bottom-bar" aria-label="System controls">
-  <button id="hudSettingsBtn" type="button" aria-label="Open settings">⚙ <span>SETTINGS</span></button>
-  <div class="hud-battery"><span class="battery-glyph">▰</span><b id="hudBatteryValue">--%</b></div>
-  <div class="hud-network"><i></i><span id="hudNetworkValue">NETWORK</span></div>
-  
-  <div class="hud-clock"><span>◷</span><b id="hudClock">--:--:--</b></div>
-</footer>
-
-</div>
-
+  <p>Battery: <b id="hudBatteryValue">--%</b></p>
+  <p>Network: <b id="hudNetworkValue">NETWORK</b></p>
+  <p>Time: <b id="hudClock">--:--:--</b></p>
+  <div hidden>
+    <span id="cpuValue"></span><span id="memoryValue"></span>
+    <span id="cpuMeter"></span><span id="memoryMeter"></span>
+    <span id="chatConnectionStatus"></span><span id="totalMemberCount"></span>
+  </div>
+</main>
 
 <section id="cartoonTeamPage" class="cartoon-team-page" hidden aria-label="Ghost cartoon production team"></section>
 <section id="youtubeStudioPage" class="youtube-studio-page" hidden aria-label="YouTube Studio team"></section>
