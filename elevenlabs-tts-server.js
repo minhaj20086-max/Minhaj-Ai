@@ -260,7 +260,7 @@ async function publishApprovedProposal(proposal) {
   });
   return { number: pr.number, url: pr.html_url, branch, files: proposal.files.map(f => f.path) };
 }
-\nconst server = http.createServer(async (req, res) => {
+const server = http.createServer(async (req, res) => {
   const pathname = new URL(req.url, "http://localhost").pathname;
   if (req.method === "OPTIONS") return send(res, 204, "");
   if (req.method === "GET" && pathname === "/health") {
