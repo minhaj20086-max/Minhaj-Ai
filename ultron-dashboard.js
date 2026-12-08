@@ -12,6 +12,7 @@
   const approvalTrigger = /^(?:ok|okay|ঠিক\s*আছে|অনুমোদন(?:\s*করো)?|approve(?:\s*it)?|হ্যাঁ\s*অনুমোদন)$/i;
   const repairTrigger = /^(?:সমাধান\s*করো|ঠিক\s*করো|মেরামত\s*করো|নিজে\s*সমাধান\s*করো|fix\s*it|repair\s*it)$/i;
   const MEMORY_KEY = "minhaj-ai-user-memory-v1";
+  try { if (!localStorage.getItem(MEMORY_KEY)) localStorage.setItem(MEMORY_KEY, JSON.stringify([{ text: "BOSS-এর নির্দেশনা ও পছন্দগুলো মনে রাখবে। COMMANDER BOX-এ নতুন নিয়ম বা পছন্দ জানালে এই ডিভাইসের Memory-তে সংরক্ষণ করবে, পরের নির্দেশে প্রয়োগ করবে; কোনো সমস্যা হলে জানাবে এবং নিরাপদ সমাধানে BOSS-এর অনুমতি নেবে।", savedAt: new Date().toISOString() }])); } catch (_) {}
   const memoryCue = /(?:মনে\s*রাখো|মনে\s*রাখবে|মেমোরিতে\s*রাখো|মাইন্ডে\s*রাখো|মনে\s*সেট\s*করো|সবসময়|সব\s*সময়|আমার\s*নিয়ম|আমি\s*চাই|এটা\s*করবে|এভাবে\s*করবে|করতে\s*হবে|আর\s*যেন|পছন্দ|চাই\s*যে|remember\s*this|always|my\s*preference|from\s*now\s*on)/i;
   const secretCue = /(?:api[_ -]?key|password|পাসওয়ার্ড|secret|token|access[_ -]?key|private[_ -]?key)\s*[:=]/i;
   function readMemories() {
@@ -51,14 +52,15 @@
     const message=String(input?.value||"").trim();
     if(!message) return;
     input.value="";
+    const status=$("mainStatus");
     log("BOSS: "+message);
-    if (/^(?:আমার\\s*)?(?:মেমোরি|মেমোরি\\s*দেখাও|কি\\s*কি\\s*মনে\\s*আছে|কী\\s*কী\\s*মনে\\s*আছে|show\\s*memory)$/i.test(message)) {
+    if (/^(?:আমার\s*)?(?:মেমোরি|মেমোরি\s*দেখাও|কি\s*কি\s*মনে\s*আছে|কী\s*কী\s*মনে\s*আছে|show\s*memory)$/i.test(message)) {
       const items = readMemories();
       log(items.length ? "MINHAJ MEMORY (" + items.length + "): " + items.map((x,i) => (i+1)+". "+x.text).join(" | ") : "MINHAJ MEMORY: এখনো কোনো নির্দেশ সংরক্ষিত নেই।", "complete");
       if(status) status.textContent = "MEMORY LOADED";
       return;
     }
-    if (/^(?:সব\\s*)?(?:মেমোরি\\s*মুছে\\s*দাও|সব\\s*ভুলে\\s*যাও|clear\\s*memory|forget\\s*all)$/i.test(message)) {
+    if (/^(?:সব\s*)?(?:মেমোরি\s*মুছে\s*দাও|সব\s*ভুলে\s*যাও|clear\s*memory|forget\s*all)$/i.test(message)) {
       localStorage.removeItem(MEMORY_KEY);
       log("MINHAJ: এই ডিভাইসের সংরক্ষিত নির্দেশনা মুছে দেওয়া হয়েছে।", "complete");
       if(status) status.textContent = "MEMORY CLEARED";
@@ -69,7 +71,6 @@
       log(saved ? "MINHAJ: তোমার নির্দেশ এই ডিভাইসের Memory-তে সংরক্ষণ করেছি।" : "MINHAJ: এই নির্দেশটি আগে থেকেই আছে অথবা নিরাপত্তার কারণে সংরক্ষণ করা হয়নি।", "complete");
     }
 
-    const status=$("mainStatus");
     if(status) status.textContent="COMMAND RECEIVED — PROCESSING";
     window.MinhajUISounds?.startProcessing?.();
     try {
