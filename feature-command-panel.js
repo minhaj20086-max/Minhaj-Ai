@@ -13,10 +13,8 @@
     return data;
   }
   window.MinhajFeatureCoder = Object.freeze({
-    getKey: () => currentKey,
-    async propose(command, key) {
-      currentKey = String(key || "");
-      if (!currentKey) throw new Error("BOSS ACCESS KEY প্রয়োজন।");
+    async propose(command) {
+      if (!String(command || "").trim()) throw new Error("ফিচারের নির্দেশ লিখুন।");
       const data = await request("/propose", { request: String(command || "") });
       const p = data.proposal;
       if (!p?.id) throw new Error("সার্ভার proposal ID দেয়নি।");
