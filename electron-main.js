@@ -16,6 +16,107 @@ function runBuildCommand(command, args, options = {}) {
   });
 }
 
+
+ipcMain.handle("minhaj:import-update-zip", async event => {
+  if (process.platform !== "win32") throw new Error("ZIP দিয়ে Windows আপডেট শুধু Windows EXE-তে চালানো যাবে।");
+  const picked = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
+    title: "MINHAJ AI — Update ZIP নির্বাচন",
+    properties: ["openFile"],
+    filters: [{ name: "MINHAJ Update ZIP", extensions: ["zip"] }]
+  });
+  if (picked.canceled || !picked.filePaths?.[0]) return { ok: false, cancelled: true, message: "ZIP নির্বাচন বাতিল হয়েছে।" };
+  const zipPath = picked.filePaths[0];
+  const stat = await fs.promises.stat(zipPath);
+  if (!stat.isFile() || stat.size > 150 * 1024 * 1024) throw new Error("ZIP ফাইলটি ১৫০ MB-এর বেশি হতে পারবে না।");
+  const answer = await dialog.showMessageBox(BrowserWindow.fromWebContents(event.sender), {
+    type: "warning", buttons: ["ZIP পরীক্ষা ও আপডেট তৈরি করো", "বাতিল"], defaultId: 1, cancelId: 1,
+    title: "MINHAJ AI — ZIP Update",
+    message: "ZIP-এর ফাইলগুলো পরীক্ষা করা হবে, আগের source-এর backup রাখা হবে এবং নতুন Windows Setup তৈরি হবে। অচেনা বা অবিশ্বস্ত ZIP ব্যবহার করবেন না। এগোব?"
+  });
+  if (answer.response !== 0) return { ok: false, cancelled: true, message: "ZIP আপডেট বাতিল হয়েছে।" };
+
+  const base = path.join(app.getPath("userData"), "zip-update");
+  const stage = path.join(base, "staging");
+  const next = path.join(base, "source-next");
+  const current = path.join(base, "source");
+  const backups = path.join(base, "backups");
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const backup = path.join(backups, "source-" + stamp);
+  const sendProgress = message => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (win && !win.isDestroyed()) win.webContents.send("minhaj:build-progress", message);
+  };
+  try {
+    await fs.promises.mkdir(base, { recursive: true });
+    await fs.promises.rm(stage, { recursive: true, force: true });
+    await fs.promises.rm(next, { recursive: true, force: true });
+    await fs.promises.mkdir(stage, { recursive: true });
+
+    sendProgress("ZIP-এর ভেতরের ফাইল ও নিরাপত্তা পরীক্ষা হচ্ছে...");
+    const ps = [
+      "$ErrorActionPreference='Stop'",
+      "Add-Type -AssemblyName System.IO.Compression.FileSystem",
+      "$zip=[IO.Compression.ZipFile]::OpenRead(" + JSON.stringify(zipPath) + ")",
+      "try {",
+      "  $total=0",
+      "  foreach($entry in $zip.Entries) {",
+      "    $name=$entry.FullName.Replace('\\','/')",
+      "    if($name.StartsWith('/') -or $name -match '^[A-Za-z]:' -or ($name -split '/') -contains '..') { throw 'ZIP contains an unsafe path.' }",
+      "    $total += $entry.Length",
+      "    if($total -gt 524288000) { throw 'ZIP expands beyond 500 MB.' }",
+      "  }",
+      "} finally { $zip.Dispose() }",
+      "[IO.Compression.ZipFile]::ExtractToDirectory(" + JSON.stringify(zipPath) + "," + JSON.stringify(stage) + ")"
+    ].join("; ");
+    await runBuildCommand("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", Buffer.from(ps, "utf16le").toString("base64")], { windowsHide: true });
+
+    let sourceRoot = stage;
+    const stageEntries = await fs.promises.readdir(stage, { withFileTypes: true });
+    const topDirs = stageEntries.filter(x => x.isDirectory());
+    const topFiles = stageEntries.filter(x => x.isFile());
+    if (topDirs.length === 1 && topFiles.length === 0) sourceRoot = path.join(stage, topDirs[0].name);
+    for (const required of ["package.json", "index.html", "electron-main.js", "preload.js"]) {
+      if (!fs.existsSync(path.join(sourceRoot, required))) throw new Error("ZIP-এ প্রয়োজনীয় ফাইল নেই: " + required);
+    }
+    const pkg = JSON.parse(await fs.promises.readFile(path.join(sourceRoot, "package.json"), "utf8"));
+    if (pkg.main !== "electron-main.js") throw new Error("ZIP-এর package.json-এ main entry electron-main.js হতে হবে।");
+    const packageLock = path.join(sourceRoot, "package-lock.json");
+    if (!fs.existsSync(packageLock)) throw new Error("নিরাপদ ও নির্ভরযোগ্য build-এর জন্য ZIP-এ package-lock.json থাকতে হবে।");
+
+    sendProgress("ZIP যাচাই হয়েছে। আগের source-এর backup রাখা হচ্ছে...");
+    await fs.promises.mkdir(backups, { recursive: true });
+    await fs.promises.cp(sourceRoot, next, { recursive: true, filter: sourcePath => {
+      const rel = path.relative(sourceRoot, sourcePath).split(path.sep);
+      return !rel.some(part => [".git", "node_modules", "dist", ".env"].includes(part)) &&
+        ![".env", ".env.local", ".env.production"].includes(path.basename(sourcePath));
+    }});
+    if (fs.existsSync(current)) await fs.promises.rename(current, backup);
+    await fs.promises.rename(next, current);
+
+    try {
+      sendProgress("নতুন source থেকে Windows Setup তৈরি হচ্ছে...");
+      await runBuildCommand("npm.cmd", ["ci", "--ignore-scripts", "--no-audit", "--no-fund"], { cwd: current });
+      await runBuildCommand("npm.cmd", ["exec", "--yes", "--", "electron-builder", "--win", "nsis", "--x64", "--publish", "never"], { cwd: current });
+      const dist = path.join(current, "dist");
+      const installers = (await fs.promises.readdir(dist)).filter(name => name.toLowerCase().endsWith(".exe"));
+      if (!installers.length) throw new Error("Build শেষ হলেও Setup EXE পাওয়া যায়নি।");
+      const installer = path.join(dist, installers[0]);
+      sendProgress("নতুন Setup তৈরি হয়েছে: " + installer);
+      const win = BrowserWindow.fromWebContents(event.sender);
+      if (win && !win.isDestroyed()) await shell.showItemInFolder(installer);
+      return { ok: true, installer, backup: fs.existsSync(backup) ? backup : null, message: "ZIP পরীক্ষা সফল। নতুন Windows Setup তৈরি হয়েছে; ইনস্টল করলে MINHAJ AI আপডেট হবে।" };
+    } catch (buildError) {
+      await fs.promises.rm(current, { recursive: true, force: true });
+      if (fs.existsSync(backup)) await fs.promises.rename(backup, current);
+      throw buildError;
+    }
+  } catch (error) {
+    await fs.promises.rm(stage, { recursive: true, force: true }).catch(() => {});
+    await fs.promises.rm(next, { recursive: true, force: true }).catch(() => {});
+    throw new Error("ZIP Update ব্যর্থ: " + String(error.message || error).slice(-1800));
+  }
+});
+
 ipcMain.handle("minhaj:build-windows", async event => {
   if (process.platform !== "win32") throw new Error("Local Windows Setup Build শুধু Windows কম্পিউটারে চালানো যাবে।");
   const answer = await dialog.showMessageBox(BrowserWindow.fromWebContents(event.sender), {
