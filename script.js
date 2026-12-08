@@ -407,7 +407,60 @@
 
   window.MinhajAIMain = { answerUser, sendMessage, speak, startListening, startConversation, stopListening, buildPrompt };
   window.MinhajAIVoice = { speak, answerUser, startListening, startConversation, stopListening };
-  window.addEventListener("load", () => setStatus("MINHAJ AI প্রস্তুত"));
+  async function getWelcomeWeather() {
+    // Default to Sylhet; use device coordinates only if location permission is already granted.
+    let latitude = 24.8949, longitude = 91.8687, place = "সিলেট";
+    try {
+      if (navigator.permissions?.query) {
+        const permission = await navigator.permissions.query({ name: "geolocation" });
+        if (permission.state === "granted" && navigator.geolocation) {
+          const position = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { maximumAge: 600000, timeout: 5000 }));
+          latitude = position.coords.latitude;
+          longitude = position.coords.longitude;
+          place = "আপনার এলাকার";
+        }
+      }
+    } catch (_) { /* Keep the Sylhet fallback; do not prompt for location on startup. */ }
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=" + latitude +
+      "&longitude=" + longitude + "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m" +
+      "&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto";
+    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(9000) });
+    if (!response.ok) throw new Error("Weather service unavailable");
+    const data = await response.json();
+    const current = data.current || {};
+    const high = data.daily?.temperature_2m_max?.[0];
+    const low = data.daily?.temperature_2m_min?.[0];
+    const code = Number(current.weather_code);
+    const condition = code === 0 ? "আকাশ পরিষ্কার" :
+      [1, 2, 3].includes(code) ? "আংশিক মেঘলা" :
+      [45, 48].includes(code) ? "কুয়াশা" :
+      [51, 53, 55, 56, 57].includes(code) ? "গুঁড়ি গুঁড়ি বৃষ্টি" :
+      [61, 63, 65, 66, 67, 80, 81, 82].includes(code) ? "বৃষ্টি" :
+      [71, 73, 75, 77, 85, 86].includes(code) ? "তুষারপাত" :
+      [95, 96, 99].includes(code) ? "বজ্রসহ বৃষ্টি" : "আবহাওয়ার তথ্য পাওয়া গেছে";
+    return place + " এখন " + Math.round(current.temperature_2m) + " ডিগ্রি সেলসিয়াস, " + condition +
+      (Number.isFinite(high) && Number.isFinite(low) ? "। আজ সর্বোচ্চ " + Math.round(high) + " এবং সর্বনিম্ন " + Math.round(low) + " ডিগ্রি থাকবে" : "") +
+      (Number.isFinite(current.apparent_temperature) ? "। অনুভূত হচ্ছে " + Math.round(current.apparent_temperature) + " ডিগ্রি" : "") + "।";
+  }
+
+  async function announceWelcome() {
+    if (sessionStorage.getItem("minhaj-welcome-announced") === "yes") return;
+    sessionStorage.setItem("minhaj-welcome-announced", "yes");
+    const greeting = "Welcome to your world, Boss.";
+    let weather = "";
+    try { weather = await getWelcomeWeather(); }
+    catch (_) { weather = "BOSS, এই মুহূর্তে আবহাওয়ার তথ্য পাওয়া যাচ্ছে না।"; }
+    const announcement = greeting + " " + weather;
+    if (replyEl) replyEl.textContent = announcement;
+    setStatus("BOSS-এর জন্য স্বাগতম ও আবহাওয়ার আপডেট প্রস্তুত");
+    // Attempt spoken greeting; some mobile browsers require the first screen tap before audio.
+    await speak(announcement);
+  }
+
+  window.addEventListener("load", () => {
+    setStatus("MINHAJ AI প্রস্তুত");
+    setTimeout(() => { announceWelcome().catch(error => console.warn("Welcome announcement failed", error)); }, 900);
+  });
 
   // Load Dreama companion UI when the main controller is present.
   if (!window.DreamaCompanion && !document.querySelector('script[data-dreama-companion]')) {
