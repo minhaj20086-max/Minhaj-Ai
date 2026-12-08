@@ -11,6 +11,31 @@
   const pcTrigger = /(?:কম্পিউটার|পিসি|pc|windows|ল্যাপটপ).*(?:সমস্যা|error|সমাধান|slow|ধীর|চালু হচ্ছে না)|(?:সমস্যা|error|slow|ধীর).*(?:কম্পিউটার|পিসি|pc|windows|ল্যাপটপ)|(?:ইন্টারনেট|নেটওয়ার্ক|ওয়াই.?ফাই|dns|internet|network|wifi).*(?:সমস্যা|চলছে না|কাজ করছে না|error|slow|disconnect)|(?:সমস্যা|চলছে না|কাজ করছে না|error|slow|disconnect).*(?:ইন্টারনেট|নেটওয়ার্ক|ওয়াই.?ফাই|dns|internet|network|wifi)/i;
   const approvalTrigger = /^(?:ok|okay|ঠিক\s*আছে|অনুমোদন(?:\s*করো)?|approve(?:\s*it)?|হ্যাঁ\s*অনুমোদন)$/i;
   const repairTrigger = /^(?:সমাধান\s*করো|ঠিক\s*করো|মেরামত\s*করো|নিজে\s*সমাধান\s*করো|fix\s*it|repair\s*it)$/i;
+  const MEMORY_KEY = "minhaj-ai-user-memory-v1";
+  const memoryCue = /(?:মনে\\s*রাখো|মনে\\s*রাখবে|মেমোরিতে\\s*রাখো|মাইন্ডে\\s*রাখো|মনে\\s*সেট\\s*করো|সবসময়|সব\\s*সময়|আমার\\s*নিয়ম|আমি\\s*চাই|এটা\\s*করবে|এভাবে\\s*করবে|করতে\\s*হবে|আর\\s*যেন|পছন্দ|চাই\\s*যে|remember\\s*this|always|my\\s*preference|from\\s*now\\s*on)/i;
+  const secretCue = /(?:api[_ -]?key|password|পাসওয়ার্ড|secret|token|access[_ -]?key|private[_ -]?key)\\s*[:=]/i;
+  function readMemories() {
+    try {
+      const data = JSON.parse(localStorage.getItem(MEMORY_KEY) || "[]");
+      return Array.isArray(data) ? data.filter(x => x && typeof x.text === "string").slice(-100) : [];
+    } catch (_) { return []; }
+  }
+  function saveMemory(text) {
+    const clean = String(text || "").replace(/\\s+/g, " ").trim().slice(0, 700);
+    if (!clean || secretCue.test(clean)) return false;
+    const items = readMemories();
+    if (items.some(x => x.text.toLowerCase() === clean.toLowerCase())) return false;
+    items.push({ text: clean, savedAt: new Date().toISOString() });
+    localStorage.setItem(MEMORY_KEY, JSON.stringify(items.slice(-100)));
+    return true;
+  }
+  function memoryPrompt(message) {
+    const items = readMemories();
+    const context = items.length ? items.map((x, i) => (i + 1) + ". " + x.text).join("\\n") : "এখনো কোনো সংরক্ষিত পছন্দ নেই।";
+    return "MINHAJ AI USER MEMORY (persistent on this device):\\n" + context +
+      "\\nনিয়ম: এই স্মৃতিগুলো BOSS-এর পছন্দ ও নির্দেশনা। বর্তমান অনুরোধের সঙ্গে মিললে অনুসরণ করো। নতুন নির্দেশ পুরোনো নির্দেশ বদলালে নতুনটিকে অগ্রাধিকার দাও। গোপন কী/পাসওয়ার্ড কখনো সংরক্ষণ বা পুনরাবৃত্তি করবে না। বিপজ্জনক/সিস্টেম পরিবর্তনের আগে অনুমতি চাইবে।\\nBOSS-এর বর্তমান বার্তা: " + message;
+  }
+
   function log(message, kind="work") {
     if (activity) {
       const row=document.createElement("div");
@@ -27,6 +52,23 @@
     if(!message) return;
     input.value="";
     log("BOSS: "+message);
+    if (/^(?:আমার\\s*)?(?:মেমোরি|মেমোরি\\s*দেখাও|কি\\s*কি\\s*মনে\\s*আছে|কী\\s*কী\\s*মনে\\s*আছে|show\\s*memory)$/i.test(message)) {
+      const items = readMemories();
+      log(items.length ? "MINHAJ MEMORY (" + items.length + "): " + items.map((x,i) => (i+1)+". "+x.text).join(" | ") : "MINHAJ MEMORY: এখনো কোনো নির্দেশ সংরক্ষিত নেই।", "complete");
+      if(status) status.textContent = "MEMORY LOADED";
+      return;
+    }
+    if (/^(?:সব\\s*)?(?:মেমোরি\\s*মুছে\\s*দাও|সব\\s*ভুলে\\s*যাও|clear\\s*memory|forget\\s*all)$/i.test(message)) {
+      localStorage.removeItem(MEMORY_KEY);
+      log("MINHAJ: এই ডিভাইসের সংরক্ষিত নির্দেশনা মুছে দেওয়া হয়েছে।", "complete");
+      if(status) status.textContent = "MEMORY CLEARED";
+      return;
+    }
+    if (memoryCue.test(message) && !secretCue.test(message)) {
+      const saved = saveMemory(message);
+      log(saved ? "MINHAJ: তোমার নির্দেশ এই ডিভাইসের Memory-তে সংরক্ষণ করেছি।" : "MINHAJ: এই নির্দেশটি আগে থেকেই আছে অথবা নিরাপত্তার কারণে সংরক্ষণ করা হয়নি।", "complete");
+    }
+
     const status=$("mainStatus");
     if(status) status.textContent="COMMAND RECEIVED — PROCESSING";
     window.MinhajUISounds?.startProcessing?.();
@@ -67,7 +109,7 @@
           else log("MINHAJ PC CHECK: " + (diagnostic?.message || "Local diagnostics unavailable"), "error");
         }
         const diagnosticPrompt = "তুমি MINHAJ AI Windows troubleshooting specialist। BOSS-এর সমস্যাটি বিশ্লেষণ করো। নিচে Windows EXE থেকে পাওয়া বাস্তব diagnostics থাকলে সেগুলো ব্যবহার করো; না থাকলে সরাসরি PC দেখতে পারছ না বলে জানাও। লক্ষণ ও রিপোর্ট মিলিয়ে সম্ভাব্য কারণ, নিরাপদ পরবর্তী পরীক্ষা, এবং সমাধান ব্যাখ্যা করো। কোনো system change, registry edit, file deletion, driver removal বা command চালানোর আগে BOSS-এর অনুমতি চাইবে। এই EXE-তে আপাতত কেবল DNS cache flush অনুমোদিত নিরাপদ repair; অন্য পরিবর্তন নিজে করবে না। সমস্যা: " + message + "\\nWindows diagnostics: " + JSON.stringify(localReport || { available: false });
-        const reply = await window.MinhajAIMain?.answerUser?.(diagnosticPrompt);
+        const reply = await window.MinhajAIMain?.answerUser?.(memoryPrompt(diagnosticPrompt));
         if (!reply) throw new Error("AI troubleshooting উত্তর পাওয়া যায়নি।");
         log("MINHAJ: " + reply, "complete");
         if(status) status.textContent = pendingPCDiagnosis ? "LOCAL PC DIAGNOSTICS COMPLETE" : "PC DIAGNOSIS READY — FOLLOW SAFE STEPS";
@@ -77,7 +119,7 @@
       if (builtIn?.handled) { log("MINHAJ: "+builtIn.message, builtIn.ok ? "complete" : "error"); if(status) status.textContent=builtIn.ok ? "COMMAND PROCESSED" : "COMMAND NOT AVAILABLE"; return; }
       const handled = await window.MinhajUpgrade?.handle?.(message, activity, status);
       if (handled) { log("MINHAJ: Feature upgrade plan তৈরি হয়েছে। BOSS-এর অনুমতি অপেক্ষা করছে।", "complete"); return; }
-      const reply=await window.MinhajAIMain?.answerUser?.(message);
+      const reply=await window.MinhajAIMain?.answerUser?.(memoryPrompt(message));
       if(!reply) throw new Error("AI উত্তর পাওয়া যায়নি।");
       log("MINHAJ: "+reply,"complete");
       if(status) status.textContent="COMMAND PROCESSED";
