@@ -70,3 +70,30 @@ body.voice-speaking .orbit-d{animation:spin 1.1s linear infinite!important}
 body.voice-speaking .orbit i{background:#ff315b!important;box-shadow:0 0 14px #ff1748!important}
 body.voice-speaking .hud-bottom-bar{border-color:#ff1748;box-shadow:0 0 24px #ff174855,inset 0 0 20px #ff174822}
 @media(max-width:650px){.hud-bottom-bar{grid-template-columns:1fr 1fr 1fr;gap:4px;padding:6px}.hud-bottom-bar>button,.hud-bottom-bar>div{font-size:10px;gap:5px}.hud-bottom-bar>button{height:40px}.hud-bottom-bar>button span,.hud-network span{display:none}.hud-clock{border-left:0}.hud-bottom-bar b{font-size:12px}}
+
+
+/* BOSS request: keep MYRA's visual character, remove all MYRA-only animation. */
+.ai-core .myra-avatar,
+.ai-core .myra-aura,
+.ai-core .myra-mouth,
+.ai-core .myra-eye,
+.myra-page .myra-avatar,
+.myra-page .myra-aura,
+.myra-page .myra-mouth,
+.myra-page .myra-eye,
+.myra-page .myra-speaking *,
+body.voice-speaking .ai-core .myra-avatar,
+body.voice-speaking .ai-core .myra-mouth,
+body.voice-speaking .ai-core .myra-eye,
+.core-stage.speaking .ai-core .myra-avatar,
+.core-stage.speaking .ai-core .myra-mouth{
+  animation:none!important;
+}
+.ai-core .myra-avatar,
+.myra-page .myra-avatar{
+  transform:none!important;
+}
+.ai-core .myra-mouth,
+.myra-page .myra-mouth{
+  height:8px!important;
+}
