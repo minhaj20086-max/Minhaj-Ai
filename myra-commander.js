@@ -17,22 +17,22 @@
     return window.MinhajAIMain?.speak?.(text);
   };
   const packageMap = [
-    [/^(হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ|whatsapp)( খুল| ওপেন| open)?$/i, "com.whatsapp", "whatsapp"],
-    [/^(ইউটিউব|youtube)( খুল| ওপেন| open)?$/i, "com.google.android.youtube", "youtube"],
-    [/^(ফেসবুক|facebook)( খুল| ওপেন| open)?$/i, "com.facebook.katana", "facebook"],
-    [/^(ক্রোম|chrome)( খুল| ওপেন| open)?$/i, "com.android.chrome", "chrome"],
-    [/^(জিমেইল|gmail)( খুল| ওপেন| open)?$/i, "com.google.android.gm", "gmail"],
-    [/^(ক্যামেরা|camera)( খুল| ওপেন| open)?$/i, "com.android.camera2"]
+    [/^(হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ|whatsapp)( খুলে দাও| খোলো| খোল| খুল| ওপেন| open)?$/i, "com.whatsapp", "whatsapp"],
+    [/^(ইউটিউব|youtube)( খুলে দাও| খোলো| খোল| খুল| ওপেন| open)?$/i, "com.google.android.youtube", "youtube"],
+    [/^(ফেসবুক|facebook)( খুলে দাও| খোলো| খোল| খুল| ওপেন| open)?$/i, "com.facebook.katana", "facebook"],
+    [/^(ক্রোম|chrome)( খুলে দাও| খোলো| খোল| খুল| ওপেন| open)?$/i, "com.android.chrome", "chrome"],
+    [/^(জিমেইল|gmail)( খুলে দাও| খোলো| খোল| খুল| ওপেন| open)?$/i, "com.google.android.gm", "gmail"],
+    [/^(ক্যামেরা|camera)( খুলে দাও| খোলো| খোল| খুল| ওপেন| open)?$/i, "com.android.camera2"]
   ];
   async function execute(text) {
     const command = String(text || "").trim().toLowerCase();
     const api = native();
     const desktopApi = desktop();
     const cleanAppName = command
-      .replace(/(অ্যাপ্লিকেশন|অ্যাপ|খুলে দাও|খুলে|খুলো|খুল|ওপেন করো|ওপেন|চালু করো|চালু|open|launch|start|please)/g, " ")
+      .replace(/(অ্যাপ্লিকেশন|অ্যাপ|খুলে দাও|খুলে|খোলো|খোল|খুলো|খুল|ওপেন করো|ওপেন|চালু করো|চালু|open|launch|start|please)/g, " ")
       .replace(/[।,.!?]/g, " ").replace(/\s+/g, " ").trim();
 
-    if (/^(ফাইল|ফাইল ম্যানেজার|ফাইল ব্রাউজার|file manager|file explorer|explorer)( খুল| ওপেন| open)?$/i.test(command)) {
+    if (/^(ফাইল|ফাইল ম্যানেজার|ফাইল ব্রাউজার|file manager|file explorer|explorer)( খুলে দাও| খোলো| খোল| খুল| ওপেন| open)?$/i.test(command)) {
       try {
         if (api?.openFileBrowser) await api.openFileBrowser();
         else if (desktopApi?.openFiles) await desktopApi.openFiles("files");
@@ -41,7 +41,7 @@
       } catch (e) { await say(e.message || "ফাইল ব্রাউজার খোলা যায়নি।"); }
       return true;
     }
-    if (/^(ডাউনলোড|ডাউনলোডস|downloads?)( ফোল্ডার)?( খুল| ওপেন| open)?$/i.test(command)) {
+    if (/^(ডাউনলোড|ডাউনলোডস|downloads?)( ফোল্ডার)?( খুলে দাও| খোলো| খোল| খুল| ওপেন| open)?$/i.test(command)) {
       try {
         if (desktopApi?.openFiles) await desktopApi.openFiles("downloads");
         else if (api?.openFileBrowser) await api.openFileBrowser();
@@ -50,7 +50,7 @@
       } catch (e) { await say(e.message || "ডাউনলোড ফোল্ডার খোলা যায়নি।"); }
       return true;
     }
-    if (/^(ব্রাউজার|ইন্টারনেট|browser|web browser|google)( খুল| ওপেন| open)?$/i.test(command)) {
+    if (/^(ব্রাউজার|ইন্টারনেট|browser|web browser|google)( খুলে দাও| খোলো| খোল| খুল| ওপেন| open)?$/i.test(command)) {
       try {
         if (api?.openBrowser) await api.openBrowser({ url: "https://www.google.com" });
         else if (desktopApi?.openBrowser) await desktopApi.openBrowser("https://www.google.com");
@@ -69,7 +69,7 @@
       return true;
     }
     // Discover installed applications by their visible launcher/Start-menu names.
-    if (cleanAppName && /(খুল|ওপেন|চালু|open|launch|start)/i.test(command)) {
+    if (cleanAppName && /(খول|খোল|ওপেন|চালু|open|launch|start)/i.test(command)) {
       try {
         const response = api?.listApps ? await api.listApps() : await desktopApi?.listApps?.();
         const apps = response?.apps || response || [];
