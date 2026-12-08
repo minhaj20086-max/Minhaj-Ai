@@ -145,14 +145,11 @@
     updateMemoryButton();
   });
 
-  let n=18,m=42;
-  setInterval(()=>{
-    n=12+Math.floor(Math.random()*28);m=36+Math.floor(Math.random()*20);
-    if($("cpuValue"))$("cpuValue").textContent=n+"%";
-    if($("cpuMeter"))$("cpuMeter").style.width=n+"%";
-    if($("memoryValue"))$("memoryValue").textContent=m+"%";
-    if($("memoryMeter"))$("memoryMeter").style.width=m+"%";
-  },3500);
+  // Browser pages cannot read host CPU/RAM reliably; never display randomized telemetry.
+  if($("cpuValue"))$("cpuValue").textContent="N/A";
+  if($("cpuMeter"))$("cpuMeter").style.width="0%";
+  if($("memoryValue"))$("memoryValue").textContent="N/A";
+  if($("memoryMeter"))$("memoryMeter").style.width="0%";
 
   window.addEventListener("load",()=>{
     if($("mainStatus"))$("mainStatus").textContent="SYSTEM READY — BOSS, YOUR COMMAND?";
