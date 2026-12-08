@@ -314,6 +314,8 @@
     listeningEnabled = false;
     if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
     if (recognition) { try { recognition.stop(); } catch (_) {} }
+    // Stop the native Android SpeechRecognizer immediately when BOSS turns voice mode off.
+    try { window.Capacitor?.Plugins?.MyraCommander?.stopRecognition?.(); } catch (_) {}
     window.MinhajElevenLabs?.stop?.();
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     voiceAnimation?.classList.remove("active");
