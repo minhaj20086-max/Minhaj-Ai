@@ -466,3 +466,29 @@ body{background:radial-gradient(ellipse at 50% 43%,#26070d 0,#100407 46%,#020102
 #settingsDialog .setting-row{padding:16px 10px;font-size:15px;}
 #settingsDialog>small{font-size:12px;line-height:1.7;}
 #settingsDialog .setting-row button{cursor:pointer;}
+
+/* MYRA holographic character — abstract female silhouette, no hijab, no cartoon styling */
+.myra-avatar-scene{isolation:isolate}
+.myra-avatar-scene>.myra-hologram-art{position:absolute;inset:2% 0 0;width:100%;height:100%;object-fit:contain;z-index:5;pointer-events:none;filter:drop-shadow(0 0 16px #16dfffaa);animation:myraHoloFloat 6s ease-in-out infinite}
+.myra-avatar-scene>:not(.myra-hologram-art){visibility:hidden!important}
+.myra-avatar-scene:after{content:"";position:absolute;inset:12% 8% 8%;border-radius:50%;background:radial-gradient(ellipse,#04dfff16 0%,transparent 68%);z-index:1;pointer-events:none}
+@keyframes myraHoloFloat{0%,100%{transform:translate3d(0,2px,0) scale(1)}50%{transform:translate3d(0,-7px,0) scale(1.012)}}
+@media(prefers-reduced-motion:reduce){.myra-avatar-scene>.myra-hologram-art{animation:none}}
+
+/* MYRA settings: full-screen workspace */
+#settingsDialog.settings-dialog{width:100vw;max-width:100vw;height:100vh;max-height:100vh;margin:0;padding:24px 5vw;border:1px solid rgba(0,220,255,.28);border-radius:0;box-sizing:border-box;overflow:auto;background:linear-gradient(145deg,#041326,#010712);color:#e5faff}
+#settingsDialog .dialog-head{position:sticky;top:-24px;z-index:5;background:rgba(3,13,27,.96);padding:14px 0;border-bottom:1px solid rgba(0,220,255,.25)}
+#settingsDialog .setting-row,#settingsDialog>p,#settingsDialog>small{max-width:1100px;margin-left:auto;margin-right:auto}
+
+/* MYRA 16-member team roster inside the existing Settings layout */
+#myraTeamRoster{max-width:1100px;margin:8px auto 20px;padding:10px 14px;border:1px solid rgba(0,220,255,.18);border-radius:12px;background:rgba(0,25,45,.28)}
+#myraTeamRoster .setting-row{border-bottom:1px solid rgba(0,220,255,.10);padding:10px 2px}
+#myraTeamRoster .setting-row:last-child{border-bottom:0}
+#myraTeamRoster b{color:#8defff}
+
+
+/* Legacy visual cleanup: keep controls and layout, remove the old animated core/orbit/avatar skin. */
+.orbit,.core-halo,.ai-core,.cursor,.waveform.active i{animation:none!important}
+.core-halo{opacity:.18!important}
+.ai-core{background:radial-gradient(circle,#d9fbff 0,#27dfff 14%,#0875a8 42%,#05223a 78%)!important;border:1px solid #a5ffff!important;box-shadow:0 0 20px #00eaff,0 0 48px #00bfff55!important;overflow:hidden}
+.core-static-mark{position:relative;z-index:2;color:#eaffff;font:700 13px Orbitron,sans-serif;letter-spacing:2px;text-shadow:0 0 12px #00dfff}

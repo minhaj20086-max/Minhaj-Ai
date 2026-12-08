@@ -22,7 +22,24 @@
     if (!value || !enabled) return false;
     const entry = { id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), source: String(source || "MINHAJ AI"), speaker: String(speaker || "সিস্টেম"), kind, content: value.slice(0, 5000), createdAt: new Date().toISOString() };
     const data = getAll();
-    return save({ activity: [...(data.activity || []), entry].slice(-600) });
+    const updates = { activity: [...(data.activity || []), entry].slice(-600) };
+    // Learn only explicit, low-risk self-descriptions from the user's own messages.
+    // Do not infer or save sensitive traits, credentials, health, religion, or private identifiers.
+    if (String(speaker || "").toLowerCase().includes("boss") && kind === "user-message") {
+      const nameMatch = value.match(/(?:আমার নাম|আমাকে)\s*(?:হলো|হয়|বলে ডাকবে|ডাকবে)?\s*([\u0980-\u09FFA-Za-z][\u0980-\u09FFA-Za-z .'-]{1,35})/i);
+      if (nameMatch && !/(পাসওয়ার্ড|password|ফোন নম্বর|জাতীয় পরিচয়|ঠিকানা|রোগ|ওষুধ)/i.test(nameMatch[1])) {
+        updates.profile = { ...(data.profile || {}), name: nameMatch[1].trim().replace(/[.!?।]+$/, "") };
+      }
+      const preferenceMatch = value.match(/(?:আমার পছন্দ|আমি পছন্দ করি|আমি চাই)\s+(.{2,100})/i);
+      if (preferenceMatch && !/(পাসওয়ার্ড|password|ওষুধ|রোগ|রাজনৈতিক|ধর্মীয় পরিচয়)/i.test(preferenceMatch[1])) {
+        updates.preferences = { ...(data.preferences || {}), statedPreference: preferenceMatch[1].trim().slice(0, 100) };
+      }
+      const rememberMatch = value.match(/(?:মনে রাখবে|মনে রেখো)\s+(.{2,180})/i);
+      if (rememberMatch && !/(পাসওয়ার্ড|password|ওটিপি|otp|ব্যাংক|কার্ড নম্বর|জাতীয় পরিচয়)/i.test(rememberMatch[1])) {
+        updates.importantFacts = [...(data.importantFacts || []), rememberMatch[1].trim().slice(0, 180)].slice(-100);
+      }
+    }
+    return save(updates);
   }
   const api = {
     get enabled() { return enabled; },
