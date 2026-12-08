@@ -23,3 +23,15 @@
 .feature-proposal-actions button:hover,.feature-lab-actions button:hover,.feature-app-form button:hover{filter:brightness(1.25)}
 .feature-lab-status{min-height:18px;margin-top:12px}
 @media(max-width:600px){.feature-app-form{grid-template-columns:1fr}.feature-lab-dialog{padding:14px}}
+
+/* Right-side feature/coding request panel */
+.feature-command-panel{flex:0 0 auto;min-width:0}
+.feature-command-help{margin:10px 0;color:#a6bdc8;font-size:12px;line-height:1.5}
+.feature-command-label{display:block;margin:8px 0 6px;color:#ff858d;font:8px Orbitron;letter-spacing:1px}
+#featureCommandInput{display:block;width:100%;min-height:88px;resize:vertical;padding:10px;border:1px solid #79303b;border-radius:6px;background:#09080d;color:#f5e9eb;font:12px/1.5 Rajdhani;outline:none}
+#featureCommandInput:focus{border-color:#ff526c;box-shadow:0 0 12px #ff263c33}
+#featureCommandSubmit{width:100%;margin-top:8px;padding:10px;border:1px solid #b83a49;border-radius:6px;background:linear-gradient(100deg,#3b1019,#16090d);color:#ffdce0;font:9px Orbitron;letter-spacing:.7px;cursor:pointer}
+#featureCommandSubmit:disabled{opacity:.55;cursor:wait}
+.feature-command-status{margin-top:10px;padding:8px;border-left:2px solid #ff526c;background:#180b10;color:#ffb8c0;font:8px Orbitron;line-height:1.5}
+.feature-command-result{max-height:240px;overflow:auto;margin-top:8px;padding:10px;border:1px solid #49202a;background:#09080d;color:#d9c8cc;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:1050px){.feature-command-panel{grid-column:1/-1}}
