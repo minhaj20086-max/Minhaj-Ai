@@ -1,42 +1,150 @@
 package com.minhajahmed.minhajai;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.AlarmClock;
 import android.provider.Settings;
+import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 import com.getcapacitor.JSObject;
 import java.util.ArrayList;
-import java.util.Locale;
 
-@CapacitorPlugin(name = "MyraCommander")
+@CapacitorPlugin(
+  name = "MyraCommander",
+  permissions = {
+    @Permission(alias = "microphone", strings = { Manifest.permission.RECORD_AUDIO })
+  }
+)
 public class MyraCommanderPlugin extends Plugin {
+  private final Handler mainHandler = new Handler(Looper.getMainLooper());
+  private SpeechRecognizer speechRecognizer;
+  private PluginCall activeSpeechCall;
+
   @PluginMethod
   public void recognizeOnce(PluginCall call) {
-    Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-    intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-    intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "bn-BD");
-    intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "BOSS, MYRA শুনছে। আপনার নির্দেশ বলুন।");
-    try { startActivityForResult(call, intent, "onSpeechResult"); }
-    catch (Exception e) { call.reject("এই ডিভাইসে বাংলা Speech Recognition চালু করা যায়নি", e); }
+    if (getPermissionState("microphone") != PermissionState.GRANTED) {
+      requestPermissionForAlias("microphone", call, "microphonePermissionCallback");
+      return;
+    }
+    beginRecognition(call);
   }
 
-  @ActivityCallback
-  private void onSpeechResult(PluginCall call, ActivityResult result) {
+  @PermissionCallback
+  private void microphonePermissionCallback(PluginCall call) {
     if (call == null) return;
-    if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) {
-      call.reject("ভয়েস কমান্ড পাওয়া যায়নি"); return;
+    if (getPermissionState("microphone") == PermissionState.GRANTED) beginRecognition(call);
+    else call.reject("মাইক্রোফোন অনুমতি দেওয়া হয়নি। Android Settings থেকে অনুমতি দিন।");
+  }
+
+  private void beginRecognition(PluginCall call) {
+    mainHandler.post(() -> {
+      if (activeSpeechCall != null) {
+        call.reject("আগের ভয়েস শোনা এখনো চলছে।");
+        return;
+      }
+      if (!SpeechRecognizer.isRecognitionAvailable(getContext())) {
+        call.reject("এই ফোনে Speech Recognition service পাওয়া যায়নি।");
+        return;
+      }
+      try {
+        activeSpeechCall = call;
+        speechRecognizer = SpeechRecognizer.createSpeechRecognizer(getContext());
+        speechRecognizer.setRecognitionListener(new RecognitionListener() {
+          @Override public void onReadyForSpeech(Bundle params) {}
+          @Override public void onBeginningOfSpeech() {}
+          @Override public void onRmsChanged(float rmsdB) {}
+          @Override public void onBufferReceived(byte[] buffer) {}
+          @Override public void onEndOfSpeech() {}
+          @Override public void onEvent(int eventType, Bundle params) {}
+          @Override public void onPartialResults(Bundle partialResults) {}
+          @Override public void onResults(Bundle results) {
+            ArrayList<String> matches = results == null ? null :
+              results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+            if (matches == null || matches.isEmpty() || matches.get(0).trim().isEmpty()) {
+              finishSpeechError("কোনো কথা শনাক্ত হয়নি।");
+              return;
+            }
+            PluginCall pending = activeSpeechCall;
+            releaseRecognizer();
+            if (pending != null) {
+              JSObject out = new JSObject();
+              out.put("text", matches.get(0));
+              pending.resolve(out);
+            }
+          }
+          @Override public void onError(int error) {
+            String message;
+            switch (error) {
+              case SpeechRecognizer.ERROR_NO_MATCH:
+              case SpeechRecognizer.ERROR_SPEECH_TIMEOUT:
+                message = "কোনো কথা শোনা যায়নি। আবার বলুন।"; break;
+              case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
+                message = "মাইক্রোফোন অনুমতি পাওয়া যায়নি।"; break;
+              case SpeechRecognizer.ERROR_RECOGNIZER_BUSY:
+                message = "Speech Recognition ব্যস্ত আছে। একটু পরে চেষ্টা করুন।"; break;
+              case SpeechRecognizer.ERROR_NETWORK:
+              case SpeechRecognizer.ERROR_NETWORK_TIMEOUT:
+                message = "Speech Recognition-এর নেটওয়ার্ক সংযোগ নেই।"; break;
+              default:
+                message = "ভয়েস শনাক্ত করা যায়নি (কোড " + error + ")।";
+            }
+            finishSpeechError(message);
+          }
+        });
+
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "bn-BD");
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "bn-BD");
+        intent.putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false);
+        intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
+        speechRecognizer.startListening(intent);
+      } catch (Exception e) {
+        finishSpeechError("বাংলা Speech Recognition চালু করা যায়নি: " + e.getMessage());
+      }
+    });
+  }
+
+  private void finishSpeechError(String message) {
+    PluginCall pending = activeSpeechCall;
+    releaseRecognizer();
+    if (pending != null) pending.reject(message);
+  }
+
+  private void releaseRecognizer() {
+    SpeechRecognizer current = speechRecognizer;
+    speechRecognizer = null;
+    activeSpeechCall = null;
+    if (current != null) {
+      try { current.cancel(); } catch (Exception ignored) {}
+      try { current.destroy(); } catch (Exception ignored) {}
     }
-    ArrayList<String> matches = result.getData().getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-    if (matches == null || matches.isEmpty()) { call.reject("কোনো কথা শনাক্ত হয়নি"); return; }
-    JSObject out = new JSObject(); out.put("text", matches.get(0)); call.resolve(out);
+  }
+
+  @PluginMethod
+  public void stopRecognition(PluginCall call) {
+    mainHandler.post(() -> {
+      PluginCall pending = activeSpeechCall;
+      releaseRecognizer();
+      if (pending != null) pending.reject("BOSS ভয়েস বন্ধ করেছেন।");
+      call.resolve();
+    });
   }
 
   @PluginMethod
