@@ -8,11 +8,13 @@
   const native = () => window.Capacitor?.Plugins?.MyraCommander;
   let activeRecognition = null;
   let poweredOff = false;
+  let isListening = false;
+  let restartTimer = null;
   const desktop = () => window.MyraDesktop;
   const say = text => {
     if (output) output.textContent = text;
     if (status) status.textContent = text;
-    window.MinhajAIMain?.speak?.(text);
+    return window.MinhajAIMain?.speak?.(text);
   };
   const packageMap = [
     [/^(হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ|whatsapp)( খুল| ওপেন| open)?$/i, "com.whatsapp", "whatsapp"],
@@ -30,51 +32,52 @@
         try {
           if (api) await api.openApp({ packageName });
           else if (desktop()?.openApp && appKey) await desktop().openApp(appKey);
-          else { say("এই অ্যাপ খোলার সুবিধাটি এই সংস্করণে নেই।"); return true; }
-          say("ঠিক আছে BOSS, অ্যাপটি খুলছি।");
+          else { await say("এই অ্যাপ খোলার সুবিধাটি এই সংস্করণে নেই।"); return true; }
+          await say("ঠিক আছে BOSS, অ্যাপটি খুলছি।");
         }
-        catch (e) { say(e.message || "অ্যাপটি খোলা যায়নি।"); }
+        catch (e) { await say(e.message || "অ্যাপটি খোলা যায়নি।"); }
         return true;
       }
     }
     if (/সেটিংস খুল|open settings/.test(command)) {
       if (api) await api.openSettings({ panel: "settings" });
       else if (desktop()?.openSettings) await desktop().openSettings("settings");
-      else say("Settings খুলতে ডিভাইসের Settings ব্যবহার করুন।");
+      else await say("Settings খুলতে ডিভাইসের Settings ব্যবহার করুন।");
       return true;
     }
     if (/ওয়াই.?ফাই সেটিংস|wifi settings/.test(command)) {
       if (api) await api.openSettings({ panel: "wifi" });
       else if (desktop) await desktop().openSettings("wifi");
-      else say("Wi-Fi Settings খুলতে ডিভাইসের Settings ব্যবহার করুন।");
+      else await say("Wi-Fi Settings খুলতে ডিভাইসের Settings ব্যবহার করুন।");
       return true;
     }
     const alarm = command.match(/(?:অ্যালার্ম|alarm).{0,12}(\d{1,2})(?:[:টা ]+)(\d{1,2})?/);
     if (alarm && api) {
       const digits = value => Number(String(value).replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)));
       const hour = digits(alarm[1]) % 24, minute = digits(alarm[2] || 0);
-      try { await api.setAlarm({ hour, minute, message: "MYRA থেকে অ্যালার্ম" }); say("অ্যালার্ম সেট করার স্ক্রিন খুলেছি, BOSS।"); }
-      catch (e) { say(e.message || "অ্যালার্ম সেট করা যায়নি।"); }
+      try { await api.setAlarm({ hour, minute, message: "MYRA থেকে অ্যালার্ম" }); await say("অ্যালার্ম সেট করার স্ক্রিন খুলেছি, BOSS।"); }
+      catch (e) { await say(e.message || "অ্যালার্ম সেট করা যায়নি।"); }
       return true;
     }
     const dial = command.match(/(?:কল দাও|নম্বর ডায়াল|dial)\s*(\+?[0-9০-৯ -]{6,})/);
     if (dial && api) {
       const number = dial[1].replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/[ -]/g, "");
-      try { await api.dial({ number }); say("ডায়ালার খুলেছি। কল করার আগে নম্বরটি দেখে নিন, BOSS।"); }
-      catch (e) { say(e.message || "ডায়ালার খোলা যায়নি।"); }
+      try { await api.dial({ number }); await say("ডায়ালার খুলেছি। কল করার আগে নম্বরটি দেখে নিন, BOSS।"); }
+      catch (e) { await say(e.message || "ডায়ালার খোলা যায়নি।"); }
       return true;
     }
     const sms = command.match(/মেসেজ লিখে দাও\s*(\+?[0-9০-৯ -]{6,})/);
     if (sms && api) {
       const number = sms[1].replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/[ -]/g, "");
       await api.composeSms({ number, message: "BOSS-এর নির্দেশে MYRA থেকে খসড়া" });
-      say("মেসেজের খসড়া খুলেছি। পাঠানোর আগে নিজে যাচাই করে নিন, BOSS।");
+      await say("মেসেজের খসড়া খুলেছি। পাঠানোর আগে নিজে যাচাই করে নিন, BOSS।");
       return true;
     }
     return false;
   }
   async function listen() {
-    poweredOff = false;
+    if (poweredOff || isListening) return;
+    isListening = true;
     if (status) status.textContent = "MYRA শুনছে…";
     try {
       let transcript = "";
@@ -83,7 +86,7 @@
         transcript = result.text || "";
       } else {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) { say("এই কম্পিউটারে Chrome/Edge-এর মাইক্রোফোন ভয়েস সুবিধা ব্যবহার করুন।"); return; }
+        if (!SR) { await say("এই কম্পিউটারে Chrome/Edge-এর মাইক্রোফোন ভয়েস সুবিধা ব্যবহার করুন।"); poweredOff = true; return; }
         transcript = await new Promise((resolve, reject) => {
           const recognition = new SR();
           activeRecognition = recognition;
@@ -95,7 +98,7 @@
         });
       }
       if (poweredOff) return;
-      if (!transcript) { say("BOSS, আপনার কথা বুঝতে পারিনি। আবার বলুন।"); return; }
+      if (!transcript) { await say("BOSS, আপনার কথা বুঝতে পারিনি। আবার বলুন।"); return; }
       if (status) status.textContent = "আপনি বলেছেন: " + transcript;
       const handled = await execute(transcript);
       if (poweredOff) return;
@@ -104,12 +107,18 @@
         if (answer && output) output.textContent = answer;
       }
     } catch (error) {
-      say("ভয়েস কমান্ড চালু হয়নি: " + (error?.message || "অনুমতি বা নেটওয়ার্ক পরীক্ষা করুন।"));
+      const message = error?.message || "অনুমতি বা নেটওয়ার্ক পরীক্ষা করুন।";
+      await say("ভয়েস কমান্ড চালু হয়নি: " + message);
+      if (/permission|অনুমতি|not-allowed|service-not-allowed/i.test(message)) poweredOff = true;
+    } finally {
+      isListening = false;
+      if (!poweredOff) restartTimer = setTimeout(() => { restartTimer = null; listen(); }, 650);
     }
   }
   button?.addEventListener("click", listen);
   function stop() {
     poweredOff = true;
+    if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
     try { activeRecognition?.abort?.(); } catch (_) {}
     activeRecognition = null;
     try { native()?.stopRecognition?.(); } catch (_) {}
