@@ -25,10 +25,9 @@
 
     // One shared context for every AI module: main chat, both teams, advisors,
     // meeting rooms and ROOM 03. Avoid appending the same memory twice.
-    const sharedMemory = global.MyraMemory?.getPrompt?.() || "";
-    const finalPrompt = sharedMemory && !prompt.includes("MYRA-র শেয়ার্ড মেমোরি")
-      ? prompt + "\n\n" + sharedMemory + "\n\nনেটওয়ার্ক নিয়ম: আগের কথোপকথন ও কাজকে সব টিমের যৌথ প্রেক্ষাপট হিসেবে ধরো। BOSS-এর নির্দেশ, সিদ্ধান্ত ও পছন্দ মনে রেখে নিজের নির্দিষ্ট দায়িত্ব অনুযায়ী উত্তর দাও। অন্য সদস্যের কাজ সম্পর্কে তথ্য থাকলে তা ব্যবহার করে সমন্বয় করো; তবে বাস্তবে আলাদা AI-র সঙ্গে সরাসরি যোগাযোগ হয়েছে বলে দাবি করবে না।"
-      : prompt;
+    const sharedMemory = global.MyraMemory?.getPrompt?.(text) || "";
+    const qualityRules = "MYRA-র উত্তর দেওয়ার নিয়ম: প্রশ্নের উদ্দেশ্য আগে বোঝো; প্রাসঙ্গিক স্মৃতি ও বর্তমান কথোপকথন মিলিয়ে নাও; প্রয়োজন হলে ধাপে ধাপে অভ্যন্তরীণভাবে যাচাই করে সবচেয়ে কার্যকর উত্তর দাও, কিন্তু গোপন চিন্তার খসড়া প্রকাশ করবে না। সরাসরি, পরিষ্কার, স্বাভাবিক ও বন্ধুসুলভ ভাষায় উত্তর দাও। অপ্রয়োজনীয় পুনরাবৃত্তি, দীর্ঘ ভূমিকা ও একই প্রশ্ন আবার করা এড়িয়ে চলো। তথ্য নিশ্চিত না হলে তা স্পষ্ট বলো; অনুমানকে সত্য হিসেবে বলো না। কাজের অনুরোধে আগে নিরাপদ ও বাস্তবসম্মত পরবর্তী পদক্ষেপ নির্ধারণ করো; অনুমতি ছাড়া ফাইল, সেটিংস বা বাইরের কাজ পরিবর্তন হয়েছে বলে দাবি করো না। ব্যবহারকারীর ভাষা ও পছন্দ অনুসরণ করো।";
+    const finalPrompt = [prompt, sharedMemory && !prompt.includes("MYRA-র শেয়ার্ড মেমোরি") ? sharedMemory : "", qualityRules].filter(Boolean).join("\n\n");
 
     // Log the new message once into the shared local memory so other modules
     // can use it on their next request.
