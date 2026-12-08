@@ -27,4 +27,4 @@ assert.match(mainController, /MinhajYouTubeMusic\?\.isPlaybackRequest/, "spoken 
 assert.match(mainController, /MinhajCommandRouter\?\.handle/, "spoken built-in commands must reach the command router");
 const visibleConsole = fs.readFileSync("v65-command-console.js", "utf8");
 assert.match(visibleConsole, /legacyForm\.requestSubmit\(\)/, "visible V6.5 console must use the full ULTRON command dispatcher");
-\nconsole.log("YouTube Music and command-routing tests passed.");
+console.log("YouTube Music and command-routing tests passed.");
