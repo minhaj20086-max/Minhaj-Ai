@@ -92,7 +92,8 @@ public class MyraCommanderPlugin extends Plugin {
             switch (error) {
               case SpeechRecognizer.ERROR_NO_MATCH:
               case SpeechRecognizer.ERROR_SPEECH_TIMEOUT:
-                message = "কোনো কথা শোনা যায়নি। আবার বলুন।"; break;
+                finishSpeechNoResult();
+                return;
               case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
                 message = "মাইক্রোফোন অনুমতি পাওয়া যায়নি।"; break;
               case SpeechRecognizer.ERROR_RECOGNIZER_BUSY:
@@ -125,6 +126,16 @@ public class MyraCommanderPlugin extends Plugin {
     PluginCall pending = activeSpeechCall;
     releaseRecognizer();
     if (pending != null) pending.reject(message);
+  }
+
+  private void finishSpeechNoResult() {
+    PluginCall pending = activeSpeechCall;
+    releaseRecognizer();
+    if (pending != null) {
+      JSObject out = new JSObject();
+      out.put("text", "");
+      pending.resolve(out);
+    }
   }
 
   private void releaseRecognizer() {
