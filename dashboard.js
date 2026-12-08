@@ -188,6 +188,7 @@
     } catch (_) { /* Audio is optional; never interrupt app controls. */ }
   }
   let processingOscillators = [];
+  let processingVolume = Math.max(0, Math.min(100, Number(localStorage.getItem("minhaj-processing-sound-volume") ?? 50)));
   function startProcessingSound() {
     stopProcessingSound();
     if (!soundEnabled) return;
@@ -210,7 +211,7 @@
       oscillator.start();
       const now = soundContext.currentTime;
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.012, now + 0.35);
+      gain.gain.linearRampToValueAtTime(0.024 * (processingVolume / 100), now + 0.35);
       oscillator.frequency.setTargetAtTime(440, now + 0.2, 1.1);
       processingOscillators = [{ oscillator, gain }];
     } catch (_) { processingOscillators = []; }
@@ -230,8 +231,29 @@
     play: playUiTone,
     startProcessing: startProcessingSound,
     stopProcessing: stopProcessingSound,
-    setEnabled(value) { soundEnabled = !!value; if (!soundEnabled) stopProcessingSound(); }
+    setEnabled(value) { soundEnabled = !!value; if (!soundEnabled) stopProcessingSound(); },
+    setProcessingVolume(value) {
+      processingVolume = Math.max(0, Math.min(100, Number(value) || 0));
+      localStorage.setItem("minhaj-processing-sound-volume", String(processingVolume));
+      if (processingVolume === 0) stopProcessingSound();
+      return processingVolume;
+    },
+    getProcessingVolume() { return processingVolume; }
   };
+
+  // Processing sound level is adjustable from the Settings dialog on phone and desktop.
+  const processingVolumeSlider = $("processingSoundVolume");
+  const processingVolumeValue = $("processingSoundVolumeValue");
+  const paintProcessingVolume = value => {
+    const level = Math.max(0, Math.min(100, Number(value) || 0));
+    if (processingVolumeSlider) processingVolumeSlider.value = String(level);
+    if (processingVolumeValue) processingVolumeValue.textContent = level + "%";
+  };
+  paintProcessingVolume(processingVolume);
+  processingVolumeSlider?.addEventListener("input", () => {
+    const level = window.MinhajUISounds.setProcessingVolume(processingVolumeSlider.value);
+    paintProcessingVolume(level);
+  });
   // Web Audio always routes to the operating system's current default output (normally the speakers).
   document.addEventListener("pointerdown", () => {
     if (soundContext?.state === "suspended") soundContext.resume().catch(() => {});
