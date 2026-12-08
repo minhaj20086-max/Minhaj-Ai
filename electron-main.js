@@ -89,6 +89,51 @@ async function findWindowsAppShortcut(appName) {
     || candidates.find(file => normalized(path.basename(file)).includes(target) || target.includes(normalized(path.basename(file))));
 }
 
+
+function runPowerShell(command, timeoutMs = 30000) {
+  return new Promise((resolve, reject) => {
+    const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", command], { windowsHide: true });
+    let output = "", errorOutput = "", settled = false;
+    const timer = setTimeout(() => { if (!settled) { settled = true; child.kill(); reject(new Error("Windows diagnostics timed out.")); } }, timeoutMs);
+    child.stdout.on("data", chunk => { output += chunk.toString(); if (output.length > 20000) { child.kill(); } });
+    child.stderr.on("data", chunk => { errorOutput += chunk.toString(); });
+    child.on("error", error => { if (!settled) { settled = true; clearTimeout(timer); reject(error); } });
+    child.on("close", code => {
+      if (settled) return;
+      settled = true; clearTimeout(timer);
+      if (code === 0) resolve(output.trim());
+      else reject(new Error((errorOutput || output || "PowerShell command failed").slice(-2000)));
+    });
+  });
+}
+
+ipcMain.handle("minhaj:pc-diagnostics", async () => {
+  if (process.platform !== "win32") return { ok: false, message: "Local PC diagnostics শুধু Windows EXE-তে পাওয়া যাবে।" };
+  const script = "$ErrorActionPreference='Stop'; " +
+    "$os=Get-CimInstance Win32_OperatingSystem; $cpu=Get-CimInstance Win32_Processor | Select-Object -First 1; " +
+    "$disk=Get-CimInstance Win32_LogicalDisk -Filter \"DeviceID='C:'\"; " +
+    "$net=Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object Status -eq 'Up' | Select-Object -First 5 Name,InterfaceDescription,Status; " +
+    "$top=Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 ProcessName,Id,@{N='CPUSeconds';E={[math]::Round($_.CPU,1)}}; " +
+    "[pscustomobject]@{Computer=$env:COMPUTERNAME; Windows=$os.Caption; Version=$os.Version; LastBoot=$os.LastBootUpTime; TotalRAMGB=[math]::Round($os.TotalVisibleMemorySize/1MB,1); FreeRAMGB=[math]::Round($os.FreePhysicalMemory/1MB,1); CPU=$cpu.Name; CDriveFreeGB=[math]::Round($disk.FreeSpace/1GB,1); CDriveSizeGB=[math]::Round($disk.Size/1GB,1); ActiveAdapters=@($net); TopProcesses=@($top)} | ConvertTo-Json -Depth 4 -Compress";
+  const raw = await runPowerShell(script, 35000);
+  let report;
+  try { report = JSON.parse(raw); } catch (_) { throw new Error("Windows diagnostic report পড়া যায়নি।"); }
+  return { ok: true, report };
+});
+
+ipcMain.handle("minhaj:pc-repair", async (event, action) => {
+  if (process.platform !== "win32") throw new Error("এই মেরামত Windows EXE-তে সীমাবদ্ধ।");
+  if (action !== "flush-dns") throw new Error("এই সমস্যার জন্য অনুমোদিত স্বয়ংক্রিয় মেরামত পাওয়া যায়নি।");
+  const answer = await dialog.showMessageBox(BrowserWindow.fromWebContents(event.sender), {
+    type: "warning", buttons: ["অনুমতি দিচ্ছি — চালাও", "বাতিল"], defaultId: 1, cancelId: 1,
+    title: "MINHAJ AI — নিরাপদ Network Repair",
+    message: "DNS cache পরিষ্কার করা হবে (ipconfig /flushdns)। এতে ব্যক্তিগত ফাইল মুছবে না। চালাব?"
+  });
+  if (answer.response !== 0) return { ok: false, cancelled: true, message: "BOSS মেরামত বাতিল করেছেন।" };
+  const output = await runBuildCommand("ipconfig.exe", ["/flushdns"], { windowsHide: true });
+  return { ok: true, message: "DNS cache পরিষ্কার হয়েছে।", output: output.slice(-1200) };
+});
+
 ipcMain.handle("myra:open-files", async (_event, location) => {
   const folders = { files: app.getPath("home"), home: app.getPath("home"), downloads: app.getPath("downloads"), documents: app.getPath("documents"), desktop: app.getPath("desktop") };
   const target = folders[String(location || "files").toLowerCase()];
