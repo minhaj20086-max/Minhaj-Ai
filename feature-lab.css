@@ -50,3 +50,9 @@
 .feature-command-result{max-height:280px;overflow:auto;margin-top:8px;padding:10px;border:1px solid #49202a;background:#09080d;color:#e4d3d7;font-size:11px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .feature-command-safety{display:block;margin-top:8px;color:#b69ca2;font-size:10px;line-height:1.45}
 @media(max-width:1050px){.feature-command-panel{grid-column:1/-1}}
+
+/* Commander Box task modes */
+.commander-modes{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:9px 0}
+.commander-modes button{flex:1 1 125px;min-width:0;padding:8px 9px;border:1px solid rgba(65,220,255,.42);border-radius:6px;background:rgba(5,24,39,.92);color:#a9efff;font:9px Orbitron,inherit;letter-spacing:.04em;cursor:pointer}
+.commander-modes button[aria-pressed="true"]{border-color:#ff6575;background:rgba(74,15,28,.7);color:#ffe0e4;box-shadow:0 0 12px rgba(255,55,82,.2)}
+#commanderModeStatus{flex:1 0 100%;color:#7edff1;font-size:9px;letter-spacing:.08em}
