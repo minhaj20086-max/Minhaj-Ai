@@ -179,7 +179,15 @@
 
   function buildPrompt(message) {
     let prompt = String(message || "");
-    if (window.MyraEmotion?.getPrompt) prompt = window.MyraEmotion.getPrompt(prompt);
+    // Route specialist content requests into their existing prompt builders
+    // before sending them through the one configured, secure AI backend.
+    if (window.MinhajAISocialMedia?.detect?.(message)) {
+      prompt = window.MinhajAISocialMedia.buildPrompt(message);
+    } else if (window.MinhajAIMusicAssistant?.detect?.(message)) {
+      prompt = window.MinhajAIMusicAssistant.createPrompt(message);
+    } else if (window.MyraEmotion?.getPrompt) {
+      prompt = window.MyraEmotion.getPrompt(prompt);
+    }
     if (window.MyraTeacher?.isTeacherRequest?.(message)) {
       prompt = window.MyraTeacher.getPrompt(message);
     }
