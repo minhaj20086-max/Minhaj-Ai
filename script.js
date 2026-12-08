@@ -91,6 +91,14 @@
     const voices = availableVoices || window.speechSynthesis.getVoices() || [];
     if (!voices.length) return null;
 
+    // Voice Studio selection takes priority for MYRA; fall back to the saved
+    // legacy voice URI and then the browser's best available voice.
+    if (character !== "minhaj") {
+      const studioSettings = window.MinhajVoiceStudio?.getSettings?.();
+      const studioURI = studioSettings?.voiceURI || "";
+      const studioVoice = voices.find(v => studioURI && v.voiceURI === studioURI);
+      if (studioVoice) return studioVoice;
+    }
     const savedURI = localStorage.getItem(character === "minhaj" ? "minhaj-backup-voice-uri" : "myra-backup-voice-uri") || "";
     const saved = voices.find(v => v.voiceURI === savedURI);
     if (saved) return saved;
@@ -129,9 +137,13 @@
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
     const voiceList = await waitForDeviceVoices();
     const voice = getDeviceVoice(character, voiceList);
-    utterance.lang = activeLanguage === "en" ? (voice?.lang?.startsWith("en") ? voice.lang : "en-US") : (voice?.lang?.startsWith("bn") ? voice.lang : "bn-BD");
-    utterance.rate = 0.92;
-    utterance.pitch = character === "minhaj" ? 0.88 : 1.12;
+    const studioSettings = character === "minhaj" ? null : window.MinhajVoiceStudio?.getSettings?.();
+    const studioVoice = !!(studioSettings?.voiceURI && voice?.voiceURI === studioSettings.voiceURI);
+    const preferredLanguage = studioVoice ? studioSettings.lang : (activeLanguage === "en" ? "en-US" : "bn-BD");
+    utterance.lang = voice?.lang?.startsWith(preferredLanguage.slice(0, 2)) ? voice.lang : preferredLanguage;
+    utterance.rate = studioVoice ? studioSettings.rate : 0.92;
+    utterance.pitch = studioVoice ? studioSettings.pitch : (character === "minhaj" ? 0.88 : 1.12);
+    utterance.volume = studioVoice ? studioSettings.volume : 1;
     utterance.voice = voice;
     utterance.onstart = () => {
       voiceAnimation?.classList.add("active");
