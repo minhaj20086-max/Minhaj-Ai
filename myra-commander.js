@@ -107,15 +107,17 @@
         if (answer && output) output.textContent = answer;
       }
     } catch (error) {
-      const message = error?.message || "অনুমতি বা নেটওয়ার্ক পরীক্ষা করুন।";
-      await say("ভয়েস কমান্ড চালু হয়নি: " + message);
-      if (/permission|অনুমতি|not-allowed|service-not-allowed/i.test(message)) poweredOff = true;
+      if (!poweredOff) {
+        const message = error?.message || "অনুমতি বা নেটওয়ার্ক পরীক্ষা করুন।";
+        await say("ভয়েস কমান্ড চালু হয়নি: " + message);
+        if (/permission|অনুমতি|not-allowed|service-not-allowed/i.test(message)) poweredOff = true;
+      }
     } finally {
       isListening = false;
       if (!poweredOff) restartTimer = setTimeout(() => { restartTimer = null; listen(); }, 650);
     }
   }
-  button?.addEventListener("click", listen);
+  button?.addEventListener("click", () => { poweredOff = false; listen(); });
   function stop() {
     poweredOff = true;
     if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
