@@ -9,9 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <title>MINHAJ AI — Neural Interface</title>
 <link rel="stylesheet" href="dashboard.css">
-<link rel="stylesheet" href="reference-dashboard.css">
 <link rel="stylesheet" href="feature-lab.css">
-<link rel="stylesheet" href="v65-command-console.css">
 </head>
 <body>
 <div class="app">
@@ -53,13 +51,7 @@
         <div class="orbit orbit-d"></div>
         <div class="core-halo"></div>
         <button class="ai-core" id="aiCore" aria-label="Activate MINHAJ AI voice">
-          <div class="myra-avatar-scene main-core-avatar" role="img" aria-label="MYRA, a fictional female AI assistant avatar"><img class="myra-hologram-art" src="assets/myra-hologram.svg" alt="MYRA glowing blue holographic female AI avatar">
-  <div class="myra-aura"></div><div class="myra-avatar">
-    <div class="myra-hair-back"></div><div class="myra-neck"></div><div class="myra-torso"><i class="myra-jacket"></i><i class="myra-neckline"></i></div>
-    <div class="myra-arm myra-arm-left"></div><div class="myra-arm myra-arm-right"></div>
-    <div class="myra-head"><div class="myra-hair-top"></div><i class="myra-brow myra-brow-left"></i><i class="myra-brow myra-brow-right"></i><i class="myra-eye myra-eye-left"></i><i class="myra-eye myra-eye-right"></i><i class="myra-nose"></i><i class="myra-mouth"></i></div>
-  </div>
-</div>
+          <span class="core-static-mark" aria-hidden="true">MYRA</span>
         </button>
         
         <div class="core-readout readout-left"><small>PROCESS</small><b>NEURAL ENGINE</b><small>STATUS: ACTIVE</small></div>
@@ -109,14 +101,6 @@
 <section id="myraPage" class="myra-page" hidden aria-label="MYRA AI companion page">
   <header class="myra-page-header"><div><b>MYRA <i>AI</i></b><small>PERSONAL DIGITAL COMPANION</small></div><button id="myraPageClose" type="button" aria-label="Close MYRA page">× CLOSE</button></header>
   <div class="myra-page-content">
-    <div class="myra-avatar-scene" role="img" aria-label="Fictional adult Slavic-inspired digital woman avatar with animated face and body"><img class="myra-hologram-art" src="assets/myra-hologram.svg" alt="MYRA glowing blue holographic female AI avatar">
-      <div class="myra-aura"></div><div class="myra-avatar">
-        <div class="myra-hair-back"></div><div class="myra-neck"></div><div class="myra-torso"><i class="myra-jacket"></i><i class="myra-neckline"></i></div>
-        <div class="myra-arm myra-arm-left"></div><div class="myra-arm myra-arm-right"></div>
-        <div class="myra-head"><div class="myra-hair-top"></div><i class="myra-brow myra-brow-left"></i><i class="myra-brow myra-brow-right"></i><i class="myra-eye myra-eye-left"></i><i class="myra-eye myra-eye-right"></i><i class="myra-nose"></i><i class="myra-mouth"></i></div>
-      </div>
-      <div class="myra-nameplate"><b>MYRA</b><span>AI ASSISTANT • ONLINE</span></div>
-    </div>
     <div class="myra-page-side"><span class="myra-overline">◈ DIGITAL HUMAN INTERFACE</span><h2>আসসালামু আলাইকুম, BOSS</h2><p id="myraPageReply">আমি MYRA। আপনার সঙ্গে কথা বলার জন্য প্রস্তুত।</p><div class="myra-status-line"><i></i><span id="myraPageStatus">MYRA ONLINE — BOSS-এর অপেক্ষায়</span></div><div class="myra-controls" aria-label="MYRA voice controls">
       <button id="myraVoiceBtn" type="button"><span>◉</span><b>VOICE ON</b><small>কমান্ড শুনতে চাপুন</small></button>
       <button id="myraPowerBtn" type="button"><span>⏻</span><b>VOICE OFF</b><small>শোনা ও কথা বন্ধ করুন</small></button>
@@ -226,6 +210,5 @@
 <script src="cartoon-team.js"></script>
 <script src="youtube-studio.js"></script>
 <script src="boss-private-room.js"></script>
-<script src="v65-command-console.js"></script>
 </body>
 </html>
