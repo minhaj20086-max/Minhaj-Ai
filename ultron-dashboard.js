@@ -6,6 +6,7 @@
   const activity = $("commandActivity"), voice = $("voiceCommandBtn"), interrupt = $("interruptCommandBtn");
   let listening = false;
   let pendingFeatureProposal = null;
+  let pendingPCDiagnosis = null;
   const featureTrigger = /(?:নতুন\s*ফিচার|ফিচার\s*আপলোড|ফিচার\s*যোগ|feature\s*upload|add\s+(?:a\s+)?feature|implement\s+feature)/i;
   const pcTrigger = /(?:কম্পিউটার|পিসি|pc|windows|ল্যাপটপ).*(?:সমস্যা|error|সমাধান|slow|ধীর|চালু হচ্ছে না)|(?:সমস্যা|error|slow|ধীর).*(?:কম্পিউটার|পিসি|pc|windows|ল্যাপটপ)/i;
   const approvalTrigger = /^(?:ok|okay|ঠিক\s*আছে|অনুমোদন(?:\s*করো)?|approve(?:\s*it)?|হ্যাঁ\s*অনুমোদন)$/i;
@@ -42,16 +43,33 @@
         const proposal = await window.MinhajFeatureCoder?.propose?.(request);
         if (!proposal) throw new Error("Feature proposal তৈরি হয়নি।");
         pendingFeatureProposal = proposal;
-        log("MINHAJ FEATURE PROPOSAL: " + proposal.summary + " — ফাইল: " + proposal.files.map(f => f.path).join(", ") + ". পর্যালোচনা করে COMMANDER BOX-এ ‘OK’ লিখলে GitHub PR তৈরি হবে।", "complete");
+        log("MINHAJ FEATURE PROPOSAL: " + proposal.summary + " — ফাইল: " + proposal.files.map(f => f.path).join(", ") + ". GitHub-এ PR তৈরি করতে COMMANDER BOX-এ OK লিখুন।", "complete");
         if(status) status.textContent = "FEATURE PROPOSAL READY — TYPE OK TO CREATE PR";
         return;
       }
+      if (repairTrigger.test(message) && pendingPCDiagnosis) {
+        const networkIssue = /internet|network|wifi|wi-?fi|dns|ইন্টারনেট|নেটওয়ার্ক|ওয়াই.?ফাই/i.test(pendingPCDiagnosis.message);
+        if (!networkIssue) throw new Error("এই সমস্যার জন্য নিরাপদ স্বয়ংক্রিয় repair নির্ধারিত নেই। রিপোর্টটি দেখুন; নির্দিষ্ট সমাধান চাইলে সমস্যাটি জানান।");
+        const result = await window.MyraDesktop?.repairPC?.("flush-dns");
+        if (!result) throw new Error("Windows EXE-এর Local PC Repair সুবিধা পাওয়া যায়নি।");
+        log("MINHAJ: " + result.message, result.ok ? "complete" : "error");
+        if (result.output) log(result.output, "work");
+        if(status) status.textContent = result.ok ? "SAFE REPAIR COMPLETED" : "REPAIR CANCELLED";
+        if(result.ok) pendingPCDiagnosis = null;
+        return;
+      }
       if (pcTrigger.test(message)) {
-        const diagnosticPrompt = "BOSS-এর কম্পিউটার সমস্যা সমাধান করো। Windows/PC troubleshooting specialist হিসেবে ধাপে ধাপে diagnose করো। প্রথমে লক্ষণ ও সম্ভাব্য কারণ বোঝাও; নিরাপদ, সহজ পরীক্ষা দিয়ে শুরু করো; প্রতিটি ধাপের ফল কীভাবে বুঝবে বলো। কোনো command, registry edit, file deletion, driver removal বা system setting change ঝুঁকিপূর্ণ হলে আগে সতর্ক করো এবং স্পষ্ট অনুমতি ছাড়া তা চালাতে বলবে না। তুমি PC-র ভেতরের অবস্থা সরাসরি দেখতে বা নিজে পরিবর্তন করতে পারো না—তাই যাচাই না করে সমাধান হয়েছে বলবে না। সমস্যা: " + message;
+        let localReport = null;
+        if (window.MyraDesktop?.diagnosePC) {
+          const diagnostic = await window.MyraDesktop.diagnosePC();
+          if (diagnostic?.ok) { localReport = diagnostic.report; pendingPCDiagnosis = { message, report: localReport }; }
+          else log("MINHAJ PC CHECK: " + (diagnostic?.message || "Local diagnostics unavailable"), "error");
+        }
+        const diagnosticPrompt = "তুমি MINHAJ AI Windows troubleshooting specialist। BOSS-এর সমস্যাটি বিশ্লেষণ করো। নিচে Windows EXE থেকে পাওয়া বাস্তব diagnostics থাকলে সেগুলো ব্যবহার করো; না থাকলে সরাসরি PC দেখতে পারছ না বলে জানাও। লক্ষণ ও রিপোর্ট মিলিয়ে সম্ভাব্য কারণ, নিরাপদ পরবর্তী পরীক্ষা, এবং সমাধান ব্যাখ্যা করো। কোনো system change, registry edit, file deletion, driver removal বা command চালানোর আগে BOSS-এর অনুমতি চাইবে। এই EXE-তে আপাতত কেবল DNS cache flush অনুমোদিত নিরাপদ repair; অন্য পরিবর্তন নিজে করবে না। সমস্যা: " + message + "\\nWindows diagnostics: " + JSON.stringify(localReport || { available: false });
         const reply = await window.MinhajAIMain?.answerUser?.(diagnosticPrompt);
         if (!reply) throw new Error("AI troubleshooting উত্তর পাওয়া যায়নি।");
         log("MINHAJ: " + reply, "complete");
-        if(status) status.textContent = "PC DIAGNOSIS READY — FOLLOW SAFE STEPS";
+        if(status) status.textContent = pendingPCDiagnosis ? "LOCAL PC DIAGNOSTICS COMPLETE" : "PC DIAGNOSIS READY — FOLLOW SAFE STEPS";
         return;
       }
       const builtIn = window.MinhajCommandRouter?.handle?.(message);
