@@ -49,35 +49,7 @@
     }).catch(()=>{if(batteryValue)batteryValue.textContent="N/A";});
   } else if(batteryValue) batteryValue.textContent="N/A";
 
-  const codeLines=[
-    "const MINHAJ_AI = await initializeCore();",
-    "neuralNetwork.connect({ secure: true });",
-    "if (boss.command) await assistant.listen();",
-    "memory.loadLocalContext();",
-    "voiceEngine.setLanguage('bn-BD');",
-    "system.status = 'OPERATIONAL';",
-    "await response.generate(command);",
-    "security.encrypt(session.data);",
-    "modules.forEach(module => module.start());",
-    "renderNeuralInterface(core.signal);"
-  ];
-  let line=0, char=0, deleting=false;
-  const codeText=$("codeText");
-  function typeCode(){
-    if(!codeText)return;
-    const current=codeLines[line%codeLines.length];
-    if(!deleting){
-      char=Math.min(char+1,current.length);
-      codeText.textContent=codeLines.slice(Math.max(0,line-4),line).join("\n")+(line>0?"\n":"")+current.slice(0,char);
-      if(char>=current.length){deleting=true;setTimeout(typeCode,950);return;}
-    }else{
-      char=Math.max(0,char-2);
-      codeText.textContent=codeLines.slice(Math.max(0,line-4),line).join("\n")+(line>0?"\n":"")+current.slice(0,char);
-      if(char===0){deleting=false;line++;setTimeout(typeCode,180);return;}
-    }
-    setTimeout(typeCode,deleting?22:42);
-  }
-  typeCode();
+  // Dashboard typing/code-rain animation removed; assistant services remain active.
 
   const observer = new MutationObserver(()=>{
     const speaking=waveform?.classList.contains("active");
@@ -94,7 +66,7 @@
   function paintCommandState(){
     stage?.classList.toggle("command-on",commandPowerOn);
     document.body.classList.toggle("voice-mode",commandPowerOn);
-    const mic=$( "hudMicBtn" );if(mic){mic.classList.toggle("is-on",commandPowerOn);mic.classList.toggle("is-speaking",!!waveform?.classList.contains("active"));mic.setAttribute("aria-pressed",String(commandPowerOn));}
+    const mic=$( "hudMicBtn" );if(mic){mic.classList.toggle("is-on",commandPowerOn);mic.classList.toggle("is-speaking",!!waveform?.classList.contains("active"));mic.setAttribute("aria-pressed",String(commandPowerOn));mic.setAttribute("aria-label",commandPowerOn?"Turn microphone off":"Turn microphone on");const label=mic.querySelector(".mic-label");if(label)label.textContent=commandPowerOn?"MIC ON":"MIC OFF";}
     if(aiCore){
       aiCore.setAttribute("aria-pressed",String(commandPowerOn));
       aiCore.setAttribute("aria-label",commandPowerOn?"Turn MINHAJ voice command off":"Turn MINHAJ voice command on");
@@ -144,6 +116,12 @@
     if(count)count.textContent=total+" জন";
   }
   $("settingsBtn")?.addEventListener("click",()=>{updateMemoryButton();updateMemberCount();dialog?.showModal();});
+  document.querySelectorAll("[data-dock-target]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      const target=$(button.dataset.dockTarget);
+      target?.click();
+    });
+  });
   $("closeSettings")?.addEventListener("click",()=>dialog?.close());
   dialog?.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
   dialog?.addEventListener("cancel",()=>{ /* Native Escape closes the full-screen settings page. */ });

@@ -16,7 +16,13 @@
     { id: "multiAgent", label: "Multi-Agent Core", test: () => !!window.MyraMultiAgent, advice: "myra-multi-agent.js লোড করো।" },
     { id: "orchestrator", label: "AI Task Manager", test: () => !!window.MinhajAITaskOrchestrator, advice: "myra-ai-task-orchestrator.js লোড করো।" },
     { id: "teamDashboard", label: "AI Team Dashboard", test: () => !!window.MyraAITeamDashboard, advice: "myra-ai-team-dashboard.js লোড করো।" },
+    { id: "featureIntegration", label: "Shared Feature Integration", test: () => !!window.MinhajFeatureIntegration, advice: "myra-feature-integration.js লোড করো।" },
+    { id: "taskAutomation", label: "Task Automation", test: () => !!window.MyraAutomation, advice: "myra-task-automation.js লোড করো।" },
     { id: "productivity", label: "Productivity Kit", test: () => !!window.MyraProductivity, advice: "myra-productivity.js লোড করো।" },
+    { id: "voiceStudio", label: "Voice Studio", test: () => !!window.MinhajVoiceStudio, advice: "myra-voice-studio.js লোড করো।" },
+    { id: "musicProducer", label: "Music Producer", test: () => !!window.MinhajAIMusicProducer, advice: "myra-music-producer.js লোড করো।" },
+    { id: "security", label: "Security Center", test: () => !!window.MinhajAISecurity, advice: "myra-ai-security-center.js লোড করো।" },
+    { id: "workflow", label: "Workflow Builder", test: () => !!window.MinhajAIWorkflowBuilder, advice: "workflow-builder.js লোড করো।" },
     { id: "voiceRecognition", label: "Voice Recognition", test: () => !!(window.SpeechRecognition || window.webkitSpeechRecognition), advice: "Chrome বা Edge ব্যবহার করো এবং মাইক্রোফোন অনুমতি দাও।" },
     { id: "voiceOutput", label: "Voice Output", test: () => "speechSynthesis" in window, advice: "এই পরিবেশে Speech Synthesis সমর্থিত নয়।" },
     { id: "notifications", label: "Browser Notifications", test: () => "Notification" in window, advice: "এই পরিবেশে Browser Notification সমর্থিত নয়।" },
@@ -31,6 +37,15 @@
     });
     const manager = window.MinhajAITaskOrchestrator;
     const providers = manager ? manager.listProviders() : [];
+    const integration = window.MinhajFeatureIntegration;
+    const registeredRoles = integration?.registeredProviders || [];
+    results.push({
+      id: "specialistProviders",
+      label: "Specialist AI Providers",
+      status: registeredRoles.length >= 6 ? "ready" : "needs_attention",
+      detail: registeredRoles.length + "/6 roles registered",
+      advice: registeredRoles.length >= 6 ? "" : "AI backend bridge এবং specialist integration লোডের ক্রম পরীক্ষা করো।"
+    });
     const backendConfigured = !!window.MINHAJ_AI_CHAT_ENDPOINT;
     results.push({
       id: "aiProviders",

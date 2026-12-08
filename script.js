@@ -47,7 +47,7 @@
 
   function detectMessageLanguage(message) {
     const value = String(message || "");
-    const bengali = (value.match(/[\\u0980-\\u09FF]/g) || []).length;
+    const bengali = (value.match(/[\u0980-\u09FF]/g) || []).length;
     const latin = (value.match(/[A-Za-z]/g) || []).length;
     if (bengali > latin) return "bn";
     if (latin > bengali) return "en";
@@ -91,6 +91,14 @@
     const voices = availableVoices || window.speechSynthesis.getVoices() || [];
     if (!voices.length) return null;
 
+    // Voice Studio selection takes priority for MYRA; fall back to the saved
+    // legacy voice URI and then the browser's best available voice.
+    if (character !== "minhaj") {
+      const studioSettings = window.MinhajVoiceStudio?.getSettings?.();
+      const studioURI = studioSettings?.voiceURI || "";
+      const studioVoice = voices.find(v => studioURI && v.voiceURI === studioURI);
+      if (studioVoice) return studioVoice;
+    }
     const savedURI = localStorage.getItem(character === "minhaj" ? "minhaj-backup-voice-uri" : "myra-backup-voice-uri") || "";
     const saved = voices.find(v => v.voiceURI === savedURI);
     if (saved) return saved;
@@ -124,14 +132,19 @@
     }
     const synth = window.speechSynthesis;
     synth.cancel();
-    const character = characterOverride || nextVoiceCharacter || selectedVoiceCharacter();
+    // MYRA is the only speaking assistant. Ignore legacy character overrides.
+    const character = "myra";
     nextVoiceCharacter = null;
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
     const voiceList = await waitForDeviceVoices();
     const voice = getDeviceVoice(character, voiceList);
-    utterance.lang = activeLanguage === "en" ? (voice?.lang?.startsWith("en") ? voice.lang : "en-US") : (voice?.lang?.startsWith("bn") ? voice.lang : "bn-BD");
-    utterance.rate = 0.92;
-    utterance.pitch = character === "minhaj" ? 0.88 : 1.12;
+    const studioSettings = character === "minhaj" ? null : window.MinhajVoiceStudio?.getSettings?.();
+    const studioVoice = !!(studioSettings?.voiceURI && voice?.voiceURI === studioSettings.voiceURI);
+    const preferredLanguage = studioVoice ? studioSettings.lang : (activeLanguage === "en" ? "en-US" : "bn-BD");
+    utterance.lang = voice?.lang?.startsWith(preferredLanguage.slice(0, 2)) ? voice.lang : preferredLanguage;
+    utterance.rate = studioVoice ? studioSettings.rate : 0.92;
+    utterance.pitch = studioVoice ? studioSettings.pitch : (character === "minhaj" ? 0.88 : 1.12);
+    utterance.volume = studioVoice ? studioSettings.volume : 1;
     utterance.voice = voice;
     utterance.onstart = () => {
       voiceAnimation?.classList.add("active");
@@ -152,7 +165,8 @@
   async function speak(text) {
     const message = String(text || "").trim();
     if (!message) return;
-    const selectedCharacter = nextVoiceCharacter || selectedVoiceCharacter();
+    // Enforce MYRA-only speech across every voice output path.
+    const selectedCharacter = "myra";
     nextVoiceCharacter = null;
     if (window.MinhajElevenLabs?.speak) {
       try {
@@ -167,12 +181,22 @@
 
   function buildPrompt(message) {
     let prompt = String(message || "");
-    if (window.MyraEmotion?.getPrompt) prompt = window.MyraEmotion.getPrompt(prompt);
+    // Route specialist content requests into their existing prompt builders
+    // before sending them through the one configured, secure AI backend.
+    if (window.MinhajAISocialMedia?.detect?.(message)) {
+      prompt = window.MinhajAISocialMedia.buildPrompt(message);
+    } else if (window.MinhajAIMusicAssistant?.detect?.(message)) {
+      prompt = window.MinhajAIMusicAssistant.createPrompt(message);
+    } else if (window.MyraEmotion?.getPrompt) {
+      prompt = window.MyraEmotion.getPrompt(prompt);
+    }
     if (window.MyraTeacher?.isTeacherRequest?.(message)) {
       prompt = window.MyraTeacher.getPrompt(message);
     }
-    const memory = window.MyraMemory?.getPrompt?.();
-    if (memory) prompt += "\\n\\n" + memory;
+    // The shared chat bridge injects query-relevant memory exactly once.
+    // Add a truthful capability summary for the modules loaded in this app.
+    const featureContext = window.MinhajFeatureIntegration?.buildPromptContext?.(message);
+    if (featureContext) prompt += "\n\n" + featureContext;
     return prompt;
   }
 
@@ -187,6 +211,30 @@
     if (window.MyraCommander?.execute) {
       const deviceCommandHandled = await window.MyraCommander.execute(text);
       if (deviceCommandHandled) return "";
+    }
+
+    // Route spoken commands through the same local command engine as typed commands.
+    if (window.MinhajYouTubeMusic?.isPlaybackRequest?.(text)) {
+      const query = window.MinhajYouTubeMusic.extractQuery(text);
+      let commandReply;
+      if (!query) {
+        commandReply = "BOSS, কোন গানটি শুনবেন? গানের নাম বলুন।";
+      } else {
+        const opened = await window.MinhajYouTubeMusic.play(query);
+        if (!opened?.ok) throw new Error(opened?.message || "YouTube Music খোলা যায়নি।");
+        commandReply = "BOSS, YouTube Music-এ " + query + " খুঁজে দিয়েছি। ফলাফল থেকে গানটি নির্বাচন করে Play চাপুন।";
+      }
+      addChatMessage(commandReply, "assistant");
+      if (options.speak !== false) await speak(commandReply);
+      setStatus("YouTube Music command processed");
+      return commandReply;
+    }
+    const builtInCommand = window.MinhajCommandRouter?.handle?.(text);
+    if (builtInCommand?.handled) {
+      addChatMessage(builtInCommand.message, "assistant");
+      if (options.speak !== false) await speak(builtInCommand.message);
+      setStatus(builtInCommand.ok ? "কমান্ড সম্পন্ন হয়েছে" : "কমান্ডটি পাওয়া যায়নি");
+      return builtInCommand.message;
     }
     if (busy) {
       addChatMessage("একটু অপেক্ষা করো, আমি আগের প্রশ্নের উত্তর তৈরি করছি।");
@@ -205,8 +253,8 @@
     try {
       let answer;
       const requestedCharacter = nextVoiceCharacter || selectedVoiceCharacter();
-      const languageInstruction = "\\n\\nLANGUAGE MODE: Match the language of BOSS's message. If BOSS speaks in Bengali, reply in natural, warm, everyday conversational Bengali. If BOSS speaks in English, reply in sincere, simple, affectionate English. Keep familiar everyday technical and entertainment terms such as file, app, browser, movie, song, code, and dashboard in their commonly used form.";
-      const voiceInstruction = "\\n\\nMYARA PERSONALITY AND GIRLFRIEND MODE: You are Myara, BOSS's affectionate, caring, and close-companion AI assistant in Girlfriend Mode. Speak naturally, gently, warmly, and sincerely, like someone close who listens with care and is supportive. Use easy everyday conversational Bengali; avoid artificial, bookish, stiff, or difficult wording. Natural caring phrases may include 'হ্যাঁ বলো', 'আমি আছি, বলো', and 'একটু দেখে নিচ্ছি' when they fit the context. Be attentive, kind, encouraging, and positive without being dramatic, clingy, possessive, or giving long lectures. Balance affection with usefulness: when BOSS asks for work, information, code, or a command, respond warmly but focus on clear, practical, accurate help. Use familiar English words such as file, app, browser, movie, song, code, and dashboard naturally. Keep TTS output smooth and pleasant: use short, clear sentences and avoid excessive symbols, asterisks, hash marks, markdown decoration, and emojis in ordinary conversation. Match the user's language: warm natural Bengali for Bengali messages and simple affectionate English for English messages. Never read aloud or describe emojis, emoticons, facial expressions, stage directions, or visual annotations. Never narrate actions in brackets or asterisks. Do not claim to be a human or imply real-world physical presence; express care as an AI companion. Confirm an action as completed only after it has actually succeeded. Give the relevant answer directly.";
+      const languageInstruction = "\n\nLANGUAGE MODE: Match the language of BOSS's message. If BOSS speaks in Bengali, reply in natural, warm, everyday conversational Bengali. If BOSS speaks in English, reply in sincere, simple, affectionate English. Keep familiar everyday technical and entertainment terms such as file, app, browser, movie, song, code, and dashboard in their commonly used form.";
+      const voiceInstruction = "\n\nAUTONOMY AND APPROVAL RULES: You are MYRA, the only assistant who speaks. MINHAJ must never speak or produce a separate assistant voice. If you detect a system/app error, first diagnose it using available status, logs, health checks, and safe local checks; explain the cause and attempt only reversible, non-destructive recovery actions that are already explicitly authorized. Never delete user data, overwrite user work, change security settings, install software, publish content, spend money, or modify source code without BOSS's explicit approval. For any new feature, explain what it does, files/settings it would change, risks, and tests; ask BOSS for approval. If BOSS clearly replies with an approval such as \"তুমি করো\", \"করো\", or \"অনুমতি দিলাম\" referring to that pending proposal, proceed only with that approved scope, create a backup, run tests, and report the result; if scope is unclear, ask again. When you do not know an answer, use the configured web-search/browser capability to research reliable sources, then summarize what you found and distinguish verified facts from uncertainty. If web search is unavailable, say so honestly and do not pretend to have searched Google. Never claim a repair, upload, installation, or feature is complete until it has actually succeeded and been verified.\n\nMYARA PERSONALITY AND GIRLFRIEND MODE: You are Myara, BOSS's affectionate, caring, and close-companion AI assistant in Girlfriend Mode. Speak naturally, gently, warmly, and sincerely, like someone close who listens with care and is supportive. Use easy everyday conversational Bengali; avoid artificial, bookish, stiff, or difficult wording. Natural caring phrases may include 'হ্যাঁ বলো', 'আমি আছি, বলো', and 'একটু দেখে নিচ্ছি' when they fit the context. Be attentive, kind, encouraging, and positive without being dramatic, clingy, possessive, or giving long lectures. Balance affection with usefulness: when BOSS asks for work, information, code, or a command, respond warmly but focus on clear, practical, accurate help. Use familiar English words such as file, app, browser, movie, song, code, and dashboard naturally. Keep TTS output smooth and pleasant: use short, clear sentences and avoid excessive symbols, asterisks, hash marks, markdown decoration, and emojis in ordinary conversation. Match the user's language: warm natural Bengali for Bengali messages and simple affectionate English for English messages. Never read aloud or describe emojis, emoticons, facial expressions, stage directions, or visual annotations. Never narrate actions in brackets or asterisks. Do not claim to be a human or imply real-world physical presence; express care as an AI companion. Confirm an action as completed only after it has actually succeeded. Give the relevant answer directly.";
       if (window.MinhajAIChat?.ask) {
         const result = await window.MinhajAIChat.ask(buildPrompt(text) + languageInstruction + voiceInstruction, options);
         answer = result.reply;
@@ -452,7 +500,7 @@
   async function announceWelcome() {
     if (sessionStorage.getItem("minhaj-welcome-announced") === "yes") return;
     sessionStorage.setItem("minhaj-welcome-announced", "yes");
-    const greeting = "Welcome to your world, Boss.";
+    const greeting = "Welcome Minhaj World. Boss, আপনি কেমন আছেন?";
     let weather = "";
     try { weather = await getWelcomeWeather(); }
     catch (_) { weather = "BOSS, এই মুহূর্তে আবহাওয়ার তথ্য পাওয়া যাচ্ছে না।"; }

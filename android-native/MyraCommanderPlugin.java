@@ -266,4 +266,19 @@ public class MyraCommanderPlugin extends Plugin {
     else if ("display".equals(panel)) action = Settings.ACTION_DISPLAY_SETTINGS;
     getActivity().startActivity(new Intent(action)); call.resolve();
   }
+
+  @PluginMethod
+  public void configureWhatsAppAssistant(PluginCall call) {
+    String endpoint = call.getString("endpoint", "").trim();
+    boolean enabled = call.getBoolean("enabled", false);
+    if (enabled && !endpoint.startsWith("https://")) { call.reject("HTTPS Worker URL দিতে হবে।"); return; }
+    getContext().getSharedPreferences("myra_whatsapp_assistant", android.content.Context.MODE_PRIVATE).edit().putString("endpoint", endpoint).putBoolean("enabled", enabled).apply();
+    JSObject out = new JSObject(); out.put("enabled", enabled); out.put("configured", !endpoint.isEmpty()); call.resolve(out);
+  }
+  @PluginMethod
+  public void openWhatsAppNotificationAccess(PluginCall call) {
+    try { Intent i = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); getActivity().startActivity(i); call.resolve(); }
+    catch (Exception e) { call.reject("Notification Access settings খোলা যায়নি: " + e.getMessage()); }
+  }
+
 }

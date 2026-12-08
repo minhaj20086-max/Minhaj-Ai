@@ -20,4 +20,11 @@ for (const [input, expected] of cases) {
 }
 assert.equal(music.isPlaybackRequest("গান চালাও"), true);
 assert.equal(music.isPlaybackRequest("গানের কথা লিখে দাও"), false);
-console.log("YouTube Music command tests passed.");
+
+const mainController = fs.readFileSync("script.js", "utf8");
+assert.match(mainController, /value\.match\(\/\[\\u0980-\\u09FF\]\/g\)/, "Bengali Unicode range must be detected correctly");
+assert.match(mainController, /MinhajYouTubeMusic\?\.isPlaybackRequest/, "spoken YouTube music requests must be routed");
+assert.match(mainController, /MinhajCommandRouter\?\.handle/, "spoken built-in commands must reach the command router");
+const visibleConsole = fs.readFileSync("v65-command-console.js", "utf8");
+assert.match(visibleConsole, /legacyForm\.requestSubmit\(\)/, "visible V6.5 console must use the full ULTRON command dispatcher");
+console.log("YouTube Music and command-routing tests passed.");

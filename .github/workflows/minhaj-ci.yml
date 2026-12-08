@@ -21,21 +21,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Validate JavaScript syntax
-        shell: pwsh
-        run: |
-          $files = Get-ChildItem -Path . -Recurse -Filter *.js -File | Where-Object { $_.FullName -notmatch '[\\\\/](node_modules|www|android|dist)[\\\\/]' }
-          foreach ($file in $files) {
-            Write-Host "Checking $($file.Name)"
-            node --check $file.FullName
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
-      - name: Validate local assets and app icons
-        run: node scripts/test-local-assets.js
-      - name: Test YouTube Music command parsing
-        run: node scripts/test-youtube-music.js
-      - name: Test security guards and 16-member team
-        run: node scripts/test-project-guards.js
+      - name: Run full MINHAJ AI validation suite
+        run: npm run test:all
       - name: Validate package metadata
         run: node -e "JSON.parse(require('fs').readFileSync('package.json','utf8')); console.log('package.json valid')"
       - name: Install dependencies
@@ -47,5 +34,42 @@ jobs:
         with:
           name: MINHAJ-AI-Windows-Installer
           path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  build-android-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Prepare web app
+        run: npm run prepare:web
+      - name: Add Android platform
+        run: npx cap add android
+      - name: Install MYRA native services
+        run: node scripts/prepare-android-native.js
+      - name: Generate launcher icon
+        run: python3 scripts/prepare-android-robot-icon.py
+      - name: Sync Android platform
+        run: npx cap sync android
+      - name: Build debug APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MINHAJ-AI-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14

@@ -1,0 +1,19 @@
+.myra-wa-settings{margin:18px 0;padding:14px;border:1px solid rgba(39,234,255,.28);border-radius:12px;background:rgba(8,20,28,.55)}.myra-wa-settings label{display:block;margin:12px 0 6px;color:#9eefff;font-size:12px}.myra-wa-settings input{width:100%;box-sizing:border-box;padding:10px;background:#090d16;color:#fff;border:1px solid rgba(39,234,255,.35);border-radius:8px}.myra-wa-settings .setting-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.myra-wa-settings small{display:block;line-height:1.5;color:#b6cbd4}
+
+/* BOSS layout request: keep the neural core central; move all dashboard panels below it. */
+.layout{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-areas:"center center" "left right"!important;align-items:stretch}
+.center-panel{grid-area:center;max-width:1100px;width:100%;margin:0 auto}
+.left-panel{grid-area:left;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.right-panel{grid-area:right;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.left-panel>.panel,.right-panel>.panel{min-width:0}
+.dashboard-app-dock{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;padding:12px 10px;margin:0 0 12px;border:1px solid #ff263f55;background:linear-gradient(120deg,#18070cdd,#080306ee);box-shadow:0 0 18px #ff173f18}
+.dashboard-app-dock .dock-label{width:100%;text-align:center;color:#ff7184;font:9px Orbitron,Arial;letter-spacing:1.8px}
+.dashboard-app-dock button{min-height:38px;padding:8px 14px;border:1px solid #a82138;background:#250910;color:#ffb1bb;font:700 9px Orbitron,Arial;letter-spacing:.6px;cursor:pointer}
+.dashboard-app-dock button:hover,.dashboard-app-dock button:focus-visible{background:#4a1020;box-shadow:0 0 13px #ff263f66;outline:none}
+@media(max-width:700px){
+ .layout{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"center" "left" "right"!important}
+ .left-panel,.right-panel{grid-template-columns:minmax(0,1fr)!important}
+ .dashboard-app-dock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px 8px}
+ .dashboard-app-dock .dock-label{grid-column:1/-1}
+ .dashboard-app-dock button{width:100%;padding:8px 5px;font-size:8px}
+}
