@@ -100,9 +100,9 @@ ipcMain.handle("minhaj:import-update-zip", async event => {
       if (!installers.length) throw new Error("Build শেষ হলেও Setup EXE পাওয়া যায়নি।");
       const installer = path.join(dist, installers[0]);
       sendProgress("নতুন Setup তৈরি হয়েছে: " + installer);
-      const win = BrowserWindow.fromWebContents(event.sender);
-      if (win && !win.isDestroyed()) await shell.showItemInFolder(installer);
-      return { ok: true, installer, backup: fs.existsSync(backup) ? backup : null, message: "ZIP পরীক্ষা সফল। নতুন Windows Setup তৈরি হয়েছে; ইনস্টল করলে MINHAJ AI আপডেট হবে।" };
+      const launchError = await shell.openPath(installer);
+      if (launchError) throw new Error("Setup চালু করা যায়নি: " + launchError);
+      return { ok: true, installer, backup: fs.existsSync(backup) ? backup : null, message: "ZIP পরীক্ষা সফল। নতুন Windows Setup চালু হয়েছে; Setup Wizard-এ Install সম্পন্ন করলে MINHAJ AI আপডেট হবে।" };
     } catch (buildError) {
       await fs.promises.rm(current, { recursive: true, force: true });
       if (fs.existsSync(backup)) await fs.promises.rename(backup, current);
