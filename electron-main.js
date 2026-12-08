@@ -1,5 +1,5 @@
 /* MINHAJ AI desktop entry — Windows 10 x64 installer */
-const { app, BrowserWindow, shell, dialog, ipcMain } = require("electron");
+const { app, BrowserWindow, shell, dialog, ipcMain, session } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const os = require("os");
@@ -78,6 +78,16 @@ ipcMain.handle("myra:open-settings", async (_event, panel) => {
   return true;
 });
 
+app.whenReady().then(() => {
+  const allowMicrophone = (_webContents, permission, callback, details = {}) => {
+    const audioRequested = Array.isArray(details.mediaTypes) && details.mediaTypes.includes("audio");
+    callback(permission === "media" && audioRequested);
+  };
+  session.defaultSession.setPermissionRequestHandler(allowMicrophone);
+  session.defaultSession.setPermissionCheckHandler((_webContents, permission, _origin, details = {}) => {
+    return permission === "media" && Array.isArray(details.mediaTypes) && details.mediaTypes.includes("audio");
+  });
+});
 function createWindow() {
   const indexPath = path.join(__dirname, "index.html");
   const win = new BrowserWindow({
