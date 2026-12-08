@@ -9,7 +9,6 @@
 <link rel="stylesheet" href="reference-dashboard.css">
 <link rel="stylesheet" href="feature-lab.css">
 <link rel="stylesheet" href="v65-command-console.css">
-<link rel="stylesheet" href="reading-page.css">
 </head>
 <body>
 <div class="app">
@@ -96,10 +95,6 @@
 <section id="youtubeStudioPage" class="youtube-studio-page" hidden aria-label="YouTube Studio team"></section>
 <section id="bossPrivateRoomPage" class="boss-private-room-page" hidden aria-label="BOSS Private Room 03"></section>
 
-<section id="readingPage" class="reading-page" hidden aria-label="পড়ো পেইজ">
-  <header class="reading-header"><div><b>পড়ো <i>READING SPACE</i></b><small>বই • গল্প • নিজের লেখা</small></div><button id="readingClose" type="button">× CLOSE</button></header>
-  <main class="reading-content"><section class="reading-library"><h2>পড়ার সংগ্রহ</h2><button type="button" class="reading-sample" data-reading="story">নীল প্রজাপতি — ছোট গল্প</button><button type="button" class="reading-sample" data-reading="habits">ভালো অভ্যাস</button><button type="button" class="reading-sample" data-reading="science">মহাকাশের বিস্ময়</button><label for="readingFontSize">লেখার আকার</label><input id="readingFontSize" type="range" min="16" max="30" value="20"></section><section class="reading-reader"><h2 id="readingTitle">তোমার পড়ার জায়গা</h2><article id="readingText" class="reading-text">বাম পাশ থেকে একটি লেখা বেছে নাও, অথবা নিজের লেখা নিচে পেস্ট করো।</article><label for="customReadingText">নিজের বই বা লেখা</label><textarea id="customReadingText" rows="5" placeholder="এখানে নিজের লেখা বা পড়ার অনুমতি থাকা টেক্সট পেস্ট করো…"></textarea><div class="reading-actions"><button id="loadCustomReading" type="button">লেখাটি পড়ো</button><button id="saveReadingNote" type="button">নোট সেভ</button></div><p id="readingStatus" aria-live="polite">তোমার পড়ার অগ্রগতি এই ডিভাইসে থাকবে।</p></section></main>
-</section>
 
 <section id="myraPage" class="myra-page" hidden aria-label="MYRA AI companion page">
   <header class="myra-page-header"><div><b>MYRA <i>AI</i></b><small>PERSONAL DIGITAL COMPANION</small></div><button id="myraPageClose" type="button" aria-label="Close MYRA page">× CLOSE</button></header>
@@ -143,7 +138,6 @@
   <p>ASSISTANT MODE</p>
   <div class="setting-row"><span>MYRA / MINHAJ MODE</span><button id="assistantModeToggle" class="save-settings" type="button">MYRA ACTIVE</button></div>
   <small>MINHAJ MODE চালু করলে MYRA-এর voice ও listening বন্ধ হবে। আবার MYRA MODE চালু করলে MYRA সক্রিয় হবে।</small>
-  <p>READING SPACE</p><div class="setting-row"><span>পড়ো — বই ও গল্প</span><button id="readingPageBtn" class="save-settings" type="button">OPEN</button></div>
   <p>ASSISTANT & TEAM WORKSPACES</p>
   <div class="setting-row"><span>MYRA AI</span><button id="myraPageBtn" class="save-settings myra-page-button" type="button">OPEN</button></div>
   <div class="setting-row"><span>YouTube Team</span><button id="youtubeStudioBtn" class="save-settings youtube-studio-button" type="button">OPEN</button></div>
@@ -207,7 +201,6 @@
 <script src="meeting-room.js"></script>
 <script src="myra-page.js"></script>
 <script src="assistant-mode.js"></script>
-<script src="reading-page.js"></script>
 <script src="myra-commander.js"></script>
 <script src="cartoon-team.js"></script>
 <script src="youtube-studio.js"></script>
