@@ -485,3 +485,10 @@ body{background:radial-gradient(ellipse at 50% 43%,#26070d 0,#100407 46%,#020102
 #myraTeamRoster .setting-row{border-bottom:1px solid rgba(0,220,255,.10);padding:10px 2px}
 #myraTeamRoster .setting-row:last-child{border-bottom:0}
 #myraTeamRoster b{color:#8defff}
+
+
+/* Legacy visual cleanup: keep controls and layout, remove the old animated core/orbit/avatar skin. */
+.orbit,.core-halo,.ai-core,.cursor,.waveform.active i{animation:none!important}
+.core-halo{opacity:.18!important}
+.ai-core{background:radial-gradient(circle,#d9fbff 0,#27dfff 14%,#0875a8 42%,#05223a 78%)!important;border:1px solid #a5ffff!important;box-shadow:0 0 20px #00eaff,0 0 48px #00bfff55!important;overflow:hidden}
+.core-static-mark{position:relative;z-index:2;color:#eaffff;font:700 13px Orbitron,sans-serif;letter-spacing:2px;text-shadow:0 0 12px #00dfff}
