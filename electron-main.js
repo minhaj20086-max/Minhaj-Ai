@@ -81,9 +81,6 @@ ipcMain.handle("minhaj:import-update-zip", async event => {
     }
     const pkg = JSON.parse(await fs.promises.readFile(path.join(sourceRoot, "package.json"), "utf8"));
     if (pkg.main !== "electron-main.js") throw new Error("ZIP-এর package.json-এ main entry electron-main.js হতে হবে।");
-    const packageLock = path.join(sourceRoot, "package-lock.json");
-    if (!fs.existsSync(packageLock)) throw new Error("নিরাপদ ও নির্ভরযোগ্য build-এর জন্য ZIP-এ package-lock.json থাকতে হবে।");
-
     sendProgress("ZIP যাচাই হয়েছে। আগের source-এর backup রাখা হচ্ছে...");
     await fs.promises.mkdir(backups, { recursive: true });
     await fs.promises.cp(sourceRoot, next, { recursive: true, filter: sourcePath => {
@@ -96,7 +93,7 @@ ipcMain.handle("minhaj:import-update-zip", async event => {
 
     try {
       sendProgress("নতুন source থেকে Windows Setup তৈরি হচ্ছে...");
-      await runBuildCommand("npm.cmd", ["ci", "--ignore-scripts", "--no-audit", "--no-fund"], { cwd: current });
+      await runBuildCommand("npm.cmd", ["install", "--ignore-scripts", "--no-audit", "--no-fund"], { cwd: current });
       await runBuildCommand("npm.cmd", ["exec", "--yes", "--", "electron-builder", "--win", "nsis", "--x64", "--publish", "never"], { cwd: current });
       const dist = path.join(current, "dist");
       const installers = (await fs.promises.readdir(dist)).filter(name => name.toLowerCase().endsWith(".exe"));
