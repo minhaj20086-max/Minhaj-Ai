@@ -349,3 +349,20 @@ html,body{background:#080507;color:#eee}body{background:radial-gradient(ellipse 
 .ai-core:after{content:"";position:absolute;left:23%;right:23%;top:42%;height:12%;background:linear-gradient(180deg,#09050a,#1a070d 45%,#080408);opacity:0;transform:scaleY(0);transform-origin:center;pointer-events:none;animation:ultronBlink 12s infinite;z-index:4}
 @keyframes ultronBlink{0%,96%,100%{opacity:0;transform:scaleY(0)}97%{opacity:.94;transform:scaleY(1)}98%{opacity:.94;transform:scaleY(1)}99%{opacity:0;transform:scaleY(0)}}
 .command-log{padding:4px 2px;border-bottom:1px solid #41131d;overflow-wrap:anywhere}.command-log.complete{color:#8ce7bd}.command-log.error{color:#ff7889}
+
+
+/* COMMANDER LAYOUT — realistic metallic core, dedicated right-side command console */
+.right-panel{display:flex;flex-direction:column;min-width:0}
+.right-panel .command-panel{order:-1;flex:1.15;min-height:300px;border-color:rgba(255,65,88,.48);background:linear-gradient(155deg,rgba(25,12,19,.98),rgba(7,7,13,.98));box-shadow:inset 0 0 28px rgba(255,40,70,.07),0 12px 32px rgba(0,0,0,.42)}
+.right-panel .command-panel:before{width:54px;height:3px;background:#ff405c;box-shadow:0 0 14px #ff405c}
+.command-panel .panel-title{color:#ff7184;font-size:10px;letter-spacing:1.7px}
+.command-shortcuts{border-color:#6d2635;background:linear-gradient(90deg,#210c14,#10080d);color:#ff9aa8}
+.command-activity{min-height:76px;max-height:190px;padding:8px;border:1px solid rgba(255,70,95,.18);background:rgba(0,0,0,.22)}
+.minhaj-command-form input{min-height:44px}
+.minhaj-command-form button{min-width:44px}
+.command-actions button{min-height:36px}
+.right-panel .intelligence{flex:.8;min-height:170px}
+.core-stage{background:radial-gradient(ellipse at 50% 48%,rgba(75,83,99,.28),transparent 58%),linear-gradient(145deg,#10151d,#05080e 72%);border-color:rgba(160,177,195,.32)}
+.ultron-face{filter:drop-shadow(0 16px 26px rgba(0,0,0,.78)) drop-shadow(0 0 18px rgba(255,35,64,.24))}
+@media(max-width:800px){.right-panel .command-panel{min-height:260px}}
+@media(max-width:520px){.right-panel .command-panel{min-height:280px}}
