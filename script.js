@@ -171,8 +171,10 @@
     if (window.MyraTeacher?.isTeacherRequest?.(message)) {
       prompt = window.MyraTeacher.getPrompt(message);
     }
-    const memory = window.MyraMemory?.getPrompt?.();
-    if (memory) prompt += "\\n\\n" + memory;
+    // The shared chat bridge injects query-relevant memory exactly once.
+    // Add a truthful capability summary for the modules loaded in this app.
+    const featureContext = window.MinhajFeatureIntegration?.buildPromptContext?.(message);
+    if (featureContext) prompt += "\\n\\n" + featureContext;
     return prompt;
   }
 
