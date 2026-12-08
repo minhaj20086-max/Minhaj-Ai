@@ -29,6 +29,22 @@ const GITHUB_API = "https://api.github.com";
 const upgradeProposals = new Map();
 let lastBuildDispatchAt = 0;
 const chatRateLimits = new Map();
+const featureRateLimits = new Map();
+
+function featureRateLimited(req, res, action) {
+  const ip = String(req.socket?.remoteAddress || "unknown");
+  const key = action + ":" + ip;
+  const now = Date.now();
+  const entry = featureRateLimits.get(key);
+  if (!entry || now - entry.startedAt >= 10 * 60_000) {
+    featureRateLimits.set(key, { startedAt: now, count: 1 });
+    return false;
+  }
+  entry.count += 1;
+  if (entry.count <= 5) return false;
+  send(res, 429, JSON.stringify({ error: "অনেকবার চেষ্টা হয়েছে। ১০ মিনিট পর আবার চেষ্টা করুন।" }));
+  return true;
+}
 
 function chatRateLimited(ip) {
   const now = Date.now();
