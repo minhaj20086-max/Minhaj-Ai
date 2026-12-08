@@ -9,6 +9,11 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.AlarmClock;
 import android.provider.Settings;
+import android.provider.DocumentsContract;
+import android.content.pm.ResolveInfo;
+import android.content.pm.PackageManager;
+import java.util.Collections;
+import java.util.Comparator;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -156,6 +161,58 @@ public class MyraCommanderPlugin extends Plugin {
       if (pending != null) pending.reject("BOSS ভয়েস বন্ধ করেছেন।");
       call.resolve();
     });
+  }
+
+  @PluginMethod
+  public void openFileBrowser(PluginCall call) {
+    try {
+      Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+      intent.addCategory(Intent.CATEGORY_OPENABLE);
+      intent.setType("*/*");
+      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+      getActivity().startActivity(intent);
+      call.resolve();
+    } catch (Exception e) {
+      call.reject("ফাইল ব্রাউজার খোলা যায়নি: " + e.getMessage());
+    }
+  }
+
+  @PluginMethod
+  public void openBrowser(PluginCall call) {
+    String url = call.getString("url", "https://www.google.com");
+    if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) {
+      call.reject("নিরাপত্তার জন্য শুধু HTTP/HTTPS ওয়েবসাইট খোলা যাবে।"); return;
+    }
+    try {
+      Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+      if (intent.resolveActivity(getContext().getPackageManager()) == null) {
+        call.reject("কোনো ব্রাউজার পাওয়া যায়নি।"); return;
+      }
+      getActivity().startActivity(intent);
+      call.resolve();
+    } catch (Exception e) { call.reject("ব্রাউজার খোলা যায়নি: " + e.getMessage()); }
+  }
+
+  @PluginMethod
+  public void listApps(PluginCall call) {
+    try {
+      Intent query = new Intent(Intent.ACTION_MAIN, null);
+      query.addCategory(Intent.CATEGORY_LAUNCHER);
+      PackageManager pm = getContext().getPackageManager();
+      java.util.List<ResolveInfo> matches = pm.queryIntentActivities(query, 0);
+      JSObject result = new JSObject();
+      org.json.JSONArray apps = new org.json.JSONArray();
+      for (ResolveInfo info : matches) {
+        if (info.activityInfo == null) continue;
+        JSObject item = new JSObject();
+        item.put("name", info.loadLabel(pm).toString());
+        item.put("packageName", info.activityInfo.packageName);
+        apps.put(item);
+      }
+      result.put("apps", apps);
+      call.resolve(result);
+    } catch (Exception e) { call.reject("ইনস্টল করা অ্যাপের তালিকা পাওয়া যায়নি: " + e.getMessage()); }
   }
 
   @PluginMethod
