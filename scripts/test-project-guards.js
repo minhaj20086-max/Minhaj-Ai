@@ -47,6 +47,15 @@ assert.match(roomServer, /const ALLOWED_ORIGIN = process\.env\.ALLOWED_ORIGIN \|
 const html = fs.readFileSync("index.html", "utf8");
 const main = fs.readFileSync("script.js", "utf8");
 const integration = fs.readFileSync("myra-feature-integration.js", "utf8");
+
+assert.doesNotMatch(html, /dashboard\\.css|reference-dashboard\\.css|screenshot-dashboard\\.css/, "dashboard visual stylesheets must be removed");
+assert.doesNotMatch(html, /class="(?:core-stage|orbit|code-rain)|class="orbit\\b/, "dashboard orbital and code-rain visuals must be removed");
+assert.match(html, /id="minhajCommandForm"/, "main assistant command form must remain");
+assert.match(html, /id="hudMicBtn"/, "voice microphone control must remain");
+assert.match(html, /id="settingsDialog"/, "settings and feature controls must remain");
+assert.match(html, /id="myraWhatsAppSave"/, "WhatsApp assistant controls must remain");
+assert.match(html, /src="myra-feature-integration\\.js"/, "feature integration must remain loaded");
+
 for (const moduleName of [
   "myra-ai-teacher.js", "myra-emotional-companion.js",
   "myra-ai-security-center.js", "myra-multi-agent.js",
