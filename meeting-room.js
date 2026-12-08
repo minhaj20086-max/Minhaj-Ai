@@ -181,7 +181,7 @@
   function init() {
     const select = $("meetingWho");
     if (!select) return;
-    select.innerHTML = '<option value="manager">MINHAJ AI — সভা পরিচালনা</option>' +
+    select.innerHTML = '<option value="minhaj-moderator">MINHAJ AI — সভা পরিচালনা</option>' +
       agents().map(a => '<option value="' + a.id + '">' + a.name + '</option>').join("") +
       '<optgroup label="GHOST CARTOON STUDIO">' + cartoonMembers().map(a => '<option value="' + a.id + '">' + a.name + '</option>').join("") + '</optgroup>' +
       '<optgroup label="বিশেষ উপদেষ্টা — চেয়ার ছাড়া">' + advisors().map(a => '<option value="' + a.id + '">' + a.name + ' — উপদেষ্টা</option>').join("") + '</optgroup>';
