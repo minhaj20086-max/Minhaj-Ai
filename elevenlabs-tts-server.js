@@ -20,7 +20,9 @@ const VOICES = {
   myra: process.env.MYRA_ELEVENLABS_VOICE_ID || "uyfkySFC5J00qZ6iLAdh",
   minhaj: process.env.MINHAJ_ELEVENLABS_VOICE_ID || "3OUAuH7CeDSQhCCijs1Y"
 };
-const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "*";
+// Restrict browser access by default to Electron file:// pages (Origin: null).
+// Set ALLOWED_ORIGIN to an exact trusted web origin when hosting the frontend.
+const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "null";
 const GITHUB_BUILD_TOKEN = process.env.GITHUB_BUILD_TOKEN;
 const GITHUB_BUILD_REPO = process.env.GITHUB_BUILD_REPO || "minhaj20086-max/Minhaj-Ai";
 const GITHUB_BUILD_WORKFLOW = process.env.GITHUB_BUILD_WORKFLOW || "build-windows.yml";
