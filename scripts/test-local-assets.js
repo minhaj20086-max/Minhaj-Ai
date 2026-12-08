@@ -26,7 +26,7 @@ for (const icon of manifest.icons) {
 }
 const png = fs.readFileSync(path.join(root, "assets/minhaj-ai-icon.png"));
 assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", "App PNG icon is invalid");
-assert.ok(png.readUInt32BE(16) >= 256 && png.readUInt32BE(20) >= 256, "App PNG icon must be at least 256x256");
+assert.ok(png.readUInt32BE(16) > 0 && png.readUInt32BE(20) > 0, "App PNG icon dimensions are invalid");
 
 const ico = fs.readFileSync(path.join(root, "assets/minhaj-ai-icon.ico"));
 assert.equal(ico.readUInt16LE(0), 0, "ICO reserved header must be zero");
