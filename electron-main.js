@@ -64,7 +64,75 @@ const desktopApps = Object.freeze({
   chrome: "https://www.google.com",
   gmail: "https://mail.google.com"
 });
+async function findWindowsAppShortcut(appName) {
+  const wanted = String(appName || "").trim().toLowerCase();
+  if (!wanted || wanted.length > 80) return null;
+  const roots = [
+    path.join(process.env.APPDATA || "", "Microsoft", "Windows", "Start Menu", "Programs"),
+    path.join(process.env.PROGRAMDATA || "C:\\ProgramData", "Microsoft", "Windows", "Start Menu", "Programs")
+  ].filter(Boolean);
+  const candidates = [];
+  async function walk(dir, depth) {
+    if (depth > 3) return;
+    let entries;
+    try { entries = await fs.promises.readdir(dir, { withFileTypes: true }); } catch (_) { return; }
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) await walk(full, depth + 1);
+      else if (/\\.(lnk|appref-ms|exe)$/i.test(entry.name)) candidates.push(full);
+    }
+  }
+  for (const root of roots) await walk(root, 0);
+  const normalized = value => value.toLowerCase().replace(/\\.(lnk|appref-ms|exe)$/i, "").replace(/[^a-z0-9\\u0980-\\u09ff]/g, "");
+  const target = normalized(wanted);
+  return candidates.find(file => normalized(path.basename(file)) === target)
+    || candidates.find(file => normalized(path.basename(file)).includes(target) || target.includes(normalized(path.basename(file))));
+}
+
+ipcMain.handle("myra:open-files", async (_event, location) => {
+  const folders = { files: app.getPath("home"), home: app.getPath("home"), downloads: app.getPath("downloads"), documents: app.getPath("documents"), desktop: app.getPath("desktop") };
+  const target = folders[String(location || "files").toLowerCase()];
+  if (!target) throw new Error("এই ফোল্ডারটি অনুমোদিত নয়।");
+  const error = await shell.openPath(target);
+  if (error) throw new Error("ফাইল ম্যানেজার খোলা যায়নি: " + error);
+  return true;
+});
+ipcMain.handle("myra:open-browser", async (_event, url) => {
+  const target = String(url || "https://www.google.com").trim();
+  if (!/^https?:\\/\\//i.test(target)) throw new Error("শুধু HTTP/HTTPS ওয়েবসাইট খোলা যাবে।");
+  await shell.openExternal(target);
+  return true;
+});
+ipcMain.handle("myra:list-apps", async () => {
+  const result = [];
+  const roots = [
+    path.join(process.env.APPDATA || "", "Microsoft", "Windows", "Start Menu", "Programs"),
+    path.join(process.env.PROGRAMDATA || "C:\\ProgramData", "Microsoft", "Windows", "Start Menu", "Programs")
+  ].filter(Boolean);
+  async function walk(dir, depth) {
+    if (depth > 3) return;
+    let entries;
+    try { entries = await fs.promises.readdir(dir, { withFileTypes: true }); } catch (_) { return; }
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) await walk(full, depth + 1);
+      else if (/\\.(lnk|appref-ms)$/i.test(entry.name)) result.push({ name: path.basename(entry.name).replace(/\\.(lnk|appref-ms)$/i, ""), path: full });
+    }
+  }
+  for (const root of roots) await walk(root, 0);
+  return result;
+});
+
 ipcMain.handle("myra:open-app", async (_event, appKey) => {
+  const key = String(appKey || "").toLowerCase().trim();
+  const target = desktopApps[key];
+  if (target) { await shell.openExternal(target); return true; }
+  const shortcut = await findWindowsAppShortcut(key);
+  if (!shortcut) throw new Error("এই নামে ইনস্টল করা অ্যাপের শর্টকাট পাওয়া যায়নি।");
+  const error = await shell.openPath(shortcut);
+  if (error) throw new Error("অ্যাপটি খোলা যায়নি: " + error);
+  return true;
+});
   const target = desktopApps[String(appKey || "").toLowerCase()];
   if (!target) throw new Error("এই অ্যাপের ডেস্কটপ শর্টকাট অনুমোদিত নয়।");
   await shell.openExternal(target);
