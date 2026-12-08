@@ -190,9 +190,6 @@
     }
     setStatus("Myra উত্তর তৈরি করছে…");
     busy = true;
-    // Play adjustable processing ambience while the AI generates a reply.
-    window.MinhajUISounds?.startProcessing?.();
-
     try {
       let answer;
       const requestedCharacter = nextVoiceCharacter || selectedVoiceCharacter();
