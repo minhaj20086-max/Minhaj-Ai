@@ -14,10 +14,16 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 
 public class MyraWhatsAppNotificationService extends NotificationListenerService {
   private static final String TAG="MyraWhatsApp";
   private final ExecutorService executor=Executors.newSingleThreadExecutor();
+  private static final String SEEN_KEY="recent_reply_fingerprints";
+  private static final int MAX_SEEN=120;
   @Override public void onNotificationPosted(StatusBarNotification sbn) {
     if(sbn==null || !"com.whatsapp".equals(sbn.getPackageName())) return;
     android.content.SharedPreferences p=getSharedPreferences("myra_whatsapp_assistant",Context.MODE_PRIVATE);
@@ -37,11 +43,25 @@ public class MyraWhatsAppNotificationService extends NotificationListenerService
     }
     if(reply==null) return;
     final Action action=reply; final String resultKey=replyResultKey; final String url=endpoint; final String key=sbn.getKey(); final long when=sbn.getPostTime();
-    String old=p.getString("last_notification_key","");
-    long oldTime=p.getLong("last_notification_time",0);
-    if(key.equals(old) && when<=oldTime) return;
-    p.edit().putString("last_notification_key",key).putLong("last_notification_time",when).apply();
+    String fingerprint=fingerprint(key+"|"+who+"|"+text);
+    Set<String> seen=new HashSet<>(p.getStringSet(SEEN_KEY,new HashSet<String>()));
+    if(seen.contains(fingerprint)) return;
+    seen.add(fingerprint);
+    if(seen.size()>MAX_SEEN) {
+      ArrayList<String> trimmed=new ArrayList<>(seen);
+      seen.clear();
+      seen.addAll(trimmed.subList(Math.max(0,trimmed.size()-MAX_SEEN),trimmed.size()));
+    }
+    p.edit().putStringSet(SEEN_KEY,seen).putString("last_notification_key",key).putLong("last_notification_time",when).apply();
     executor.execute(()->answer(who,text,action,resultKey,url));
+  }
+  private static String fingerprint(String value) {
+    try {
+      byte[] digest=MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
+      StringBuilder out=new StringBuilder();
+      for(byte b:digest) out.append(String.format(java.util.Locale.ROOT,"%02x",b));
+      return out.toString();
+    } catch(Exception e) { return Integer.toHexString(value.hashCode()); }
   }
   private void answer(String who,String incoming,Action action,String resultKey,String endpoint) {
     HttpURLConnection c=null;
