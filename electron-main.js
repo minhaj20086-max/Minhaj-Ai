@@ -79,11 +79,11 @@ async function findWindowsAppShortcut(appName) {
     for (const entry of entries) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) await walk(full, depth + 1);
-      else if (/\\.(lnk|appref-ms|exe)$/i.test(entry.name)) candidates.push(full);
+      else if ([".lnk", ".appref-ms", ".exe"].some(ext => entry.name.toLowerCase().endsWith(ext))) candidates.push(full);
     }
   }
   for (const root of roots) await walk(root, 0);
-  const normalized = value => value.toLowerCase().replace(/\\.(lnk|appref-ms|exe)$/i, "").replace(/[^a-z0-9\u0980-\u09ff]/g, "");
+  const normalized = value => { const base = value.toLowerCase(); const dot = base.lastIndexOf("."); return (dot > 0 ? base.slice(0, dot) : base).replace(/[^a-z0-9\u0980-\u09ff]/g, ""); };
   const target = normalized(wanted);
   return candidates.find(file => normalized(path.basename(file)) === target)
     || candidates.find(file => normalized(path.basename(file)).includes(target) || target.includes(normalized(path.basename(file))));
@@ -116,7 +116,7 @@ ipcMain.handle("myra:list-apps", async () => {
     for (const entry of entries) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) await walk(full, depth + 1);
-      else if (/\\.(lnk|appref-ms)$/i.test(entry.name)) result.push({ name: path.basename(entry.name).replace(/\\.(lnk|appref-ms)$/i, ""), path: full });
+      else if ([".lnk", ".appref-ms"].some(ext => entry.name.toLowerCase().endsWith(ext))) result.push({ name: entry.name.slice(0, entry.name.lastIndexOf(".")), path: full });
     }
   }
   for (const root of roots) await walk(root, 0);
