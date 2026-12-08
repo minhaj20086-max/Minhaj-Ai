@@ -58,7 +58,7 @@
     save(); render();
     return proposal;
   }
-  function runSystemAudit() {
+  function runSystemAudit(source = "manual") {
     const checks = [
       { id: "commander-box", label: "Commander Box", ok: !!$("minhajCommandForm") && !!$("userInput") },
       { id: "ai-core", label: "MINHAJ AI engine", ok: !!window.MinhajAIMain },
@@ -71,6 +71,7 @@
     const report = { at: new Date().toISOString(), checks, failed: checks.filter(item => !item.ok).map(item => item.label) };
     state.lastSystemAudit = report;
     state.audit.unshift({ at: report.at, action: "system-audit", title: report.failed.length ? "Needs attention: " + report.failed.join(", ") : "All local modules ready" });
+    state.audit = state.audit.slice(0, 300);
     if (report.failed.length) {
       addProposal({
         title: "System audit: " + report.failed.length + " module(s) need attention",
@@ -80,7 +81,7 @@
       }, "Automatic local module audit");
     }
     save();
-    window.dispatchEvent(new CustomEvent("minhaj-feature-audit-complete", { detail: report }));
+    window.dispatchEvent(new CustomEvent("minhaj-feature-audit-complete", { detail: { ...report, source } }));
     return report;
   }
 
@@ -90,9 +91,10 @@
     const pendingTitles = new Set(state.proposals.filter(p => p.status !== "rejected").map(p => p.title));
     const next = starterIdeas.find(item => !pendingTitles.has(item.title));
     if (next) addProposal(next, "Daily self-improvement review");
-    const audit = runSystemAudit();
+    const audit = runSystemAudit("daily");
     state.lastDailyCheck = today;
     state.audit.unshift({ at: new Date().toISOString(), action: "daily-review", title: next?.title || "No new starter idea" });
+    state.audit = state.audit.slice(0, 300);
     save(); render();
     return !!next || audit.failed.length > 0;
   }
