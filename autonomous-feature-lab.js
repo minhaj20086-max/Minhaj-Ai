@@ -58,16 +58,43 @@
     save(); render();
     return proposal;
   }
+  function runSystemAudit() {
+    const checks = [
+      { id: "commander-box", label: "Commander Box", ok: !!$("minhajCommandForm") && !!$("userInput") },
+      { id: "ai-core", label: "MINHAJ AI engine", ok: !!window.MinhajAIMain },
+      { id: "team-roster", label: "১৬ সদস্যের AI Team", ok: Array.isArray(window.MinhajAITeam?.agents) && window.MinhajAITeam.agents.length === 16 },
+      { id: "youtube-studio", label: "YouTube Studio", ok: !!window.MinhajYouTubeStudio },
+      { id: "youtube-music", label: "YouTube Music command", ok: !!window.MinhajYouTubeMusic },
+      { id: "meeting-room", label: "Team Meeting Room", ok: !!window.MinhajMeetingRoom },
+      { id: "upgrade-planner", label: "Self-improvement planner", ok: !!window.MinhajUpgrade }
+    ];
+    const report = { at: new Date().toISOString(), checks, failed: checks.filter(item => !item.ok).map(item => item.label) };
+    state.lastSystemAudit = report;
+    state.audit.unshift({ at: report.at, action: "system-audit", title: report.failed.length ? "Needs attention: " + report.failed.join(", ") : "All local modules ready" });
+    if (report.failed.length) {
+      addProposal({
+        title: "System audit: " + report.failed.length + " module(s) need attention",
+        category: "Reliability / Self-repair",
+        detail: "স্বয়ংক্রিয় স্থানীয় পরীক্ষায় এই মডিউলগুলো পাওয়া যায়নি বা প্রস্তুত নয়: " + report.failed.join(", ") + "। আগে কারণ যাচাই করতে হবে; অনুমতি ছাড়া কোড পরিবর্তন হবে না।",
+        benefit: "সমস্যা দ্রুত শনাক্ত হবে।"
+      }, "Automatic local module audit");
+    }
+    save();
+    window.dispatchEvent(new CustomEvent("minhaj-feature-audit-complete", { detail: report }));
+    return report;
+  }
+
   function runDailyReview(force = false) {
     const today = new Date().toISOString().slice(0, 10);
     if (!force && state.lastDailyCheck === today) return false;
     const pendingTitles = new Set(state.proposals.filter(p => p.status !== "rejected").map(p => p.title));
     const next = starterIdeas.find(item => !pendingTitles.has(item.title));
     if (next) addProposal(next, "Daily self-improvement review");
+    const audit = runSystemAudit();
     state.lastDailyCheck = today;
     state.audit.unshift({ at: new Date().toISOString(), action: "daily-review", title: next?.title || "No new starter idea" });
     save(); render();
-    return !!next;
+    return !!next || audit.failed.length > 0;
   }
   function safeText(tag, text, className) {
     const node = document.createElement(tag);
@@ -164,8 +191,10 @@
   window.MinhajFeatureLab = Object.freeze({
     addProposal,
     runDailyReview,
+    runSystemAudit,
+    getLastAudit: () => state.lastSystemAudit ? JSON.parse(JSON.stringify(state.lastSystemAudit)) : null,
     getProposals: () => state.proposals.map(item => ({ ...item })),
-    getApproved: () => state.proposals.filter(item => item.status === "approved").map(item => ({ ...item }))
+    getApproved: () => state.proposals.filter(item => item.status === "approved").map(item => ({ ...item })),
   });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();
