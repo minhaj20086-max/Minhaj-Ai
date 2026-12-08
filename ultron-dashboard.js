@@ -8,7 +8,7 @@
   let pendingFeatureProposal = null;
   const featureTrigger = /(?:নতুন\s*ফিচার|ফিচার\s*আপলোড|ফিচার\s*যোগ|feature\s*upload|add\s+(?:a\s+)?feature|implement\s+feature)/i;
   const pcTrigger = /(?:কম্পিউটার|পিসি|pc|windows|ল্যাপটপ).*(?:সমস্যা|error|সমাধান|slow|ধীর|চালু হচ্ছে না)|(?:সমস্যা|error|slow|ধীর).*(?:কম্পিউটার|পিসি|pc|windows|ল্যাপটপ)/i;
-  const approvalTrigger = /^(?:অনুমোদন(?:\s*করো)?|approve(?:\s*it)?|হ্যাঁ\s*অনুমোদন)$/i;
+  const approvalTrigger = /^(?:ok|okay|ঠিক\s*আছে|অনুমোদন(?:\s*করো)?|approve(?:\s*it)?|হ্যাঁ\s*অনুমোদন)$/i;
   function log(message, kind="work") {
     if (activity) {
       const row=document.createElement("div");
@@ -45,8 +45,8 @@
         const proposal = await window.MinhajFeatureCoder?.propose?.(request, key);
         if (!proposal) throw new Error("Feature proposal তৈরি হয়নি।");
         pendingFeatureProposal = proposal;
-        log("MINHAJ FEATURE PROPOSAL: " + proposal.summary + " — ফাইল: " + proposal.files.map(f => f.path).join(", ") + ". পর্যালোচনা করে COMMANDER BOX-এ ‘অনুমোদন করো’ লিখলে GitHub PR তৈরি হবে।", "complete");
-        if(status) status.textContent = "FEATURE PROPOSAL READY — TYPE অনুমোদন করো TO CREATE PR";
+        log("MINHAJ FEATURE PROPOSAL: " + proposal.summary + " — ফাইল: " + proposal.files.map(f => f.path).join(", ") + ". পর্যালোচনা করে COMMANDER BOX-এ ‘OK’ লিখলে GitHub PR তৈরি হবে।", "complete");
+        if(status) status.textContent = "FEATURE PROPOSAL READY — TYPE OK TO CREATE PR";
         return;
       }
       if (pcTrigger.test(message)) {
