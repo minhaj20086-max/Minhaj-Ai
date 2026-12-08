@@ -11,6 +11,7 @@
   const pcTrigger = /(?:কম্পিউটার|পিসি|pc|windows|ল্যাপটপ).*(?:সমস্যা|error|সমাধান|slow|ধীর|চালু হচ্ছে না)|(?:সমস্যা|error|slow|ধীর).*(?:কম্পিউটার|পিসি|pc|windows|ল্যাপটপ)|(?:ইন্টারনেট|নেটওয়ার্ক|ওয়াই.?ফাই|dns|internet|network|wifi).*(?:সমস্যা|চলছে না|কাজ করছে না|error|slow|disconnect)|(?:সমস্যা|চলছে না|কাজ করছে না|error|slow|disconnect).*(?:ইন্টারনেট|নেটওয়ার্ক|ওয়াই.?ফাই|dns|internet|network|wifi)/i;
   const approvalTrigger = /^(?:ok|okay|ঠিক\s*আছে|অনুমোদন(?:\s*করো)?|approve(?:\s*it)?|হ্যাঁ\s*অনুমোদন)$/i;
   const repairTrigger = /^(?:সমাধান\s*করো|ঠিক\s*করো|মেরামত\s*করো|নিজে\s*সমাধান\s*করো|fix\s*it|repair\s*it)$/i;
+  const zipUpdateTrigger = /(?:zip.*(?:আপডেট|update)|(?:আপডেট|update).*zip|zip\\s*ফাইল)/i;
   const MEMORY_KEY = "minhaj-ai-user-memory-v1";
   try { if (!localStorage.getItem(MEMORY_KEY)) localStorage.setItem(MEMORY_KEY, JSON.stringify([{ text: "BOSS-এর নির্দেশনা ও পছন্দগুলো মনে রাখবে। COMMANDER BOX-এ নতুন নিয়ম বা পছন্দ জানালে এই ডিভাইসের Memory-তে সংরক্ষণ করবে, পরের নির্দেশে প্রয়োগ করবে; কোনো সমস্যা হলে জানাবে এবং নিরাপদ সমাধানে BOSS-এর অনুমতি নেবে।", savedAt: new Date().toISOString() }])); } catch (_) {}
   const memoryCue = /(?:মনে\s*রাখো|মনে\s*রাখবে|মেমোরিতে\s*রাখো|মাইন্ডে\s*রাখো|মনে\s*সেট\s*করো|সবসময়|সব\s*সময়|আমার\s*নিয়ম|আমি\s*চাই|এটা\s*করবে|এভাবে\s*করবে|করতে\s*হবে|আর\s*যেন|পছন্দ|চাই\s*যে|remember\s*this|always|my\s*preference|from\s*now\s*on)/i;
@@ -74,6 +75,20 @@
     if(status) status.textContent="COMMAND RECEIVED — PROCESSING";
     window.MinhajUISounds?.startProcessing?.();
     try {
+      if (zipUpdateTrigger.test(message)) {
+        const result = await window.MyraDesktop?.importUpdateZip?.();
+        if (!result) throw new Error("Windows EXE-এর ZIP Update সুবিধা পাওয়া যায়নি।");
+        if (result.cancelled) {
+          log("MINHAJ: " + result.message, "work");
+          if(status) status.textContent = "ZIP UPDATE CANCELLED";
+        } else if (result.ok) {
+          log("MINHAJ: " + result.message + " Setup: " + result.installer, "complete");
+          if(status) status.textContent = "ZIP UPDATE BUILD READY — INSTALL SETUP";
+        } else {
+          log("MINHAJ: " + (result.message || "ZIP Update সম্পন্ন হয়নি।"), "error");
+        }
+        return;
+      }
       if (approvalTrigger.test(message) && pendingFeatureProposal) {
         const outcome = await window.MinhajFeatureCoder?.approve?.();
         if (!outcome) throw new Error("অনুমোদনের জন্য কোনো pending feature proposal নেই।");
