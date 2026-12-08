@@ -383,6 +383,8 @@ const server = http.createServer(async (req, res) => {
     }
   }
   if (req.method === "POST" && pathname === "/api/upgrade/apply") {
+    // GitHub-writing actions require the server-side BOSS secret; never trust a client-side approve flag alone.
+    if (!requireBoss(req, res)) return;
     if (featureRateLimited(req, res, "apply")) return;
     try {
       let raw = "";
