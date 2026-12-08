@@ -242,15 +242,21 @@
       if (nativeRecognitionPending) return true;
       nativeRecognitionPending = true;
       setStatus("BOSS, শুনছি…");
-      try {
-        const result = await nativeCommander.recognizeOnce();
-        if (listeningEnabled && result?.text) await answerUser(result.text);
-      } catch (error) {
-        if (listeningEnabled) setStatus("Voice error: " + (error?.message || "মাইক্রোফোন পরীক্ষা করুন"));
-      } finally {
-        nativeRecognitionPending = false;
-        if (listeningEnabled) scheduleRecognitionRestart();
-      }
+      (async () => {
+        try {
+          const result = await nativeCommander.recognizeOnce();
+          if (listeningEnabled && result?.text) await answerUser(result.text);
+        } catch (error) {
+          if (listeningEnabled) {
+            listeningEnabled = false;
+            setStatus("Voice error: " + (error?.message || "মাইক্রোফোন পরীক্ষা করুন"));
+            window.dispatchEvent(new Event("minhaj-voice-listening-error"));
+          }
+        } finally {
+          nativeRecognitionPending = false;
+          if (listeningEnabled) scheduleRecognitionRestart();
+        }
+      })();
       return true;
     }
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
