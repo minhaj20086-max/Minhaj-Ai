@@ -99,7 +99,7 @@ ipcMain.handle("myra:open-files", async (_event, location) => {
 });
 ipcMain.handle("myra:open-browser", async (_event, url) => {
   const target = String(url || "https://www.google.com").trim();
-  if (!/^https?:\\/\\//i.test(target)) throw new Error("শুধু HTTP/HTTPS ওয়েবসাইট খোলা যাবে।");
+  if (!(target.startsWith("https://") || target.startsWith("http://"))) throw new Error("Only HTTP/HTTPS websites are allowed.");
   await shell.openExternal(target);
   return true;
 });
