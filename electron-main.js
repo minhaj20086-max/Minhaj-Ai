@@ -310,6 +310,7 @@ function createWindow() {
     minWidth: 900,
     minHeight: 600,
     title: "MINHAJ AI",
+    icon: path.join(__dirname, "assets", "minhaj-ai-icon.ico"),
     autoHideMenuBar: true,
     backgroundColor: "#07111f",
     webPreferences: {
