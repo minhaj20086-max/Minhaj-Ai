@@ -23,6 +23,10 @@
   let activeLanguage = localStorage.getItem("minhaj-ai-language") || "bn";
   let nextVoiceCharacter = null;
 
+  function selectedVoiceCharacter() {
+    return localStorage.getItem("minhaj-ai-voice-character") === "minhaj" ? "minhaj" : "myra";
+  }
+
   function detectLanguageCommand(text) {
     const value = String(text || "").toLowerCase();
     if (/(english|ইংরেজি|ইংলিশ).{0,24}(কথা বল|বলবে|বলো|চালু)|((speak|talk|reply).{0,18}english)/i.test(value)) { activeLanguage = "en"; localStorage.setItem("minhaj-ai-language", "en"); return "en"; }
@@ -99,7 +103,9 @@
         || voices.find(v => v.default)
         || voices[0];
     }
-    return voices.find(bn) || voices.find(en) || voices.find(v => v.default) || voices[0];
+    return voices.find(v => isFemale(v) && bn(v))
+      || voices.find(v => isFemale(v) && en(v))
+      || voices.find(bn) || voices.find(en) || voices.find(v => v.default) || voices[0];
   }
 
   async function speakWithBrowser(text) {
@@ -109,7 +115,7 @@
     }
     const synth = window.speechSynthesis;
     synth.cancel();
-    const character = nextVoiceCharacter || "myra";
+    const character = nextVoiceCharacter || selectedVoiceCharacter();
     nextVoiceCharacter = null;
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
     const voiceList = await waitForDeviceVoices();
@@ -139,7 +145,8 @@
     if (!message) return;
     if (window.MinhajElevenLabs?.speak) {
       try {
-        const selectedCharacter = nextVoiceCharacter || "myra";
+        const selectedCharacter = nextVoiceCharacter || selectedVoiceCharacter();
+        nextVoiceCharacter = null;
         const played = await window.MinhajElevenLabs.speak(message, selectedCharacter);
         if (played) return;
       } catch (error) {
@@ -181,7 +188,7 @@
 
     try {
       let answer;
-      const requestedCharacter = nextVoiceCharacter || "myra";
+      const requestedCharacter = nextVoiceCharacter || selectedVoiceCharacter();
       const languageInstruction = requestedCharacter === "myra"
         ? "\n\nLANGUAGE MODE: MYRA GF MODE IS ALWAYS ON. Reply naturally using BOTH Bengali and English in every response, mixing them conversationally. Do not require Settings changes. If BOSS explicitly asks for only one language for a specific reply, follow that request for that reply."
         : activeLanguage === "en"
@@ -284,11 +291,12 @@
     }
   }
 
-  function startListening() {
+  async function startListening() {
     listeningEnabled = true;
     if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
-    startRecognitionSession();
-    return true;
+    const started = await startRecognitionSession();
+    if (!started) listeningEnabled = false;
+    return started;
   }
 
   // Hands-free conversation: listen, answer aloud, then automatically listen again.
