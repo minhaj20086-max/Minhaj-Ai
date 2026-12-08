@@ -8,6 +8,8 @@ const team = fs.readFileSync("ai-team.js", "utf8");
 const studio = fs.readFileSync("youtube-studio.js", "utf8");
 const roomServer = fs.readFileSync("elevenlabs-tts-server.js", "utf8");
 const room03 = fs.readFileSync("boss-private-room.js", "utf8");
+const worker = fs.readFileSync("cloudflare-worker.js", "utf8");
+const whatsappService = fs.readFileSync("android-native/MyraWhatsAppNotificationService.java", "utf8");
 
 function routeBlock(path, nextPath) {
   const start = server.indexOf('pathname === "' + path + '"');
