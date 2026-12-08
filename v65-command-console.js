@@ -50,21 +50,9 @@ class MinhajAI:
       <div class="v65-clock">◷ <b id="v65Clock">--:--:--</b></div>
     </footer>`;
   document.body.appendChild(shell);
-  // Remove the legacy dashboard markup instead of merely hiding it.
-  // Retain only invisible compatibility controls required by existing voice/command modules.
-  const legacy=document.querySelector(".app");
-  if(legacy){
-    const bridge=document.createElement("div");
-    bridge.id="minhajCompatibilityBridge";
-    bridge.setAttribute("aria-hidden","true");
-    bridge.style.cssText="position:fixed!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;pointer-events:none!important;";
-    ["minhajCommandForm","aiCore","voiceAnimation","hudMicBtn"].forEach(id=>{
-      const node=document.getElementById(id);
-      if(node)bridge.appendChild(node);
-    });
-    document.body.appendChild(bridge);
-    legacy.remove();
-  }
+  // Keep the original dashboard in the DOM as a hidden compatibility layer.
+  // Existing chat, voice, settings, memory, team and feature modules still depend on its elements.
+  // The V6.5 stylesheet hides only its visual layout; never move or delete these controls.
   document.body.classList.add("v65-mode");
   const $=id=>document.getElementById(id);
   const log=(message)=>{const el=$("v65Activity");if(!el)return;const row=document.createElement("div");row.textContent="[INFO] "+message;el.appendChild(row);while(el.children.length>7)el.firstElementChild.remove();};
