@@ -53,10 +53,11 @@ ipcMain.handle("minhaj:import-update-zip", async event => {
     await fs.promises.mkdir(stage, { recursive: true });
 
     sendProgress("ZIP-এর ভেতরের ফাইল ও নিরাপত্তা পরীক্ষা হচ্ছে...");
+    const psQuote = value => "'" + String(value).split("'").join("''") + "'";
     const ps = [
       "$ErrorActionPreference='Stop'",
       "Add-Type -AssemblyName System.IO.Compression.FileSystem",
-      "$zip=[IO.Compression.ZipFile]::OpenRead(" + JSON.stringify(zipPath) + ")",
+      "$zip=[IO.Compression.ZipFile]::OpenRead(" + psQuote(zipPath) + ")",
       "try {",
       "  $total=0",
       "  foreach($entry in $zip.Entries) {",
@@ -66,7 +67,7 @@ ipcMain.handle("minhaj:import-update-zip", async event => {
       "    if($total -gt 524288000) { throw 'ZIP expands beyond 500 MB.' }",
       "  }",
       "} finally { $zip.Dispose() }",
-      "[IO.Compression.ZipFile]::ExtractToDirectory(" + JSON.stringify(zipPath) + "," + JSON.stringify(stage) + ")"
+      "[IO.Compression.ZipFile]::ExtractToDirectory(" + psQuote(zipPath) + "," + psQuote(stage) + ")"
     ].join("; ");
     await runBuildCommand("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", Buffer.from(ps, "utf16le").toString("base64")], { windowsHide: true });
 
