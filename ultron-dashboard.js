@@ -38,7 +38,7 @@
         return;
       }
       if (featureTrigger.test(message)) {
-        const request = message.replace(/^(?:মিনহাজ[,: ]*)?(?:নতুন\s*ফিচার\s*(?:আপলোড|যোগ|এড)?|ফিচার\s*আপলোড|feature\s*upload)\s*[:：-]?\s*/i, "").trim() || message;
+        const request = message.replace(/^(?:মিনহাজ[,: ]*)?(?:নতুন\s*ফিচার\s*(?:আপলোড|যোগ|এড)?\s*আপলোড|feature\s*upload)\s*[:：-]?\s*/i, "").trim() || message;
         let key = window.MinhajFeatureCoder?.getKey?.();
         if (!key) key = window.prompt("BOSS ACCESS KEY দিন (এটি এই সেশনের জন্যই থাকবে):") || "";
         if (!key) throw new Error("Access key দেওয়া হয়নি। Feature upload বাতিল।");
@@ -55,7 +55,6 @@
         if (!reply) throw new Error("AI troubleshooting উত্তর পাওয়া যায়নি।");
         log("MINHAJ: " + reply, "complete");
         if(status) status.textContent = "PC DIAGNOSIS READY — FOLLOW SAFE STEPS";
-        setMode("general");
         return;
       }
       const builtIn = window.MinhajCommandRouter?.handle?.(message);
