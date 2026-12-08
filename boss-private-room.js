@@ -78,9 +78,18 @@
     if(/বিদায়|চলে যাও|leave/.test(q)){const targets=chosen.length?chosen.filter(id=>attendance.has(id)):[...attendance];setAttendance(targets,false);input.value="";return;}
     if(/ডাকো|ডেকে আনো|যোগ দাও|summon|call/.test(q)&&chosen.length){setAttendance(chosen,true);input.value="";return;}
     if(/ফাইল কর|সংরক্ষণ কর|save file/.test(q)){fileIt("BOSS-এর নির্দেশ",question,"ROOM 03");input.value="";return;}
+    // A fresh ROOM 03 starts with no one marked present. Do not silently
+    // discard BOSS's first question: invite the full team and answer it now.
+    if(!attendance.size){
+      attendance=new Set(members.map(m=>m.id));
+      write(ATTEND,[...attendance]);
+      renderMembers();
+      renderSummary();
+      log("সিস্টেম","প্রথম প্রশ্নে ১৬ জন সদস্যকে স্বয়ংক্রিয়ভাবে ROOM 03-এ ডাকা হয়েছে","summon");
+    }
     const present=members.filter(m=>attendance.has(m.id));
-    if(!present.length){status("আগে সদস্যদের ডাকুন, তারপর প্রশ্ন পাঠান।");return;}
-    if(!window.MinhajAIChat?.ask){status("AI Backend সংযুক্ত নেই। সদস্যদের উপস্থিতি ও ফাইল ম্যানেজমেন্ট কাজ করছে; AI উত্তর পেতে Backend লাগবে।");return;}
+    if(!present.length){status("কেউ উপস্থিত নেই। আগে সদস্যদের ডাকুন।");return;}
+    if(!window.MinhajAIChat?.ask){status("AI Chat Bridge লোড হয়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।");return;}
     busy=true;input.value="";log("BOSS",question,"question");
     const selectedPresent=present.filter(m=>selected.has(m.id));
     // If BOSS has not selected individual cards, address every member who is present.
