@@ -27,6 +27,68 @@
   async function execute(text) {
     const command = String(text || "").trim().toLowerCase();
     const api = native();
+    const desktopApi = desktop();
+    const cleanAppName = command
+      .replace(/(অ্যাপ্লিকেশন|অ্যাপ|খুলে দাও|খুলে|খুলো|খুল|ওপেন করো|ওপেন|চালু করো|চালু|open|launch|start|please)/g, " ")
+      .replace(/[।,.!?]/g, " ").replace(/\\s+/g, " ").trim();
+
+    if (/^(ফাইল|ফাইল ম্যানেজার|ফাইল ব্রাউজার|file manager|file explorer|explorer)( খুল| ওপেন| open)?$/i.test(command)) {
+      try {
+        if (api?.openFileBrowser) await api.openFileBrowser();
+        else if (desktopApi?.openFiles) await desktopApi.openFiles("files");
+        else throw new Error("এই ডিভাইসে ফাইল ম্যানেজার খোলার সুবিধা নেই।");
+        await say("ফাইল ব্রাউজার খুলেছি, BOSS।");
+      } catch (e) { await say(e.message || "ফাইল ব্রাউজার খোলা যায়নি।"); }
+      return true;
+    }
+    if (/^(ডাউনলোড|ডাউনলোডস|downloads?)( ফোল্ডার)?( খুল| ওপেন| open)?$/i.test(command)) {
+      try {
+        if (desktopApi?.openFiles) await desktopApi.openFiles("downloads");
+        else if (api?.openFileBrowser) await api.openFileBrowser();
+        else throw new Error("ডাউনলোড ফোল্ডার খোলা যাচ্ছে না।");
+        await say("ডাউনলোড ফোল্ডার খুলেছি, BOSS।");
+      } catch (e) { await say(e.message || "ডাউনলোড ফোল্ডার খোলা যায়নি।"); }
+      return true;
+    }
+    if (/^(ব্রাউজার|ইন্টারনেট|browser|web browser|google)( খুল| ওপেন| open)?$/i.test(command)) {
+      try {
+        if (api?.openBrowser) await api.openBrowser({ url: "https://www.google.com" });
+        else if (desktopApi?.openBrowser) await desktopApi.openBrowser("https://www.google.com");
+        else throw new Error("কোনো ব্রাউজার পাওয়া যায়নি।");
+        await say("ব্রাউজার খুলেছি, BOSS।");
+      } catch (e) { await say(e.message || "ব্রাউজার খোলা যায়নি।"); }
+      return true;
+    }
+    if (/^(সব অ্যাপ|অ্যাপ তালিকা|ইনস্টল করা অ্যাপ|installed apps|list apps|show apps)( দেখাও| বলো)?$/i.test(command)) {
+      try {
+        const response = api?.listApps ? await api.listApps() : await desktopApi?.listApps?.();
+        const apps = response?.apps || response || [];
+        const names = apps.map(app => app.name).filter(Boolean).slice(0, 18);
+        await say(names.length ? "BOSS, পাওয়া অ্যাপগুলো হলো: " + names.join(", ") : "ইনস্টল করা অ্যাপের তালিকা পাওয়া যায়নি।");
+      } catch (e) { await say(e.message || "অ্যাপের তালিকা পাওয়া যায়নি।"); }
+      return true;
+    }
+    // Discover installed applications by their visible launcher/Start-menu names.
+    if (cleanAppName && /(খুল|ওপেন|চালু|open|launch|start)/i.test(command)) {
+      try {
+        const response = api?.listApps ? await api.listApps() : await desktopApi?.listApps?.();
+        const apps = response?.apps || response || [];
+        const normalized = value => String(value || "").toLowerCase().replace(/[^a-z0-9\\u0980-\\u09ff]/g, "");
+        const wanted = normalized(cleanAppName);
+        const match = apps.find(app => normalized(app.name) === wanted)
+          || apps.find(app => normalized(app.name).includes(wanted) || wanted.includes(normalized(app.name)));
+        if (match) {
+          if (api && match.packageName) await api.openApp({ packageName: match.packageName });
+          else if (desktopApi?.openApp) await desktopApi.openApp(match.name);
+          else throw new Error("এই অ্যাপটি খোলার সুবিধা পাওয়া যায়নি।");
+          await say("ঠিক আছে BOSS, " + match.name + " খুলছি।");
+          return true;
+        }
+      } catch (e) {
+        await say(e.message || "অ্যাপটি খোলা যায়নি।");
+        return true;
+      }
+    }
     for (const [pattern, packageName, appKey] of packageMap) {
       if (pattern.test(command)) {
         try {
