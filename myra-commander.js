@@ -30,7 +30,7 @@
     const desktopApi = desktop();
     const cleanAppName = command
       .replace(/(অ্যাপ্লিকেশন|অ্যাপ|খুলে দাও|খুলে|খুলো|খুল|ওপেন করো|ওপেন|চালু করো|চালু|open|launch|start|please)/g, " ")
-      .replace(/[।,.!?]/g, " ").replace(/\\s+/g, " ").trim();
+      .replace(/[।,.!?]/g, " ").replace(/\s+/g, " ").trim();
 
     if (/^(ফাইল|ফাইল ম্যানেজার|ফাইল ব্রাউজার|file manager|file explorer|explorer)( খুল| ওপেন| open)?$/i.test(command)) {
       try {
@@ -73,7 +73,7 @@
       try {
         const response = api?.listApps ? await api.listApps() : await desktopApi?.listApps?.();
         const apps = response?.apps || response || [];
-        const normalized = value => String(value || "").toLowerCase().replace(/[^a-z0-9\\u0980-\\u09ff]/g, "");
+        const normalized = value => String(value || "").toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]/g, "");
         const wanted = normalized(cleanAppName);
         const match = apps.find(app => normalized(app.name) === wanted)
           || apps.find(app => normalized(app.name).includes(wanted) || wanted.includes(normalized(app.name)));
