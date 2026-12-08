@@ -43,4 +43,28 @@ assert.match(room03, /for\(let index=0;index<speakers\.length;index\+\+\)/, "ROO
 assert.match(team, /window\.MinhajAIMain\?\.speak/, "Team speech must use MYRA voice when available");
 assert.match(roomServer, /const ALLOWED_ORIGIN = process\.env\.ALLOWED_ORIGIN \|\| "\*"/, "Hosted app clients must pass CORS by default");
 
-console.log("MINHAJ security and 16-member team tests passed.");
+
+const html = fs.readFileSync("index.html", "utf8");
+const main = fs.readFileSync("script.js", "utf8");
+const integration = fs.readFileSync("myra-feature-integration.js", "utf8");
+for (const moduleName of [
+  "myra-ai-teacher.js", "myra-emotional-companion.js",
+  "myra-ai-security-center.js", "myra-multi-agent.js",
+  "myra-ai-task-orchestrator.js", "myra-ai-team-dashboard.js",
+  "myra-task-automation.js", "myra-productivity.js",
+  "myra-system-health.js", "myra-voice-studio.js",
+  "myra-music-producer.js", "myra-brain-games.js",
+  "myra-daily-wellness.js", "myra-funny-character.js",
+  "myra-horror-story-character.js", "workflow-builder.js",
+  "social-media-manager.js", "music-assistant.js", "pc-control.js",
+  "voice-call.js", "voice-chat.js", "voice-command-center.js", "voice-speaker.js"
+]) {
+  assert.ok(html.includes('src="' + moduleName + '"'), moduleName + " must be loaded by the app");
+}
+assert.match(main, /MinhajFeatureIntegration\?\.buildPromptContext/, "main AI prompt must receive loaded feature context");
+assert.match(integration, /registerProvider\(role/, "task orchestrator must register specialist providers");
+assert.match(integration, /registerAgent\(role/, "multi-agent core must register specialist handlers");
+assert.match(integration, /shared backend/, "specialist roles must disclose that they share one backend");
+assert.match(integration, /High|critical|permission|approval/i, "integration must not imply unapproved actions are executed");
+
+console.log("MINHAJ security, team, and feature integration tests passed.");
