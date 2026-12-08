@@ -143,17 +143,17 @@
   async function speak(text) {
     const message = String(text || "").trim();
     if (!message) return;
+    const selectedCharacter = nextVoiceCharacter || selectedVoiceCharacter();
+    nextVoiceCharacter = null;
     if (window.MinhajElevenLabs?.speak) {
       try {
-        const selectedCharacter = nextVoiceCharacter || selectedVoiceCharacter();
-        nextVoiceCharacter = null;
         const played = await window.MinhajElevenLabs.speak(message, selectedCharacter);
-        if (played) return;
+        if (played) return true;
       } catch (error) {
         console.warn("ElevenLabs voice unavailable; using browser voice.", error);
       }
     }
-    await speakWithBrowser(message, selectedCharacter);
+    return speakWithBrowser(message, selectedCharacter);
   }
 
   function buildPrompt(message) {
