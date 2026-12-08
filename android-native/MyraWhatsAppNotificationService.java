@@ -30,20 +30,20 @@ public class MyraWhatsAppNotificationService extends NotificationListenerService
     if(msg==null) msg=n.extras.getCharSequence(Notification.EXTRA_TEXT);
     final String who=title==null?"":title.toString().trim(), text=msg==null?"":msg.toString().trim();
     if(who.isEmpty() || text.isEmpty()) return;
-    Action reply=null;
+    Action reply=null; String replyResultKey=null;
     if(n.actions!=null) for(Action a:n.actions) if(a!=null && a.getRemoteInputs()!=null) {
-      for(RemoteInput ri:a.getRemoteInputs()) if(ri.getAllowFreeFormInput()) { reply=a; break; }
+      for(RemoteInput ri:a.getRemoteInputs()) if(ri.getAllowFreeFormInput()) { reply=a; replyResultKey=ri.getResultKey(); break; }
       if(reply!=null) break;
     }
     if(reply==null) return;
-    final Action action=reply; final String url=endpoint; final String key=sbn.getKey(); final long when=sbn.getPostTime();
+    final Action action=reply; final String resultKey=replyResultKey; final String url=endpoint; final String key=sbn.getKey(); final long when=sbn.getPostTime();
     String old=p.getString("last_notification_key","");
     long oldTime=p.getLong("last_notification_time",0);
     if(key.equals(old) && when<=oldTime) return;
     p.edit().putString("last_notification_key",key).putLong("last_notification_time",when).apply();
-    executor.execute(()->answer(who,text,action,url));
+    executor.execute(()->answer(who,text,action,resultKey,url));
   }
-  private void answer(String who,String incoming,Action action,String endpoint) {
+  private void answer(String who,String incoming,Action action,String resultKey,String endpoint) {
     HttpURLConnection c=null;
     try {
       JSONObject body=new JSONObject();
@@ -55,8 +55,8 @@ public class MyraWhatsAppNotificationService extends NotificationListenerService
       int code=c.getResponseCode(); if(code<200||code>=300)return;
       StringBuilder raw=new StringBuilder(); try(BufferedReader br=new BufferedReader(new InputStreamReader(c.getInputStream(),StandardCharsets.UTF_8))){String line;while((line=br.readLine())!=null)raw.append(line);}
       String reply=new JSONObject(raw.toString()).optString("reply","").trim(); if(reply.isEmpty())return; if(reply.length()>900)reply=reply.substring(0,897)+"...";
-      RemoteInput[] inputs=action.getRemoteInputs(); if(inputs==null||inputs.length==0)return;
-      Bundle results=new Bundle(); results.putCharSequence(inputs[0].getResultKey(),reply);
+      RemoteInput[] inputs=action.getRemoteInputs(); if(inputs==null||inputs.length==0||resultKey==null||resultKey.isEmpty())return;
+      Bundle results=new Bundle(); results.putCharSequence(resultKey,reply);
       android.content.Intent fillIn=new android.content.Intent(); RemoteInput.addResultsToIntent(inputs,fillIn,results);
       action.actionIntent.send(this,0,fillIn);
     } catch(Exception e){Log.e(TAG,"Auto reply failed",e);} finally{if(c!=null)c.disconnect();}
