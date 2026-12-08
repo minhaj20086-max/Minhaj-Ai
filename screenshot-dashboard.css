@@ -60,3 +60,12 @@ body{background:radial-gradient(ellipse at 52% 42%,#06234a 0,#020b1c 52%,#01040c
 @media(max-width:900px){.layout{grid-template-columns:minmax(190px,.8fr) minmax(0,1.5fr)!important;grid-template-areas:"left center" "right console"!important;grid-template-rows:auto auto}.right-panel{display:contents}.right-panel .intelligence{grid-area:right}.right-panel .command-panel{grid-area:console}.core-stage{min-height:360px}}
 @media(max-width:650px){.app{padding:0 8px}.topbar{height:54px}.system-state{display:none}.top-right{font-size:8px;gap:6px}.layout{display:flex!important;flex-direction:column;gap:9px;padding:9px 0}.center-panel{order:0}.core-stage{min-height:380px}.left-panel{order:1}.right-panel{display:flex;order:2}.programming-console{min-height:240px}.dashboard-app-dock{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.dashboard-app-dock .dock-label{grid-column:1/-1}.dashboard-app-dock button{width:100%;font-size:8px}.hud-bottom-bar{height:48px;gap:4px}.hud-bottom-bar button{font-size:10px}.hud-battery,.hud-network,.hud-clock{font-size:10px}.hud-mic span{display:none}}
 @media(prefers-reduced-motion:reduce){.orbit,.ai-core,.core-halo{animation:none!important}}
+
+/* Place the right-side information and bottom-center command console as separate grid areas. */
+@media(min-width:901px){
+ .right-panel{display:contents!important}
+ .right-panel .intelligence{grid-area:right;align-self:stretch}
+ .right-panel .command-panel{grid-area:console;align-self:stretch;min-height:145px}
+ .left-panel{grid-row:1 / span 2}
+ .center-panel{grid-area:center}
+}
