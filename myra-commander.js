@@ -69,7 +69,7 @@
       return true;
     }
     // Discover installed applications by their visible launcher/Start-menu names.
-    if (cleanAppName && /(খول|খোল|ওপেন|চালু|open|launch|start)/i.test(command)) {
+    if (cleanAppName && /(খুল|খোল|ওপেন|চালু|open|launch|start)/i.test(command)) {
       try {
         const response = api?.listApps ? await api.listApps() : await desktopApi?.listApps?.();
         const apps = response?.apps || response || [];
