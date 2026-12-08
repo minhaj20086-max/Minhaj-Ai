@@ -159,7 +159,14 @@
   <small>কাজ চলার সময়ের প্রসেসিং সাউন্ড কমাতে বা বাড়াতে স্লাইডার সরান। ০% করলে প্রসেসিং সাউন্ড বন্ধ থাকবে।</small>
   <p>VOICE CHARACTER</p><div class="setting-row"><span>Assistant voice</span><b>MYRA — FEMALE (ALWAYS ON)</b></div><small>MYRA is the only assistant character and speaking voice.</small><p>LOCAL MEMORY</p><div class="setting-row"><span>Enable assistant memory</span><button id="memoryToggle" class="toggle">OFF</button></div>
   <small>Memory stays in this browser. You can switch it off at any time.</small>
-  <p>TEAM MEMBERS / মোট সদস্য</p><div class="setting-row"><span>সব টিম + উপদেষ্টা + MYRA</span><b id="totalMemberCount" style="color:#27eaff">১৬ জন</b></div><small>৭ YouTube + ৬ Ghost Cartoon + ২ উপদেষ্টা + MYRA। BOSS গণনায় অন্তর্ভুক্ত নন।</small>
+  <p>TEAM MEMBERS / মোট সদস্য</p>
+  <div class="setting-row"><span>১৬ জন কর্মীর Meeting Room</span><button id="meetingRoomSettingsBtn" class="save-settings" type="button">OPEN MEETING</button></div>
+  <div id="myraTeamRoster" class="myra-team-roster" aria-live="polite">
+    <div class="setting-row"><span>MYRA</span><b>AI Companion & Coordinator</b></div>
+    <div class="setting-row"><span>YouTube Team</span><b>৭ জন কর্মী</b></div>
+    <div class="setting-row"><span>Ghost Cartoon Team</span><b>৬ জন কর্মী</b></div>
+    <div class="setting-row"><span>AI Advisors</span><b>২ জন উপদেষ্টা</b></div>
+  </div><div class="setting-row"><span>সব টিম + উপদেষ্টা + MYRA</span><b id="totalMemberCount" style="color:#27eaff">১৬ জন</b></div><small>৭ YouTube + ৬ Ghost Cartoon + ২ উপদেষ্টা + MYRA। BOSS গণনায় অন্তর্ভুক্ত নন।</small>
   <p>MYRA SHARED MEMORY</p><div class="setting-row"><span>সব রুমের কথা ও কাজ অটো সেভ</span><b id="myraMemoryStatus" style="color:#54ffc2">ON</b></div><small>এই ডিভাইসের ব্রাউজারে সংরক্ষিত হবে; Memory OFF করলে নতুন লগ সেভ হবে না।</small>
 </dialog>
 
@@ -196,6 +203,10 @@
 <script src="coding-assistant.js"></script>
 <script src="ai-chat-bridge.js"></script>
 <script src="myra-memory.js"></script>
+<script src="myra-emotional-companion.js"></script>
+<script src="myra-ai-teacher.js"></script>
+<script src="myra-funny-character.js"></script>
+<script src="myra-horror-story-character.js"></script>
 <script src="voice-config.js"></script>
 <script src="elevenlabs-voice.js"></script>
 <script src="script.js"></script>
