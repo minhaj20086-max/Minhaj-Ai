@@ -31,7 +31,7 @@ ipcMain.handle("minhaj:import-update-zip", async event => {
   const answer = await dialog.showMessageBox(BrowserWindow.fromWebContents(event.sender), {
     type: "warning", buttons: ["ZIP পরীক্ষা ও আপডেট তৈরি করো", "বাতিল"], defaultId: 1, cancelId: 1,
     title: "MINHAJ AI — ZIP Update",
-    message: "ZIP-এর ফাইলগুলো পরীক্ষা করা হবে, আগের source-এর backup রাখা হবে এবং নতুন Windows Setup তৈরি হবে। অচেনা বা অবিশ্বস্ত ZIP ব্যবহার করবেন না। এগোব?"
+    message: "শুধু MINHAJ AI-এর অফিসিয়াল GitHub ZIP ব্যবহার করুন। ZIP-এর dependency install চলবে, আগের source-এর backup থাকবে এবং নতুন Windows Setup তৈরি হবে। এগোব?"
   });
   if (answer.response !== 0) return { ok: false, cancelled: true, message: "ZIP আপডেট বাতিল হয়েছে।" };
 
@@ -93,7 +93,7 @@ ipcMain.handle("minhaj:import-update-zip", async event => {
 
     try {
       sendProgress("নতুন source থেকে Windows Setup তৈরি হচ্ছে...");
-      await runBuildCommand("npm.cmd", ["install", "--ignore-scripts", "--no-audit", "--no-fund"], { cwd: current });
+      await runBuildCommand("npm.cmd", ["install", "--no-audit", "--no-fund"], { cwd: current });
       await runBuildCommand("npm.cmd", ["exec", "--yes", "--", "electron-builder", "--win", "nsis", "--x64", "--publish", "never"], { cwd: current });
       const dist = path.join(current, "dist");
       const installers = (await fs.promises.readdir(dist)).filter(name => name.toLowerCase().endsWith(".exe"));
