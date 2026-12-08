@@ -12,8 +12,8 @@
   const approvalTrigger = /^(?:ok|okay|ঠিক\s*আছে|অনুমোদন(?:\s*করো)?|approve(?:\s*it)?|হ্যাঁ\s*অনুমোদন)$/i;
   const repairTrigger = /^(?:সমাধান\s*করো|ঠিক\s*করো|মেরামত\s*করো|নিজে\s*সমাধান\s*করো|fix\s*it|repair\s*it)$/i;
   const MEMORY_KEY = "minhaj-ai-user-memory-v1";
-  const memoryCue = /(?:মনে\\s*রাখো|মনে\\s*রাখবে|মেমোরিতে\\s*রাখো|মাইন্ডে\\s*রাখো|মনে\\s*সেট\\s*করো|সবসময়|সব\\s*সময়|আমার\\s*নিয়ম|আমি\\s*চাই|এটা\\s*করবে|এভাবে\\s*করবে|করতে\\s*হবে|আর\\s*যেন|পছন্দ|চাই\\s*যে|remember\\s*this|always|my\\s*preference|from\\s*now\\s*on)/i;
-  const secretCue = /(?:api[_ -]?key|password|পাসওয়ার্ড|secret|token|access[_ -]?key|private[_ -]?key)\\s*[:=]/i;
+  const memoryCue = /(?:মনে\s*রাখো|মনে\s*রাখবে|মেমোরিতে\s*রাখো|মাইন্ডে\s*রাখো|মনে\s*সেট\s*করো|সবসময়|সব\s*সময়|আমার\s*নিয়ম|আমি\s*চাই|এটা\s*করবে|এভাবে\s*করবে|করতে\s*হবে|আর\s*যেন|পছন্দ|চাই\s*যে|remember\s*this|always|my\s*preference|from\s*now\s*on)/i;
+  const secretCue = /(?:api[_ -]?key|password|পাসওয়ার্ড|secret|token|access[_ -]?key|private[_ -]?key)\s*[:=]/i;
   function readMemories() {
     try {
       const data = JSON.parse(localStorage.getItem(MEMORY_KEY) || "[]");
@@ -21,7 +21,7 @@
     } catch (_) { return []; }
   }
   function saveMemory(text) {
-    const clean = String(text || "").replace(/\\s+/g, " ").trim().slice(0, 700);
+    const clean = String(text || "").replace(/\s+/g, " ").trim().slice(0, 700);
     if (!clean || secretCue.test(clean)) return false;
     const items = readMemories();
     if (items.some(x => x.text.toLowerCase() === clean.toLowerCase())) return false;
@@ -31,9 +31,9 @@
   }
   function memoryPrompt(message) {
     const items = readMemories();
-    const context = items.length ? items.map((x, i) => (i + 1) + ". " + x.text).join("\\n") : "এখনো কোনো সংরক্ষিত পছন্দ নেই।";
-    return "MINHAJ AI USER MEMORY (persistent on this device):\\n" + context +
-      "\\nনিয়ম: এই স্মৃতিগুলো BOSS-এর পছন্দ ও নির্দেশনা। বর্তমান অনুরোধের সঙ্গে মিললে অনুসরণ করো। নতুন নির্দেশ পুরোনো নির্দেশ বদলালে নতুনটিকে অগ্রাধিকার দাও। গোপন কী/পাসওয়ার্ড কখনো সংরক্ষণ বা পুনরাবৃত্তি করবে না। বিপজ্জনক/সিস্টেম পরিবর্তনের আগে অনুমতি চাইবে।\\nBOSS-এর বর্তমান বার্তা: " + message;
+    const context = items.length ? items.map((x, i) => (i + 1) + ". " + x.text).join("\n") : "এখনো কোনো সংরক্ষিত পছন্দ নেই।";
+    return "MINHAJ AI USER MEMORY (persistent on this device):\n" + context +
+      "\nনিয়ম: এই স্মৃতিগুলো BOSS-এর পছন্দ ও নির্দেশনা। বর্তমান অনুরোধের সঙ্গে মিললে অনুসরণ করো। নতুন নির্দেশ পুরোনো নির্দেশ বদলালে নতুনটিকে অগ্রাধিকার দাও। গোপন কী/পাসওয়ার্ড কখনো সংরক্ষণ বা পুনরাবৃত্তি করবে না। বিপজ্জনক/সিস্টেম পরিবর্তনের আগে অনুমতি চাইবে।\nBOSS-এর বর্তমান বার্তা: " + message;
   }
 
   function log(message, kind="work") {
