@@ -43,7 +43,7 @@
       if (mode === "feature") {
         const key = $("featureAdminKey"), featureInput = $("featureCommandInput"), featureForm = $("featureCommandForm");
         if (!key?.value) {
-          $("featureCommandPanel")?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+          document.querySelector(".feature-command-panel")?.scrollIntoView?.({ behavior: "smooth", block: "center" });
           $("featureAdminKey")?.focus?.();
           throw new Error("FEATURE UPLOAD করতে BOSS ACCESS KEY দিন। নিচের FEATURE CODER অংশে key দিয়ে আবার নির্দেশ পাঠান।");
         }
