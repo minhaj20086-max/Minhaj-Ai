@@ -38,11 +38,8 @@
         return;
       }
       if (featureTrigger.test(message)) {
-        const request = message.replace(/^(?:মিনহাজ[,: ]*)?(?:নতুন\s*ফিচার\s*(?:আপলোড|যোগ|এড)?\s*আপলোড|feature\s*upload)\s*[:：-]?\s*/i, "").trim() || message;
-        let key = window.MinhajFeatureCoder?.getKey?.();
-        if (!key) key = window.prompt("BOSS ACCESS KEY দিন (এটি এই সেশনের জন্যই থাকবে):") || "";
-        if (!key) throw new Error("Access key দেওয়া হয়নি। Feature upload বাতিল।");
-        const proposal = await window.MinhajFeatureCoder?.propose?.(request, key);
+        const request = message.replace(/^(?:মিনহাজ[,: ]*)?(?:নতুন\s*ফিচার\s*(?:আপলোড|যোগ|এড)?\s*(?:করো|করুন)?|ফিচার\s*আপলোড\s*(?:করো|করুন)?|feature\s*upload)\s*[:：-]?\s*/i, "").trim() || message;
+        const proposal = await window.MinhajFeatureCoder?.propose?.(request);
         if (!proposal) throw new Error("Feature proposal তৈরি হয়নি।");
         pendingFeatureProposal = proposal;
         log("MINHAJ FEATURE PROPOSAL: " + proposal.summary + " — ফাইল: " + proposal.files.map(f => f.path).join(", ") + ". পর্যালোচনা করে COMMANDER BOX-এ ‘OK’ লিখলে GitHub PR তৈরি হবে।", "complete");
