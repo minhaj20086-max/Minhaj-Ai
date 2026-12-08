@@ -4,7 +4,22 @@
   const $ = id => document.getElementById(id);
   const form = $("minhajCommandForm"), input = $("userInput");
   const activity = $("commandActivity"), voice = $("voiceCommandBtn"), interrupt = $("interruptCommandBtn");
+  const pcModeButton = $("commanderPcMode"), featureModeButton = $("commanderFeatureMode");
+  const modeStatus = $("commanderModeStatus");
+  let mode = "general";
   let listening = false;
+  function setMode(next) {
+    mode = next;
+    pcModeButton?.setAttribute("aria-pressed", String(mode === "pc"));
+    featureModeButton?.setAttribute("aria-pressed", String(mode === "feature"));
+    if (modeStatus) modeStatus.textContent = mode === "pc" ? "PC TROUBLESHOOTING MODE" : mode === "feature" ? "FEATURE CODING & GITHUB PR MODE" : "GENERAL COMMAND MODE";
+    if (input) input.placeholder = mode === "pc"
+      ? "কম্পিউটারের সমস্যা লিখুন… যেমন: Windows ধীর চলছে"
+      : mode === "feature" ? "যে ফিচারটি যোগ করতে চান লিখুন…" : "Type a command or question...";
+    input?.focus();
+  }
+  pcModeButton?.addEventListener("click", () => setMode(mode === "pc" ? "general" : "pc"));
+  featureModeButton?.addEventListener("click", () => setMode(mode === "feature" ? "general" : "feature"));
   function log(message, kind="work") {
     if (activity) {
       const row=document.createElement("div");
@@ -25,6 +40,30 @@
     if(status) status.textContent="COMMAND RECEIVED — PROCESSING";
     window.MinhajUISounds?.startProcessing?.();
     try {
+      if (mode === "feature") {
+        const key = $("featureAdminKey"), featureInput = $("featureCommandInput"), featureForm = $("featureCommandForm");
+        if (!key?.value) {
+          $("featureCommandPanel")?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+          $("featureAdminKey")?.focus?.();
+          throw new Error("FEATURE UPLOAD করতে BOSS ACCESS KEY দিন। নিচের FEATURE CODER অংশে key দিয়ে আবার নির্দেশ পাঠান।");
+        }
+        if (!featureInput || !featureForm) throw new Error("Feature coding panel পাওয়া যায়নি।");
+        featureInput.value = message;
+        featureForm.requestSubmit();
+        log("MINHAJ: Feature code proposal তৈরি শুরু হয়েছে। GitHub-এ পাঠানোর আগে BOSS-এর approval লাগবে।", "complete");
+        if(status) status.textContent = "FEATURE PROPOSAL REQUESTED";
+        setMode("general");
+        return;
+      }
+      if (mode === "pc") {
+        const diagnosticPrompt = "কম্পিউটার সমস্যা সমাধান মোড। BOSS-এর বর্ণিত Windows/PC সমস্যাটি ধাপে ধাপে diagnose করো। প্রথমে লক্ষণ ও সম্ভাব্য কারণ বোঝাও; নিরাপদ, সহজ পরীক্ষা দিয়ে শুরু করো; প্রতিটি ধাপের ফল কীভাবে বুঝবে বলো। কোনো command, registry edit, file deletion, driver removal বা system setting change ঝুঁকিপূর্ণ হলে আগে সতর্ক করো এবং স্পষ্ট অনুমতি ছাড়া তা চালাতে বলবে না। তুমি এই মুহূর্তে PC-র ভেতরের অবস্থা সরাসরি দেখতে বা নিজে পরিবর্তন করতে পারো না—তাই যাচাই না করে সমাধান হয়েছে বলবে না। সমস্যা: " + message;
+        const reply = await window.MinhajAIMain?.answerUser?.(diagnosticPrompt);
+        if (!reply) throw new Error("AI troubleshooting উত্তর পাওয়া যায়নি।");
+        log("MINHAJ: " + reply, "complete");
+        if(status) status.textContent = "PC DIAGNOSIS READY — FOLLOW SAFE STEPS";
+        setMode("general");
+        return;
+      }
       const builtIn = window.MinhajCommandRouter?.handle?.(message);
       if (builtIn?.handled) { log("MINHAJ: "+builtIn.message, builtIn.ok ? "complete" : "error"); if(status) status.textContent=builtIn.ok ? "COMMAND PROCESSED" : "COMMAND NOT AVAILABLE"; return; }
       const handled = await window.MinhajUpgrade?.handle?.(message, activity, status);
