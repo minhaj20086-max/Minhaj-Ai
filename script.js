@@ -42,6 +42,16 @@
 
   function setStatus(message) {
     if (statusEl) statusEl.textContent = message;
+    window.dispatchEvent(new CustomEvent("minhaj-assistant-status", { detail: { message: String(message || "") } }));
+  }
+
+  function detectMessageLanguage(message) {
+    const value = String(message || "");
+    const bengali = (value.match(/[\\u0980-\\u09FF]/g) || []).length;
+    const latin = (value.match(/[A-Za-z]/g) || []).length;
+    if (bengali > latin) return "bn";
+    if (latin > bengali) return "en";
+    return activeLanguage;
   }
 
   function addChatMessage(message, role = "assistant") {
@@ -169,7 +179,9 @@
   async function answerUser(message, options = {}) {
     const text = String(message || "").trim();
     if (!text) return "";
-    detectLanguageCommand(text);
+    const explicitLanguage = detectLanguageCommand(text);
+    const messageLanguage = explicitLanguage || detectMessageLanguage(text);
+    if (!explicitLanguage) activeLanguage = messageLanguage;
     detectVoiceCommand(text);
     // Share the same safe device actions with the main MINHAJ voice as well as MYRA.
     if (window.MyraCommander?.execute) {
@@ -187,16 +199,15 @@
     if (emotionEl && window.MyraEmotion) {
       emotionEl.textContent = window.MyraEmotion.detectEmotion(text);
     }
-    setStatus("Myra উত্তর তৈরি করছে…");
+    setStatus("শুনেছি — ভাষা শনাক্ত হয়েছে: " + (messageLanguage === "en" ? "English" : "বাংলা") + "। এখন উত্তর তৈরি করছি…");
+    window.MinhajUISounds?.startProcessing?.();
     busy = true;
     try {
       let answer;
       const requestedCharacter = nextVoiceCharacter || selectedVoiceCharacter();
-      const languageInstruction = requestedCharacter === "myra"
-        ? "\n\nLANGUAGE MODE: MYRA GF MODE IS ALWAYS ON. Reply naturally using BOTH Bengali and English in every response, mixing them conversationally. Do not require Settings changes. If BOSS explicitly asks for only one language for a specific reply, follow that request for that reply."
-        : activeLanguage === "en"
-          ? "\n\nLANGUAGE MODE: Reply entirely in natural English until BOSS asks for Bangla."
-          : "\n\nLANGUAGE MODE: Reply in natural Bengali unless BOSS asks for English.";
+      const languageInstruction = messageLanguage === "en"
+        ? "\\n\\nLANGUAGE MODE: Reply entirely in natural English, matching the language of BOSS's latest message. Do not add Bengali unless BOSS asks for it."
+        : "\\n\\nLANGUAGE MODE: Reply entirely in natural Bengali, matching the language of BOSS's latest message. Do not add English unless BOSS asks for it.";
       const voiceInstruction = requestedCharacter === "myra"
         ? "\n\nCHARACTER MODE: MYRA, the female assistant, is speaking. Keep GF mode enabled by default. Be warm, affectionate, respectful, and natural; do not claim to be a real human."
         : "\n\nCHARACTER MODE: MINHAJ, the male assistant, is speaking.";
