@@ -205,12 +205,8 @@
     try {
       let answer;
       const requestedCharacter = nextVoiceCharacter || selectedVoiceCharacter();
-      const languageInstruction = messageLanguage === "en"
-        ? "\\n\\nLANGUAGE MODE: Reply entirely in natural English, matching the language of BOSS's latest message. Do not add Bengali unless BOSS asks for it."
-        : "\\n\\nLANGUAGE MODE: Reply entirely in natural Bengali, matching the language of BOSS's latest message. Do not add English unless BOSS asks for it.";
-      const voiceInstruction = requestedCharacter === "myra"
-        ? "\n\nCHARACTER MODE: MYRA, the female assistant, is speaking. Keep GF mode enabled by default. Be warm, affectionate, respectful, and natural; do not claim to be a real human."
-        : "\n\nCHARACTER MODE: MINHAJ, the male assistant, is speaking.";
+      const languageInstruction = "\\n\\nLANGUAGE MODE: Always reply in natural, fluent Bengali (বাংলা), even when BOSS writes in English. Use English only for technical names, code, or when BOSS explicitly requests an English reply for that one message.";
+      const voiceInstruction = "\\n\\nCHARACTER MODE: MYRA is the female assistant. Speak naturally and conversationally, warmly and respectfully. Never read out or describe emojis, emoticons, facial expressions, stage directions, or visual annotations (for example, do not say 'মুখে হাসি' or 'হাসির ইমোজি'). Do not narrate actions in brackets or asterisks. Give the actual conversational response only.";
       if (window.MinhajAIChat?.ask) {
         const result = await window.MinhajAIChat.ask(buildPrompt(text) + languageInstruction + voiceInstruction, options);
         answer = result.reply;
