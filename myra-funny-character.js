@@ -20,7 +20,7 @@
     try { return localStorage.getItem(KEY) === "true"; }
     catch (_) { return false; }
   };
-  let enabled = safeRead();
+  let enabled = safeRead();\n  // MYRA keeps a playful, mischievous tone by default; users can still change it later.\n  if (localStorage.getItem(KEY) === null) { enabled = true; try { localStorage.setItem(KEY, "true"); } catch (_) {} }
 
   const api = {
     isEnabled() { return enabled; },
