@@ -194,48 +194,53 @@
     const text = String(message || "").trim();
     if (!text) return Promise.resolve(false);
 
-    // Team members use male voices already installed on the phone/computer.
-    // MYRA and MINHAJ alone use the separately configured ElevenLabs voices.
+    // Use MYRA's configured female voice for every team reply so speech stays
+    // consistent and does not depend on a missing male voice pack.
+    if (window.MinhajAIMain?.speak) {
+      return Promise.resolve().then(() => window.MinhajAIMain.speak(text)).catch(error => {
+        console.warn("MYRA team voice failed:", error);
+        return false;
+      });
+    }
     if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
       return Promise.resolve(false);
     }
-    window.MinhajElevenLabs?.stop?.();
-    window.speechSynthesis.cancel();
 
-    const maleName = /\b(male|david|mark|daniel|james|george|guy|ryan|liam|oliver|thomas|alex|fred|jorge|aaron|christopher|matthew|google uk english male|microsoft david)\b/i;
-    const chooseVoice = () => {
-      const voices = window.speechSynthesis.getVoices() || [];
-      const maleVoices = voices.filter(voice => maleName.test((voice.name || "") + " " + (voice.voiceURI || "")));
-      const bengaliMale = maleVoices.find(voice => (voice.lang || "").toLowerCase().startsWith("bn"));
-      const male = bengaliMale || maleVoices[0];
-      const bengali = voices.find(voice => (voice.lang || "").toLowerCase().startsWith("bn"));
-      return male || bengali || voices.find(voice => voice.default) || voices[0] || null;
-    };
-
+    const synth = window.speechSynthesis;
+    synth.cancel();
     return new Promise(resolve => {
-      const voices = window.speechSynthesis.getVoices();
-      if (!voices.length) {
-        window.speechSynthesis.addEventListener?.("voiceschanged", () => {
-          start();
-        }, { once: true });
-      }
       let finished = false;
-      let started = false;
-      const done = value => { if (!finished) { finished = true; resolve(value); } };
-      const start = () => {
-        if (finished || started) return;
-        started = true;
-        const utterance = new SpeechSynthesisUtterance("BOSS, " + text);
-        utterance.lang = "bn-BD";
-        utterance.rate = 0.92;
-        utterance.pitch = 0.88;
-        utterance.voice = chooseVoice();
-        utterance.onend = () => done(true);
-        utterance.onerror = () => done(false);
-        window.speechSynthesis.speak(utterance);
+      let timeout = null;
+      const done = value => {
+        if (finished) return;
+        finished = true;
+        if (timeout) clearTimeout(timeout);
+        resolve(value);
       };
-      if (voices.length) start();
-      else setTimeout(start, 700);
+      const start = () => {
+        if (finished) return;
+        try {
+          const utterance = new SpeechSynthesisUtterance("BOSS, " + text);
+          const voices = synth.getVoices() || [];
+          const bengali = voices.find(voice => (voice.lang || "").toLowerCase().startsWith("bn"));
+          utterance.lang = bengali?.lang || "bn-BD";
+          utterance.voice = bengali || voices.find(voice => voice.default) || null;
+          utterance.rate = 0.92;
+          utterance.pitch = 1.12;
+          utterance.onend = () => done(true);
+          utterance.onerror = () => done(false);
+          timeout = setTimeout(() => done(false), Math.max(15000, Math.min(60000, text.length * 120)));
+          synth.speak(utterance);
+        } catch (error) {
+          console.warn("Team speech synthesis failed:", error);
+          done(false);
+        }
+      };
+      if (synth.getVoices()?.length) start();
+      else {
+        synth.addEventListener?.("voiceschanged", start, { once: true });
+        timeout = setTimeout(start, 900);
+      }
     });
   }
 
