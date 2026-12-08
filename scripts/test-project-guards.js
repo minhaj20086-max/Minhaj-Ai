@@ -66,5 +66,8 @@ assert.match(integration, /registerProvider\(role/, "task orchestrator must regi
 assert.match(integration, /registerAgent\(role/, "multi-agent core must register specialist handlers");
 assert.match(integration, /shared backend/, "specialist roles must disclose that they share one backend");
 assert.match(integration, /No files, settings, or external actions are executed/, "integration must remain a proposal-only connector");
+assert.match(integration, /window\.MinhajAIRequest = async prompt/, "legacy text modules must receive the shared AI bridge");
+assert.match(integration, /MinhajAIMusicProducer\?\.setProvider/, "music producer planning must use the shared AI bridge");
+assert.match(integration, /audioGenerated: false/, "music adapter must not claim it rendered audio");
 
 console.log("MINHAJ security, team, and feature integration tests passed.");
