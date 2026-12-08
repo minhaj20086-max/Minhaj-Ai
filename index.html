@@ -78,6 +78,21 @@
         </form>
         <div class="command-actions"><button id="voiceCommandBtn" type="button">🎙 VOICE ACTIVE</button><button id="interruptCommandBtn" type="button">◉ INTERRUPT</button></div>
         <button id="featureLabOpen" class="feature-lab-open" type="button">✦ SELF-IMPROVEMENT / FEATURE LAB</button>
+        <section class="glass panel feature-command-panel" aria-labelledby="featureCommandTitle">
+          <div class="panel-title"><span id="featureCommandTitle">05 / FEATURE CODER</span><em>AI CODE AGENT</em></div>
+          <p class="feature-command-help">BOSS, নতুন ফিচার বা কোডিংয়ের নির্দেশ দিন। MINHAJ কোডের প্রস্তাব তৈরি করবে; আপনি অনুমোদন দিলে GitHub Pull Request খুলবে।</p>
+          <form id="featureCommandForm">
+            <label class="feature-command-label" for="featureAdminKey">BOSS ACCESS KEY</label>
+            <input id="featureAdminKey" type="password" autocomplete="current-password" maxlength="200" required placeholder="Railway MINHAJ_ADMIN_TOKEN">
+            <label class="feature-command-label" for="featureCommandInput">FEATURE / CODING COMMAND</label>
+            <textarea id="featureCommandInput" maxlength="5000" rows="4" required placeholder="উদাহরণ: Dashboard-এ বাংলা ভাষা চালু করার অপশন যোগ করো..."></textarea>
+            <button id="featureCommandSubmit" type="submit">GENERATE CODE PROPOSAL</button>
+          </form>
+          <div id="featureCommandStatus" class="feature-command-status" role="status" aria-live="polite">READY — BOSS-এর নির্দেশের অপেক্ষায়</div>
+          <div id="featureCommandResult" class="feature-command-result" aria-live="polite">কোডের প্রস্তাব এখানে দেখা যাবে।</div>
+          <button id="featureCommandApprove" type="button" hidden>APPROVE & CREATE GITHUB PULL REQUEST</button>
+          <small class="feature-command-safety">কোড সরাসরি main-এ যাবে না। অনুমোদনের পর আলাদা branch ও Pull Request তৈরি হবে; পরীক্ষা ও review ছাড়া deploy হবে না। Access key এই ব্রাউজারে সংরক্ষণ করা হবে না।</small>
+        </section>
       </section>
     </aside>
   </main>
