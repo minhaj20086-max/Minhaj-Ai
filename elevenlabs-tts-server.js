@@ -480,7 +480,18 @@ const server = http.createServer(async (req, res) => {
       {
         method: "POST",
         headers: { "xi-api-key": API_KEY, "Content-Type": "application/json", "Accept": "audio/mpeg" },
-        body: JSON.stringify({ text, model_id: "eleven_multilingual_v2" }),
+        body: JSON.stringify({
+          text,
+          // Bengali is supported by Eleven v3; multilingual_v2 does not support Bengali.
+          model_id: process.env.MYRA_TTS_MODEL || "eleven_v3",
+          language_code: "bn",
+          voice_settings: {
+            stability: 0.55,
+            similarity_boost: 0.8,
+            style: 0.15,
+            use_speaker_boost: true
+          }
+        }),
         signal: AbortSignal.timeout(60000)
       }
     );
