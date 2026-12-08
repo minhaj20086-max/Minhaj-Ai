@@ -65,6 +65,6 @@ assert.match(main, /MinhajFeatureIntegration\?\.buildPromptContext/, "main AI pr
 assert.match(integration, /registerProvider\(role/, "task orchestrator must register specialist providers");
 assert.match(integration, /registerAgent\(role/, "multi-agent core must register specialist handlers");
 assert.match(integration, /shared backend/, "specialist roles must disclose that they share one backend");
-assert.match(integration, /High|critical|permission|approval/i, "integration must not imply unapproved actions are executed");
+assert.match(integration, /No files, settings, or external actions are executed/, "integration must remain a proposal-only connector");
 
 console.log("MINHAJ security, team, and feature integration tests passed.");
