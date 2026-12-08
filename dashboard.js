@@ -132,6 +132,8 @@
   }
   $("settingsBtn")?.addEventListener("click",()=>{updateMemoryButton();updateMemberCount();dialog?.showModal();});
   $("closeSettings")?.addEventListener("click",()=>dialog?.close());
+  dialog?.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
+  dialog?.addEventListener("cancel",()=>{ /* Native Escape closes the full-screen settings page. */ });
   toggle?.addEventListener("click",()=>{
     if(window.MyraMemory?.isEnabled?.())window.MyraMemory.disable();
     else window.MyraMemory?.enable();
