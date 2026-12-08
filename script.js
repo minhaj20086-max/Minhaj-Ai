@@ -11,7 +11,7 @@
   const $ = id => document.getElementById(id);
   const input = $("userInput");
   const replyEl = $("reply");
-  const statusEl = $("status");
+  const statusEl = $("mainStatus");
   const emotionEl = $("emotion");
   const avatar = $("myraAvatar") || $("minhajAvatar");
   const voiceAnimation = $("voiceAnimation");
@@ -24,7 +24,7 @@
   let nextVoiceCharacter = null;
 
   function selectedVoiceCharacter() {
-    return localStorage.getItem("minhaj-ai-voice-character") === "minhaj" ? "minhaj" : "myra";
+    return "myra";
   }
 
   function detectLanguageCommand(text) {
@@ -37,7 +37,6 @@
   function detectVoiceCommand(text) {
     const value = String(text || "").toLowerCase();
     if (/(মায়রা|মাইরা|myra).{0,25}(কথা বল|বলো|বল|speak|talk)|((myra).{0,20}(speak|talk))/i.test(value)) { nextVoiceCharacter = "myra"; return "myra"; }
-    if (/(মিনহাজ|minhaj).{0,25}(কথা বল|বলো|বল|speak|talk)|((minhaj).{0,20}(speak|talk))/i.test(value)) { nextVoiceCharacter = "minhaj"; return "minhaj"; }
     return null;
   }
 
