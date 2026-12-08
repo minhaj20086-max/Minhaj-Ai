@@ -268,14 +268,21 @@ ipcMain.handle("myra:list-apps", async () => {
 });
 
 ipcMain.handle("myra:open-app", async (_event, appKey) => {
-  const key = String(appKey || "").toLowerCase().trim();
-  const target = desktopApps[key];
-  if (target) { await shell.openExternal(target); return true; }
+  const key = String(appKey || "").trim();
+  if (!key || key.length > 80) throw new Error("অ্যাপের নাম সঠিক নয়।");
+  // Prefer the installed Windows app shortcut (for example Google Chrome) over a website fallback.
   const shortcut = await findWindowsAppShortcut(key);
-  if (!shortcut) throw new Error("এই নামে ইনস্টল করা অ্যাপের শর্টকাট পাওয়া যায়নি।");
-  const error = await shell.openPath(shortcut);
-  if (error) throw new Error("অ্যাপটি খোলা যায়নি: " + error);
-  return true;
+  if (shortcut) {
+    const error = await shell.openPath(shortcut);
+    if (error) throw new Error("অ্যাপটি খোলা যায়নি: " + error);
+    return { ok: true, app: path.basename(shortcut) };
+  }
+  const target = desktopApps[key.toLowerCase()];
+  if (target) {
+    await shell.openExternal(target);
+    return { ok: true, app: key, fallback: "website" };
+  }
+  throw new Error("এই নামে ইনস্টল করা অ্যাপের শর্টকাট পাওয়া যায়নি।");
 });
 ipcMain.handle("myra:open-settings", async (_event, panel) => {
   const targets = { settings: "ms-settings:", wifi: "ms-settings:network-wifi", bluetooth: "ms-settings:bluetooth", sound: "ms-settings:sound", display: "ms-settings:display" };
@@ -303,6 +310,7 @@ function createWindow() {
     minWidth: 900,
     minHeight: 600,
     title: "MINHAJ AI",
+    icon: path.join(__dirname, "assets", "minhaj-ai-icon.ico"),
     autoHideMenuBar: true,
     backgroundColor: "#07111f",
     webPreferences: {

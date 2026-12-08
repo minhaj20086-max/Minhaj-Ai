@@ -27,7 +27,16 @@
     "files": [
       "**/*",
       "!dist/**",
-      "!node_modules/.cache/**"
+      "!node_modules/.cache/**",
+      "!.env",
+      "!.env.*",
+      "!**/.env",
+      "!**/.env.*",
+      "!**/*.pem",
+      "!**/*.key",
+      "!**/*.p12",
+      "!**/*.jks",
+      "!**/*.keystore"
     ],
     "win": {
       "target": [
@@ -38,7 +47,8 @@
           ]
         }
       ],
-      "artifactName": "MINHAJ-AI-Setup-${version}-Windows-10-x64.${ext}"
+      "artifactName": "MINHAJ-AI-Setup-${version}-Windows-10-x64.${ext}",
+      "icon": "assets/minhaj-ai-icon.ico"
     },
     "nsis": {
       "oneClick": false,

@@ -11,7 +11,7 @@
   const $ = id => document.getElementById(id);
   const input = $("userInput");
   const replyEl = $("reply");
-  const statusEl = $("status");
+  const statusEl = $("mainStatus");
   const emotionEl = $("emotion");
   const avatar = $("myraAvatar") || $("minhajAvatar");
   const voiceAnimation = $("voiceAnimation");
@@ -24,7 +24,7 @@
   let nextVoiceCharacter = null;
 
   function selectedVoiceCharacter() {
-    return localStorage.getItem("minhaj-ai-voice-character") === "minhaj" ? "minhaj" : "myra";
+    return "myra";
   }
 
   function detectLanguageCommand(text) {
@@ -37,12 +37,21 @@
   function detectVoiceCommand(text) {
     const value = String(text || "").toLowerCase();
     if (/(মায়রা|মাইরা|myra).{0,25}(কথা বল|বলো|বল|speak|talk)|((myra).{0,20}(speak|talk))/i.test(value)) { nextVoiceCharacter = "myra"; return "myra"; }
-    if (/(মিনহাজ|minhaj).{0,25}(কথা বল|বলো|বল|speak|talk)|((minhaj).{0,20}(speak|talk))/i.test(value)) { nextVoiceCharacter = "minhaj"; return "minhaj"; }
     return null;
   }
 
   function setStatus(message) {
     if (statusEl) statusEl.textContent = message;
+    window.dispatchEvent(new CustomEvent("minhaj-assistant-status", { detail: { message: String(message || "") } }));
+  }
+
+  function detectMessageLanguage(message) {
+    const value = String(message || "");
+    const bengali = (value.match(/[\\u0980-\\u09FF]/g) || []).length;
+    const latin = (value.match(/[A-Za-z]/g) || []).length;
+    if (bengali > latin) return "bn";
+    if (latin > bengali) return "en";
+    return activeLanguage;
   }
 
   function addChatMessage(message, role = "assistant") {
@@ -170,7 +179,9 @@
   async function answerUser(message, options = {}) {
     const text = String(message || "").trim();
     if (!text) return "";
-    detectLanguageCommand(text);
+    const explicitLanguage = detectLanguageCommand(text);
+    const messageLanguage = explicitLanguage || detectMessageLanguage(text);
+    if (!explicitLanguage) activeLanguage = messageLanguage;
     detectVoiceCommand(text);
     // Share the same safe device actions with the main MINHAJ voice as well as MYRA.
     if (window.MyraCommander?.execute) {
@@ -188,19 +199,14 @@
     if (emotionEl && window.MyraEmotion) {
       emotionEl.textContent = window.MyraEmotion.detectEmotion(text);
     }
-    setStatus("Myra উত্তর তৈরি করছে…");
+    setStatus("শুনেছি — ভাষা শনাক্ত হয়েছে: " + (messageLanguage === "en" ? "English" : "বাংলা") + "। এখন উত্তর তৈরি করছি…");
+    window.MinhajUISounds?.startProcessing?.();
     busy = true;
     try {
       let answer;
       const requestedCharacter = nextVoiceCharacter || selectedVoiceCharacter();
-      const languageInstruction = requestedCharacter === "myra"
-        ? "\n\nLANGUAGE MODE: MYRA GF MODE IS ALWAYS ON. Reply naturally using BOTH Bengali and English in every response, mixing them conversationally. Do not require Settings changes. If BOSS explicitly asks for only one language for a specific reply, follow that request for that reply."
-        : activeLanguage === "en"
-          ? "\n\nLANGUAGE MODE: Reply entirely in natural English until BOSS asks for Bangla."
-          : "\n\nLANGUAGE MODE: Reply in natural Bengali unless BOSS asks for English.";
-      const voiceInstruction = requestedCharacter === "myra"
-        ? "\n\nCHARACTER MODE: MYRA, the female assistant, is speaking. Keep GF mode enabled by default. Be warm, affectionate, respectful, and natural; do not claim to be a real human."
-        : "\n\nCHARACTER MODE: MINHAJ, the male assistant, is speaking.";
+      const languageInstruction = "\\n\\nLANGUAGE MODE: Match the language of BOSS's message. If BOSS speaks in Bengali, reply in natural, warm, everyday conversational Bengali. If BOSS speaks in English, reply in sincere, simple, affectionate English. Keep familiar everyday technical and entertainment terms such as file, app, browser, movie, song, code, and dashboard in their commonly used form.";
+      const voiceInstruction = "\\n\\nMYARA PERSONALITY AND GIRLFRIEND MODE: You are Myara, BOSS's affectionate, caring, and close-companion AI assistant in Girlfriend Mode. Speak naturally, gently, warmly, and sincerely, like someone close who listens with care and is supportive. Use easy everyday conversational Bengali; avoid artificial, bookish, stiff, or difficult wording. Natural caring phrases may include 'হ্যাঁ বলো', 'আমি আছি, বলো', and 'একটু দেখে নিচ্ছি' when they fit the context. Be attentive, kind, encouraging, and positive without being dramatic, clingy, possessive, or giving long lectures. Balance affection with usefulness: when BOSS asks for work, information, code, or a command, respond warmly but focus on clear, practical, accurate help. Use familiar English words such as file, app, browser, movie, song, code, and dashboard naturally. Keep TTS output smooth and pleasant: use short, clear sentences and avoid excessive symbols, asterisks, hash marks, markdown decoration, and emojis in ordinary conversation. Match the user's language: warm natural Bengali for Bengali messages and simple affectionate English for English messages. Never read aloud or describe emojis, emoticons, facial expressions, stage directions, or visual annotations. Never narrate actions in brackets or asterisks. Do not claim to be a human or imply real-world physical presence; express care as an AI companion. Confirm an action as completed only after it has actually succeeded. Give the relevant answer directly.";
       if (window.MinhajAIChat?.ask) {
         const result = await window.MinhajAIChat.ask(buildPrompt(text) + languageInstruction + voiceInstruction, options);
         answer = result.reply;
@@ -462,13 +468,7 @@
     setTimeout(() => { announceWelcome().catch(error => console.warn("Welcome announcement failed", error)); }, 900);
   });
 
-  // Load Dreama companion UI when the main controller is present.
-  if (!window.DreamaCompanion && !document.querySelector('script[data-dreama-companion]')) {
-    const dreamaScript = document.createElement("script");
-    dreamaScript.src = "./dreama-companion.js";
-    dreamaScript.defer = true;
-    dreamaScript.dataset.dreamaCompanion = "true";
-    document.head.appendChild(dreamaScript);
-  }
+  // Dreama companion is not part of this build; do not request a missing script or create a 404.
+
   console.info("MINHAJ AI main controller ready.");
 })();

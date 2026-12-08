@@ -33,9 +33,39 @@
     const command = String(text || "").trim().toLowerCase();
     const api = native();
     const desktopApi = desktop();
+    const openVerb = /(?:খুলে দাও|খুলে|খোলো|খোল|খুলো|খুল|ওপেন করো|ওপেন|চালু করো|চালু|open|launch|start)/i;
     const cleanAppName = command
-      .replace(/(অ্যাপ্লিকেশন|অ্যাপ|খুলে দাও|খুলে|খোলো|খোল|খুলো|খুল|ওপেন করো|ওপেন|চালু করো|চালু|open|launch|start|please)/g, " ")
+      .replace(/^(?:মাইরা|মায়রা|মাইর|myra)[, ]*/i, "")
+      .replace(/(?:আমাকে|একটু|দয়া করে|please)/g, " ")
+      .replace(/(?:অ্যাপ্লিকেশন|অ্যাপ)/g, " ")
+      .replace(/(?:খুলে দাও|খুলে|খোলো|খোল|খুলো|খুল|ওপেন করো|ওপেন|চালু করো|চালু|open|launch|start)/g, " ")
       .replace(/[।,.!?]/g, " ").replace(/\s+/g, " ").trim();
+    const appAliases = {
+      chrome: ["chrome", "google chrome", "ক্রোম", "গুগল ক্রোম"],
+      whatsapp: ["whatsapp", "হোয়াটসঅ্যাপ", "হোয়াটসঅ্যাপ", "হোয়াটস অ্যাপ"],
+      youtube: ["youtube", "ইউটিউব"],
+      facebook: ["facebook", "ফেসবুক"],
+      gmail: ["gmail", "জিমেইল"],
+      calculator: ["calculator", "ক্যালকুলেটর"],
+      notepad: ["notepad", "নোটপ্যাড"],
+      vscode: ["visual studio code", "vs code", "vscode", "ভিএস কোড"],
+      word: ["word", "microsoft word", "এমএস ওয়ার্ড", "ওয়ার্ড"],
+      excel: ["excel", "microsoft excel", "এক্সেল"],
+      powerpoint: ["powerpoint", "power point", "পাওয়ারপয়েন্ট"],
+      paint: ["paint", "পেইন্ট"],
+      settings: ["settings", "সেটিংস"],
+      discord: ["discord", "ডিসকর্ড"],
+      telegram: ["telegram", "টেলিগ্রাম"],
+      spotify: ["spotify", "স্পটিফাই"],
+      vlc: ["vlc", "ভিএলসি"],
+      zoom: ["zoom", "জুম"],
+      teams: ["microsoft teams", "teams", "টিমস"],
+      edge: ["microsoft edge", "edge", "এজ"],
+      firefox: ["firefox", "ফায়ারফক্স"],
+      explorer: ["file explorer", "explorer", "ফাইল এক্সপ্লোরার", "ফাইল ম্যানেজার"]
+    };
+    const normalizeApp = value => String(value || "").toLowerCase().replace(/[^a-z0-9\\u0980-\\u09ff]/g, "");
+    const requestedAlias = Object.entries(appAliases).find(([, names]) => names.some(name => normalizeApp(name) === normalizeApp(cleanAppName)))?.[0] || cleanAppName;
 
     if (/^(ফাইল|ফাইল ম্যানেজার|ফাইল ব্রাউজার|file manager|file explorer|explorer)( খুলে দাও| খোলো| খোল| খুল| ওপেন| open)?$/i.test(command)) {
       try {
@@ -73,15 +103,15 @@
       } catch (e) { await say(e.message || "অ্যাপের তালিকা পাওয়া যায়নি।"); }
       return true;
     }
-    // Discover installed applications by their visible launcher/Start-menu names.
-    if (cleanAppName && /(খুল|খোল|ওপেন|চালু|open|launch|start)/i.test(command)) {
+    // Open installed desktop apps by their Start-menu shortcut names, including Bengali aliases.
+    if (cleanAppName && openVerb.test(command)) {
       try {
         const response = api?.listApps ? await api.listApps() : await desktopApi?.listApps?.();
         const apps = response?.apps || response || [];
-        const normalized = value => String(value || "").toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]/g, "");
-        const wanted = normalized(cleanAppName);
-        const match = apps.find(app => normalized(app.name) === wanted)
-          || apps.find(app => normalized(app.name).includes(wanted) || wanted.includes(normalized(app.name)));
+        const aliases = appAliases[requestedAlias] || [cleanAppName];
+        const wanted = aliases.map(normalizeApp);
+        const match = apps.find(app => wanted.includes(normalizeApp(app.name)))
+          || apps.find(app => wanted.some(name => name && (normalizeApp(app.name).includes(name) || name.includes(normalizeApp(app.name)))));
         if (match) {
           if (api && match.packageName) await api.openApp({ packageName: match.packageName });
           else if (desktopApi?.openApp) await desktopApi.openApp(match.name);
@@ -89,6 +119,14 @@
           await say("ঠিক আছে BOSS, " + match.name + " খুলছি।");
           return true;
         }
+        // Known web apps can still open in the default browser if no desktop shortcut exists.
+        if (desktopApi?.openApp && ["whatsapp","youtube","facebook","chrome","gmail"].includes(requestedAlias)) {
+          await desktopApi.openApp(requestedAlias);
+          await say("ঠিক আছে BOSS, " + requestedAlias + " খুলছি।");
+          return true;
+        }
+        await say("BOSS, " + cleanAppName + " নামে কোনো ইনস্টল করা অ্যাপের শর্টকাট খুঁজে পাইনি। অ্যাপটি ইনস্টল আছে কি না দেখুন।");
+        return true;
       } catch (e) {
         await say(e.message || "অ্যাপটি খোলা যায়নি।");
         return true;

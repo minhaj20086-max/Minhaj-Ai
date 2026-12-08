@@ -3,12 +3,13 @@
   const $ = id => document.getElementById(id);
   const clock = $("clock"), wifi = $("wifiIcon"), batteryValue = $("batteryValue"), batteryFill = $("batteryFill");
   const stage = document.querySelector(".core-stage"), waveform = $("voiceAnimation");
-  function tick(){ if(clock) clock.textContent = new Date().toLocaleTimeString("en-GB",{hour12:false}); }
+  function tick(){ const value=new Date().toLocaleTimeString("en-GB",{hour12:false}); if(clock) clock.textContent=value; const hudClock=$( "hudClock" ); if(hudClock)hudClock.textContent=value; }
   tick(); setInterval(tick,1000);
 
   function network(){
     const online = navigator.onLine;
     if(wifi){wifi.classList.toggle("online",online);wifi.classList.toggle("offline",!online);wifi.title=online?"Online":"Offline";}
+    const hudNetwork=$( "hudNetworkValue" );if(hudNetwork)hudNetwork.textContent=online?"ONLINE":"OFFLINE";
     const label=$("networkState");
     if(label){label.textContent=online?"CONNECTED":"OFFLINE";label.className=online?"good":"";}
   }
@@ -41,6 +42,7 @@
       const update=()=>{
         const level=Math.round(battery.level*100);
         if(batteryValue) batteryValue.textContent=level+"%";
+        if($( "hudBatteryValue" ))$( "hudBatteryValue" ).textContent=level+"%";
         if(batteryFill){batteryFill.style.width=level+"%";batteryFill.style.background=level<=20?"#ff526c":"#54ffc2";}
       };
       update(); battery.addEventListener("levelchange",update); battery.addEventListener("chargingchange",update);
@@ -80,6 +82,8 @@
   const observer = new MutationObserver(()=>{
     const speaking=waveform?.classList.contains("active");
     stage?.classList.toggle("speaking",!!speaking);
+    document.body.classList.toggle("voice-speaking",!!speaking);
+    const mic=$( "hudMicBtn" );if(mic)mic.classList.toggle("is-speaking",!!speaking);
     if($("voiceState")) $("voiceState").textContent=speaking?"SPEAKING":"STANDBY";
     if($("responseState")) $("responseState").textContent=speaking?"VOICE ACTIVE":"READY";
   });
@@ -89,6 +93,8 @@
   let commandPowerOn=false;
   function paintCommandState(){
     stage?.classList.toggle("command-on",commandPowerOn);
+    document.body.classList.toggle("voice-mode",commandPowerOn);
+    const mic=$( "hudMicBtn" );if(mic){mic.classList.toggle("is-on",commandPowerOn);mic.classList.toggle("is-speaking",!!waveform?.classList.contains("active"));mic.setAttribute("aria-pressed",String(commandPowerOn));}
     if(aiCore){
       aiCore.setAttribute("aria-pressed",String(commandPowerOn));
       aiCore.setAttribute("aria-label",commandPowerOn?"Turn MINHAJ voice command off":"Turn MINHAJ voice command on");
@@ -97,6 +103,13 @@
     if($("mainStatus"))$("mainStatus").textContent=commandPowerOn?"MINHAJ COMMAND ON — BOSS, বলুন":"SYSTEM READY — BOSS, আপনার কমান্ড দিন";
     if($("voiceState")&&!waveform?.classList.contains("active"))$("voiceState").textContent=commandPowerOn?"LISTENING MODE ON":"STANDBY";
   }
+  async function toggleMic(){
+    if(commandPowerOn){commandPowerOn=false;window.MinhajAIMain?.stopListening?.();paintCommandState();return;}
+    const ok=await window.MinhajAIMain?.startListening?.();if(ok){commandPowerOn=true;paintCommandState();}else if($( "mainStatus" ))$( "mainStatus" ).textContent="মাইক্রোফোন অনুমতি দিন, তারপর আবার চাপুন";
+  }
+  $( "hudMicBtn" )?.addEventListener("click",toggleMic);
+  $( "voiceCommandBtn" )?.addEventListener("click",toggleMic);
+  $( "hudSettingsBtn" )?.addEventListener("click",()=>$( "settingsBtn" )?.click());
   aiCore?.addEventListener("click",async()=>{
     if(commandPowerOn){
       commandPowerOn=false;
@@ -113,15 +126,8 @@
   });
 
   const dialog=$("settingsDialog"), toggle=$("memoryToggle");
-  const voiceSelect=$("voiceCharacter"), voiceSaveStatus=$("voiceSaveStatus");
-  const savedVoice=()=>localStorage.getItem("minhaj-ai-voice-character")||"myra";
-  if(voiceSelect) voiceSelect.value=savedVoice();
-  $("saveVoiceSettings")?.addEventListener("click",()=>{
-    const choice=voiceSelect?.value==="minhaj"?"minhaj":"myra";
-    localStorage.setItem("minhaj-ai-voice-character",choice);
-    if(voiceSaveStatus) voiceSaveStatus.textContent=choice==="minhaj"?"Saved: MINHAJ male voice selected.":"Saved: MYRA female voice selected.";
-    if($("mainStatus")) $("mainStatus").textContent=choice==="minhaj"?"MINHAJ VOICE SELECTED":"MYRA VOICE SELECTED";
-  });
+  // MYRA is the only assistant voice; discard any legacy male-voice selection.
+  localStorage.setItem("minhaj-ai-voice-character", "myra");
   function updateMemoryButton(){
     const enabled=!!window.MyraMemory?.isEnabled?.();
     if(toggle){toggle.textContent=enabled?"ON":"OFF";toggle.style.background=enabled?"#07513f":"#08283a";}
@@ -139,6 +145,8 @@
   }
   $("settingsBtn")?.addEventListener("click",()=>{updateMemoryButton();updateMemberCount();dialog?.showModal();});
   $("closeSettings")?.addEventListener("click",()=>dialog?.close());
+  dialog?.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
+  dialog?.addEventListener("cancel",()=>{ /* Native Escape closes the full-screen settings page. */ });
   toggle?.addEventListener("click",()=>{
     if(window.MyraMemory?.isEnabled?.())window.MyraMemory.disable();
     else window.MyraMemory?.enable();
@@ -153,6 +161,9 @@
 
   window.addEventListener("load",()=>{
     if($("mainStatus"))$("mainStatus").textContent="SYSTEM READY — BOSS, YOUR COMMAND?";
+    const welcome="Welcome, your world boss, Minhaj! কেমন আছো?";
+    if($("reply"))$("reply").textContent=welcome;
+    window.MinhajAIMain?.speak?.(welcome);
   });
   
   // MINHAJ AI interface sound effects (Web Audio; no external sound files).
