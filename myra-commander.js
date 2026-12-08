@@ -12,6 +12,8 @@
   let restartTimer = null;
   const desktop = () => window.MyraDesktop;
   const say = text => {
+    // Stop the task ambience before speaking the command result.
+    window.MinhajUISounds?.stopProcessing?.();
     if (output) output.textContent = text;
     if (status) status.textContent = text;
     return window.MinhajAIMain?.speak?.(text);
@@ -25,6 +27,9 @@
     [/^(ক্যামেরা|camera)( খুলে দাও| খোলো| খোল| খুল| ওপেন| open)?$/i, "com.android.camera2"]
   ];
   async function execute(text) {
+    const processingSound = window.MinhajUISounds;
+    processingSound?.startProcessing?.();
+    try {
     const command = String(text || "").trim().toLowerCase();
     const api = native();
     const desktopApi = desktop();
@@ -136,6 +141,9 @@
       return true;
     }
     return false;
+    } finally {
+      processingSound?.stopProcessing?.();
+    }
   }
   async function listen() {
     if (poweredOff || isListening) return;
