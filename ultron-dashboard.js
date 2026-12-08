@@ -75,6 +75,19 @@
     if(status) status.textContent="COMMAND RECEIVED — PROCESSING";
     window.MinhajUISounds?.startProcessing?.();
     try {
+      if (window.MinhajYouTubeMusic?.isPlaybackRequest?.(message)) {
+        const query = window.MinhajYouTubeMusic.extractQuery(message);
+        if (!query) {
+          log("MINHAJ: BOSS, কোন গানটি চালাব? গানের নাম লিখুন—যেমন: YouTube-এ Shape of You চালাও।", "work");
+          if(status) status.textContent = "YOUTUBE MUSIC — SONG NAME REQUIRED";
+          return;
+        }
+        const result = await window.MinhajYouTubeMusic.play(query);
+        if (!result?.ok) throw new Error(result?.message || "YouTube Music খোলা যায়নি।");
+        log("MINHAJ: BOSS, YouTube Music-এ “" + query + "” খুঁজে খুলেছি। গানটি চালাতে ফলাফল থেকে পছন্দের ভিডিওতে চাপুন।", "complete");
+        if(status) status.textContent = "YOUTUBE MUSIC SEARCH OPENED";
+        return;
+      }
       if (zipUpdateTrigger.test(message)) {
         const result = await window.MyraDesktop?.importUpdateZip?.();
         if (!result) throw new Error("Windows EXE-এর ZIP Update সুবিধা পাওয়া যায়নি।");
