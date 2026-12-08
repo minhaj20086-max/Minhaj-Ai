@@ -40,7 +40,7 @@
     const close=document.createElement("button"); close.type="button"; close.textContent="× CLOSE"; close.addEventListener("click",closePage);
     header.append(brand,close);
     const intro=document.createElement("div"); intro.className="youtube-studio-intro";
-    intro.innerHTML="<span>YOUR CREATIVE TEAM</span><h1>BOSS-এর YouTube টিম</h1><p>১৬ জন সদস্যের কাজ, পরিকল্পনা ও মিটিং—সব এক জায়গায়।</p>";
+    intro.innerHTML="<span>YOUR CREATIVE TEAM</span><h1>BOSS-এর YouTube টিম</h1><p>১৬ জন সদস্যের কাজ, পরিকল্পনা ও মিটিং—সব এক জায়গায়। চ্যানেল তৈরি ও প্রকাশনার জন্য BOSS-এর Google/YouTube অনুমতি লাগবে।</p>";
     const grid=document.createElement("div"); grid.className="youtube-team-grid";
     members.forEach((member,index)=>{
       const card=document.createElement("article"); card.className="youtube-member-card";
