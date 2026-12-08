@@ -21,8 +21,8 @@
     if (!bridge?.ask) throw new Error("AI Chat Bridge এখনো প্রস্তুত নয়।");
     const prefix = rolePrompts[role] || rolePrompts.general;
     const result = await bridge.ask(
-      prefix + "\\n\\nকাজ: " + String(task || "") +
-      (context.analysis ? "\\n\\nকাজের বিশ্লেষণ: " + JSON.stringify(context.analysis) : "")
+      prefix + "\n\nকাজ: " + String(task || "") +
+      (context.analysis ? "\n\nকাজের বিশ্লেষণ: " + JSON.stringify(context.analysis) : "")
     );
     if (!result?.ok || !result.reply) throw new Error(result?.error || "AI backend উত্তর দেয়নি।");
     return result.reply;
