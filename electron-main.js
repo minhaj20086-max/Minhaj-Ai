@@ -68,7 +68,7 @@ ipcMain.handle("minhaj:import-update-zip", async event => {
       "  }",
       "} finally { $zip.Dispose() }",
       "[IO.Compression.ZipFile]::ExtractToDirectory(" + psQuote(zipPath) + "," + psQuote(stage) + ")"
-    ].join("; ");
+    ].join("\n");
     await runBuildCommand("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", Buffer.from(ps, "utf16le").toString("base64")], { windowsHide: true });
 
     let sourceRoot = stage;
