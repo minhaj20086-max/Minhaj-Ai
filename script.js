@@ -108,14 +108,14 @@
       || voices.find(bn) || voices.find(en) || voices.find(v => v.default) || voices[0];
   }
 
-  async function speakWithBrowser(text) {
+  async function speakWithBrowser(text, characterOverride) {
     if (!("speechSynthesis" in window)) {
       setStatus("এই ডিভাইসে Voice Output নেই");
       return false;
     }
     const synth = window.speechSynthesis;
     synth.cancel();
-    const character = nextVoiceCharacter || selectedVoiceCharacter();
+    const character = characterOverride || nextVoiceCharacter || selectedVoiceCharacter();
     nextVoiceCharacter = null;
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
     const voiceList = await waitForDeviceVoices();
@@ -153,7 +153,7 @@
         console.warn("ElevenLabs voice unavailable; using browser voice.", error);
       }
     }
-    await speakWithBrowser(message);
+    await speakWithBrowser(message, selectedCharacter);
   }
 
   function buildPrompt(message) {
