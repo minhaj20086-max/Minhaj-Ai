@@ -27,7 +27,7 @@ class MinhajAI:
 
 # Write code or describe a new feature here...
 </textarea>
-        <div class="v65-code-tools"><span id="v65EditorStatus">READY TO EDIT</span><button id="v65TextButton" type="button">TEXT</button></div>
+        <div class="v65-code-tools"><span id="v65EditorStatus">READY TO EDIT</span><div class="v65-code-actions"><button id="v65TextButton" type="button" aria-pressed="false">TEXT</button><button id="v65SaveCode" type="button">SAVE CODE</button><button id="v65AddFeature" type="button">ADD FEATURE</button></div></div>
       </section>
       <section class="v65-center-panel">
         <div class="v65-title">MINHAJ AI V6.5</div><div class="v65-subtitle">ARTIFICIAL INTELLIGENCE ASSISTANT</div>
@@ -68,8 +68,39 @@ class MinhajAI:
   const syncMic=()=>{const active=$("hudMicBtn")?.classList.contains("is-on");const speaking=$("hudMicBtn")?.classList.contains("is-speaking");$("v65Mic").classList.toggle("is-on",!!active);$("v65Mic").classList.toggle("is-speaking",!!speaking);$("v65Mic").setAttribute("aria-pressed",String(!!active));$("v65Reactor").classList.toggle("speaking",!!speaking);};
   const micObserver=new MutationObserver(syncMic);if($("hudMicBtn"))micObserver.observe($("hudMicBtn"),{attributes:true,attributeFilter:["class"]});syncMic();
   $("v65CommandForm").addEventListener("submit",event=>{event.preventDefault();const value=$("v65CommandInput").value.trim();if(!value)return;const input=$("userInput"),form=$("minhajCommandForm");if(input&&form){input.value=value;form.requestSubmit();$("v65CommandStatus").textContent="Command sent: "+value;log("Command submitted");}else{$("v65CommandStatus").textContent="Command input is not available";}});
-  $("v65TextButton").addEventListener("click",()=>{const editor=$("v65CodeEditor");const text=editor.value.trim();const lab=$("featureLabDialog");if(lab){lab.showModal();const idea=$("featureAppIdea");if(idea&&text)idea.value=text.slice(0,500);const name=$("featureAppName");if(name&&!name.value)name.value="MINHAJ AI";$("v65EditorStatus").textContent="TEXT SENT TO FEATURE LAB";log("Feature idea opened for review");}});
-  $("v65CodeEditor").addEventListener("input",()=>{$("v65EditorStatus").textContent="UNSAVED EDITS";});
+  const editor=$("v65CodeEditor");
+  const savedCode=localStorage.getItem("minhaj-v65-code-draft");
+  if(savedCode!==null)editor.value=savedCode;
+  let textMode=false;
+  $("v65TextButton").addEventListener("click",()=>{
+    textMode=!textMode;
+    editor.dataset.mode=textMode?"text":"code";
+    editor.placeholder=textMode?"এখানে সাধারণ ভাষায় ফিচারের বর্ণনা লিখুন…":"এখানে কোড লিখুন…";
+    $("v65TextButton").setAttribute("aria-pressed",String(textMode));
+    $("v65TextButton").classList.toggle("active",textMode);
+    $("v65EditorStatus").textContent=textMode?"TEXT MODE — FEATURE DESCRIPTION":"CODE MODE — EDITOR";
+    log(textMode?"Text mode enabled":"Code mode enabled");
+    editor.focus();
+  });
+  $("v65SaveCode").addEventListener("click",()=>{
+    try{localStorage.setItem("minhaj-v65-code-draft",editor.value);$("v65EditorStatus").textContent="SAVED ON THIS DEVICE";log("Code draft saved locally");}
+    catch(_){$("v65EditorStatus").textContent="SAVE FAILED — STORAGE FULL";}
+  });
+  $("v65AddFeature").addEventListener("click",async()=>{
+    const request=editor.value.trim();
+    if(!request){$("v65EditorStatus").textContent="WRITE CODE OR FEATURE DETAILS FIRST";return;}
+    if(!window.MinhajFeatureCoder?.propose){$("v65EditorStatus").textContent="FEATURE CODER API NOT CONFIGURED";log("Feature coder unavailable");return;}
+    const button=$("v65AddFeature");button.disabled=true;$("v65EditorStatus").textContent="PREPARING FEATURE PROPOSAL…";
+    try{
+      const result=await window.MinhajFeatureCoder.propose(request);
+      $("v65EditorStatus").textContent="PROPOSAL READY — #"+result.id;
+      log("Feature proposal prepared: "+result.id);
+      const lab=$("featureLabDialog");
+      if(lab){lab.showModal();const idea=$("featureAppIdea");if(idea)idea.value=request.slice(0,500);const name=$("featureAppName");if(name&&!name.value)name.value="MINHAJ AI";const status=$("featureLabStatus");if(status)status.textContent=result.summary+" — BOSS-এর review ও approval বাকি।";}
+    }catch(error){$("v65EditorStatus").textContent=error.message||"FEATURE PROPOSAL FAILED";log("Feature proposal failed");}
+    finally{button.disabled=false;}
+  });
+  editor.addEventListener("input",()=>{$("v65EditorStatus").textContent="UNSAVED EDITS";});
   // Preserve the existing app modules and their handlers; only the old dashboard view is hidden.
   if(app)app.setAttribute("aria-hidden","true");
   log("New V6.5 dashboard loaded");
