@@ -462,13 +462,7 @@
     setTimeout(() => { announceWelcome().catch(error => console.warn("Welcome announcement failed", error)); }, 900);
   });
 
-  // Load Dreama companion UI when the main controller is present.
-  if (!window.DreamaCompanion && !document.querySelector('script[data-dreama-companion]')) {
-    const dreamaScript = document.createElement("script");
-    dreamaScript.src = "./dreama-companion.js";
-    dreamaScript.defer = true;
-    dreamaScript.dataset.dreamaCompanion = "true";
-    document.head.appendChild(dreamaScript);
-  }
+  // Dreama companion is not part of this build; do not request a missing script or create a 404.
+
   console.info("MINHAJ AI main controller ready.");
 })();
