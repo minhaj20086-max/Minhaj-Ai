@@ -3,12 +3,12 @@
   const $ = id => document.getElementById(id);
   const clock = $("clock"), wifi = $("wifiIcon"), batteryValue = $("batteryValue"), batteryFill = $("batteryFill");
   const stage = document.querySelector(".core-stage"), waveform = $("voiceAnimation");
-  function tick(){ if(clock) clock.textContent = new Date().toLocaleTimeString("en-GB",{hour12:false}); }
+  function tick(){ const value=new Date().toLocaleTimeString("en-GB",{hour12:false}); if(clock) clock.textContent=value; const hudClock=$( "hudClock" ); if(hudClock)hudClock.textContent=value; }
   tick(); setInterval(tick,1000);
 
   function network(){
     const online = navigator.onLine;
-    if(wifi){wifi.classList.toggle("online",online);wifi.classList.toggle("offline",!online);wifi.title=online?"Online":"Offline";}
+    if(wifi){wifi.classList.toggle("online",online);wifi.classList.toggle("offline",!online);wifi.title=online?"Online":"Offline";}\n    const hudNetwork=$( "hudNetworkValue" );if(hudNetwork)hudNetwork.textContent=online?"ONLINE":"OFFLINE";
     const label=$("networkState");
     if(label){label.textContent=online?"CONNECTED":"OFFLINE";label.className=online?"good":"";}
   }
@@ -40,7 +40,7 @@
     navigator.getBattery().then(battery=>{
       const update=()=>{
         const level=Math.round(battery.level*100);
-        if(batteryValue) batteryValue.textContent=level+"%";
+        if(batteryValue) batteryValue.textContent=level+"%";\n        if($( "hudBatteryValue" ))$( "hudBatteryValue" ).textContent=level+"%";
         if(batteryFill){batteryFill.style.width=level+"%";batteryFill.style.background=level<=20?"#ff526c":"#54ffc2";}
       };
       update(); battery.addEventListener("levelchange",update); battery.addEventListener("chargingchange",update);
@@ -79,7 +79,7 @@
 
   const observer = new MutationObserver(()=>{
     const speaking=waveform?.classList.contains("active");
-    stage?.classList.toggle("speaking",!!speaking);
+    stage?.classList.toggle("speaking",!!speaking);\n    document.body.classList.toggle("voice-speaking",!!speaking);\n    const mic=$( "hudMicBtn" );if(mic)mic.classList.toggle("is-speaking",!!speaking);
     if($("voiceState")) $("voiceState").textContent=speaking?"SPEAKING":"STANDBY";
     if($("responseState")) $("responseState").textContent=speaking?"VOICE ACTIVE":"READY";
   });
@@ -88,7 +88,7 @@
   const aiCore=$("aiCore");
   let commandPowerOn=false;
   function paintCommandState(){
-    stage?.classList.toggle("command-on",commandPowerOn);
+    stage?.classList.toggle("command-on",commandPowerOn);\n    document.body.classList.toggle("voice-mode",commandPowerOn);\n    const mic=$( "hudMicBtn" );if(mic){mic.classList.toggle("is-on",commandPowerOn);mic.classList.toggle("is-speaking",!!waveform?.classList.contains("active"));mic.setAttribute("aria-pressed",String(commandPowerOn));}
     if(aiCore){
       aiCore.setAttribute("aria-pressed",String(commandPowerOn));
       aiCore.setAttribute("aria-label",commandPowerOn?"Turn MINHAJ voice command off":"Turn MINHAJ voice command on");
@@ -97,7 +97,7 @@
     if($("mainStatus"))$("mainStatus").textContent=commandPowerOn?"MINHAJ COMMAND ON — BOSS, বলুন":"SYSTEM READY — BOSS, আপনার কমান্ড দিন";
     if($("voiceState")&&!waveform?.classList.contains("active"))$("voiceState").textContent=commandPowerOn?"LISTENING MODE ON":"STANDBY";
   }
-  aiCore?.addEventListener("click",async()=>{
+  async function toggleMic(){\n    if(commandPowerOn){commandPowerOn=false;window.MinhajAIMain?.stopListening?.();paintCommandState();return;}\n    const ok=await window.MinhajAIMain?.startListening?.();if(ok){commandPowerOn=true;paintCommandState();}else if($( "mainStatus" ))$( "mainStatus" ).textContent="মাইক্রোফোন অনুমতি দিন, তারপর আবার চাপুন";\n  }\n  $( "hudMicBtn" )?.addEventListener("click",toggleMic);\n  $( "voiceCommandBtn" )?.addEventListener("click",toggleMic);\n  $( "hudSettingsBtn" )?.addEventListener("click",()=>$( "settingsBtn" )?.click());\n  aiCore?.addEventListener("click",async()=>{
     if(commandPowerOn){
       commandPowerOn=false;
       window.MinhajAIMain?.stopListening?.();
