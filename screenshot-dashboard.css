@@ -69,3 +69,28 @@ body{background:radial-gradient(ellipse at 52% 42%,#06234a 0,#020b1c 52%,#01040c
  .left-panel{grid-row:1 / span 2}
  .center-panel{grid-area:center}
 }
+
+
+/* Central orbital energy lines: slow rotation at idle, rapid motion while Myra speaks. */
+.core-stage{position:relative;overflow:hidden}
+.core-stage .orbit{animation-duration:12s!important;animation-timing-function:linear!important;animation-iteration-count:infinite!important}
+.core-stage .orbit-a{animation-duration:15s!important}
+.core-stage .orbit-b{animation-duration:11s!important}
+.core-stage .orbit-c{animation-duration:8s!important}
+.core-stage .orbit-d{animation-duration:19s!important}
+.core-stage.speaking .orbit{animation-duration:1.35s!important}
+.core-stage.speaking .orbit-a{animation-duration:1.8s!important}
+.core-stage.speaking .orbit-b{animation-duration:1.2s!important}
+.core-stage.speaking .orbit-c{animation-duration:.85s!important}
+.core-stage.speaking .orbit-d{animation-duration:2.1s!important}
+.core-stage.speaking .orbit{filter:drop-shadow(0 0 8px #18eaff) drop-shadow(0 0 18px #087bff)}
+.core-stage.speaking .orbit i{box-shadow:0 0 16px #14dcff,0 0 28px #087bff}
+.core-mic{position:absolute;z-index:8;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;min-height:38px;padding:6px 15px;border:1px solid #16cfff;border-radius:22px;background:#03152beF;color:#a8f4ff;font:700 10px Orbitron,Arial;letter-spacing:1px;cursor:pointer;box-shadow:0 0 12px #00bfff33}
+.core-mic:hover{background:#06345a;box-shadow:0 0 18px #14dcff88}
+.core-mic .mic-light{width:9px;height:9px;display:inline-block;border-radius:50%;background:#14dcff;box-shadow:0 0 8px #14dcff}
+.core-mic.is-on{border-color:#ff344d;color:#ffdce1;box-shadow:0 0 14px #ff173f66}
+.core-mic.is-on .mic-light{background:#ff243f;box-shadow:0 0 7px #ff243f,0 0 17px #ff243f;animation:micRedPulse .8s ease-in-out infinite alternate}
+.core-mic.is-speaking .mic-light{animation-duration:.32s}
+.core-mic .mic-glyph{font-size:15px}
+@keyframes micRedPulse{from{opacity:.35;transform:scale(.78)}to{opacity:1;transform:scale(1.25)}}
+@media(max-width:650px){.core-mic{bottom:10px;min-height:34px;padding:5px 12px;font-size:9px}}
