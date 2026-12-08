@@ -62,6 +62,8 @@ for (const moduleName of [
   assert.ok(html.includes('src="' + moduleName + '"'), moduleName + " must be loaded by the app");
 }
 assert.match(main, /MinhajFeatureIntegration\?\.buildPromptContext/, "main AI prompt must receive loaded feature context");
+assert.match(main, /MinhajAISocialMedia\?\.detect/, "main chat must route social content requests to the social specialist");
+assert.match(main, /MinhajAIMusicAssistant\?\.detect/, "main chat must route music requests to the music specialist");
 assert.match(integration, /registerProvider\(role/, "task orchestrator must register specialist providers");
 assert.match(integration, /registerAgent\(role/, "multi-agent core must register specialist handlers");
 assert.match(integration, /shared backend/, "specialist roles must disclose that they share one backend");
