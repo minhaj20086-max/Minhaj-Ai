@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="feature-lab.css">
 <link rel="stylesheet" href="v65-command-console.css">
 <link rel="stylesheet" href="myra-whatsapp-assistant.css">
+<link rel="stylesheet" href="screenshot-dashboard.css">
 </head>
 <body>
 <div class="app">
@@ -27,6 +28,24 @@
 
   <main class="layout">
     <aside class="left-panel">
+      <section class="glass panel programming-console">
+        <div class="panel-title"><span>PROGRAMMING CONSOLE</span><em>LIVE</em></div>
+        <pre class="program-code">import myra
+class MinhajAI:
+    intelligent = True
+    version = "V6.5"
+    developer = "Minhaj Ahmed"
+
+    def initialize(self):
+        self.status = "Online"
+        self.load_modules()
+        self.connect_to_system()
+
+>>> Initializing AI Core...
+>>> Loading Modules...
+>>> Connecting to System...
+>>> Ready!</pre>
+      </section>
       <section class="glass panel">
         <div class="panel-title"><span>01 / SYSTEM STATUS</span><em>LIVE</em></div>
         <div class="status-line"><span>CORE ENGINE</span><b class="good">OPERATIONAL</b></div>
@@ -75,13 +94,13 @@
 
     <aside class="right-panel">
       <section class="glass panel intelligence">
-        <div class="panel-title"><span>04 / AI OUTPUT</span><em>● LIVE</em></div>
+        <div class="panel-title"><span>SYSTEM INFO / AI STATUS</span><em>● LIVE</em></div>
         <div class="assistant-id"><div class="mini-core">M</div><div><b>MINHAJ AI</b><small>YOUR PERSONAL ASSISTANT</small></div><span class="online-tag">ONLINE</span></div>
         <div class="reply-box"><div class="reply-label">AI RESPONSE / BOSS</div><p id="reply">আসসালামু আলাইকুম BOSS। আমি প্রস্তুত আছি। আপনার নির্দেশ দিন।</p></div>
         <div class="feed-meta"><span>ASSISTANT OUTPUT</span><b id="emotion">NEUTRAL</b></div>
       </section>
       <section class="glass panel command-panel">
-        <div class="panel-title"><span>COMMANDER BOX</span><em>COMMAND LINK READY</em></div>
+        <div class="panel-title"><span>ACTIVITY LOG / CONSOLE</span><em>COMMAND LINK READY</em></div>
         <div class="command-shortcuts">◈ COMMAND CONTROL &nbsp; • &nbsp; VOICE &nbsp; • &nbsp; TASKS</div><div id="commandActivity" class="command-activity" aria-live="polite"><small>NO TASK STARTED</small></div>
         <form id="minhajCommandForm" class="minhaj-command-form">
           <input id="userInput" type="text" autocomplete="off" placeholder="Type a command or question..." aria-label="Write command">
