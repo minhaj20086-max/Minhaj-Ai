@@ -33,9 +33,9 @@
       return { ok: true, url, query: title };
     }
     const opened = window.open(url, "_blank");
-    if (!opened) return { ok: false, message: "ব্রাউজার YouTube Music খুলতে দেয়নি।" };
-    try { opened.opener = null; } catch (_) {}
-    return { ok: true, url, query: title };
+    if (opened) { try { opened.opener = null; } catch (_) {} }
+    else window.location.assign(url);
+    return { ok: true, url, query: title, openedInCurrentTab: !opened };
   }
 
   async function openChannelSetup() {
@@ -45,9 +45,9 @@
       return { ok: true, url };
     }
     const opened = window.open(url, "_blank");
-    if (!opened) return { ok: false, message: "ব্রাউজার YouTube channel setup খুলতে দেয়নি।" };
-    try { opened.opener = null; } catch (_) {}
-    return { ok: true, url };
+    if (opened) { try { opened.opener = null; } catch (_) {} }
+    else window.location.assign(url);
+    return { ok: true, url, openedInCurrentTab: !opened };
   }
 
   window.MinhajYouTubeMusic = Object.freeze({ isPlaybackRequest, extractQuery, play, openChannelSetup });
