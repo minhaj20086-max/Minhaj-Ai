@@ -3,7 +3,7 @@
   "use strict";
   if (window.MyraSettings) return;
   const KEY = "myra_settings_v1";
-  const defaults = { volume: 0.8, autoSpeak: true, microphone: true, language: "bn", animation: true };
+  const defaults = { volume: 0.8, autoSpeak: true, microphone: true, language: "bn", animation: true, voiceCharacter: "myra" };
   const read = () => { try { return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || "{}")) }; } catch { return { ...defaults }; } };
   let settings = read();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(settings)); return true; } catch (_) { return false; } };
@@ -54,6 +54,7 @@
     content.innerHTML = `<div class="myra-section">
       <div class="myra-row"><label for="myraVolume">🔊 Myra-র কথা বলার সাউন্ড</label><strong id="myraVolumeValue">${Math.round(settings.volume*100)}%</strong></div>
       <div class="myra-row"><span class="myra-muted">কম</span><input id="myraVolume" type="range" min="0" max="100" value="${Math.round(settings.volume*100)}" aria-label="ভয়েস ভলিউম"><span class="myra-muted">বেশি</span></div>
+      <div class="myra-row"><label for="myraVoiceCharacter">কথা বলার কণ্ঠ</label><select id="myraVoiceCharacter"><option value="myra" ${settings.voiceCharacter!=="minhaj"?"selected":""}>মেয়েকণ্ঠ — Gemini</option><option value="minhaj" ${settings.voiceCharacter==="minhaj"?"selected":""}>বয়েজ কণ্ঠ — ElevenLabs</option></select></div>
       <div class="myra-row"><label for="myraAutoSpeak">উত্তরের পর Myra স্বয়ংক্রিয়ভাবে কথা বলবে</label><input id="myraAutoSpeak" type="checkbox" ${settings.autoSpeak?"checked":""}></div>
       <div class="myra-row"><label for="myraMicEnabled">মাইক্রোফোন ব্যবহার অনুমোদন</label><input id="myraMicEnabled" type="checkbox" ${settings.microphone?"checked":""}></div>
       <div class="myra-row"><label for="myraLanguage">কথোপকথনের ভাষা</label><select id="myraLanguage"><option value="bn" ${settings.language==="bn"?"selected":""}>বাংলা</option><option value="en" ${settings.language==="en"?"selected":""}>English</option></select></div>
@@ -61,6 +62,7 @@
     </div><div class="myra-section"><b>নিরাপত্তা ও ডেটা</b><p class="myra-muted">সেটিংস ও মেমোরি এই ডিভাইসের ব্রাউজার স্টোরেজে রাখা হয়। ব্রাউজারের ডেটা মুছে ফেললে এগুলো হারাতে পারে। API Key কখনো এখানে সংরক্ষণ করা হয় না।</p><button type="button" id="myraMicCheck">মাইক্রোফোন পারমিশন পরীক্ষা</button><p id="myraMicStatus" class="myra-muted"></p></div>`;
     const volume = content.querySelector("#myraVolume");
     volume.addEventListener("input", () => { const v=Number(volume.value)/100; content.querySelector("#myraVolumeValue").textContent=volume.value+"%"; updateSetting("volume",v); });
+    content.querySelector("#myraVoiceCharacter").addEventListener("change",e=>updateSetting("voiceCharacter",e.target.value));
     content.querySelector("#myraAutoSpeak").addEventListener("change",e=>updateSetting("autoSpeak",e.target.checked));
     content.querySelector("#myraMicEnabled").addEventListener("change",e=>updateSetting("microphone",e.target.checked));
     content.querySelector("#myraLanguage").addEventListener("change",e=>{updateSetting("language",e.target.value);localStorage.setItem("minhaj-ai-language",e.target.value);});
