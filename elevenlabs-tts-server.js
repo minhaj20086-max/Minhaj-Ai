@@ -22,7 +22,16 @@ const VOICES = {
 };
 // Restrict browser access by default to Electron file:// pages (Origin: null).
 // Set ALLOWED_ORIGIN to an exact trusted web origin when hosting the frontend.
-const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGIN || "null,https://minhaj20086-max.github.io").split(",").map(value => value.trim()).filter(Boolean);
+// Always allow the Capacitor Android WebView origin as well as the hosted site.
+ // Merge defaults with Railway's optional allowlist so an older ALLOWED_ORIGIN
+ // variable cannot accidentally block voice/chat requests from the installed APK.
+const ALLOWED_ORIGINS = [...new Set([
+  "null",
+  "https://localhost",
+  "http://localhost",
+  "https://minhaj20086-max.github.io",
+  ...(process.env.ALLOWED_ORIGIN || "").split(",").map(value => value.trim()).filter(Boolean)
+])];
 const GITHUB_BUILD_TOKEN = process.env.GITHUB_BUILD_TOKEN;
 const GITHUB_BUILD_REPO = process.env.GITHUB_BUILD_REPO || "minhaj20086-max/Minhaj-Ai";
 const GITHUB_BUILD_WORKFLOW = process.env.GITHUB_BUILD_WORKFLOW || "build-windows.yml";
