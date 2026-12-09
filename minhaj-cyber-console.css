@@ -34,3 +34,39 @@
 #console-logs {
   display: block !important;
 }
+
+
+/* MYRA reply display: reserve the green-marked area below the command input. */
+.console-panel {
+  min-height: 300px;
+}
+.console-panel .assistant-reply {
+  display: block !important;
+  order: 3;
+  flex: 0 0 auto;
+  min-height: 76px;
+  max-height: 150px;
+  overflow-y: auto;
+  margin: 10px 2px 2px;
+  padding: 12px 14px;
+  border: 1px solid #087fc8;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #041a2d, #06152b);
+  color: #9df5ff;
+  font: 14px/1.6 'Share Tech Mono', monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  box-shadow: inset 0 0 14px #007bff18;
+}
+@media (max-width: 580px) {
+  .console-panel {
+    min-height: 300px;
+  }
+  .console-panel .assistant-reply {
+    min-height: 76px;
+    max-height: 130px;
+    margin-top: 8px;
+    padding: 10px;
+    font-size: 12px;
+  }
+}
