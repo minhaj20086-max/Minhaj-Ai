@@ -204,10 +204,11 @@ async function requestLegacyAI(message, systemPrompt) {
 async function requestAI(message) {
   const systemPrompt = "তুমি MINHAJ AI। BOSS-কে বাংলায় সহজ, সম্মানজনক ও বাস্তবসম্মতভাবে সাহায্য করবে। দেওয়া শেয়ার্ড মেমোরি ও টিমের ভূমিকা প্রাসঙ্গিক হলে ব্যবহার করবে। নিজেকে আলাদা বাহ্যিক AI সিস্টেম বলে দাবি করবে না।";
   const providers = [
+    // Prefer OpenAI GPT when configured; retain alternate providers as fallbacks.
+    { name: "OpenAI GPT", enabled: Boolean(AI_API_KEY), run: () => requestLegacyAI(message, systemPrompt) },
     { name: "Gemini", enabled: Boolean(GEMINI_API_KEY), run: () => requestGemini(message, systemPrompt) },
     { name: "Groq", enabled: Boolean(GROQ_API_KEY), run: () => requestGroq(message, systemPrompt) },
-    { name: "Cloudflare Workers AI", enabled: Boolean(CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN), run: () => requestCloudflare(message, systemPrompt) },
-    { name: "Legacy AI", enabled: Boolean(AI_API_KEY), run: () => requestLegacyAI(message, systemPrompt) }
+    { name: "Cloudflare Workers AI", enabled: Boolean(CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN), run: () => requestCloudflare(message, systemPrompt) }
   ];
   const errors = [];
   for (const provider of providers) {
@@ -335,7 +336,7 @@ const server = http.createServer(async (req, res) => {
       service: "minhaj-ai",
       ttsConfigured: Boolean(API_KEY),
       chatConfigured,
-      chatProvider: "gemini > groq > cloudflare > legacy",
+      chatProvider: "openai-gpt > gemini > groq > cloudflare",
       geminiConfigured: Boolean(GEMINI_API_KEY),
       geminiModel: GEMINI_MODEL,
       cloudflareConfigured: Boolean(CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN),
