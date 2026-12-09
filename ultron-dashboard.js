@@ -202,28 +202,27 @@
     log("MINHAJ DAILY SELF-AUDIT: " + passed + "/" + audit.checks.length + " checks passed." +
       (audit.failed.length ? " Attention: " + audit.failed.join(", ") : " সব স্থানীয় মডিউল প্রস্তুত।"), audit.failed.length ? "error" : "complete");
   });
-  // First-entry welcome greeting. Browser speech may wait for the first user interaction if autoplay is blocked.
+  // First-entry welcome greeting must use MYRA's ElevenLabs voice only.
   function welcomeBoss() {
     const greeting = "Welcome to your world, Boss.";
     const status = $("mainStatus");
-    if (status) status.textContent = greeting;
-    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
-    const say = () => {
+    if (status) status.textContent = "MYRA ElevenLabs voice ready";
+    const say = async () => {
       if (sessionStorage.getItem("minhaj-welcome-spoken") === "yes") return;
-      const utterance = new SpeechSynthesisUtterance(greeting);
-      utterance.lang = "en-US";
-      utterance.rate = 0.86;
-      utterance.pitch = 0.72;
-      const voices = window.speechSynthesis.getVoices();
-      const male = voices.find(v => /male|david|mark|guy|daniel|george|alex/i.test(v.name) && !/female/i.test(v.name));
-      if (male) utterance.voice = male;
-      utterance.onend = () => sessionStorage.setItem("minhaj-welcome-spoken", "yes");
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(utterance);
+      if (!window.MinhajElevenLabs?.speak) {
+        if (status) status.textContent = "ElevenLabs voice module not loaded";
+        return;
+      }
+      try {
+        const played = await window.MinhajElevenLabs.speak(greeting, "myra");
+        if (played) sessionStorage.setItem("minhaj-welcome-spoken", "yes");
+      } catch (error) {
+        console.warn("MYRA ElevenLabs welcome voice failed:", error);
+        if (status) status.textContent = "ElevenLabs welcome voice failed — tap to retry";
+      }
     };
     if (document.readyState === "complete") setTimeout(say, 700);
     else window.addEventListener("load", () => setTimeout(say, 700), { once: true });
-    window.speechSynthesis?.addEventListener?.("voiceschanged", () => {});
   }
   welcomeBoss();
 
