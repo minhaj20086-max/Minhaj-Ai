@@ -521,7 +521,7 @@ const server = http.createServer(async (req, res) => {
       if (!audio.length) return send(res, 502, JSON.stringify({ error: "Gemini TTS returned an empty audio file" }));
       // Gemini 2.5 TTS may return headerless 24 kHz mono 16-bit PCM.
       // Browsers cannot play raw PCM as an Audio blob, so wrap it in a WAV header.
-      if (/audio\\/(?:l16|pcm)/i.test(mimeType) && audio.length >= 2) {
+      if (/audio\/(?:l16|pcm)/i.test(mimeType) && audio.length >= 2) {
         const wavHeader = Buffer.alloc(44);
         wavHeader.write("RIFF", 0);
         wavHeader.writeUInt32LE(36 + audio.length, 4);
