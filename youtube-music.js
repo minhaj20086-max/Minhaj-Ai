@@ -31,9 +31,9 @@
     panel.id = "myraYouTubePlayer";
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", "YouTube গান প্লেয়ার");
-    panel.innerHTML = `<div class="myra-yt-head"><strong>♫ MYRA MUSIC PLAYER</strong><button type="button" data-yt-close>✕</button></div><p class="myra-yt-title"></p><div class="myra-yt-frame"><iframe title="YouTube music search player" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div><div class="myra-yt-actions"><a target="_blank" rel="noopener noreferrer" data-yt-open>সব ফলাফল YouTube-এ দেখো</a><button type="button" data-yt-stop>বন্ধ করো</button></div><small>কিছু ভিডিওতে YouTube-এর embed সীমাবদ্ধতার কারণে প্লে নাও হতে পারে।</small>`;
+    panel.innerHTML = `<div class="myra-yt-head"><strong>♫ MYRA MUSIC PLAYER</strong><button type="button" data-yt-close>✕</button></div><p class="myra-yt-title"></p><div class="myra-yt-frame"><iframe title="YouTube music player" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div><div class="myra-yt-results"></div><div class="myra-yt-actions"><a target="_blank" rel="noopener noreferrer" data-yt-open>YouTube-এ খুলুন</a><button type="button" data-yt-stop>বন্ধ করো</button></div><small>কিছু ভিডিওতে মালিকের নিষেধাজ্ঞায় embed playback বন্ধ থাকতে পারে।</small>`;
     const style = document.createElement("style");
-    style.textContent = `#myraYouTubePlayer{position:fixed;z-index:99999;right:18px;bottom:82px;width:min(440px,calc(100vw - 28px));padding:14px;background:#071522;color:#e8f8ff;border:1px solid #20c9ff;border-radius:14px;box-shadow:0 12px 45px #000b;font:14px system-ui}#myraYouTubePlayer .myra-yt-head,#myraYouTubePlayer .myra-yt-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}#myraYouTubePlayer button,#myraYouTubePlayer a{color:#b9efff;background:#102b3b;border:1px solid #287b9b;border-radius:8px;padding:8px 11px;cursor:pointer;text-decoration:none}#myraYouTubePlayer .myra-yt-title{margin:10px 0;font-weight:600}#myraYouTubePlayer .myra-yt-frame{aspect-ratio:16/9;background:#000;border-radius:9px;overflow:hidden}#myraYouTubePlayer iframe{width:100%;height:100%;border:0}#myraYouTubePlayer small{display:block;margin-top:9px;color:#9cb8c7}`;
+    style.textContent = `#myraYouTubePlayer{position:fixed;z-index:99999;right:18px;bottom:82px;width:min(460px,calc(100vw - 28px));max-height:78vh;overflow:auto;padding:14px;background:#071522;color:#e8f8ff;border:1px solid #20c9ff;border-radius:14px;box-shadow:0 12px 45px #000b;font:14px system-ui}#myraYouTubePlayer .myra-yt-head,#myraYouTubePlayer .myra-yt-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}#myraYouTubePlayer button,#myraYouTubePlayer a{color:#b9efff;background:#102b3b;border:1px solid #287b9b;border-radius:8px;padding:8px 11px;cursor:pointer;text-decoration:none}#myraYouTubePlayer .myra-yt-title{margin:10px 0;font-weight:600}#myraYouTubePlayer .myra-yt-frame{aspect-ratio:16/9;background:#000;border-radius:9px;overflow:hidden}#myraYouTubePlayer iframe{width:100%;height:100%;border:0}#myraYouTubePlayer .myra-yt-results{display:grid;gap:6px;margin:10px 0}#myraYouTubePlayer .myra-yt-result{display:flex;align-items:center;gap:9px;width:100%;text-align:left}#myraYouTubePlayer .myra-yt-result img{width:88px;aspect-ratio:16/9;object-fit:cover;border-radius:5px}#myraYouTubePlayer .myra-yt-result span{font-size:12px}#myraYouTubePlayer small{display:block;margin-top:9px;color:#9cb8c7}`;
     document.head.appendChild(style);
     document.body.appendChild(panel);
     panel.querySelector("[data-yt-close]").addEventListener("click", () => panel.remove());
@@ -44,15 +44,46 @@
   async function play(query) {
     const title = String(query || "").trim().slice(0, 180);
     if (!title) return { ok: false, needsQuery: true, message: "গানের নাম লিখুন।" };
-    const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(title);
+    const endpoint = String(window.MINHAJ_AI_YOUTUBE_SEARCH_ENDPOINT || "").trim();
+    if (!endpoint) return { ok: false, error: "YouTube search API endpoint is not configured." };
     const panel = ensurePlayer();
-    panel.querySelector(".myra-yt-title").textContent = "সার্চ: " + title;
-    panel.querySelector("[data-yt-open]").href = url;
-    panel.querySelector("iframe").src = "https://www.youtube.com/embed?listType=search&list=" + encodeURIComponent(title) + "&autoplay=1";
     panel.hidden = false;
-    return { ok: true, url, query: title, embedded: true };
+    panel.querySelector(".myra-yt-title").textContent = "খুঁজছি: " + title;
+    panel.querySelector(".myra-yt-results").textContent = "YouTube-এ গান খোঁজা হচ্ছে…";
+    panel.querySelector("[data-yt-open]").href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(title);
+    panel.querySelector("iframe").src = "about:blank";
+    try {
+      const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: title }), cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.error || "YouTube search failed");
+      const results = Array.isArray(data.items) ? data.items : [];
+      const list = panel.querySelector(".myra-yt-results");
+      list.replaceChildren();
+      if (!results.length) { list.textContent = "কোনো Embed করা যায় এমন ভিডিও পাওয়া যায়নি। YouTube লিংক ব্যবহার করো।"; return { ok: false, query: title, url: panel.querySelector("[data-yt-open]").href }; }
+      const playVideo = item => {
+        panel.querySelector(".myra-yt-title").textContent = item.title;
+        panel.querySelector("iframe").src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(item.videoId) + "?autoplay=1&playsinline=1";
+      };
+      results.forEach((item, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "myra-yt-result";
+        const img = document.createElement("img");
+        img.src = item.thumbnail;
+        img.alt = "";
+        const label = document.createElement("span");
+        label.textContent = item.title + (item.channel ? " — " + item.channel : "");
+        button.append(img, label);
+        button.addEventListener("click", () => playVideo(item));
+        list.appendChild(button);
+        if (index === 0) playVideo(item);
+      });
+      return { ok: true, query: title, videoId: results[0].videoId, title: results[0].title, url: panel.querySelector("[data-yt-open]").href };
+    } catch (error) {
+      panel.querySelector(".myra-yt-results").textContent = "সার্চ চালু হয়নি: " + String(error.message || error);
+      return { ok: false, query: title, error: String(error.message || error), url: panel.querySelector("[data-yt-open]").href };
+    }
   }
-
   async function openChannelSetup() {
     const url = "https://www.youtube.com/create_channel";
     if (window.MyraDesktop?.openBrowser) {
