@@ -4,35 +4,48 @@
 (() => {
   "use strict";
   let currentAudio = null;
+  let currentObjectUrl = null;
+  function releaseAudio() {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.onended = null;
+      currentAudio.onerror = null;
+      currentAudio = null;
+    }
+    if (currentObjectUrl) {
+      URL.revokeObjectURL(currentObjectUrl);
+      currentObjectUrl = null;
+    }
+    document.getElementById("voiceAnimation")?.classList.remove("active");
+  }
   async function speak(text, character = "myra") {
     const endpoint = String(window.MINHAJ_AI_TTS_ENDPOINT || "").trim();
-    if (!endpoint) return false;
+    if (!endpoint) throw new Error("MYRA online female voice endpoint is not configured");
+    const phrase = String(text || "").trim();
+    if (!phrase) return false;
+    releaseAudio();
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: String(text || ""), character })
+      body: JSON.stringify({ text: phrase, character }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(45000)
     });
-    if (!response.ok) throw new Error("ElevenLabs proxy returned HTTP " + response.status);
+    if (!response.ok) throw new Error("MYRA voice server returned HTTP " + response.status);
     const blob = await response.blob();
-    if (!blob.type.startsWith("audio/")) throw new Error("TTS server did not return audio");
-    if (currentAudio) {
-      currentAudio.pause();
-      URL.revokeObjectURL(currentAudio.src);
-    }
-    currentAudio = new Audio(URL.createObjectURL(blob));
+    if (!blob.type.startsWith("audio/") || !blob.size) throw new Error("MYRA voice server returned invalid audio");
+    currentObjectUrl = URL.createObjectURL(blob);
+    currentAudio = new Audio(currentObjectUrl);
+    currentAudio.preload = "auto";
     const animation = document.getElementById("voiceAnimation");
     currentAudio.onplay = () => animation?.classList.add("active");
-    currentAudio.onended = currentAudio.onerror = () => animation?.classList.remove("active");
+    currentAudio.onended = releaseAudio;
+    currentAudio.onerror = releaseAudio;
     await currentAudio.play();
     return true;
   }
   function stop() {
-    if (currentAudio) {
-      currentAudio.pause();
-      currentAudio.currentTime = 0;
-      URL.revokeObjectURL(currentAudio.src);
-      currentAudio = null;
-    }
+    releaseAudio();
   }
   window.MinhajElevenLabs = { speak, stop };
 })();
