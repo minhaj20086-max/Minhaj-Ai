@@ -102,7 +102,7 @@ async function requestGemini(message, systemPrompt) {
   if (!upstream.ok) {
     const detail = await upstream.text();
     console.error("Gemini provider error:", upstream.status, detail.slice(0, 600));
-    throw new Error("Gemini request failed (" + upstream.status + ")");
+    throw new Error("Gemini HTTP " + upstream.status + ": " + detail.replace(/\s+/g, " ").slice(0, 300));
   }
   const data = await upstream.json();
   const reply = (data.candidates?.[0]?.content?.parts || [])
@@ -141,7 +141,7 @@ async function requestCloudflare(message, systemPrompt) {
   if (!upstream.ok) {
     const detail = await upstream.text();
     console.error("Cloudflare Workers AI error:", upstream.status, detail.slice(0, 600));
-    throw new Error("Cloudflare Workers AI request failed (" + upstream.status + ")");
+    throw new Error("Cloudflare HTTP " + upstream.status + ": " + detail.replace(/\s+/g, " ").slice(0, 300));
   }
   const data = await upstream.json();
   const reply = data.choices?.[0]?.message?.content;
@@ -167,7 +167,7 @@ async function requestGroq(message, systemPrompt) {
   if (!upstream.ok) {
     const detail = await upstream.text();
     console.error("Groq provider error:", upstream.status, detail.slice(0, 600));
-    throw new Error("Groq provider request failed (" + upstream.status + ")");
+    throw new Error("Groq HTTP " + upstream.status + ": " + detail.replace(/\s+/g, " ").slice(0, 300));
   }
   const data = await upstream.json();
   const reply = data.choices?.[0]?.message?.content;
@@ -193,7 +193,7 @@ async function requestLegacyAI(message, systemPrompt) {
   if (!upstream.ok) {
     const detail = await upstream.text();
     console.error("Legacy AI provider error:", upstream.status, detail.slice(0, 600));
-    throw new Error("Legacy AI provider request failed (" + upstream.status + ")");
+    throw new Error("Legacy AI HTTP " + upstream.status + ": " + detail.replace(/\s+/g, " ").slice(0, 300));
   }
   const data = await upstream.json();
   const reply = data.choices?.[0]?.message?.content || data.output_text || data.reply;
@@ -337,7 +337,10 @@ const server = http.createServer(async (req, res) => {
       ttsConfigured: Boolean(API_KEY),
       chatConfigured,
       chatProvider: "openai-gpt > gemini > groq > cloudflare",
+      openaiConfigured: Boolean(AI_API_KEY),
       geminiConfigured: Boolean(GEMINI_API_KEY),
+      groqConfigured: Boolean(GROQ_API_KEY),
+      groqModel: GROQ_MODEL,
       geminiModel: GEMINI_MODEL,
       cloudflareConfigured: Boolean(CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN),
       cloudflareModel: CLOUDFLARE_MODEL
