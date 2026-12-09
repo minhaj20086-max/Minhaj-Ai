@@ -306,8 +306,18 @@
 
     const character = selectedVoiceCharacter();
     if (character === "myra") {
-      // Female voice is provided only by Gemini TTS.
-      return speakWithGemini(message);
+      // Gemini remains the primary female voice. If its service or audio playback
+      // fails, try the device's Bengali female voice instead of staying silent.
+      const geminiPlayed = await speakWithGemini(message);
+      if (geminiPlayed) return true;
+      console.warn("MYRA: Gemini TTS failed; trying Bengali female device voice.");
+      const backupPlayed = await speakWithBrowser(message, "myra");
+      if (backupPlayed) {
+        setStatus("Gemini পাওয়া যায়নি — ডিভাইসের বাংলা নারী Backup Voice চালু");
+        return true;
+      }
+      setStatus("কথা বলা যায়নি: Gemini ও ডিভাইসের বাংলা নারী Voice—দুটিই ব্যর্থ");
+      return false;
     }
 
     // Boy voice is provided only by ElevenLabs. Never fall back to another provider.
