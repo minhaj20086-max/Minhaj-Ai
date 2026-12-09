@@ -331,7 +331,7 @@
 
   function sendMessage() {
     const text = String(input?.value || "").trim();
-    const sammanMatch = text.match(/^সম্মান\\s*[:：]\\s*(.*)$/i);
+    const sammanMatch = text.match(/^সম্মান\s*[:：]\s*(.*)$/i);
     if (sammanMatch) {
       const prompt = sammanMatch[1].trim();
       if (!prompt) {
