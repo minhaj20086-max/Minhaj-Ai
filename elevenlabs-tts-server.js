@@ -14,8 +14,6 @@ const AI_MODEL = process.env.AI_MODEL || "gpt-4o-mini";
 const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const CLOUDFLARE_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const CLOUDFLARE_MODEL = process.env.CLOUDFLARE_MODEL || "@cf/zai-org/glm-4.7-flash";
-const GROQ_API_KEY = process.env.GROQ_API_KEY;
-const GROQ_MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
 const VOICES = {
   myra: process.env.MYRA_ELEVENLABS_VOICE_ID || "uyfkySFC5J00qZ6iLAdh",
   minhaj: process.env.MINHAJ_ELEVENLABS_VOICE_ID || "3OUAuH7CeDSQhCCijs1Y"
@@ -149,34 +147,8 @@ async function requestCloudflare(message, systemPrompt) {
   return reply.trim();
 }
 
-async function requestGroq(message, systemPrompt) {
-  if (!GROQ_API_KEY) throw new Error("GROQ_API_KEY is not configured on the server");
-  const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-    method: "POST",
-    headers: { "Authorization": "Bearer " + GROQ_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: GROQ_MODEL,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: message }
-      ],
-      temperature: 0.7
-    }),
-    signal: AbortSignal.timeout(60000)
-  });
-  if (!upstream.ok) {
-    const detail = await upstream.text();
-    console.error("Groq provider error:", upstream.status, detail.slice(0, 600));
-    throw new Error("Groq HTTP " + upstream.status + ": " + detail.replace(/\s+/g, " ").slice(0, 300));
-  }
-  const data = await upstream.json();
-  const reply = data.choices?.[0]?.message?.content;
-  if (typeof reply !== "string" || !reply.trim()) throw new Error("Groq returned no text");
-  return reply.trim();
-}
-
 async function requestLegacyAI(message, systemPrompt) {
-  if (!AI_API_KEY) throw new Error("No AI provider is configured: add Groq or Cloudflare credentials");
+  if (!AI_API_KEY) throw new Error("No AI provider is configured: add Gemini or Cloudflare credentials");
   const upstream = await fetch(AI_API_URL, {
     method: "POST",
     headers: { "Authorization": "Bearer " + AI_API_KEY, "Content-Type": "application/json" },
@@ -204,11 +176,10 @@ async function requestLegacyAI(message, systemPrompt) {
 async function requestAI(message) {
   const systemPrompt = "তুমি MINHAJ AI। BOSS-কে বাংলায় সহজ, সম্মানজনক ও বাস্তবসম্মতভাবে সাহায্য করবে। দেওয়া শেয়ার্ড মেমোরি ও টিমের ভূমিকা প্রাসঙ্গিক হলে ব্যবহার করবে। নিজেকে আলাদা বাহ্যিক AI সিস্টেম বলে দাবি করবে না।";
   const providers = [
-    // Prefer OpenAI GPT when configured; retain alternate providers as fallbacks.
-    { name: "OpenAI GPT", enabled: Boolean(AI_API_KEY), run: () => requestLegacyAI(message, systemPrompt) },
+    // Gemini is the primary chat provider; Cloudflare and legacy are fallbacks.
     { name: "Gemini", enabled: Boolean(GEMINI_API_KEY), run: () => requestGemini(message, systemPrompt) },
-    { name: "Groq", enabled: Boolean(GROQ_API_KEY), run: () => requestGroq(message, systemPrompt) },
-    { name: "Cloudflare Workers AI", enabled: Boolean(CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN), run: () => requestCloudflare(message, systemPrompt) }
+    { name: "Cloudflare Workers AI", enabled: Boolean(CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN), run: () => requestCloudflare(message, systemPrompt) },
+    { name: "Legacy AI", enabled: Boolean(AI_API_KEY), run: () => requestLegacyAI(message, systemPrompt) }
   ];
   const errors = [];
   for (const provider of providers) {
@@ -330,17 +301,15 @@ const server = http.createServer(async (req, res) => {
   const pathname = new URL(req.url, "http://localhost").pathname;
   if (req.method === "OPTIONS") return send(res, 204, "");
   if (req.method === "GET" && pathname === "/health") {
-    const chatConfigured = Boolean(GEMINI_API_KEY || (CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN) || GROQ_API_KEY || AI_API_KEY);
+    const chatConfigured = Boolean(GEMINI_API_KEY || (CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN) || AI_API_KEY);
     return send(res, 200, JSON.stringify({
       ok: true,
       service: "minhaj-ai",
       ttsConfigured: Boolean(API_KEY),
       chatConfigured,
-      chatProvider: "openai-gpt > gemini > groq > cloudflare",
-      openaiConfigured: Boolean(AI_API_KEY),
+      chatProvider: "gemini > cloudflare > legacy",
       geminiConfigured: Boolean(GEMINI_API_KEY),
-      groqConfigured: Boolean(GROQ_API_KEY),
-      groqModel: GROQ_MODEL,
+      legacyConfigured: Boolean(AI_API_KEY),
       geminiModel: GEMINI_MODEL,
       cloudflareConfigured: Boolean(CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN),
       cloudflareModel: CLOUDFLARE_MODEL
