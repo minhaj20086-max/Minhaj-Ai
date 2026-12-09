@@ -24,6 +24,7 @@
   }
   function saveMemory(text) {
     const clean = String(text || "").replace(/\s+/g, " ").trim().slice(0, 700);
+    if (window.MyraMemory?.isEnabled?.() === false) return false;
     if (!clean || secretCue.test(clean)) return false;
     const items = readMemories();
     if (items.some(x => x.text.toLowerCase() === clean.toLowerCase())) return false;
