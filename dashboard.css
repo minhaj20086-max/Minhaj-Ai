@@ -26,3 +26,18 @@ button{cursor:pointer}
 .command-actions{display:flex;gap:10px}
 [hidden]{display:none!important}
 @media(max-width:560px){.clean-header{padding:0 14px}.clean-header strong{font-size:16px}.command-form{flex-direction:column}.command-form button{min-height:44px}}
+
+/* MINHAJ V6.5 interactive command console */
+.console-panel{width:min(900px,calc(100% - 36px));margin:0 auto 34px;padding:18px;border:1px solid #174b66;border-radius:14px;background:linear-gradient(145deg,#071629,#030b17);box-shadow:0 0 28px #00d9ff12}
+.console-panel-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px;color:#8defff;font:600 12px monospace;letter-spacing:1px}
+.console-panel-heading span,.console-help{color:#8298ae;font-size:11px}
+.dynamic-features-area{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.dynamic-feature-card{border:1px solid #00bcd4;background:#00e5ff0d;color:#e6ffff;padding:8px 12px;border-radius:7px;font:13px monospace}
+.dynamic-feature-card strong{display:block;color:#00ffaa}.dynamic-feature-card small{opacity:.8}
+.console-box{background:rgba(5,20,40,.9);border:1px solid #00bcd4;color:#7ef9ff;font:13px/1.55 monospace;padding:12px;height:190px;overflow-y:auto;outline:none;cursor:text;border-radius:8px}
+.console-box:focus{box-shadow:0 0 0 2px #00e5ff35}
+.console-log-line{overflow-wrap:anywhere;white-space:pre-wrap}.console-time{color:#58a6ff}.console-assistant{color:#00e5ff}.console-user{color:#00ffaa}
+.console-input-line{margin-top:7px;display:flex;gap:7px;min-height:20px;overflow-wrap:anywhere}.console-prompt{color:#00ffaa;white-space:nowrap}
+.console-cursor{color:#00ffaa;animation:console-blink 1s steps(2,start) infinite}
+@keyframes console-blink{to{visibility:hidden}}.console-help{display:block;margin-top:9px}
+@media(max-width:560px){.console-panel{width:calc(100% - 24px);padding:12px}.console-panel-heading{align-items:flex-start;flex-direction:column}}
