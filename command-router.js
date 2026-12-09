@@ -57,8 +57,8 @@ function handle(raw){
  case "english":case "bangla":localStorage.setItem("minhaj-ai-language",a==="english"?"en":"bn");return result(a==="english"?"English mode সেট হয়েছে।":"বাংলা mode সেট হয়েছে।");
  case "clock":return result("উপরে Header-এ live clock রয়েছে।");
  case "reload":location.reload();return result("পেজ রিফ্রেশ হচ্ছে।");
- case "back":history.back();return result("পেছনের পেজে যাচ্ছি।");
- case "forward":history.forward();return result("পরের পেজে যাচ্ছি।");
+ case "back":window.history.back();return result("পেছনের পেজে যাচ্ছি।");
+ case "forward":window.history.forward();return result("পরের পেজে যাচ্ছি।");
  case "fullscreen":document.documentElement.requestFullscreen?.();return result("Fullscreen অনুরোধ পাঠানো হয়েছে।");
  case "exit-fullscreen":document.exitFullscreen?.();return result("Fullscreen বন্ধের অনুরোধ পাঠানো হয়েছে।");
  case "top":window.scrollTo({top:0,behavior:"smooth"});return result("পেজের উপরে গেছি।");
