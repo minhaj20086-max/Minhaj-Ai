@@ -1,29 +1,52 @@
 /* MINHAJ AI — ElevenLabs TTS client.
-   The API key stays on the server. Configure the server URL in voice-config.js.
+   API keys remain on the server. AudioContext is unlocked from user gestures
+   so delayed network responses can still be played on mobile browsers.
 */
 (() => {
   "use strict";
-  let currentAudio = null;
-  let currentObjectUrl = null;
-  function releaseAudio() {
-    if (currentAudio) {
-      currentAudio.pause();
-      currentAudio.onended = null;
-      currentAudio.onerror = null;
-      currentAudio = null;
+  let audioContext = null;
+  let currentSource = null;
+  let unlockPromise = null;
+
+  function getAudioContext() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    if (!audioContext) audioContext = new AudioContextClass();
+    return audioContext;
+  }
+
+  function unlock() {
+    const context = getAudioContext();
+    if (!context) return false;
+    if (context.state === "running") return true;
+    if (!unlockPromise) {
+      unlockPromise = context.resume().then(() => context.state === "running")
+        .catch(error => {
+          console.warn("MYRA audio unlock failed:", error);
+          return false;
+        }).finally(() => { unlockPromise = null; });
     }
-    if (currentObjectUrl) {
-      URL.revokeObjectURL(currentObjectUrl);
-      currentObjectUrl = null;
+    return unlockPromise;
+  }
+
+  function stop() {
+    if (currentSource) {
+      try { currentSource.stop(); } catch (_) {}
+      try { currentSource.disconnect(); } catch (_) {}
+      currentSource = null;
     }
     document.getElementById("voiceAnimation")?.classList.remove("active");
   }
+
   async function speak(text, character = "myra") {
     const endpoint = String(window.MINHAJ_AI_TTS_ENDPOINT || "").trim();
-    if (!endpoint) throw new Error("MYRA online female voice endpoint is not configured");
+    if (!endpoint) throw new Error("MYRA voice endpoint is not configured");
     const phrase = String(text || "").trim();
     if (!phrase) return false;
-    releaseAudio();
+    const context = getAudioContext();
+    if (!context) throw new Error("এই ব্রাউজারে Audio playback সমর্থিত নয়");
+
+    stop();
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -38,20 +61,29 @@
       const reason = failure.error || failure.detail || response.statusText || "Unknown server error";
       throw new Error("MYRA voice server HTTP " + response.status + upstream + ": " + String(reason).slice(0, 180));
     }
+
     const blob = await response.blob();
-    if (!blob.type.startsWith("audio/") || !blob.size) throw new Error("MYRA voice server returned invalid audio");
-    currentObjectUrl = URL.createObjectURL(blob);
-    currentAudio = new Audio(currentObjectUrl);
-    currentAudio.preload = "auto";
+    if (!blob.size || (!blob.type.startsWith("audio/") && blob.type !== "application/octet-stream")) {
+      throw new Error("MYRA voice server returned an invalid audio file");
+    }
+    const audioData = await blob.arrayBuffer();
+    if (context.state !== "running") await context.resume();
+    const audioBuffer = await context.decodeAudioData(audioData);
+    if (context.state !== "running") throw new Error("ফোনের অডিও চালু করার অনুমতি পাওয়া যায়নি");
+
+    const source = context.createBufferSource();
+    source.buffer = audioBuffer;
+    source.connect(context.destination);
+    currentSource = source;
     const animation = document.getElementById("voiceAnimation");
-    currentAudio.onplay = () => animation?.classList.add("active");
-    currentAudio.onended = releaseAudio;
-    currentAudio.onerror = releaseAudio;
-    await currentAudio.play();
+    source.onended = () => {
+      if (currentSource === source) currentSource = null;
+      animation?.classList.remove("active");
+    };
+    source.start(0);
+    animation?.classList.add("active");
     return true;
   }
-  function stop() {
-    releaseAudio();
-  }
-  window.MinhajElevenLabs = { speak, stop };
+
+  window.MinhajElevenLabs = { speak, stop, unlock };
 })();
