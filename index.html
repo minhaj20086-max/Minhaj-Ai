@@ -94,7 +94,7 @@ Parameters:
  const output=document.getElementById('consoleOutput'), latest=document.getElementById('consoleLatest');
  function log(msg){const p=document.createElement('p');p.textContent='['+new Date().toLocaleTimeString('en-GB')+'] '+String(msg).slice(0,180);output.appendChild(p);while(output.children.length>7)output.removeChild(output.firstChild);output.scrollTop=output.scrollHeight;latest.textContent=p.textContent;document.getElementById('activityLatest').textContent='[INFO] '+String(msg).slice(0,70);}
  window.addEventListener('minhaj-assistant-status',e=>{const msg=e.detail?.message||'MYRA status updated';document.getElementById('mainStatus').textContent=msg;log(msg);});
- document.getElementById('minhajCommandForm').addEventListener('submit',()=>{const v=document.getElementById('userInput').value.trim();if(v)log('BOSS > '+v);});
+ document.getElementById('minhajCommandForm').addEventListener('submit',event=>{event.preventDefault();const field=document.getElementById('userInput');const value=field.value.trim();if(!value)return;log('BOSS > '+value);if(window.MinhajAIMain?.sendMessage)window.MinhajAIMain.sendMessage();else log('MYRA command module is still loading');});
  document.getElementById('voiceCommandBtn').addEventListener('click',()=>{document.getElementById('voiceInfo').textContent='LISTENING';log('MYRA voice listening requested');});
  document.getElementById('myraPowerButton').addEventListener('click',()=>{document.getElementById('voiceInfo').textContent='STOPPED';log('MYRA voice stopped');});
  document.getElementById('settingsBtn').addEventListener('click',()=>{log('Settings requested — assistant settings module');});
