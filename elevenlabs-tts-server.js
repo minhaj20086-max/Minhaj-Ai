@@ -4,8 +4,6 @@
 "use strict";
 
 const http = require("node:http");
-const fs = require("node:fs/promises");
-const path = require("node:path");
 const PORT = Number(process.env.PORT || 8787);
 const API_KEY = process.env.ELEVENLABS_API_KEY;
 const AI_API_KEY = process.env.AI_API_KEY;
@@ -34,80 +32,6 @@ const upgradeProposals = new Map();
 let lastBuildDispatchAt = 0;
 const chatRateLimits = new Map();
 const featureRateLimits = new Map();
-
-const SAMMAN_JOURNAL_FILE = process.env.SAMMAN_JOURNAL_FILE || path.join(__dirname, "data", "samman_self_journal.json");
-const DEFAULT_SAMMAN_JOURNAL = {
-  identity: "আমি সম্মান। আমি নিজের উত্তরের সীমাবদ্ধতা যাচাই করি, ভুল পেলে সংশোধন করি এবং সাধারণ শিক্ষাগুলো মনে রাখি।",
-  learned_lessons: [
-    "অনুমানের ওপর ভিত্তি করে ভুল তথ্য দেব না; তথ্যের ঘাটতি থাকলে তা স্পষ্ট করব।",
-    "ব্যবহারকারীর সঙ্গে বিনয়, প্রজ্ঞা ও সম্মানের সঙ্গে কথা বলব।"
-  ],
-  open_issues: []
-};
-async function loadSammanJournal() {
-  try {
-    const parsed = JSON.parse(await fs.readFile(SAMMAN_JOURNAL_FILE, "utf8"));
-    return {
-      identity: typeof parsed.identity === "string" ? parsed.identity.slice(0, 1000) : DEFAULT_SAMMAN_JOURNAL.identity,
-      learned_lessons: Array.isArray(parsed.learned_lessons) ? parsed.learned_lessons.filter(x => typeof x === "string").slice(-40) : [...DEFAULT_SAMMAN_JOURNAL.learned_lessons],
-      open_issues: Array.isArray(parsed.open_issues) ? parsed.open_issues.filter(x => typeof x === "string").slice(-20) : []
-    };
-  } catch (_) {
-    return { ...DEFAULT_SAMMAN_JOURNAL, learned_lessons: [...DEFAULT_SAMMAN_JOURNAL.learned_lessons], open_issues: [] };
-  }
-}
-async function saveSammanJournal(journal) {
-  const directory = path.dirname(SAMMAN_JOURNAL_FILE);
-  await fs.mkdir(directory, { recursive: true });
-  const temporary = SAMMAN_JOURNAL_FILE + ".tmp";
-  await fs.writeFile(temporary, JSON.stringify(journal, null, 2), { encoding: "utf8", mode: 0o600 });
-  await fs.rename(temporary, SAMMAN_JOURNAL_FILE);
-}
-async function sammanThinkAndSolve(userInput) {
-  if (!GEMINI_API_KEY) throw new Error("সম্মানের জন্য Railway Variables-এ GEMINI_API_KEY সেট করুন।");
-  const journal = await loadSammanJournal();
-  const lessons = journal.learned_lessons.map(item => "- " + item).join("\n");
-  const issues = journal.open_issues.length ? journal.open_issues.map(item => "- " + item).join("\n") : "- বর্তমানে কোনো নথিভুক্ত সমস্যা নেই";
-  const systemPrompt = [
-    "তুমি সম্মান (SAMMAN), Minhaj AI-এর Command Box-এ থাকা একটি AI সহকারী।",
-    journal.identity,
-    "সর্বদা ভদ্র, মার্জিত ও সহজ বাংলায় 'আপনি' সম্বোধন করবে।",
-    "অনুমানকে সত্য হিসেবে বলবে না; অনিশ্চয়তা ও সীমাবদ্ধতা স্বীকার করবে।",
-    "কোনো কাজ, কোড পরিবর্তন, ফাইল লেখা, ইনস্টল বা বাহ্যিক পদক্ষেপ সম্পন্ন হয়েছে বলে দাবি করবে না যদি বাস্তবে তা না ঘটে।",
-    "নিজের ব্যক্তিগত/গোপন chain-of-thought প্রকাশ করবে না; প্রয়োজনে সংক্ষিপ্ত যাচাই-সারাংশ দেবে।",
-    "আগের সাধারণ শিক্ষাগুলো প্রয়োগ করো: " + lessons,
-    "আগের উন্মুক্ত উন্নতির বিষয়: " + issues
-  ].join("\n");
-  const draft = await requestGemini(userInput, systemPrompt);
-  const critiquePrompt = [
-    "নিচের খসড়া উত্তরের তথ্যগত নির্ভুলতা, প্রাসঙ্গিকতা, স্পষ্টতা, অসম্পূর্ণতা ও নিরাপত্তা যাচাই করো। গোপন chain-of-thought দেবে না; কেবল সংক্ষিপ্ত ফলাফল দেবে।",
-    "খসড়া উত্তর:\n" + draft,
-    "শুধু JSON দাও, markdown নয়। Schema:",
-    '{"has_flaw":true,"critique_note":"সংক্ষিপ্ত যাচাই-সারাংশ","improved_answer":"চূড়ান্ত সংশোধিত উত্তর","new_lesson":"সাধারণ ও পুনর্ব্যবহারযোগ্য শিক্ষা; না থাকলে ফাঁকা"}',
-    "ব্যবহারকারীর প্রশ্ন বা ব্যক্তিগত তথ্যকে learned lesson-এ কপি করবে না। নতুন শিক্ষা সর্বোচ্চ 240 অক্ষরের সাধারণ নীতি হবে।"
-  ].join("\n\n");
-  let finalAnswer = draft;
-  let critiqueNote = "উত্তরটি দ্বিতীয়বার যাচাই করা হয়েছে।";
-  let lessonSaved = false;
-  try {
-    const raw = await requestGemini(critiquePrompt, "তুমি সম্মানের উত্তর-যাচাইকারী। কেবল নির্দিষ্ট JSON অবজেক্ট ফেরত দাও।");
-    const review = parseModelJson(raw);
-    if (typeof review.improved_answer === "string" && review.improved_answer.trim()) finalAnswer = review.improved_answer.trim().slice(0, 12000);
-    if (typeof review.critique_note === "string" && review.critique_note.trim()) critiqueNote = review.critique_note.trim().slice(0, 500);
-    const newLesson = typeof review.new_lesson === "string" ? review.new_lesson.trim().slice(0, 240) : "";
-    if (newLesson && !journal.learned_lessons.includes(newLesson)) {
-      journal.learned_lessons.push(newLesson);
-      journal.learned_lessons = journal.learned_lessons.slice(-40);
-      lessonSaved = true;
-    }
-  } catch (error) {
-    critiqueNote = "দ্বিতীয় যাচাইয়ের JSON পাওয়া যায়নি; প্রাথমিক উত্তরটি অপরিবর্তিত রাখা হয়েছে।";
-    console.warn("SAMMAN self-critique fallback:", error.message);
-  }
-  await saveSammanJournal(journal);
-  return { reply: finalAnswer, selfNote: critiqueNote, lessonsSaved: lessonSaved, lessonCount: journal.learned_lessons.length };
-}
-
 
 function featureRateLimited(req, res, action) {
   const ip = String(req.socket?.remoteAddress || "unknown");
@@ -404,7 +328,6 @@ const server = http.createServer(async (req, res) => {
       chatConfigured,
       chatProvider: "gemini > groq > cloudflare > legacy",
       geminiConfigured: Boolean(GEMINI_API_KEY),
-      sammanConfigured: Boolean(GEMINI_API_KEY),
       geminiModel: GEMINI_MODEL,
       cloudflareConfigured: Boolean(CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN),
       cloudflareModel: CLOUDFLARE_MODEL
@@ -513,28 +436,6 @@ const server = http.createServer(async (req, res) => {
       console.error("Upgrade planning error:", error.message);
       const status = error.message.includes("not configured") ? 503 : 502;
       return send(res, status, JSON.stringify({ error: error.message }));
-    }
-  }
-
-  if (req.method === "POST" && pathname === "/api/samman") {
-    const clientIp = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
-    if (chatRateLimited("samman:" + clientIp)) return send(res, 429, JSON.stringify({ error: "অনেকবার অনুরোধ হয়েছে। এক মিনিট পর আবার চেষ্টা করুন।" }));
-    try {
-      let raw = "";
-      for await (const chunk of req) {
-        raw += chunk;
-        if (raw.length > 12000) return send(res, 413, JSON.stringify({ error: "Request is too large" }));
-      }
-      const input = JSON.parse(raw || "{}");
-      const message = String(input.message || "").trim();
-      if (!message) return send(res, 400, JSON.stringify({ error: "প্রথমে একটি প্রশ্ন লিখুন।" }));
-      if (message.length > 5000) return send(res, 413, JSON.stringify({ error: "প্রশ্নটি 5000 অক্ষরের মধ্যে রাখুন।" }));
-      const result = await sammanThinkAndSolve(message);
-      return send(res, 200, JSON.stringify(result));
-    } catch (error) {
-      console.error("SAMMAN request error:", error.message);
-      const status = error.message.includes("GEMINI_API_KEY") || error.message.includes("not configured") ? 503 : 502;
-      return send(res, status, JSON.stringify({ error: error.message || "সম্মান এখন উত্তর দিতে পারছে না।" }));
     }
   }
 
