@@ -152,6 +152,31 @@
 <script src="meeting-room.js"></script>
 <script src="myra-page.js"></script>
 <script src="assistant-mode.js"></script>
+<script>
+(() => {
+  const power = document.getElementById("myraPowerButton");
+  power?.addEventListener("click", () => {
+    window.MinhajAIMain?.stopListening?.();
+    window.MinhajElevenLabs?.stop?.();
+    window.MyraCommander?.stop?.();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    const status = document.getElementById("mainStatus");
+    if (status) status.textContent = "MYRA VOICE STOPPED";
+  });
+  const portrait = document.querySelector(".myra-portrait");
+  const newMode = document.getElementById("myraNewMode");
+  const classicMode = document.getElementById("myraClassicMode");
+  newMode?.addEventListener("click", () => {
+    newMode.classList.add("selected"); classicMode?.classList.remove("selected");
+    portrait?.classList.remove("classic-mode");
+  });
+  classicMode?.addEventListener("click", () => {
+    classicMode.classList.add("selected"); newMode?.classList.remove("selected");
+    portrait?.classList.add("classic-mode");
+  });
+  document.getElementById("openSettingsModule")?.addEventListener("click", () => document.getElementById("settingsBtn")?.click());
+})();
+</script>
 <script src="myra-commander.js"></script>
 <script src="cartoon-team.js"></script>
 <script src="youtube-studio.js"></script>
