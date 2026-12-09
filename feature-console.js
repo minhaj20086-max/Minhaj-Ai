@@ -249,7 +249,7 @@ async function run(raw) {
   } else if (["mic off", "মাইক বন্ধ", "শোনা বন্ধ"].includes(low)) {
     window.MinhajAIMain?.stopListening?.();
     say("মাইক্রোফোন শোনা বন্ধ করেছি।", false);
-  } else if (/^(?:open|ওপেন)\s+.+$/i.test(value) && window.MyraCommander?.execute) {
+  } else if (/^(?:open|ওপেন)\s+.+$/i.test(value) && window.MyraCommander?.execute && (window.MyraDesktop || window.Capacitor?.Plugins?.MyraCommander)) {
     const handled = await window.MyraCommander.execute(value);
     if (!handled) say("এই অ্যাপ খোলার কমান্ডটি এই ডিভাইসে সমর্থিত নয়।", false);
   } else if (low.startsWith("নতুন ফিচার:") || low.startsWith("add feature:") || low.startsWith("new feature:")) {
