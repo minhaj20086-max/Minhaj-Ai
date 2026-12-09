@@ -494,7 +494,8 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, {
       "Content-Type": "audio/mpeg",
       "Content-Length": audio.length,
-      "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(String(req.headers.origin || "null")) ? String(req.headers.origin || "null") : "null",\n      "Vary": "Origin",
+      "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(String(req.headers.origin || "null")) ? String(req.headers.origin || "null") : "null",
+      "Vary": "Origin",
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff"
     });
