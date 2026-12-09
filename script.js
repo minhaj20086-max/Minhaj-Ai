@@ -278,7 +278,9 @@
       if (geminiPlayed) return true;
       const azurePlayed = await speakWithAzure(message);
       if (azurePlayed) return true;
-      setStatus("ElevenLabs, Gemini ও Microsoft Backup Voice পাওয়া যায়নি");
+      const devicePlayed = await speakWithBrowser(message, selectedCharacter);
+      if (devicePlayed) return true;
+      setStatus("ElevenLabs, Gemini, Microsoft ও ডিভাইস Backup Voice—কোনোটিই চালু হয়নি");
       return false;
     }
     if (Date.now() < elevenLabsCooldownUntil) {
