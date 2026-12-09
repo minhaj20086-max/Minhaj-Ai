@@ -499,7 +499,7 @@ const server = http.createServer(async (req, res) => {
     if (!upstream.ok) {
       const detail = await upstream.text();
       console.error("ElevenLabs upstream error:", upstream.status, detail.slice(0, 500));
-      return send(res, 502, JSON.stringify({ error: "ElevenLabs request failed", upstreamStatus: upstream.status }));
+      return send(res, 502, JSON.stringify({ error: "ElevenLabs request failed", upstreamStatus: upstream.status, detail: detail.slice(0, 300) }));
     }
     const audio = Buffer.from(await upstream.arrayBuffer());
     res.writeHead(200, {
@@ -513,7 +513,8 @@ const server = http.createServer(async (req, res) => {
     res.end(audio);
   } catch (error) {
     console.error("TTS service error:", error.message);
-    send(res, 500, JSON.stringify({ error: "TTS service error" }));
+    const timedOut = error.name === "TimeoutError" || error.name === "AbortError";
+    send(res, timedOut ? 504 : 500, JSON.stringify({ error: timedOut ? "ElevenLabs connection timed out" : "TTS service error", detail: String(error.message || "Unknown server error").slice(0, 250) }));
   }
 });
 
