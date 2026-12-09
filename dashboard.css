@@ -578,3 +578,50 @@ body{background:#01040d!important;color:var(--white)}
 .hud-clock{border-right:0}
 @media(max-width:1050px){.layout{grid-template-columns:minmax(200px,.8fr) minmax(360px,1.7fr)!important}.right-panel{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr}.globe-panel{min-height:140px}.command-dock{grid-template-columns:1fr}}
 @media(max-width:700px){.app{padding:0 8px!important}.layout{display:flex!important;flex-direction:column!important}.center-panel{order:0}.core-stage{min-height:440px!important}.center-heading{height:55px!important}.center-branding>span:last-child{display:none}.center-branding small{font-size:8px}.command-dock{grid-template-columns:1fr!important}.left-panel{order:1;display:grid;grid-template-columns:1fr 1fr}.programming-console{grid-column:1/-1;min-height:240px}.right-panel{order:2;display:grid;grid-template-columns:1fr 1fr}.globe-panel{grid-column:1/-1}.hud-bottom-bar{height:auto;min-height:58px;flex-wrap:wrap;margin:0 -8px;padding:7px 4px;gap:7px}.hud-bottom-bar button span{font-size:9px}.hud-battery,.hud-network,.hud-clock{padding:0 6px;font-size:10px}.hud-mic{width:40px;height:40px}.performance-panel{min-height:105px}}
+
+
+/* BOSS request: clean white center stage with the existing blue MYRA portrait centered. */
+.core-stage{
+  background:#fff!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.core-stage:before,
+.core-stage .corner,
+.core-stage .orbit,
+.core-stage .core-halo,
+.core-stage .code-rain,
+.core-stage .core-readout,
+.core-stage .scan-beam{
+  display:none!important;
+}
+.core-stage .ai-core{
+  left:50%!important;
+  top:50%!important;
+  width:min(88%,460px)!important;
+  height:96%!important;
+  max-width:460px!important;
+  transform:translate(-50%,-50%)!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  filter:none!important;
+  animation:none!important;
+}
+.core-stage .ai-core .myra-blue-avatar{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  mix-blend-mode:screen;
+  filter:none!important;
+}
+@media(max-width:700px){
+  .core-stage{min-height:440px!important;background:#fff!important}
+  .core-stage .ai-core{
+    width:min(94%,360px)!important;
+    height:96%!important;
+  }
+}
