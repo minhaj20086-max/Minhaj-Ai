@@ -145,6 +145,14 @@
     }
   }
 
+  async function playBlob(blob) {
+    if (!blob || !blob.size) throw new Error("অডিও ফাইল খালি");
+    stop();
+    await playWithWebAudio(blob);
+    document.getElementById("voiceAnimation")?.classList.add("active");
+    return true;
+  }
+
   function setVolume(value) {
     const parsed = Number(value);
     if (!Number.isFinite(parsed)) return outputVolume;
@@ -153,5 +161,5 @@
     return outputVolume;
   }
 
-  window.MinhajElevenLabs = { speak, stop, unlock, setVolume };
+  window.MinhajElevenLabs = { speak, stop, unlock, setVolume, playBlob };
 })();
