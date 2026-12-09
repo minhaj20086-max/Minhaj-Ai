@@ -148,9 +148,36 @@
   async function playBlob(blob) {
     if (!blob || !blob.size) throw new Error("অডিও ফাইল খালি");
     stop();
-    await playWithWebAudio(blob);
-    document.getElementById("voiceAnimation")?.classList.add("active");
-    return true;
+    const animation = document.getElementById("voiceAnimation");
+    try {
+      const audio = new Audio();
+      const objectUrl = URL.createObjectURL(blob);
+      currentAudio = audio;
+      currentObjectUrl = objectUrl;
+      audio.preload = "auto";
+      audio.playsInline = true;
+      audio.volume = outputVolume;
+      audio.muted = false;
+      audio.src = objectUrl;
+      audio.onplay = () => animation?.classList.add("active");
+      audio.onended = () => {
+        if (currentAudio === audio) cleanupAudio();
+        animation?.classList.remove("active");
+      };
+      audio.onerror = () => {
+        if (currentAudio === audio) cleanupAudio();
+        animation?.classList.remove("active");
+      };
+      await audio.play();
+      if (audio.paused) throw new Error("Media playback did not start");
+      return true;
+    } catch (mediaError) {
+      cleanupAudio();
+      console.warn("Gemini audio media playback failed; trying WebAudio:", mediaError);
+      await playWithWebAudio(blob);
+      animation?.classList.add("active");
+      return true;
+    }
   }
 
   function setVolume(value) {
