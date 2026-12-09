@@ -8,7 +8,8 @@
   let currentSource = null;
   let currentAudio = null;
   let currentObjectUrl = null;
-  let unlockPromise = null;\n  let outputVolume = 0.8;
+  let unlockPromise = null;
+  let outputVolume = 0.8;
 
   function getAudioContext() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -144,5 +145,13 @@
     }
   }
 
-  function setVolume(value) {\n    const parsed = Number(value);\n    if (!Number.isFinite(parsed)) return outputVolume;\n    outputVolume = Math.max(0, Math.min(1, parsed));\n    if (currentAudio) currentAudio.volume = outputVolume;\n    return outputVolume;\n  }\n\n  window.MinhajElevenLabs = { speak, stop, unlock, setVolume };
+  function setVolume(value) {
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed)) return outputVolume;
+    outputVolume = Math.max(0, Math.min(1, parsed));
+    if (currentAudio) currentAudio.volume = outputVolume;
+    return outputVolume;
+  }
+
+  window.MinhajElevenLabs = { speak, stop, unlock, setVolume };
 })();
