@@ -321,28 +321,53 @@
     voiceAnimation?.classList.remove("active");
   }
 
-  function getSammanReply(inputText) {
-    const text = String(inputText || "").trim().toLowerCase();
-    if (["bye", "বিদায়", "যাই", "আসি"].includes(text)) return "সম্মান: ভালো থাকবেন! আবার দেখা হবে।";
-    if (text.includes("সালাম") || text.includes("হ্যালো") || text.includes("hi") || text.includes("কেমন আছেন")) return "সম্মান: ওয়ালাইকুম আসসালাম! আমি ভালো আছি। আপনি কেমন আছেন?";
-    if (text.includes("নাম কি") || text.includes("তুমি কে") || text.includes("কে আপনি")) return "সম্মান: আমি সম্মান। আপনার সাথে কথা বলার জন্য এখানে আছি।";
-    return 'সম্মান: আপনি লিখেছেন "' + String(inputText).trim() + '" — বিষয়টি নিয়ে আরও কথা বলা যেতে পারে।';
-  }
-
-  function sendMessage() {
+  async function sendMessage() {
     const text = String(input?.value || "").trim();
     const sammanMatch = text.match(/^সম্মান\s*[:：]\s*(.*)$/i);
     if (sammanMatch) {
       const prompt = sammanMatch[1].trim();
       if (!prompt) {
         if (replyEl) replyEl.textContent = "সম্মান: কথা শুরু করতে সম্মান: লিখে আপনার প্রশ্নটি দিন।";
-        return Promise.resolve("");
+        return "";
+      }
+      if (busy) {
+        addChatMessage("একটু অপেক্ষা করুন, আগের উত্তরটি তৈরি হচ্ছে।");
+        return "";
       }
       addChatMessage(prompt, "user");
-      const answer = getSammanReply(prompt);
-      addChatMessage(answer, "assistant");
       if (input) input.value = "";
-      return speak(answer).then(() => answer);
+      busy = true;
+      setStatus("সম্মান: Gemini দিয়ে উত্তর তৈরি ও যাচাই করা হচ্ছে…");
+      window.MinhajUISounds?.startProcessing?.();
+      try {
+        const endpoint = window.MINHAJ_AI_SAMMAN_ENDPOINT || String(window.MINHAJ_AI_CHAT_ENDPOINT || "").replace(/\/api\/chat\/?$/, "/api/samman");
+        if (!endpoint) throw new Error("সম্মান Backend-এর URL সেট করা নেই।");
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: prompt }),
+          signal: AbortSignal.timeout(90000)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "সম্মান Backend-এ সংযোগ করা যায়নি।");
+        const answer = String(data.reply || "").trim();
+        if (!answer) throw new Error("সম্মান থেকে উত্তর পাওয়া যায়নি।");
+        if (data.selfNote) addChatMessage("সম্মানের যাচাই: " + data.selfNote, "assistant");
+        addChatMessage("সম্মান: " + answer, "assistant");
+        window.MyraMemory?.record?.("SAMMAN SELF-REVIEW", "SAMMAN", answer, "assistant-reply");
+        await speak(answer);
+        setStatus("সম্মান: উত্তর যাচাই সম্পন্ন · প্রস্তুত");
+        return answer;
+      } catch (error) {
+        const notice = "সম্মান: " + (error?.message || "এই মুহূর্তে উত্তর তৈরি করা যাচ্ছে না।");
+        addChatMessage(notice, "assistant");
+        setStatus("সম্মান: সংযোগ সমস্যা");
+        return notice;
+      } finally {
+        busy = false;
+        window.MinhajUISounds?.stopProcessing?.();
+        if (listeningEnabled) scheduleRecognitionRestart();
+      }
     }
     return answerUser(text);
   }
