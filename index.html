@@ -37,6 +37,15 @@
       </div>
     </section>
   </main>
+  <section class="console-panel" aria-label="MINHAJ command console">
+    <div class="console-panel-heading"><strong>MINHAJ V6.5 COMMAND CONSOLE</strong><span>TYPE COMMAND · ENTER TO RUN</span></div>
+    <div id="dynamic-features-area" class="dynamic-features-area" aria-live="polite"></div>
+    <div id="console-box" class="console-box" tabindex="0" role="textbox" aria-label="কনসোলে ক্লিক করে কমান্ড লিখুন">
+      <div id="console-logs" aria-live="polite"></div>
+      <div class="console-input-line"><span class="console-prompt">MINHAJ@V6.5:~$</span><span id="live-typed-cmd"></span><span class="console-cursor" aria-hidden="true">█</span></div>
+    </div>
+    <small class="console-help">কনসোলে ক্লিক করে কমান্ড লিখুন। নতুন ফিচার: ফিচারের নাম</small>
+  </section>
 </div>
 
 
@@ -143,6 +152,7 @@
 <script src="autonomous-feature-lab.js"></script>
 <script src="command-router.js"></script>
 <script src="dashboard.js"></script>
+<script src="feature-console.js"></script>
 
 <script src="youtube-music.js"></script>
 <script src="ultron-dashboard.js"></script>
