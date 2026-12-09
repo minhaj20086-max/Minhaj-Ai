@@ -145,8 +145,8 @@ const appMap = {
 
 function openExternal(url, label) {
   // Called directly from the user's Enter/click gesture so popup blockers are less likely.
-  const opened = window.open(url, "_blank", "noopener,noreferrer");
-  if (opened) say(label + " খোলার অনুরোধ পাঠানো হয়েছে।", false);
+  const opened = window.open(url, "_blank");
+  if (opened) { opened.opener = null; say(label + " খোলার অনুরোধ পাঠানো হয়েছে।", false); }
   else say("ব্রাউজার নতুন ট্যাব খুলতে বাধা দিতে পারে। " + label + " নিজে থেকে খুলে দেখুন।", false);
 }
 
