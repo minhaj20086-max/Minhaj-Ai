@@ -1,11 +1,13 @@
 /* MINHAJ AI — ElevenLabs TTS client.
-   API keys remain on the server. AudioContext is unlocked from user gestures
-   so delayed network responses can still be played on mobile browsers.
+   API keys remain on the server. Prefer native media playback on Android/WebView;
+   retain WebAudio as a fallback for browsers that block media-element playback.
 */
 (() => {
   "use strict";
   let audioContext = null;
   let currentSource = null;
+  let currentAudio = null;
+  let currentObjectUrl = null;
   let unlockPromise = null;
 
   function getAudioContext() {
@@ -29,7 +31,23 @@
     return unlockPromise;
   }
 
+  function cleanupAudio() {
+    if (currentAudio) {
+      currentAudio.onended = null;
+      currentAudio.onerror = null;
+      try { currentAudio.pause(); } catch (_) {}
+      currentAudio.removeAttribute("src");
+      currentAudio.load?.();
+      currentAudio = null;
+    }
+    if (currentObjectUrl) {
+      URL.revokeObjectURL(currentObjectUrl);
+      currentObjectUrl = null;
+    }
+  }
+
   function stop() {
+    cleanupAudio();
     if (currentSource) {
       try { currentSource.stop(); } catch (_) {}
       try { currentSource.disconnect(); } catch (_) {}
@@ -38,13 +56,34 @@
     document.getElementById("voiceAnimation")?.classList.remove("active");
   }
 
+  async function playWithWebAudio(blob) {
+    const context = getAudioContext();
+    if (!context) throw new Error("এই ব্রাউজারে Audio playback সমর্থিত নয়");
+    if (context.state !== "running") await context.resume();
+    const audioBuffer = await context.decodeAudioData(await blob.arrayBuffer());
+    if (context.state !== "running") await context.resume();
+    if (context.state !== "running") throw new Error("ফোনের অডিও চালু করার অনুমতি পাওয়া যায়নি");
+
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    gain.gain.value = 1;
+    source.buffer = audioBuffer;
+    source.connect(gain);
+    gain.connect(context.destination);
+    currentSource = source;
+    const animation = document.getElementById("voiceAnimation");
+    source.onended = () => {
+      if (currentSource === source) currentSource = null;
+      animation?.classList.remove("active");
+    };
+    source.start(0);
+  }
+
   async function speak(text, character = "myra") {
     const endpoint = String(window.MINHAJ_AI_TTS_ENDPOINT || "").trim();
     if (!endpoint) throw new Error("MYRA voice endpoint is not configured");
     const phrase = String(text || "").trim();
     if (!phrase) return false;
-    const context = getAudioContext();
-    if (!context) throw new Error("এই ব্রাউজারে Audio playback সমর্থিত নয়");
 
     stop();
     const response = await fetch(endpoint, {
@@ -66,23 +105,43 @@
     if (!blob.size || (!blob.type.startsWith("audio/") && blob.type !== "application/octet-stream")) {
       throw new Error("MYRA voice server returned an invalid audio file");
     }
-    const audioData = await blob.arrayBuffer();
-    if (context.state !== "running") await context.resume();
-    const audioBuffer = await context.decodeAudioData(audioData);
-    if (context.state !== "running") throw new Error("ফোনের অডিও চালু করার অনুমতি পাওয়া যায়নি");
 
-    const source = context.createBufferSource();
-    source.buffer = audioBuffer;
-    source.connect(context.destination);
-    currentSource = source;
     const animation = document.getElementById("voiceAnimation");
-    source.onended = () => {
-      if (currentSource === source) currentSource = null;
-      animation?.classList.remove("active");
-    };
-    source.start(0);
-    animation?.classList.add("active");
-    return true;
+    // Android WebView and mobile Chrome generally route MP3 more reliably
+    // through HTMLMediaElement than through a decoded AudioBuffer.
+    try {
+      const audio = new Audio();
+      const objectUrl = URL.createObjectURL(blob);
+      currentAudio = audio;
+      currentObjectUrl = objectUrl;
+      audio.preload = "auto";
+      audio.playsInline = true;
+      audio.volume = 1;
+      audio.muted = false;
+      audio.src = objectUrl;
+      audio.onplay = () => animation?.classList.add("active");
+      audio.onended = () => {
+        if (currentAudio === audio) cleanupAudio();
+        animation?.classList.remove("active");
+      };
+      audio.onerror = () => {
+        if (currentAudio === audio) cleanupAudio();
+        animation?.classList.remove("active");
+      };
+      await audio.play();
+      if (audio.paused) throw new Error("Media playback did not start");
+      return true;
+    } catch (mediaError) {
+      cleanupAudio();
+      console.warn("MYRA HTML audio playback failed; trying WebAudio:", mediaError);
+      try {
+        await playWithWebAudio(blob);
+        animation?.classList.add("active");
+        return true;
+      } catch (webAudioError) {
+        throw new Error("অডিও তৈরি হয়েছে, কিন্তু ফোনে চালানো যায়নি: " + String(webAudioError?.message || mediaError?.message || "playback failed"));
+      }
+    }
   }
 
   window.MinhajElevenLabs = { speak, stop, unlock };
