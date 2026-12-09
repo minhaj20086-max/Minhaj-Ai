@@ -27,7 +27,8 @@
   #myraSettingsPanel .myra-memory-item{padding:9px 0;border-bottom:1px solid #16415a;overflow-wrap:anywhere}
   #myraSettingsPanel .myra-muted{color:#8bb7c8;font-size:11px}
   #myraSettingsPanel .myra-actions{display:flex;justify-content:space-between;gap:8px;margin-top:14px;flex-wrap:wrap}
-  #myraSettingsPanel .myra-danger{border-color:#a34b62;color:#ffc5d1;background:#35101c}\n  html.myra-motion-off *,html.myra-motion-off *:before,html.myra-motion-off *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  #myraSettingsPanel .myra-danger{border-color:#a34b62;color:#ffc5d1;background:#35101c}
+  html.myra-motion-off *,html.myra-motion-off *:before,html.myra-motion-off *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   @media(max-width:520px){#myraSettingsPanel{padding:14px}#myraSettingsPanel .myra-row{align-items:flex-start;flex-direction:column}#myraSettingsPanel input[type=range]{width:100%}}
   `;
   document.head.appendChild(style);
@@ -107,6 +108,7 @@
   const button=document.getElementById("settingsBtn");
   button?.addEventListener("click",open);
   window.MyraSettings={open,close,get:()=>({...settings}),save};
-  window.MinhajElevenLabs?.setVolume?.(settings.volume);\n  document.documentElement.classList.toggle("myra-motion-off", !settings.animation);
+  window.MinhajElevenLabs?.setVolume?.(settings.volume);
+  document.documentElement.classList.toggle("myra-motion-off", !settings.animation);
   console.info("MYRA settings and memory panel ready");
 })();
