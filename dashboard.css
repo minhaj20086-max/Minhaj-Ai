@@ -5,28 +5,6 @@ body{min-height:100vh}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .app{min-height:100vh;display:flex;flex-direction:column}
-.clean-header{height:68px;padding:0 28px;display:flex;align-items:center;gap:20px;border-bottom:1px solid #263247;background:#0d1422}
-.clean-header strong{font-size:20px;letter-spacing:2px}
-.clean-header span{margin-left:auto;color:#9eabc1;font-size:12px}
-.clean-header button,.command-form button,.command-actions button{border:1px solid #40516d;border-radius:8px;padding:10px 16px;background:#17243a;color:#f3f6ff}
-.clean-workspace{width:100%;flex:1;display:grid;place-items:center;padding:32px 18px}
-.assistant-area{width:min(720px,100%);display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
-.assistant-orb{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;background:#142b49;border:1px solid #3b83bd;box-shadow:0 0 35px #1674b455;color:#dff4ff;font-weight:700;letter-spacing:2px;cursor:pointer}
-.assistant-area h1{margin:4px 0;font-size:clamp(24px,4vw,38px)}
-#reply{max-width:620px;color:#c2ccdc;line-height:1.7;margin:0}
-#emotion{color:#8fa2bd;font-size:11px;letter-spacing:1px}
-.voice-state{display:flex;align-items:center;gap:14px;color:#9eabc1;font-size:12px}
-.waveform{display:flex;align-items:center;gap:4px;height:24px}
-.waveform i{width:3px;height:7px;background:#69bfff;border-radius:4px}
-.waveform.active i{animation:clean-wave .65s ease-in-out infinite alternate}
-.waveform.active i:nth-child(2n){animation-delay:.2s}
-@keyframes clean-wave{to{height:22px}}
-.command-form{display:flex;width:min(640px,100%);gap:10px}
-.command-form input{flex:1;min-width:0;border:1px solid #34445e;border-radius:8px;padding:13px 15px;background:#101a2a;color:#fff;outline:none}
-.command-actions{display:flex;gap:10px}
-[hidden]{display:none!important}
-@media(max-width:560px){.clean-header{padding:0 14px}.clean-header strong{font-size:16px}.command-form{flex-direction:column}.command-form button{min-height:44px}}
-
 /* MINHAJ V6.5 interactive command console */
 .console-panel{width:min(900px,calc(100% - 36px));margin:0 auto 34px;padding:18px;border:1px solid #174b66;border-radius:14px;background:linear-gradient(145deg,#071629,#030b17);box-shadow:0 0 28px #00d9ff12}
 .console-panel-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px;color:#8defff;font:600 12px monospace;letter-spacing:1px}
@@ -41,16 +19,6 @@ button{cursor:pointer}
 .console-cursor{color:#00ffaa;animation:console-blink 1s steps(2,start) infinite}
 @keyframes console-blink{to{visibility:hidden}}.console-help{display:block;margin-top:9px}
 @media(max-width:560px){.console-panel{width:calc(100% - 24px);padding:12px}.console-panel-heading{align-items:flex-start;flex-direction:column}}
-
-/* Dual assistant status badges */
-.dual-ai-status{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;font:12px monospace}
-.dual-ai-status>span{display:inline-flex;align-items:center;padding:5px 10px;border:1px solid #3a6b8c;border-radius:5px;background:rgba(10,30,50,.65);color:#7aa7c7;font-weight:normal}
-.dual-ai-status>#badge-myra.is-active-myra{border-color:#00ffaa;background:rgba(0,255,170,.14);color:#a8ffdf;font-weight:bold}
-.dual-ai-status>#badge-minhaj.is-active-minhaj{border-color:#00e5ff;background:rgba(0,229,255,.16);color:#9cf6ff;font-weight:bold}
-.dual-ai-status>#badge-auto.is-auto{border-color:#ffd166;background:rgba(255,209,102,.12);color:#ffe699}
-.dynamic-feature-card{display:inline-flex;flex-direction:column;align-items:flex-start;text-align:left}
-.console-system{color:#9cf6ff}
-
 
 /* Stonic-inspired MINHAJ AI workspace — responsive three-column command center */
 .stonic-dashboard{min-height:100vh;background:#050a10;color:#dceaf1;font-family:Inter,Arial,sans-serif}
