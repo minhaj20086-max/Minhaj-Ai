@@ -289,7 +289,7 @@
       try {
         const opened = await window.MinhajYouTubeMusic.play(query);
         const response = opened?.ok
-          ? "YouTube Music-এ “" + query + "” সার্চ খুলেছি। পছন্দের গানটি বেছে Play চাপো।"
+          ? "YouTube-এ “" + query + "” সার্চ করেছি। প্লেয়ার খুলেছি—কিছু ভিডিওতে embed সীমাবদ্ধতা থাকতে পারে।"
           : "গানটি খুঁজতে পারিনি। আবার গানের নাম বলো।";
         addChatMessage(text, "user");
         addChatMessage(response, "assistant");
