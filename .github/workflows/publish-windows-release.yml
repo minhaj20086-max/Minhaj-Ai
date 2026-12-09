@@ -4,7 +4,6 @@ on:
   push:
     tags:
       - "v*"
-  workflow_dispatch:
 
 permissions:
   contents: write
@@ -33,7 +32,7 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: MINHAJ AI v${{ github.ref_name }}
+          name: MINHAJ AI ${{ github.ref_name }}
           generate_release_notes: true
           files: |
             dist/*.exe
