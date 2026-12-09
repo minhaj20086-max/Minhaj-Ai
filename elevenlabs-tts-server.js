@@ -8,6 +8,7 @@ const PORT = Number(process.env.PORT || 8787);
 const API_KEY = process.env.ELEVENLABS_API_KEY;
 const AZURE_SPEECH_KEY = process.env.AZURE_SPEECH_KEY;
 const AZURE_SPEECH_REGION = process.env.AZURE_SPEECH_REGION;
+const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
 const AI_API_KEY = process.env.AI_API_KEY;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
@@ -444,6 +445,34 @@ const server = http.createServer(async (req, res) => {
       return send(res, status, JSON.stringify({ error: error.message }));
     }
   }
+  if (req.method === "POST" && pathname === "/api/youtube/search") {
+    if (!YOUTUBE_API_KEY) return send(res, 503, JSON.stringify({ error: "YouTube API key not configured. Add YOUTUBE_API_KEY to Railway Variables." }));
+    try {
+      let raw = "";
+      for await (const chunk of req) { raw += chunk; if (raw.length > 4000) return send(res, 413, JSON.stringify({ error: "Request is too large" })); }
+      const input = JSON.parse(raw || "{}");
+      const query = String(input.query || "").trim().slice(0, 180);
+      if (!query) return send(res, 400, JSON.stringify({ error: "Song title is required" }));
+      const params = new URLSearchParams({ part: "snippet", type: "video", videoEmbeddable: "true", maxResults: "5", q: query, key: YOUTUBE_API_KEY });
+      const upstream = await fetch("https://www.googleapis.com/youtube/v3/search?" + params.toString(), { signal: AbortSignal.timeout(20000) });
+      const data = await upstream.json().catch(() => ({}));
+      if (!upstream.ok) {
+        console.error("YouTube Data API error:", upstream.status, JSON.stringify(data).slice(0, 500));
+        return send(res, 502, JSON.stringify({ error: "YouTube search failed", upstreamStatus: upstream.status, detail: data.error?.message || "API request failed" }));
+      }
+      const items = (data.items || []).filter(item => item.id?.videoId).map(item => ({
+        videoId: item.id.videoId,
+        title: String(item.snippet?.title || "").slice(0, 250),
+        channel: String(item.snippet?.channelTitle || "").slice(0, 120),
+        thumbnail: item.snippet?.thumbnails?.medium?.url || item.snippet?.thumbnails?.default?.url || ""
+      }));
+      return send(res, 200, JSON.stringify({ ok: true, items }));
+    } catch (error) {
+      console.error("YouTube search error:", error.message);
+      return send(res, 502, JSON.stringify({ error: "YouTube search service error" }));
+    }
+  }
+
   if (req.method === "POST" && pathname === "/api/tts/azure") {
     if (!AZURE_SPEECH_KEY || !AZURE_SPEECH_REGION) {
       return send(res, 503, JSON.stringify({ error: "Microsoft Azure Speech is not configured. Add AZURE_SPEECH_KEY and AZURE_SPEECH_REGION to Railway Variables." }));
