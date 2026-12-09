@@ -276,6 +276,34 @@
     const messageLanguage = explicitLanguage || detectMessageLanguage(text);
     if (!explicitLanguage) activeLanguage = messageLanguage;
     detectVoiceCommand(text);
+    // Handle YouTube Music searches locally so BOSS does not need an AI-server round trip.
+    if (window.MinhajYouTubeMusic?.isPlaybackRequest?.(text)) {
+      const query = window.MinhajYouTubeMusic.extractQuery(text);
+      if (!query) {
+        const prompt = "কোন গানটি খুঁজব? গানের নাম বলো।";
+        addChatMessage(text, "user");
+        addChatMessage(prompt, "assistant");
+        if (options.speak !== false) await speak(prompt);
+        return prompt;
+      }
+      try {
+        const opened = await window.MinhajYouTubeMusic.play(query);
+        const response = opened?.ok
+          ? "YouTube Music-এ “" + query + "” সার্চ খুলেছি। পছন্দের গানটি বেছে Play চাপো।"
+          : "গানটি খুঁজতে পারিনি। আবার গানের নাম বলো।";
+        addChatMessage(text, "user");
+        addChatMessage(response, "assistant");
+        window.MyraMemory?.record?.("YOUTUBE MUSIC", "BOSS", query, "music-search");
+        if (options.speak !== false) await speak(response);
+        return response;
+      } catch (error) {
+        const response = "YouTube Music খুলতে সমস্যা হয়েছে: " + (error?.message || "অজানা সমস্যা");
+        addChatMessage(text, "user");
+        addChatMessage(response, "assistant");
+        if (options.speak !== false) await speak(response);
+        return response;
+      }
+    }
     // Share the same safe device actions with the main MINHAJ voice as well as MYRA.
     if (window.MyraCommander?.execute) {
       const deviceCommandHandled = await window.MyraCommander.execute(text);
