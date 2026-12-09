@@ -22,7 +22,7 @@ const VOICES = {
 };
 // Restrict browser access by default to Electron file:// pages (Origin: null).
 // Set ALLOWED_ORIGIN to an exact trusted web origin when hosting the frontend.
-const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "null";
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGIN || "null,https://minhaj20086-max.github.io").split(",").map(value => value.trim()).filter(Boolean);
 const GITHUB_BUILD_TOKEN = process.env.GITHUB_BUILD_TOKEN;
 const GITHUB_BUILD_REPO = process.env.GITHUB_BUILD_REPO || "minhaj20086-max/Minhaj-Ai";
 const GITHUB_BUILD_WORKFLOW = process.env.GITHUB_BUILD_WORKFLOW || "build-windows.yml";
@@ -63,7 +63,7 @@ function chatRateLimited(ip) {
 function send(res, status, body, type = "application/json; charset=utf-8") {
   res.writeHead(status, {
     "Content-Type": type,
-    "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+    "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(String(res.req?.headers?.origin || "null")) ? String(res.req?.headers?.origin || "null") : "null",\n    "Vary": "Origin",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, X-Minhaj-Admin-Key",
     "X-Content-Type-Options": "nosniff",
@@ -493,7 +493,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, {
       "Content-Type": "audio/mpeg",
       "Content-Length": audio.length,
-      "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+      "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(String(req.headers.origin || "null")) ? String(req.headers.origin || "null") : "null",\n      "Vary": "Origin",
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff"
     });
