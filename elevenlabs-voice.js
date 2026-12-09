@@ -8,7 +8,7 @@
   let currentSource = null;
   let currentAudio = null;
   let currentObjectUrl = null;
-  let unlockPromise = null;
+  let unlockPromise = null;\n  let outputVolume = 0.8;
 
   function getAudioContext() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -66,7 +66,7 @@
 
     const source = context.createBufferSource();
     const gain = context.createGain();
-    gain.gain.value = 1;
+    gain.gain.value = outputVolume;
     source.buffer = audioBuffer;
     source.connect(gain);
     gain.connect(context.destination);
@@ -116,7 +116,7 @@
       currentObjectUrl = objectUrl;
       audio.preload = "auto";
       audio.playsInline = true;
-      audio.volume = 1;
+      audio.volume = outputVolume;
       audio.muted = false;
       audio.src = objectUrl;
       audio.onplay = () => animation?.classList.add("active");
@@ -144,5 +144,5 @@
     }
   }
 
-  window.MinhajElevenLabs = { speak, stop, unlock };
+  function setVolume(value) {\n    const parsed = Number(value);\n    if (!Number.isFinite(parsed)) return outputVolume;\n    outputVolume = Math.max(0, Math.min(1, parsed));\n    if (currentAudio) currentAudio.volume = outputVolume;\n    return outputVolume;\n  }\n\n  window.MinhajElevenLabs = { speak, stop, unlock, setVolume };
 })();
