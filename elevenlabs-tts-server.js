@@ -473,6 +473,68 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  if (req.method === "POST" && pathname === "/api/tts/gemini") {
+    if (!GEMINI_API_KEY) return send(res, 503, JSON.stringify({ error: "GEMINI_API_KEY is not configured on Railway." }));
+    try {
+      let raw = "";
+      for await (const chunk of req) {
+        raw += chunk;
+        if (raw.length > 20000) return send(res, 413, JSON.stringify({ error: "Request is too large" }));
+      }
+      const input = JSON.parse(raw || "{}");
+      const text = String(input.text || "").trim();
+      if (!text) return send(res, 400, JSON.stringify({ error: "Text is required" }));
+      if (text.length > 4500) return send(res, 413, JSON.stringify({ error: "Text exceeds 4500 characters" }));
+      const model = process.env.GEMINI_TTS_MODEL || "gemini-3.8-flash-tts";
+      const upstream = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
+        {
+          method: "POST",
+          headers: { "x-goog-api-key": GEMINI_API_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: "Read the following text aloud naturally in clear Bangladesh Bengali, with a warm, gentle female assistant voice. Transcript:\\n" + text }] }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                languageCode: "bn-BD",
+                voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } }
+              }
+            }
+          }),
+          signal: AbortSignal.timeout(60000)
+        }
+      );
+      const data = await upstream.json().catch(() => ({}));
+      if (!upstream.ok) {
+        console.error("Gemini TTS upstream error:", upstream.status, JSON.stringify(data).slice(0, 600));
+        return send(res, 502, JSON.stringify({ error: "Gemini TTS request failed", upstreamStatus: upstream.status, detail: String(data.error?.message || upstream.statusText).slice(0, 300) }));
+      }
+      const audioPart = (data.candidates?.[0]?.content?.parts || []).find(part => part.inlineData?.data || part.inline_data?.data);
+      const encoded = audioPart?.inlineData?.data || audioPart?.inline_data?.data;
+      if (!encoded) {
+        const reason = data.promptFeedback?.blockReason || data.candidates?.[0]?.finishReason || "Gemini returned no audio";
+        return send(res, 502, JSON.stringify({ error: "Gemini TTS returned no audio", detail: String(reason) }));
+      }
+      const mimeType = audioPart.inlineData?.mimeType || audioPart.inline_data?.mime_type || "audio/wav";
+      const audio = Buffer.from(encoded, "base64");
+      if (!audio.length) return send(res, 502, JSON.stringify({ error: "Gemini TTS returned an empty audio file" }));
+      res.writeHead(200, {
+        "Content-Type": mimeType,
+        "Content-Length": audio.length,
+        "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(String(req.headers.origin || "null")) ? String(req.headers.origin || "null") : "null",
+        "Vary": "Origin",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff"
+      });
+      res.end(audio);
+    } catch (error) {
+      console.error("Gemini TTS service error:", error.message);
+      const timedOut = error.name === "TimeoutError" || error.name === "AbortError";
+      send(res, timedOut ? 504 : 500, JSON.stringify({ error: timedOut ? "Gemini TTS connection timed out" : "Gemini TTS service error", detail: String(error.message || "Unknown server error").slice(0, 250) }));
+    }
+    return;
+  }
+
   if (req.method === "POST" && pathname === "/api/tts/azure") {
     if (!AZURE_SPEECH_KEY || !AZURE_SPEECH_REGION) {
       return send(res, 503, JSON.stringify({ error: "Microsoft Azure Speech is not configured. Add AZURE_SPEECH_KEY and AZURE_SPEECH_REGION to Railway Variables." }));
