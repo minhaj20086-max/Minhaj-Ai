@@ -170,7 +170,7 @@
       // ElevenLabs HTTP 402 is an account-credit/billing response, not a
       // recoverable code or network fault. Keep MYRA speaking with a
       // locally available Bengali female voice while the online quota is unavailable.
-      if (/\\b402\\b/.test(errorMessage)) {
+      if (/\b402\b/.test(errorMessage)) {
         setStatus("ElevenLabs ক্রেডিট শেষ/পেমেন্ট প্রয়োজন — Backup নারী কণ্ঠ চেষ্টা করছি…");
         const fallbackPlayed = await speakWithBrowser(message, selectedCharacter);
         if (fallbackPlayed) return true;
