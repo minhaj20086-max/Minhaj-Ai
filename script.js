@@ -273,14 +273,18 @@
     // device/browser voice, because that can sound different or use the wrong
     // language/character and hide a broken online connection.
     if (!window.MinhajElevenLabs?.speak) {
-      setStatus("ElevenLabs মডিউল নেই — Microsoft Backup চেষ্টা করছি…");
+      setStatus("ElevenLabs মডিউল নেই — Gemini Backup চেষ্টা করছি…");
+      const geminiPlayed = await speakWithGemini(message);
+      if (geminiPlayed) return true;
       const azurePlayed = await speakWithAzure(message);
       if (azurePlayed) return true;
-      setStatus("ElevenLabs ও Microsoft Backup Voice পাওয়া যায়নি");
+      setStatus("ElevenLabs, Gemini ও Microsoft Backup Voice পাওয়া যায়নি");
       return false;
     }
     if (Date.now() < elevenLabsCooldownUntil) {
-      setStatus("ElevenLabs সাময়িক বিরতিতে — Microsoft Backup চেষ্টা করছি…");
+      setStatus("ElevenLabs সাময়িক বিরতিতে — Gemini Backup চেষ্টা করছি…");
+      const geminiPlayed = await speakWithGemini(message);
+      if (geminiPlayed) return true;
       const azurePlayed = await speakWithAzure(message);
       if (azurePlayed) return true;
       return await speakWithBrowser(message, selectedCharacter);
@@ -302,6 +306,8 @@
       } else {
         setStatus("ElevenLabs সংযোগে সমস্যা — Backup নারী কণ্ঠ চেষ্টা করছি…");
       }
+      const geminiPlayed = await speakWithGemini(message);
+      if (geminiPlayed) return true;
       const azurePlayed = await speakWithAzure(message);
       if (azurePlayed) return true;
       const fallbackPlayed = await speakWithBrowser(message, selectedCharacter);
