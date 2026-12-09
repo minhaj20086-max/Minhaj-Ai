@@ -516,10 +516,31 @@ const server = http.createServer(async (req, res) => {
         return send(res, 502, JSON.stringify({ error: "Gemini TTS returned no audio", detail: String(reason) }));
       }
       const mimeType = audioPart.inlineData?.mimeType || audioPart.inline_data?.mime_type || "audio/wav";
-      const audio = Buffer.from(encoded, "base64");
+      let audio = Buffer.from(encoded, "base64");
+      let outputMimeType = mimeType;
       if (!audio.length) return send(res, 502, JSON.stringify({ error: "Gemini TTS returned an empty audio file" }));
+      // Gemini 2.5 TTS may return headerless 24 kHz mono 16-bit PCM.
+      // Browsers cannot play raw PCM as an Audio blob, so wrap it in a WAV header.
+      if (/audio\\/(?:l16|pcm)/i.test(mimeType) && audio.length >= 2) {
+        const wavHeader = Buffer.alloc(44);
+        wavHeader.write("RIFF", 0);
+        wavHeader.writeUInt32LE(36 + audio.length, 4);
+        wavHeader.write("WAVE", 8);
+        wavHeader.write("fmt ", 12);
+        wavHeader.writeUInt32LE(16, 16);
+        wavHeader.writeUInt16LE(1, 20);
+        wavHeader.writeUInt16LE(1, 22);
+        wavHeader.writeUInt32LE(24000, 24);
+        wavHeader.writeUInt32LE(48000, 28);
+        wavHeader.writeUInt16LE(2, 32);
+        wavHeader.writeUInt16LE(16, 34);
+        wavHeader.write("data", 36);
+        wavHeader.writeUInt32LE(audio.length, 40);
+        audio = Buffer.concat([wavHeader, audio]);
+        outputMimeType = "audio/wav";
+      }
       res.writeHead(200, {
-        "Content-Type": mimeType,
+        "Content-Type": outputMimeType,
         "Content-Length": audio.length,
         "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(String(req.headers.origin || "null")) ? String(req.headers.origin || "null") : "null",
         "Vary": "Origin",
