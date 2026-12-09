@@ -70,3 +70,39 @@
     font-size: 12px;
   }
 }
+
+
+/* Show MYRA's answer inside the console panel, above the command entry row. */
+.console-panel {
+  display: flex;
+  flex-direction: column;
+}
+.console-panel > .console-title { order: 0; }
+.console-panel > .console-output { order: 1; }
+.console-panel > .assistant-reply {
+  order: 2;
+  display: block !important;
+  flex: 1 1 auto;
+  min-height: 64px;
+  max-height: 160px;
+  overflow-y: auto;
+  margin: 6px 2px;
+  padding: 10px 12px;
+  border: 1px solid #087fc8;
+  background: #020d20;
+  color: #9df5ff;
+  font: 13px/1.55 'Share Tech Mono', monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.console-panel > #minhajCommandForm,
+.console-panel > .cyber-input-row {
+  order: 3;
+}
+@media (max-width: 580px) {
+  .console-panel > .assistant-reply {
+    min-height: 56px;
+    max-height: 120px;
+    font-size: 12px;
+  }
+}
