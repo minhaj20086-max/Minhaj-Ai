@@ -9,78 +9,35 @@
 <link rel="icon" type="image/png" href="assets/minhaj-ai-icon.png">
 <link rel="apple-touch-icon" href="assets/minhaj-ai-icon.png">
 <link rel="manifest" href="manifest.json">
-<title>MINHAJ AI — Stonic Workspace</title>
+<title>MINHAJ AI</title>
 <link rel="stylesheet" href="dashboard.css?v=stonic-20261209-2">
 
 <link rel="stylesheet" href="feature-lab.css?v=stonic-20261209-2">
 
 </head>
 <body>
-<div class="app stonic-dashboard">
-  <header class="stonic-topbar">
-    <div class="brand-lockup"><span class="brand-mark">✦</span><div><strong>MINHAJ AI</strong><small>PERSONAL INTELLIGENCE SYSTEM</small></div></div>
-    <div class="topbar-center"><span class="live-dot"></span><span id="clock">SYSTEM READY</span><span class="top-divider"></span><span id="networkState">CONNECTING</span></div>
-    <div class="topbar-actions"><button id="voiceCommandBtn" type="button" class="top-action">◉ VOICE</button><button id="settingsBtn" type="button" class="top-action">⚙ SETTINGS</button></div>
-  </header>
-
-  <main class="stonic-grid">
-    <aside class="world-column">
-      <div class="panel-heading"><span>YOUR WORLD</span><span class="panel-tools">◷　⌗</span></div>
-      <div class="world-globe"><div class="globe-grid"></div><div class="globe-core">🌐</div><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span></div>
-      <div class="world-date" id="worldDate">TODAY · LOCAL TIME</div>
-      <h2>Three things for you today</h2>
-      <p class="muted-copy">Your workspace, assistant status and recent activity — all in one place.</p>
-      <div class="world-card"><span class="card-kicker">01 / SYSTEM</span><b>MINHAJ AI is ready</b><p id="worldSystemStatus">Command center is standing by for your instructions.</p></div>
-      <div class="world-card"><span class="card-kicker">02 / VOICE</span><b>MYRA voice channel</b><p id="worldVoiceStatus">Female assistant voice is selected. Start Voice to speak.</p></div>
-      <div class="world-card"><span class="card-kicker">03 / MEMORY</span><b>Your workspace memory</b><p>Saved preferences and recent conversation stay on this device when memory is enabled.</p></div>
-      <div class="world-footer"><span class="live-dot"></span> PRIVATE WORKSPACE <span>•</span> LOCAL SESSION</div>
-    </aside>
-
-    <nav class="module-column" aria-label="Main modules">
-      <button class="module-button memory-module" id="openMemoryModule" type="button"><span class="module-icon">◉</span><b>MEMORY</b><small>Saved context</small></button>
-      <button class="module-button skills-module" id="openSkillsModule" type="button"><span class="module-icon">▣</span><b>SKILLS</b><small>Tools & features</small></button>
-      <button class="module-button character-module" id="openCharacterModule" type="button"><span class="module-icon">♙</span><b>CHARACTER</b><small>MYRA assistant</small></button>
-      <button class="module-button settings-module" id="openSettingsModule" type="button"><span class="module-icon">⚙</span><b>SETTINGS</b><small>System controls</small></button>
-      <div class="module-connector" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    </nav>
-
-    <section class="hero-column" aria-label="MYRA assistant">
-      <div class="hero-topline"><span>◈ NEURAL CORE</span><span class="core-state"><i class="live-dot"></i> ONLINE</span></div>
-      <div class="hero-stage">
-        <div class="hero-glow"></div><div class="hero-ring ring-a"></div><div class="hero-ring ring-b"></div>
-        <div class="assistant-orb" id="aiCore" role="button" tabindex="0" aria-label="Start MYRA voice"><span>MYRA</span></div>
-        <div class="hero-caption"><b>MYRA</b><span>PERSONAL AI ASSISTANT</span></div>
-        <div class="hero-toast"><span class="live-dot"></span><span id="mainStatus">SYSTEM READY — BOSS, YOUR COMMAND?</span></div>
-      </div>
-      <div class="hero-greeting"><h1>Welcome Minhaj World</h1><p id="reply">আসসালামু আলাইকুম BOSS। আমি প্রস্তুত আছি। আপনার নির্দেশ দিন।</p><small id="emotion">READY</small></div>
-      <div class="voice-state"><div id="voiceAnimation" class="waveform"><i></i><i></i><i></i><i></i><i></i></div><span id="voiceState">VOICE STANDBY</span></div>
-      <form id="minhajCommandForm" class="command-form">
-        <input id="userInput" type="text" autocomplete="off" placeholder="Ask MYRA or type a command..." aria-label="Write command">
-        <button type="submit" aria-label="Send command">↑</button>
-      </form>
-      <div class="command-actions"><button id="interruptCommandBtn" type="button">Ⅱ STOP</button><button id="voiceCommandBtnFallback" type="button">◉ TALK TO MYRA</button></div>
-    </section>
-
-    <aside class="voice-column">
-      <div class="voice-tabs"><b>VOICE</b><span>NOTES</span><div class="voice-tools">＋　◷　⌗</div></div>
-      <div class="voice-empty"><div class="voice-empty-icon">♧</div><b>SYSTEM READY</b><p>আপনার ব্যক্তিগত AI সহকারী প্রস্তুত।<br/>কমান্ড লিখুন অথবা MYRA-এর সঙ্গে কথা বলুন।</p></div>
-      <div class="console-panel" aria-label="MINHAJ command console">
-        <div class="console-panel-heading"><strong>COMMAND LOG</strong><span>LIVE</span></div>
-        <div id="dynamic-features-area" class="dynamic-features-area" aria-live="polite"></div>
-        <div id="console-box" class="console-box" tabindex="0" role="textbox" aria-label="Command history">
-          <div id="console-logs" aria-live="polite"></div>
-          <div class="console-input-line"><span class="console-prompt">MYRA $</span><span id="live-typed-cmd"></span><span class="console-cursor" aria-hidden="true">█</span></div>
-        </div>
-        <small class="console-help">কমান্ড লিখুন — Enter চাপুন</small>
-      </div>
-    </aside>
-
-    <section class="visual-hub">
-      <div class="visual-hub-head"><div><b>VISUAL HUB</b><span>READY</span></div><div class="visual-tabs"><button class="visual-tab active" type="button">◈ VISUAL INFO</button><button class="visual-tab" id="openFeatureLabFromHub" type="button">✧ EXPLORE SKILLS</button></div><span class="hub-expand">↗</span></div>
-      <div class="visual-hub-body"><div class="layer-art" aria-hidden="true"><div class="layer layer-top"><i></i><i></i><i></i><i></i><i></i></div><div class="layer layer-mid"></div><div class="layer layer-bottom"></div></div><div class="hub-suggestions"><h2>What do you want to do?</h2><p>Choose a quick action or tell MYRA what you need.</p><button type="button" data-prompt="আমার সিস্টেমের অবস্থা দেখাও">01　Show system status</button><button type="button" data-prompt="আমার মেমোরি দেখাও">02　Review saved memory</button><button type="button" data-prompt="নতুন ফিচার যোগ করার প্রস্তাব দাও">03　Explore a new skill</button><button type="button" data-prompt="আজকের কাজের পরিকল্পনা তৈরি করো">04　Plan my day</button></div></div>
-    </section>
-  </main>
-</div>
+<main id="minhajCommandOnly" aria-label="MINHAJ AI command interface">
+  <h1>MINHAJ AI</h1>
+  <p id="mainStatus" role="status">SYSTEM READY — BOSS, YOUR COMMAND?</p>
+  <p id="reply">আসসালামু আলাইকুম BOSS। আমি প্রস্তুত আছি। আপনার নির্দেশ দিন।</p>
+  <p id="emotion" hidden>READY</p>
+  <div id="voiceAnimation" hidden></div>
+  <form id="minhajCommandForm">
+    <input id="userInput" type="text" autocomplete="off" placeholder="MYRA-কে নির্দেশ দিন..." aria-label="কমান্ড লিখুন">
+    <button type="submit">পাঠান</button>
+    <button id="voiceCommandBtn" type="button">কথা বলুন</button>
+  </form>
+  <button id="settingsBtn" type="button">সেটিংস</button>
+</main>
+<style>
+  body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px system-ui,sans-serif}
+  #minhajCommandOnly{max-width:680px;margin:12vh auto;padding:24px}
+  #minhajCommandOnly h1{font-size:1.4rem;font-weight:600}
+  #minhajCommandOnly form{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
+  #minhajCommandOnly input{flex:1 1 240px;min-width:0;padding:12px;border:1px solid #aaa;border-radius:4px;font:inherit}
+  #minhajCommandOnly button{padding:10px 14px;border:1px solid #888;border-radius:4px;background:#f5f5f5;color:#111;font:inherit;cursor:pointer}
+  #reply{white-space:pre-wrap;line-height:1.6}
+</style>
 
 
 <section id="cartoonTeamPage" class="cartoon-team-page" hidden aria-label="Ghost cartoon production team"></section>
@@ -198,7 +155,7 @@
 <script src="cartoon-team.js"></script>
 <script src="youtube-studio.js"></script>
 <script src="boss-private-room.js"></script>
-<script src="dashboard-layout.js"></script>
+
 
 </body>
 </html>
