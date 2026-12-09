@@ -22,6 +22,7 @@
   let nativeRecognitionPending = false;
   let activeLanguage = localStorage.getItem("minhaj-ai-language") || "bn";
   let nextVoiceCharacter = null;
+  let elevenLabsCooldownUntil = 0;
 
   function selectedVoiceCharacter() {
     return "myra";
@@ -127,20 +128,43 @@
     utterance.rate = activeLanguage === "bn" ? 1.0 : 1.02;
     utterance.pitch = character === "minhaj" ? 0.88 : 1.12;
     if (voice) utterance.voice = voice;
-    utterance.onstart = () => {
-      voiceAnimation?.classList.add("active");
-      setStatus(character === "minhaj" ? "MINHAJ backup device voice চালু" : "MYRA backup device voice চালু");
-    };
-    utterance.onend = () => {
-      voiceAnimation?.classList.remove("active");
-      setStatus("প্রস্তুত");
-    };
-    utterance.onerror = event => {
-      voiceAnimation?.classList.remove("active");
-      setStatus("ডিভাইসের Backup Voice চালু করা যায়নি: " + (event.error || "unknown"));
-    };
-    synth.speak(utterance);
-    return true;
+    return await new Promise(resolve => {
+      let settled = false;
+      let started = false;
+      const finish = value => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(startTimer);
+        resolve(value);
+      };
+      const startTimer = setTimeout(() => {
+        if (!started) {
+          setStatus("ডিভাইসের Backup Voice শুরু হচ্ছে না");
+          finish(false);
+        }
+      }, 8000);
+      utterance.onstart = () => {
+        started = true;
+        voiceAnimation?.classList.add("active");
+        setStatus(character === "minhaj" ? "MINHAJ backup device voice চালু" : "MYRA backup device voice চালু");
+        finish(true);
+      };
+      utterance.onend = () => {
+        voiceAnimation?.classList.remove("active");
+        if (!started) finish(false);
+        else setStatus("প্রস্তুত");
+      };
+      utterance.onerror = event => {
+        voiceAnimation?.classList.remove("active");
+        setStatus("ডিভাইসের Backup Voice চালু করা যায়নি: " + (event.error || "unknown"));
+        finish(false);
+      };
+      try { synth.speak(utterance); }
+      catch (error) {
+        setStatus("ডিভাইসের Backup Voice চালু করা যায়নি: " + (error?.message || "unknown"));
+        finish(false);
+      }
+    });
   }
 
   async function speak(text) {
@@ -155,6 +179,10 @@
       setStatus("MYRA ElevenLabs ভয়েস মডিউল লোড হয়নি");
       return false;
     }
+    if (Date.now() < elevenLabsCooldownUntil) {
+      setStatus("ElevenLabs সাময়িক বিরতিতে — Backup নারী কণ্ঠ চেষ্টা করছি…");
+      return await speakWithBrowser(message, selectedCharacter);
+    }
     setStatus("MYRA ElevenLabs বাংলা কণ্ঠ সংযোগ হচ্ছে…");
     try {
       const played = await window.MinhajElevenLabs.speak(message, selectedCharacter);
@@ -162,22 +190,19 @@
         setStatus("MYRA ElevenLabs কণ্ঠে কথা বলছে");
         return true;
       }
-      setStatus("MYRA ElevenLabs থেকে অডিও পাওয়া যায়নি");
-      return false;
+      throw new Error("ElevenLabs থেকে অডিও পাওয়া যায়নি");
     } catch (error) {
       console.error("MYRA ElevenLabs voice error:", error);
       const errorMessage = String(error?.message || "সার্ভার সংযোগ হয়নি");
-      // ElevenLabs HTTP 402 is an account-credit/billing response, not a
-      // recoverable code or network fault. Keep MYRA speaking with a
-      // locally available Bengali female voice while the online quota is unavailable.
-      if (/\b402\b/.test(errorMessage)) {
-        setStatus("ElevenLabs ক্রেডিট শেষ/পেমেন্ট প্রয়োজন — Backup নারী কণ্ঠ চেষ্টা করছি…");
-        const fallbackPlayed = await speakWithBrowser(message, selectedCharacter);
-        if (fallbackPlayed) return true;
-        setStatus("ElevenLabs 402: অনলাইন ভয়েস বন্ধ; এই ডিভাইসে বাংলা নারী Backup Voice পাওয়া যায়নি");
-        return false;
+      if (/\\b402\\b/.test(errorMessage)) {
+        elevenLabsCooldownUntil = Date.now() + 5 * 60 * 1000;
+        setStatus("ElevenLabs 402 — ৫ মিনিট Backup নারী কণ্ঠ ব্যবহার করছি…");
+      } else {
+        setStatus("ElevenLabs সংযোগে সমস্যা — Backup নারী কণ্ঠ চেষ্টা করছি…");
       }
-      setStatus("ElevenLabs ভয়েস সমস্যা: " + errorMessage);
+      const fallbackPlayed = await speakWithBrowser(message, selectedCharacter);
+      if (fallbackPlayed) return true;
+      setStatus("ElevenLabs/Backup Voice চালু হয়নি — এই ডিভাইসে বাংলা নারী কণ্ঠ ইনস্টল আছে কি না দেখুন");
       return false;
     }
   }
