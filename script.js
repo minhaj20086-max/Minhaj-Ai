@@ -34,7 +34,7 @@
   let elevenLabsCooldownUntil = 0;
 
   function selectedVoiceCharacter() {
-    return "myra";
+    return window.MyraSettings?.get?.().voiceCharacter === "minhaj" ? "minhaj" : "myra";
   }
 
   function detectLanguageCommand(text) {
@@ -200,6 +200,7 @@
       const context = window.MinhajElevenLabs?.unlock ? null : (window.AudioContext || window.webkitAudioContext);
       const audio = new Audio(URL.createObjectURL(blob));
       audio.preload = "auto";
+      audio.volume = Math.max(0, Math.min(1, Number(window.MyraSettings?.get?.().volume ?? 0.8)));
       const animation = document.getElementById("voiceAnimation");
       audio.onplay = () => {
         animation?.classList.add("active");
@@ -295,25 +296,29 @@
     if (!message) return false;
     if (window.MyraSettings?.get?.().autoSpeak === false) { setStatus("Myra-র স্বয়ংক্রিয় কথা বলা সেটিংস থেকে বন্ধ আছে"); return true; }
 
-    // MYRA must speak through ElevenLabs directly. Never switch to Gemini,
-    // Azure, or device/browser speech when ElevenLabs is unavailable.
-    if (!(await ensureElevenLabsModule())) {
-      const reason = "ElevenLabs voice module could not be loaded";
-      setStatus("ElevenLabs মডিউল লোড হয়নি — পেজ রিফ্রেশ করে আবার চেষ্টা করুন");
-      console.error("MYRA ElevenLabs voice error:", reason);
-      return false;
+    const character = selectedVoiceCharacter();
+    if (character === "myra") {
+      // Female voice is provided only by Gemini TTS.
+      return speakWithGemini(message);
     }
 
-    setStatus("MYRA ElevenLabs বাংলা কণ্ঠ সংযোগ হচ্ছে…");
+    // Boy voice is provided only by ElevenLabs. Never fall back to another provider.
+    if (!(await ensureElevenLabsModule())) {
+      setStatus("ElevenLabs মডিউল লোড হয়নি — পেজ রিফ্রেশ করে আবার চেষ্টা করুন");
+      console.error("MINHAJ ElevenLabs voice error: module could not be loaded");
+      return false;
+    }
+    setStatus("ElevenLabs বাংলা বয়েজ কণ্ঠ সংযোগ হচ্ছে…");
     try {
-      const played = await window.MinhajElevenLabs.speak(message, "myra");
+      window.MinhajElevenLabs.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
+      const played = await window.MinhajElevenLabs.speak(message, "minhaj");
       if (!played) throw new Error("ElevenLabs থেকে অডিও পাওয়া যায়নি");
-      setStatus("MYRA ElevenLabs কণ্ঠে কথা বলছে");
+      setStatus("ElevenLabs বয়েজ কণ্ঠে কথা বলছে");
       return true;
     } catch (error) {
       const errorMessage = String(error?.message || "সার্ভার সংযোগ হয়নি");
-      console.error("MYRA ElevenLabs voice error:", error);
-      setStatus("ElevenLabs ভয়েস চালু হয়নি: " + errorMessage.slice(0, 180));
+      console.error("MINHAJ ElevenLabs voice error:", error);
+      setStatus("ElevenLabs বয়েজ কণ্ঠ চালু হয়নি: " + errorMessage.slice(0, 180));
       return false;
     }
   }
