@@ -636,6 +636,14 @@ const server = http.createServer(async (req, res) => {
     if (!upstream.ok) {
       const detail = await upstream.text();
       console.error("ElevenLabs upstream error:", upstream.status, detail.slice(0, 500));
+      if (upstream.status === 402) {
+        return send(res, 402, JSON.stringify({
+          code: "ELEVENLABS_PAYMENT_REQUIRED",
+          error: "ElevenLabs অ্যাকাউন্টে পর্যাপ্ত ক্রেডিট নেই অথবা বিলিং/প্ল্যান সীমা পূর্ণ হয়েছে। ElevenLabs Billing/Usage পরীক্ষা করুন।",
+          upstreamStatus: 402,
+          detail: detail.slice(0, 300)
+        }));
+      }
       return send(res, 502, JSON.stringify({ error: "ElevenLabs request failed", upstreamStatus: upstream.status, detail: detail.slice(0, 300) }));
     }
     const audio = Buffer.from(await upstream.arrayBuffer());
