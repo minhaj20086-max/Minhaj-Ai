@@ -6,7 +6,7 @@
   "use strict";
   if (window.MinhajYouTubeMusic) return;
 
-  const playbackPattern = /(?:youtube|ইউটিউব|গান|মিউজিক|song|music).*(?:চালাও|বাজাও|শোনাও|play)|(?:play|চালাও|বাজাও|শোনাও).*(?:youtube|ইউটিউব|গান|মিউজিক|song|music)/i;
+  const playbackPattern = /(?:youtube|ইউটিউব|গান|মিউজিক|song|music).*(?:সার্চ|খুঁজে|চালাও|বাজাও|শোনাও|play|search)|(?:সার্চ|খুঁজে|search|play|চালাও|বাজাও|শোনাও).*(?:youtube|ইউটিউব|গান|মিউজিক|song|music)/i;
 
   function isPlaybackRequest(message) {
     return playbackPattern.test(String(message || "").trim());
