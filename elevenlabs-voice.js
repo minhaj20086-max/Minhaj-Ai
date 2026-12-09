@@ -31,7 +31,13 @@
       cache: "no-store",
       signal: AbortSignal.timeout(45000)
     });
-    if (!response.ok) throw new Error("MYRA voice server returned HTTP " + response.status);
+    if (!response.ok) {
+      let failure = {};
+      try { failure = await response.json(); } catch (_) {}
+      const upstream = failure.upstreamStatus ? " (ElevenLabs " + failure.upstreamStatus + ")" : "";
+      const reason = failure.error || failure.detail || response.statusText || "Unknown server error";
+      throw new Error("MYRA voice server HTTP " + response.status + upstream + ": " + String(reason).slice(0, 180));
+    }
     const blob = await response.blob();
     if (!blob.type.startsWith("audio/") || !blob.size) throw new Error("MYRA voice server returned invalid audio");
     currentObjectUrl = URL.createObjectURL(blob);
