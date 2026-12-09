@@ -14,59 +14,39 @@
 
 </head>
 <body>
-<main id="minhajCommandOnly" class="stonic-shell" aria-label="MINHAJ AI workspace">
-  <header class="stonic-topbar">
-    <div class="stonic-brand"><span class="brand-symbol">◈</span><span><b>MINHAJ AI</b><small>PERSONAL AI WORKSPACE</small></span></div>
-    <nav class="top-links"><span>◫ &nbsp; MY WORLD</span><span>◉ &nbsp; VOICE</span><span>⚙ &nbsp; SETTINGS</span></nav>
-    <div class="top-state"><i></i> SYSTEM ONLINE <span>MYRA</span></div>
-  </header>
-  <div class="stonic-workspace">
-    <aside class="world-panel">
-      <div class="panel-title"><span>YOUR WORLD</span><span class="panel-icons">◌　▣</span></div>
-      <div class="world-orb"><div class="world-earth">🌍</div><i></i></div>
-      <div class="world-date" id="worldDate">YOUR PERSONAL SPACE</div>
-      <h2>Welcome Minhaj World</h2>
-      <p class="world-subtitle">তোমার AI workspace প্রস্তুত।</p>
-      <article class="world-card"><small>MYRA STATUS</small><b>সব সিস্টেম প্রস্তুত</b><p id="worldSystemStatus">কমান্ড, ভয়েস ও AI সংযোগ যাচাই হচ্ছে।</p></article>
-      <article class="world-card"><small>QUICK ACCESS</small><b>তোমার সহকারী</b><p>MYRA তোমার নির্দেশের অপেক্ষায় আছে।</p></article>
-      <div class="world-footer"><i></i> PRIVATE WORKSPACE</div>
-    </aside>
-    <nav class="module-rail" aria-label="Workspace tools">
-      <button id="openMemoryModule" class="rail-button memory"><span>◉</span><b>MEMORY</b></button>
-      <button id="openSkillsModule" class="rail-button skills"><span>▤</span><b>SKILLS</b></button>
-      <button id="openCharacterModule" class="rail-button character"><span>♙</span><b>CHARACTER</b></button>
-      <button id="openSettingsModule" class="rail-button settings"><span>⚙</span><b>SETTING</b></button>
-    </nav>
-    <section class="myra-center">
-      <div class="center-top"><span>◈ &nbsp; MYRA CORE</span><span class="online-pill"><i></i> ONLINE</span></div>
-      <div class="myra-figure" role="img" aria-label="Abstract glowing female AI assistant avatar"><div class="figure-halo"></div><div class="figure-hair"></div><div class="figure-head"></div><div class="figure-shoulders"></div><div class="figure-light"></div></div>
-      <div class="myra-label"><b>MYRA</b><span>YOUR FEMALE AI ASSISTANT</span></div>
-      <div class="myra-toast" id="myraCenterStatus">◌ &nbsp; SYSTEM READY — BOSS, YOUR COMMAND?</div>
-    </section>
-    <section class="visual-hub">
-      <div class="visual-head"><b>◈ &nbsp; VISUAL HUB</b><span>Ready</span><div class="visual-tabs"><span class="active">◉ Visual Info</span><span>◌ Gesture</span></div><button id="openFeatureLabFromHub" aria-label="Open skills">↗</button></div>
-      <div class="visual-content"><div class="visual-stack"><i></i><i></i><i></i><span>◇</span></div><div class="visual-copy"><h2>What do you want to see?</h2><p>Ask MYRA. Explore ideas and get help with your tasks.</p><button data-prompt="আমার জন্য একটি নতুন আইডিয়া সাজেস্ট করো">01 &nbsp; Suggest a new idea</button><button data-prompt="আমার সিস্টেমের অবস্থা যাচাই করো">02 &nbsp; Check system status</button><button data-prompt="আমাকে আজকের কাজের পরিকল্পনা করে দাও">03 &nbsp; Plan today's tasks</button><button data-prompt="আমার AI assistant কী কী করতে পারে বলো">04 &nbsp; Explore assistant skills</button></div></div>
-    </section>
-    <aside class="voice-panel">
-      <div class="voice-panel-head"><div><b>VOICE</b><span>NOTES</span></div><div class="voice-icons">＋　◴　⌁　□</div></div>
-      <div class="voice-empty"><div class="voice-bot">♧</div><b id="mainStatus">SYSTEM READY</b><p id="reply">আসসালামু আলাইকুম BOSS। আমি MYRA, তোমার নির্দেশের অপেক্ষায় আছি।</p></div>
+<main id="minhajCommandOnly" class="myra-interface" aria-label="MINHAJ AI MYRA workspace">
+  <nav class="myra-module-rail" aria-label="MYRA modules">
+    <button id="openMemoryModule" class="module memory" type="button"><span>♧</span><b>MEMORY</b></button>
+    <button id="openSkillsModule" class="module skills" type="button"><span>▤</span><b>SKILLS</b></button>
+    <button id="openCharacterModule" class="module character" type="button"><span>♧</span><b>CHARACTER</b></button>
+    <button id="openSettingsModule" class="module setting" type="button"><span>⚙</span><b>SETTING</b></button>
+  </nav>
+  <section class="myra-stage" aria-label="MYRA assistant">
+    <div class="myra-toolbar">
+      <div class="mode-switch"><button type="button" class="selected" id="myraNewMode">● new</button><button type="button" id="myraClassicMode">· classic</button></div>
+      <button id="settingsBtn" class="gear-button" type="button" aria-label="Settings">⚙</button>
+    </div>
+    <div class="myra-portrait">
+      <div class="myra-figure" id="myraAvatar" role="img" aria-label="MYRA glowing blue aura with gently moving hair">
+        <div class="figure-halo"></div><div class="figure-hair"></div><div class="figure-head"></div><div class="figure-shoulders"></div><div class="figure-light"></div>
+      </div>
+      <div class="myra-voice-pill">
+        <button id="voiceCommandBtn" type="button" aria-label="Start voice listening">♩</button>
+        <span class="voice-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <b id="mainStatus">MYRA READY</b>
+        <button id="myraPowerButton" type="button" aria-label="Stop voice">⏻</button>
+      </div>
+    </div>
+    <div class="myra-command-entry">
+      <form id="minhajCommandForm"><input id="userInput" type="text" autocomplete="off" placeholder="MYRA-কে কমান্ড দাও..." aria-label="কমান্ড লিখুন"><button type="submit" aria-label="Send command">↑</button></form>
+      <p id="reply">আসসালামু আলাইকুম BOSS। আমি MYRA, তোমার নির্দেশের অপেক্ষায় আছি।</p>
       <div id="emotion" hidden>READY</div><div id="voiceAnimation" hidden></div>
-      <div class="voice-command-area"><form id="minhajCommandForm"><input id="userInput" type="text" autocomplete="off" placeholder="Type to MYRA Voice..." aria-label="কমান্ড লিখুন"><button type="submit" aria-label="Send command">↑</button></form><button id="voiceCommandBtn" class="mic-button" type="button">🎙 কথা বলুন</button></div>
-    </aside>
-  </div>
-  <button id="settingsBtn" class="settings-hidden" type="button">সেটিংস</button>
+    </div>
+  </section>
 </main>
 <link rel="stylesheet" href="dashboard.css?v=20261209-3">
-<link rel="stylesheet" href="stonic-dashboard.css?v=20261209-1">
-<style>
-  body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px system-ui,sans-serif}
-  #minhajCommandOnly{max-width:680px;margin:12vh auto;padding:24px}
-  #minhajCommandOnly h1{font-size:1.4rem;font-weight:600}
-  #minhajCommandOnly form{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
-  #minhajCommandOnly input{flex:1 1 240px;min-width:0;padding:12px;border:1px solid #aaa;border-radius:4px;font:inherit}
-  #minhajCommandOnly button{padding:10px 14px;border:1px solid #888;border-radius:4px;background:#f5f5f5;color:#111;font:inherit;cursor:pointer}
-  #reply{white-space:pre-wrap;line-height:1.6}
-</style>
+<link rel="stylesheet" href="stonic-dashboard.css?v=stonic-20261209-4">
+
 
 
 <section id="cartoonTeamPage" class="cartoon-team-page" hidden aria-label="Ghost cartoon production team"></section>
