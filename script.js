@@ -227,7 +227,9 @@
       return false;
     }
     if (Date.now() < elevenLabsCooldownUntil) {
-      setStatus("ElevenLabs সাময়িক বিরতিতে — Backup নারী কণ্ঠ চেষ্টা করছি…");
+      setStatus("ElevenLabs সাময়িক বিরতিতে — Microsoft Backup চেষ্টা করছি…");
+      const azurePlayed = await speakWithAzure(message);
+      if (azurePlayed) return true;
       return await speakWithBrowser(message, selectedCharacter);
     }
     setStatus("MYRA ElevenLabs বাংলা কণ্ঠ সংযোগ হচ্ছে…");
