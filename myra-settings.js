@@ -79,7 +79,7 @@
     const facts=(all.importantFacts||[]).slice().reverse();
     const items=[...facts.map(x=>({label:"গুরুত্বপূর্ণ তথ্য",text:x})),...commandMemory.slice().reverse().map(x=>({label:"Boss-এর নির্দেশ",text:x.text})),...activity.map(x=>({label:(x.speaker||"সিস্টেম")+" · "+(x.source||""),text:x.content,date:x.createdAt}))];
     content.innerHTML=`<div class="myra-section">
-      <div class="myra-row"><label for="myraMemoryAuto">মেমোরি অটো-সেভ</label><input id="myraMemoryAuto" type="checkbox" ${memory?.isEnabled?.()!==false?"checked":""}></div>
+      <div class="myra-row"><b>🧠 মেমোরি অটো-সেভ</b><strong style="color:#56eaff">সবসময় চালু</strong></div>
       <p class="myra-muted">চ্যাট ও গুরুত্বপূর্ণ তথ্য এই ডিভাইসে স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে।</p>
       <textarea id="myraMemoryNote" rows="2" style="width:100%" placeholder="যে তথ্য Myra-কে মনে রাখতে বলবে..."></textarea>
       <button type="button" id="myraMemoryAdd">মেমোরিতে যোগ করো</button>
@@ -87,7 +87,6 @@
       <div class="myra-memory-list">${items.length?items.map(x=>'<div class="myra-memory-item"><b>'+esc(x.label)+'</b><br>'+esc(x.text)+'<div class="myra-muted">'+(x.date?esc(new Date(x.date).toLocaleString()):"")+'</div></div>').join(""):'এখনো কোনো মেমোরি নেই।'}</div>
       <p class="myra-muted">অটো-সেভ বন্ধ করলে MyraMemory-এর নতুন কথোপকথন সংরক্ষণ বন্ধ হবে। আগে সংরক্ষিত তথ্য থাকবে।</p>
     </div>`;
-    content.querySelector("#myraMemoryAuto").addEventListener("change",e=>{if(e.target.checked)memory?.enable?.();else memory?.disable?.();state.textContent=e.target.checked?"✓ অটো-সেভ চালু":"অটো-সেভ বন্ধ";});
     content.querySelector("#myraMemoryAdd").addEventListener("click",()=>{
       const field=content.querySelector("#myraMemoryNote"), value=field.value.trim();
       if(!value){field.focus();return;}
