@@ -197,18 +197,26 @@
       }
       const blob = await response.blob();
       if (!blob.size || (!blob.type.startsWith("audio/") && blob.type !== "application/octet-stream")) throw new Error("Gemini returned invalid audio");
-      const context = window.MinhajElevenLabs?.unlock ? null : (window.AudioContext || window.webkitAudioContext);
-      const audio = new Audio(URL.createObjectURL(blob));
+      const animation = document.getElementById("voiceAnimation");
+      const player = window.MinhajElevenLabs;
+      if (player?.playBlob) {
+        player.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
+        await player.playBlob(blob);
+        setStatus("MYRA Gemini বাংলা নারী কণ্ঠে কথা বলছে");
+        return true;
+      }
+      // Last-resort media-element playback if the shared audio module is unavailable.
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
       audio.preload = "auto";
       audio.volume = Math.max(0, Math.min(1, Number(window.MyraSettings?.get?.().volume ?? 0.8)));
-      const animation = document.getElementById("voiceAnimation");
       audio.onplay = () => {
         animation?.classList.add("active");
         setStatus("MYRA Gemini বাংলা নারী কণ্ঠে কথা বলছে");
       };
       const cleanup = () => {
         animation?.classList.remove("active");
-        URL.revokeObjectURL(audio.src);
+        URL.revokeObjectURL(url);
       };
       audio.onended = cleanup;
       audio.onerror = cleanup;
