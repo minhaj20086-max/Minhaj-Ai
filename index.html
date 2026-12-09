@@ -4,88 +4,34 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#050a10">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<link rel="icon" type="image/png" href="assets/minhaj-ai-icon.png">
-<link rel="apple-touch-icon" href="assets/minhaj-ai-icon.png">
+<title>MYRA AI</title>
 <link rel="manifest" href="manifest.json">
-<title>MYRA AI v1.0</title>
-<link rel="stylesheet" href="feature-lab.css?v=stonic-20261209-2">
-
-<link rel="stylesheet" href="minhaj-cyber-console.css?v=20261209-5">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#050a10;color:#c9faff;font:16px system-ui,sans-serif;display:grid;place-items:center;padding:20px}
+#myraMinimal{width:min(720px,100%);display:grid;gap:14px}
+#myraCommandForm{display:flex;gap:8px}
+#userInput{flex:1;min-width:0;background:#071a2b;border:1px solid #00bfff;color:#e6fcff;border-radius:10px;padding:14px;font:inherit;outline:none}
+#myraCommandForm button,#settingsBtn,#voiceCommandBtn{background:#06233b;border:1px solid #00bfff;color:#65efff;border-radius:10px;padding:12px 16px;font:inherit;cursor:pointer}
+#reply{min-height:90px;padding:14px;border:1px solid #0879c9;border-radius:10px;background:#071321;white-space:pre-wrap}
+#minimalActions{display:flex;gap:10px;justify-content:flex-end}
+#runtimeKeepalive{display:none}
+</style>
 </head>
 <body>
-<main class="cyber-shell" id="minhajCommandOnly">
-  <header class="cyber-topbar">
-    <div class="cyber-brand"><span class="code-mark">&lt;/&gt;</span><b>Programming Console</b></div>
-    <div class="server-chip"><span class="pulse-dot"></span> Server #1 • IP 192.168.1.10 <i></i> <span class="lock">▣</span> Access Granted</div>
-  </header>
-  <section class="cyber-grid">
-    <aside class="code-panel panel-frame">
-      <div class="panel-caption">PROGRAMMING CONSOLE // MYRA SOURCE</div>
-      <pre><span class="code-cyan">import</span> myra_ai
-
-<span class="code-cyan">class</span> MyraAI:
-  Attributes:
-    - intelligent : True
-    - version     : v1.0
-    - developer   : Minhaj Ahmed
-
-  <span class="code-cyan">def</span> __init__(self):
-    self.name = "Myra AI"
-    self.status = "Online"
-
-<span class="code-green">&gt;&gt;&gt; Initializing Myra Core...</span>
-<span class="code-green">&gt;&gt;&gt; Loading Modules...</span>
-<span class="code-green">&gt;&gt;&gt; Connecting to System...</span>
-<span class="code-green">&gt;&gt;&gt; Ready!_</span>
-
-Parameters:
-  • speed    : ultra
-  • accuracy : 99.99%
-  • memory   : unlimited</pre>
-      <div class="code-meter"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-    </aside>
-    <section class="core-column">
-      <div class="hero-frame panel-frame">
-        <div class="hero-heading"><h1>MYRA AI <em>v1.0</em></h1><p>ARTIFICIAL INTELLIGENCE ASSISTANT</p></div>
-        <div class="core-content">
-          <nav class="core-menu" aria-label="Core modules">
-            <span>› AI CORE</span><span>› MEMORY</span><span>› PROCESS</span><span>› NETWORK</span><span>› SECURITY</span><span>› SYSTEM</span>
-          </nav>
-          <div class="reactor myra-hologram" aria-label="MYRA holographic avatar"><div class="reactor-ring ring-a"></div><div class="reactor-ring ring-b"></div><div class="reactor-ring ring-c"></div><div class="myra-hologram-portrait"></div><span class="holo-butterfly butterfly-one">✦</span><span class="holo-butterfly butterfly-two">✧</span></div>
-          <div class="core-signature"><b>MYRA AI</b><span>Always With You...</span><i>For You ♡</i></div>
-        </div>
-        <div class="hero-foot"><span class="tiny-led"></span> MYRA NEURAL CORE ACTIVE <span class="tiny-led"></span></div>
-      </div>
-      <section class="console-panel panel-frame">
-        <div class="console-title"><b>CONSOLE</b><span id="consoleState">SYSTEM READY</span></div>
-        <div class="console-output" id="consoleOutput" aria-live="polite">
-          <p>[10:45:21] &gt; Loading Myra AI Core...</p><p>[10:45:22] &gt; Initializing Neural Network...</p><p>[10:45:23] &gt; Setting up Language Module (BN/EN)...</p><p id="consoleLatest">[10:45:24] &gt; Myra AI Ready! Say Something...</p>
-        </div>
-        <form id="minhajCommandForm" class="cyber-input-row">
-          <label for="userInput">&gt;</label><input id="userInput" type="text" autocomplete="off" placeholder="MYRA-কে কমান্ড দাও..." aria-label="কমান্ড লিখুন"><button type="submit" aria-label="Send command">➤</button>
-        </form>
-        <p id="reply" class="assistant-reply" aria-live="polite">আসসালামু আলাইকুম BOSS। আমি MYRA, তোমার নির্দেশের অপেক্ষায় আছি।</p>
-      </section>
-    </section>
-    <aside class="info-column">
-      <section class="info-panel panel-frame"><h2>SYSTEM INFO</h2><div><span>CPU</span><b>8.7%</b></div><div><span>RAM</span><b>43%</b></div><div><span>TEMP</span><b>36°C</b></div><div><span>UPTIME</span><b id="uptimeInfo">00:00:00</b></div><div class="sr-status" id="memoryInfo">ACTIVE</div><div class="sr-status" id="voiceInfo">READY</div></section>
-      <section class="info-panel activity-panel panel-frame"><h2>ACTIVITY LOG</h2><p>[INFO] System Ready</p><p>[INFO] Myra AI Online</p><p>[INFO] Listening...</p><p id="activityLatest">[INFO] Awaiting Input...</p><div class="activity-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></section>
-      <section class="network-panel panel-frame"><div class="globe"><span>🌐</span><b>GLOBAL<br>NETWORK</b></div><p><i></i> SECURE CONNECTION</p></section>
-    </aside>
-  </section>
-  <footer class="cyber-statusbar">
-    <button id="settingsBtn" type="button" class="settings-trigger">⚙ <span>SETTINGS</span></button>
-    <div class="status-item battery">▰ <b>86%</b></div>
-    <div class="status-item network">◉</div>
-    <button id="voiceCommandBtn" type="button" class="voice-trigger" aria-label="মাইক্রোফোন চালু">🎙</button>
-    <div class="audio-wave" aria-hidden="true"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i><i style="--n:12"></i><i style="--n:13"></i><i style="--n:14"></i><i style="--n:15"></i><i style="--n:16"></i><i style="--n:17"></i><i style="--n:18"></i><i style="--n:19"></i><i style="--n:20"></i><i style="--n:21"></i><i style="--n:22"></i><i style="--n:23"></i><i style="--n:24"></i></div>
-    <div class="status-spacer"></div>
-    <div class="status-item clock">◷ <b id="clockTime">--:--:--</b></div>
-    <button id="myraPowerButton" type="button" class="power-trigger">⏻</button>
-  </footer>
-  <div id="mainStatus" class="sr-status">MYRA READY</div><div id="emotion" hidden></div><div id="voiceAnimation" hidden></div>
+<main id="myraMinimal">
+<form id="minhajCommandForm" class="cyber-input-row">
+<label for="userInput" style="align-self:center;color:#00eaff">&gt;</label>
+<input id="userInput" type="text" autocomplete="off" placeholder="MYRA-কে কমান্ড দাও..." aria-label="কমান্ড লিখুন">
+<button type="submit" aria-label="Send command">➤</button>
+</form>
+<p id="reply" aria-live="polite">আসসালামু আলাইকুম BOSS। আমি MYRA, তোমার নির্দেশের অপেক্ষায় আছি।</p>
+<div id="minimalActions"><button id="voiceCommandBtn" type="button" aria-label="মাইক্রোফোন চালু">🎙 মাইক্রোফোন</button><button id="settingsBtn" type="button">⚙ সেটিংস</button></div>
+<div id="runtimeKeepalive">
+<div id="consoleOutput"><p id="consoleLatest">MYRA ready</p></div><div id="consoleState"></div><div id="activityLatest"></div>
+<div id="mainStatus">MYRA READY</div><div id="emotion"></div><div id="voiceAnimation"></div>
+<div id="memoryInfo"></div><div id="voiceInfo"></div><div id="uptimeInfo"></div><div id="clockTime"></div>
+<button id="myraPowerButton" type="button"></button>
+</div>
 </main>
 <script>
 (() => {
