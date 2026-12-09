@@ -287,7 +287,7 @@
           resolve(false);
         }, { once: true });
         if (!existing) {
-          script.src = new URL("./elevenlabs-voice.js?v=20261210-loader-recovery", document.baseURI).href;
+          script.src = new URL("./elevenlabs-voice.js?v=20261210-voice-playback-fix", document.baseURI).href;
           script.async = true;
           script.dataset.myraElevenlabsLoader = "1";
           document.head.appendChild(script);
