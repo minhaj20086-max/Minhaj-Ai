@@ -1,17 +1,269 @@
-/* MINHAJ AI V6.5 — safe interactive command console */
+/* MINHAJ AI V6.5 — safe command console, quick apps and health checks */
 (() => {
 "use strict";
-const logs=document.getElementById("console-logs"), live=document.getElementById("live-typed-cmd"), box=document.getElementById("console-box"), area=document.getElementById("dynamic-features-area");
-if(!logs||!live||!box||!area||window.MinhajFeatureConsole)return;
-let command="",ctx=null;const KEY="minhaj-v65-dynamic-features";
-function beep(freq=620,duration=.06){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx ||= new AC();if(ctx.state==="suspended")ctx.resume().catch(()=>{});const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=freq;g.gain.setValueAtTime(.04,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+duration)}catch(_){}}
-function log(who,msg,cls){const row=document.createElement("div"),time=document.createElement("span"),label=document.createElement("strong"),body=document.createElement("span");row.className="console-log-line";time.className="console-time";time.textContent="["+new Date().toTimeString().slice(0,8)+"] ";label.className=cls;label.textContent=who+": ";body.textContent=String(msg);row.append(time,label,body);logs.append(row);box.scrollTop=box.scrollHeight}
-function say(msg,voice=true){log("MINHAJ AI",msg,"console-assistant");if(voice&&window.MinhajAIVoice?.speak)window.MinhajAIVoice.speak(String(msg)).catch(e=>console.warn("Console voice:",e))}
-function addFeature(name,announce=true){name=String(name||"").trim().slice(0,80);if(!name)return;const exists=[...area.querySelectorAll("strong")].some(n=>n.textContent.slice(2).toLowerCase()===name.toLowerCase());if(exists){if(announce)say('"'+name+'" ফিচারটি আগে থেকেই তালিকায় আছে।');return}
-const card=document.createElement("div"),title=document.createElement("strong"),status=document.createElement("small");card.className="dynamic-feature-card";title.textContent="+ "+name.toUpperCase();status.textContent="Feature listed";card.append(title,status);area.append(card);try{localStorage.setItem(KEY,JSON.stringify([...area.querySelectorAll("strong")].map(n=>n.textContent.slice(2))))}catch(_){}beep(880,.1);if(announce)say('"'+name+'" ফিচারটি ড্যাশবোর্ডের তালিকায় যোগ হয়েছে।')}
-async function run(raw){const value=String(raw||"").trim();if(!value)return;log("YOU >",value,"console-user");beep(520,.05);const low=value.toLowerCase();if(low.startsWith("নতুন ফিচার:")||low.startsWith("add feature:"))addFeature(value.slice(value.indexOf(":")+1));else if(low==="help"||low==="সাহায্য")say('কমান্ড: "নতুন ফিচার: ফিচারের নাম"। অন্য কমান্ড MINHAJ AI-তে পাঠানো হবে।');else if(low.includes("হ্যালো")||low.includes("hello")||low==="hi")say("হ্যালো BOSS! আমি প্রস্তুত। নতুন ফিচার যোগ করতে লিখুন: নতুন ফিচার: নাম");else if(window.MinhajAIMain?.answerUser){try{const answer=await window.MinhajAIMain.answerUser(value);if(answer)log("MINHAJ AI",answer,"console-assistant")}catch(e){say("কমান্ডটি সম্পন্ন করা যায়নি। "+(e.message||""),false)}}else say("AI controller এখনো প্রস্তুত নয়।",false);command="";live.textContent="";box.scrollTop=box.scrollHeight}
-try{const saved=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(saved))saved.slice(0,50).forEach(n=>addFeature(n,false))}catch(_){}
-box.addEventListener("click",()=>box.focus());box.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();run(command)}else if(e.key==="Backspace"){e.preventDefault();command=command.slice(0,-1);live.textContent=command;beep(360,.03)}else if(e.key==="Escape"){command="";live.textContent=""}else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(command.length<240)command+=e.key;live.textContent=command;beep(700,.02)}});
-say("MINHAJ AI V6.5 Console অনলাইন। কনসোলে ক্লিক করে কমান্ড লিখুন।",false);
-window.MinhajFeatureConsole={run,addFeature,beep};
+if (window.MinhajFeatureConsole) return;
+
+const KEY = "minhaj-v65-dynamic-features";
+let command = "", audioContext = null;
+let logs, live, box, area;
+
+function ensureCoreElements() {
+  const panel = document.querySelector(".console-panel");
+  if (!panel) return false;
+  area = document.getElementById("dynamic-features-area");
+  if (!area) {
+    area = document.createElement("div");
+    area.id = "dynamic-features-area";
+    area.className = "dynamic-features-area";
+    panel.insertBefore(area, panel.querySelector("#console-box"));
+  }
+  box = document.getElementById("console-box");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "console-box";
+    box.className = "console-box";
+    box.tabIndex = 0;
+    box.setAttribute("role", "textbox");
+    box.setAttribute("aria-label", "কনসোলে ক্লিক করে কমান্ড লিখুন");
+    panel.append(box);
+  }
+  logs = document.getElementById("console-logs");
+  if (!logs) {
+    logs = document.createElement("div");
+    logs.id = "console-logs";
+    logs.setAttribute("aria-live", "polite");
+    box.prepend(logs);
+  }
+  live = document.getElementById("live-typed-cmd");
+  if (!live) {
+    const line = document.createElement("div");
+    line.className = "console-input-line";
+    const prompt = document.createElement("span");
+    prompt.className = "console-prompt";
+    prompt.textContent = "MINHAJ@V6.5:~$";
+    live = document.createElement("span");
+    live.id = "live-typed-cmd";
+    const cursor = document.createElement("span");
+    cursor.className = "console-cursor";
+    cursor.textContent = "█";
+    line.append(prompt, live, cursor);
+    box.append(line);
+  }
+  return !!(logs && live && box && area);
+}
+
+function beep(freq = 620, duration = .06) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioContext ||= new AC();
+    if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.value = freq;
+    gain.gain.setValueAtTime(.035, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001, audioContext.currentTime + duration);
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration);
+  } catch (_) {}
+}
+
+function log(who, message, className) {
+  if (!ensureCoreElements()) return;
+  const row = document.createElement("div");
+  const time = document.createElement("span");
+  const label = document.createElement("strong");
+  const body = document.createElement("span");
+  row.className = "console-log-line";
+  time.className = "console-time";
+  time.textContent = "[" + new Date().toTimeString().slice(0, 8) + "] ";
+  label.className = className || "";
+  label.textContent = who + ": ";
+  body.textContent = String(message);
+  row.append(time, label, body);
+  logs.append(row);
+  box.scrollTop = box.scrollHeight;
+}
+
+function say(message, voice = true) {
+  log("MINHAJ AI", message, "console-assistant");
+  // Reuse the project's configured MYRA voice; browser speech is not forced.
+  if (voice && window.MinhajAIVoice?.speak) {
+    Promise.resolve(window.MinhajAIVoice.speak(String(message)))
+      .catch(error => console.warn("MINHAJ console voice:", error));
+  }
+}
+
+function addFeature(name, callback, announce = true) {
+  if (!ensureCoreElements()) return;
+  name = String(name || "").trim().slice(0, 80);
+  if (!name) return;
+  const existing = [...area.querySelectorAll(".dynamic-feature-card strong")]
+    .find(node => node.textContent.replace(/^\+\s*/, "").toLowerCase() === name.toLowerCase());
+  if (existing) {
+    if (announce) say('"' + name + '" ফিচারটি আগে থেকেই তালিকায় আছে।');
+    return;
+  }
+  const card = document.createElement("button");
+  const title = document.createElement("strong");
+  const status = document.createElement("small");
+  card.type = "button";
+  card.className = "dynamic-feature-card";
+  card.setAttribute("aria-label", name + " feature");
+  title.textContent = "+ " + name.toUpperCase();
+  status.textContent = callback ? "Click to open" : "Feature shortcut";
+  card.append(title, status);
+  if (typeof callback === "function") {
+    card.addEventListener("click", () => {
+      try { callback(); } catch (error) { say("ফিচারটি চালু করা যায়নি: " + error.message, false); }
+    });
+  } else {
+    card.addEventListener("click", () => say('"' + name + '" এখনো শুধু feature list-এ রাখা আছে; এর পূর্ণ module তৈরি হয়নি।', false));
+  }
+  area.append(card);
+  try {
+    const names = [...area.querySelectorAll(".dynamic-feature-card strong")]
+      .map(node => node.textContent.replace(/^\+\s*/, ""));
+    localStorage.setItem(KEY, JSON.stringify(names.slice(0, 50)));
+  } catch (_) {}
+  beep(880, .09);
+  if (announce) say('"' + name + '" ফিচারটি ড্যাশবোর্ডের তালিকায় যোগ হয়েছে।');
+}
+
+const appMap = {
+  youtube: "https://www.youtube.com/",
+  github: "https://github.com/",
+  gmail: "https://mail.google.com/",
+  google: "https://www.google.com/",
+  whatsapp: "https://web.whatsapp.com/",
+  chatgpt: "https://chatgpt.com/",
+  gemini: "https://gemini.google.com/"
+};
+
+function openExternal(url, label) {
+  // Called directly from the user's Enter/click gesture so popup blockers are less likely.
+  const opened = window.open(url, "_blank", "noopener,noreferrer");
+  if (opened) say(label + " খোলার অনুরোধ পাঠানো হয়েছে।", false);
+  else say("ব্রাউজার নতুন ট্যাব খুলতে বাধা দিতে পারে। " + label + " নিজে থেকে খুলে দেখুন।", false);
+}
+
+function playYouTubeSong(query) {
+  const search = String(query || "").trim();
+  if (!search) { say("কোন গান বা ভিডিও খুঁজব, সেটি লিখুন।"); return; }
+  openExternal("https://www.youtube.com/results?search_query=" + encodeURIComponent(search), "YouTube search");
+  addFeature("YouTube: " + search, () =>
+    openExternal("https://www.youtube.com/results?search_query=" + encodeURIComponent(search), "YouTube search"), false);
+}
+
+function help() {
+  say('কমান্ড উদাহরণ: "youtube", "github", "gmail", "whatsapp", "chatgpt", "google", "গান: নাম", "open youtube", "নতুন ফিচার: নাম", অথবা "help"।');
+}
+
+async function run(raw) {
+  const value = String(raw || "").trim();
+  if (!value) return;
+  log("YOU >", value, "console-user");
+  beep(520, .05);
+  const low = value.toLowerCase();
+
+  if (low === "help" || low === "সাহায্য" || low === "কমান্ড") help();
+  else if (low.startsWith("নতুন ফিচার:") || low.startsWith("add feature:") || low.startsWith("new feature:")) {
+    addFeature(value.slice(value.indexOf(":") + 1));
+  } else if (low.startsWith("গান:") || low.startsWith("youtube search:") || low.startsWith("play:")) {
+    playYouTubeSong(value.slice(value.indexOf(":") + 1));
+  } else if (low === "হ্যালো" || low.includes("hello") || low === "hi") {
+    say("হ্যালো BOSS! MINHAJ AI প্রস্তুত।");
+  } else {
+    const openMatch = low.match(/^(?:open|ওপেন)\s+(.+)$/);
+    const target = (openMatch ? openMatch[1] : low).replace(/\s+/g, "");
+    if (appMap[target]) openExternal(appMap[target], target);
+    else if (low.startsWith("calculator") || low.startsWith("ক্যালকুলেটর")) {
+      addFeature("Calculator", () => openExternal("https://www.google.com/search?q=calculator", "Calculator"));
+      openExternal("https://www.google.com/search?q=calculator", "Calculator");
+    } else if (low.startsWith("search:") || low.startsWith("গুগলে খোঁজো:")) {
+      const query = value.slice(value.indexOf(":") + 1).trim();
+      if (query) openExternal("https://www.google.com/search?q=" + encodeURIComponent(query), "Google search");
+      else say("সার্চ করার বিষয়টি লিখুন।");
+    } else if (window.MinhajAIMain?.answerUser) {
+      try {
+        const answer = await window.MinhajAIMain.answerUser(value);
+        if (answer) say(answer, false);
+        else say("কমান্ডটি পাঠানো হয়েছে।", false);
+      } catch (error) {
+        say("কমান্ডটি সম্পন্ন করা যায়নি। " + (error.message || ""), false);
+      }
+    } else {
+      say("এই কমান্ডের জন্য AI controller এখনো প্রস্তুত নয়। help লিখে সমর্থিত কমান্ড দেখুন।", false);
+    }
+  }
+  command = "";
+  if (live) live.textContent = "";
+  if (box) box.scrollTop = box.scrollHeight;
+}
+
+function bindConsole() {
+  if (!ensureCoreElements() || box.dataset.consoleBound === "yes") return;
+  box.dataset.consoleBound = "yes";
+  box.addEventListener("click", () => box.focus());
+  box.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      run(command);
+    } else if (event.key === "Backspace") {
+      event.preventDefault();
+      command = command.slice(0, -1);
+      live.textContent = command;
+      beep(360, .025);
+    } else if (event.key === "Escape") {
+      command = "";
+      live.textContent = "";
+    } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      if (command.length < 240) command += event.key;
+      live.textContent = command;
+      beep(700, .018);
+    }
+  });
+}
+
+function autoHealSystem() {
+  const repaired = ensureCoreElements();
+  if (repaired) bindConsole();
+  return repaired;
+}
+
+if (!autoHealSystem()) {
+  console.warn("MINHAJ console: console panel is not available; waiting for DOM.");
+  document.addEventListener("DOMContentLoaded", () => {
+    if (autoHealSystem()) say("MINHAJ AI V6.5 Console অনলাইন। help লিখে কমান্ড দেখুন।", false);
+  }, { once: true });
+} else {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
+    if (Array.isArray(saved)) saved.slice(0, 50).forEach(name => addFeature(name, null, false));
+  } catch (_) {}
+  say("MINHAJ AI V6.5 Console অনলাইন। help লিখে কমান্ড দেখুন।", false);
+}
+
+// Lightweight health check: repair missing console elements, without claiming other app systems recovered.
+window.addEventListener("error", event => {
+  console.error("MINHAJ console detected an app error:", event.message || event.error);
+  autoHealSystem();
+});
+window.addEventListener("unhandledrejection", event => {
+  console.error("MINHAJ console detected an unhandled promise:", event.reason);
+  autoHealSystem();
+});
+window.setInterval(() => {
+  if (!document.getElementById("console-box") || !document.getElementById("console-logs") ||
+      !document.getElementById("live-typed-cmd") || !document.getElementById("dynamic-features-area")) {
+    console.warn("MINHAJ console: missing UI element; attempting console repair.");
+    autoHealSystem();
+  }
+}, 15000);
+
+window.MinhajFeatureConsole = { run, addFeature, beep, playYouTubeSong, autoHealSystem };
 })();
