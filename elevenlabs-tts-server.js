@@ -484,7 +484,7 @@ const server = http.createServer(async (req, res) => {
       const input = JSON.parse(raw || "{}");
       const text = String(input.text || "").trim();
       if (!text) return send(res, 400, JSON.stringify({ error: "Text is required" }));
-      if (text.length > 4500) return send(res, 413, JSON.stringify({ error: "Text exceeds 4500 characters" }));
+      if (text.length > 3000) return send(res, 413, JSON.stringify({ error: "Text exceeds the 3000-character Eleven v3 limit" }));
       const model = process.env.GEMINI_TTS_MODEL || "gemini-2.5-flash-tts";
       const upstream = await fetch(
         "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
@@ -629,7 +629,7 @@ const server = http.createServer(async (req, res) => {
       {
         method: "POST",
         headers: { "xi-api-key": API_KEY, "Content-Type": "application/json", "Accept": "audio/mpeg" },
-        body: JSON.stringify({ text, model_id: "eleven_turbo_v2_5", voice_settings: { stability: 0.58, similarity_boost: 0.82, style: 0.12, use_speaker_boost: true, speed: 1.1 } }),
+        body: JSON.stringify({ text, model_id: "eleven_v3", language_code: "bn", voice_settings: { stability: 0.58, similarity_boost: 0.82, style: 0.12, use_speaker_boost: true } }),
         signal: AbortSignal.timeout(60000)
       }
     );
