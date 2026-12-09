@@ -90,31 +90,20 @@
     if (!("speechSynthesis" in window)) return null;
     const voices = availableVoices || window.speechSynthesis.getVoices() || [];
     if (!voices.length) return null;
-
+    const wantedLanguage = language === "en" ? "en" : "bn";
     const savedURI = localStorage.getItem(character === "minhaj" ? "minhaj-backup-voice-uri" : "myra-backup-voice-uri") || "";
-    const saved = voices.find(v => v.voiceURI === savedURI);
+    const saved = voices.find(v => v.voiceURI === savedURI && (v.lang || "").toLowerCase().startsWith(wantedLanguage));
     if (saved) return saved;
-
-    const maleHints = /\b(male|man|david|daniel|alex|james|george|mark|tom|aaron|guy|lee)\b/i;
-    const femaleHints = /\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny)\b/i;
+    const maleHints = /\\b(male|man|david|daniel|alex|james|george|mark|tom|aaron|guy|lee)\\b/i;
+    const femaleHints = /\\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny)\\b/i;
     const isMale = v => maleHints.test((v.name || "") + " " + (v.voiceURI || ""));
     const isFemale = v => femaleHints.test((v.name || "") + " " + (v.voiceURI || ""));
-    const bn = v => (v.lang || "").toLowerCase().startsWith("bn");
-    const en = v => (v.lang || "").toLowerCase().startsWith("en");
-
-    if (character === "minhaj") {
-      return voices.find(v => isMale(v) && bn(v))
-        || voices.find(v => isMale(v) && en(v))
-        || voices.find(v => isMale(v))
-        || voices.find(v => !isFemale(v) && bn(v))
-        || voices.find(v => !isFemale(v) && en(v))
-        || voices.find(v => !isFemale(v))
-        || voices.find(v => v.default)
-        || voices[0];
-    }
-    return voices.find(v => isFemale(v) && bn(v))
-      || voices.find(v => isFemale(v) && en(v))
-      || voices.find(bn) || voices.find(en) || voices.find(v => v.default) || voices[0];
+    const matchesLanguage = v => (v.lang || "").toLowerCase().startsWith(wantedLanguage);
+    // Avoid selecting an English voice for Bengali text; it may mispronounce or fail.
+    const matching = voices.filter(matchesLanguage);
+    if (!matching.length) return null;
+    if (character === "minhaj") return matching.find(isMale) || matching.find(v => !isFemale(v)) || matching[0];
+    return matching.find(isFemale) || matching[0];
   }
 
   async function speakWithBrowser(text, characterOverride) {
@@ -128,8 +117,8 @@
     nextVoiceCharacter = null;
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
     const voiceList = await waitForDeviceVoices();
-    const voice = getDeviceVoice(character, voiceList);
-    utterance.lang = activeLanguage === "en" ? (voice?.lang?.startsWith("en") ? voice.lang : "en-US") : (voice?.lang?.startsWith("bn") ? voice.lang : "bn-BD");
+    const voice = getDeviceVoice(character, voiceList, activeLanguage);
+    utterance.lang = voice?.lang || (activeLanguage === "en" ? "en-US" : "bn-BD");
     utterance.rate = 0.92;
     utterance.pitch = character === "minhaj" ? 0.88 : 1.12;
     utterance.voice = voice;
