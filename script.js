@@ -267,6 +267,7 @@
   async function speak(text) {
     const message = String(text || "").trim();
     if (!message) return false;
+    if (window.MyraSettings?.get?.().autoSpeak === false) { setStatus("Myra-র স্বয়ংক্রিয় কথা বলা সেটিংস থেকে বন্ধ আছে"); return true; }
 
     // MYRA must speak through ElevenLabs directly. Never switch to Gemini,
     // Azure, or device/browser speech when ElevenLabs is unavailable.
@@ -475,6 +476,7 @@
 
   async function startListening() {
     listeningEnabled = true;
+    if (window.MyraSettings?.get?.().microphone === false) { setStatus("মাইক্রোফোন সেটিংস থেকে বন্ধ আছে"); return false; }
     if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
     const started = await startRecognitionSession();
     if (!started) listeningEnabled = false;
