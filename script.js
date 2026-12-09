@@ -221,8 +221,13 @@
       }
       addChatMessage(answer, "assistant");
       window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "MYRA / MINHAJ AI", answer, "assistant-reply");
-      if (options.speak !== false) await speak(answer);
-      setStatus("প্রস্তুত");
+      if (options.speak !== false) {
+        // Keep the actual voice error visible; do not overwrite it with READY.
+        const voicePlayed = await speak(answer);
+        if (voicePlayed) setStatus("প্রস্তুত");
+      } else {
+        setStatus("প্রস্তুত");
+      }
       return answer;
     } catch (error) {
       const message = "দুঃখিত, AI সার্ভারে সংযোগ করা যাচ্ছে না। " + (error?.message || "");
