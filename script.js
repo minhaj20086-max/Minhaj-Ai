@@ -9,6 +9,15 @@
   if (window.MinhajAIMain) return;
 
   const $ = id => document.getElementById(id);
+  // MYRA ElevenLabs audio must be unlocked synchronously during the user's
+  // first real interaction. Otherwise Android browsers may block playback
+  // after the TTS network request finishes.
+  const unlockMyraAudio = () => {
+    try { window.MinhajElevenLabs?.unlock?.(); }
+    catch (error) { console.warn("MYRA audio unlock failed:", error); }
+  };
+  document.addEventListener("pointerdown", unlockMyraAudio, { capture: true, once: true });
+  document.addEventListener("keydown", unlockMyraAudio, { capture: true, once: true });
   const input = $("userInput");
   const replyEl = $("reply");
   const statusEl = $("mainStatus");
