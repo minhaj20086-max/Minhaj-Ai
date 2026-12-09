@@ -91,7 +91,7 @@ Parameters:
 (() => {
  const start=Date.now(), clock=document.getElementById('clockTime'), up=document.getElementById('uptimeInfo');
  const pad=n=>String(n).padStart(2,'0');
- function tick(){const d=new Date();clock.textContent=d.toLocaleTimeString('en-GB');const sec=Math.floor((Date.now()-start)/1000);up.textContent=pad(Math.floor(sec/3600))+':'+pad(Math.floor(sec/60)%60)+':'+pad(sec%60);}
+ function tick(){const d=new Date();clock.textContent=d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});const sec=Math.floor((Date.now()-start)/1000);up.textContent=pad(Math.floor(sec/3600))+':'+pad(Math.floor(sec/60)%60)+':'+pad(sec%60);}
  tick();setInterval(tick,1000);
  const output=document.getElementById('consoleOutput'), latest=document.getElementById('consoleLatest');
  function log(msg){const p=document.createElement('p');p.textContent='['+new Date().toLocaleTimeString('en-GB')+'] '+String(msg).slice(0,180);output.appendChild(p);while(output.children.length>7)output.removeChild(output.firstChild);output.scrollTop=output.scrollHeight;latest.textContent=p.textContent;document.getElementById('activityLatest').textContent='[INFO] '+String(msg).slice(0,70);}
