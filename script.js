@@ -266,55 +266,27 @@
 
   async function speak(text) {
     const message = String(text || "").trim();
-    if (!message) return;
-    const selectedCharacter = nextVoiceCharacter || selectedVoiceCharacter();
-    nextVoiceCharacter = null;
-    // MYRA voice must use ElevenLabs only. Do not silently switch to a
-    // device/browser voice, because that can sound different or use the wrong
-    // language/character and hide a broken online connection.
-    if (!window.MinhajElevenLabs?.speak) {
-      setStatus("ElevenLabs মডিউল নেই — Gemini Backup চেষ্টা করছি…");
-      const geminiPlayed = await speakWithGemini(message);
-      if (geminiPlayed) return true;
-      const azurePlayed = await speakWithAzure(message);
-      if (azurePlayed) return true;
-      const devicePlayed = await speakWithBrowser(message, selectedCharacter);
-      if (devicePlayed) return true;
-      setStatus("ElevenLabs, Gemini, Microsoft ও ডিভাইস Backup Voice—কোনোটিই চালু হয়নি");
+    if (!message) return false;
+
+    // MYRA must speak through ElevenLabs directly. Never switch to Gemini,
+    // Azure, or device/browser speech when ElevenLabs is unavailable.
+    if (!window.MinhajElevenLabs || typeof window.MinhajElevenLabs.speak !== "function") {
+      const reason = "ElevenLabs voice module is not loaded";
+      setStatus("ElevenLabs মডিউল পাওয়া যায়নি — voice module/load order পরীক্ষা করুন");
+      console.error("MYRA ElevenLabs voice error:", reason);
       return false;
     }
-    if (Date.now() < elevenLabsCooldownUntil) {
-      setStatus("ElevenLabs সাময়িক বিরতিতে — Gemini Backup চেষ্টা করছি…");
-      const geminiPlayed = await speakWithGemini(message);
-      if (geminiPlayed) return true;
-      const azurePlayed = await speakWithAzure(message);
-      if (azurePlayed) return true;
-      return await speakWithBrowser(message, selectedCharacter);
-    }
+
     setStatus("MYRA ElevenLabs বাংলা কণ্ঠ সংযোগ হচ্ছে…");
     try {
-      const played = await window.MinhajElevenLabs.speak(message, selectedCharacter);
-      if (played) {
-        setStatus("MYRA ElevenLabs কণ্ঠে কথা বলছে");
-        return true;
-      }
-      throw new Error("ElevenLabs থেকে অডিও পাওয়া যায়নি");
+      const played = await window.MinhajElevenLabs.speak(message, "myra");
+      if (!played) throw new Error("ElevenLabs থেকে অডিও পাওয়া যায়নি");
+      setStatus("MYRA ElevenLabs কণ্ঠে কথা বলছে");
+      return true;
     } catch (error) {
-      console.error("MYRA ElevenLabs voice error:", error);
       const errorMessage = String(error?.message || "সার্ভার সংযোগ হয়নি");
-      if (/\b402\b/.test(errorMessage)) {
-        elevenLabsCooldownUntil = Date.now() + 5 * 60 * 1000;
-        setStatus("ElevenLabs 402 — ৫ মিনিট Backup নারী কণ্ঠ ব্যবহার করছি…");
-      } else {
-        setStatus("ElevenLabs সংযোগে সমস্যা — Backup নারী কণ্ঠ চেষ্টা করছি…");
-      }
-      const geminiPlayed = await speakWithGemini(message);
-      if (geminiPlayed) return true;
-      const azurePlayed = await speakWithAzure(message);
-      if (azurePlayed) return true;
-      const fallbackPlayed = await speakWithBrowser(message, selectedCharacter);
-      if (fallbackPlayed) return true;
-      setStatus("ElevenLabs, Gemini, Microsoft ও ডিভাইস Backup Voice—কোনোটিই চালু হয়নি। Railway Gemini API key ও TTS সেটিং পরীক্ষা করুন।");
+      console.error("MYRA ElevenLabs voice error:", error);
+      setStatus("ElevenLabs ভয়েস চালু হয়নি: " + errorMessage.slice(0, 180));
       return false;
     }
   }
