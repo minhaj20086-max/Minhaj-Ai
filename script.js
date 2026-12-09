@@ -148,15 +148,27 @@
     if (!message) return;
     const selectedCharacter = nextVoiceCharacter || selectedVoiceCharacter();
     nextVoiceCharacter = null;
-    if (window.MinhajElevenLabs?.speak) {
-      try {
-        const played = await window.MinhajElevenLabs.speak(message, selectedCharacter);
-        if (played) return true;
-      } catch (error) {
-        console.warn("ElevenLabs voice unavailable; using browser voice.", error);
-      }
+    // MYRA voice must use ElevenLabs only. Do not silently switch to a
+    // device/browser voice, because that can sound different or use the wrong
+    // language/character and hide a broken online connection.
+    if (!window.MinhajElevenLabs?.speak) {
+      setStatus("MYRA ElevenLabs ভয়েস মডিউল লোড হয়নি");
+      return false;
     }
-    return speakWithBrowser(message, selectedCharacter);
+    setStatus("MYRA ElevenLabs বাংলা কণ্ঠ সংযোগ হচ্ছে…");
+    try {
+      const played = await window.MinhajElevenLabs.speak(message, selectedCharacter);
+      if (played) {
+        setStatus("MYRA ElevenLabs কণ্ঠে কথা বলছে");
+        return true;
+      }
+      setStatus("MYRA ElevenLabs থেকে অডিও পাওয়া যায়নি");
+      return false;
+    } catch (error) {
+      console.error("MYRA ElevenLabs voice error:", error);
+      setStatus("ElevenLabs ভয়েস সমস্যা: " + (error?.message || "সার্ভার সংযোগ হয়নি"));
+      return false;
+    }
   }
 
   function buildPrompt(message) {
