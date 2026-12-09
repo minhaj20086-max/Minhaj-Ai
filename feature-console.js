@@ -6,6 +6,8 @@ if (window.MinhajFeatureConsole) return;
 const KEY = "minhaj-v65-dynamic-features";
 let command = "", audioContext = null;
 let logs, live, box, area;
+let activeAssistant = "MYRA";
+let autonomousMode = true;
 
 function ensureCoreElements() {
   const panel = document.querySelector(".console-panel");
@@ -49,7 +51,50 @@ function ensureCoreElements() {
     line.append(prompt, live, cursor);
     box.append(line);
   }
+  let status = document.getElementById("dual-ai-status");
+  if (!status) {
+    status = document.createElement("div");
+    status.id = "dual-ai-status";
+    status.className = "dual-ai-status";
+    panel.insertBefore(status, area);
+  }
+  let badgeMyra = document.getElementById("badge-myra");
+  let badgeMinhaj = document.getElementById("badge-minhaj");
+  let badgeAuto = document.getElementById("badge-auto");
+  if (!badgeMyra) { badgeMyra = document.createElement("span"); badgeMyra.id = "badge-myra"; status.append(badgeMyra); }
+  if (!badgeMinhaj) { badgeMinhaj = document.createElement("span"); badgeMinhaj.id = "badge-minhaj"; status.append(badgeMinhaj); }
+  if (!badgeAuto) { badgeAuto = document.createElement("span"); badgeAuto.id = "badge-auto"; status.append(badgeAuto); }
   return !!(logs && live && box && area);
+}
+
+function updateStatus() {
+  ensureCoreElements();
+  const myra = document.getElementById("badge-myra");
+  const minhaj = document.getElementById("badge-minhaj");
+  const auto = document.getElementById("badge-auto");
+  const prompt = document.querySelector(".console-prompt");
+  if (myra) {
+    myra.textContent = activeAssistant === "MYRA" ? "● MYRA: ACTIVE" : "○ MYRA: STANDBY";
+    myra.classList.toggle("is-active-myra", activeAssistant === "MYRA");
+  }
+  if (minhaj) {
+    minhaj.textContent = activeAssistant === "MINHAJ" ? "● MINHAJ: ACTIVE" : "○ MINHAJ: STANDBY";
+    minhaj.classList.toggle("is-active-minhaj", activeAssistant === "MINHAJ");
+  }
+  if (auto) {
+    auto.textContent = autonomousMode ? "⚡ MODE: SAFE AUTO" : "⏸ MODE: STANDARD";
+    auto.classList.toggle("is-auto", autonomousMode);
+  }
+  if (prompt) {
+    prompt.textContent = activeAssistant + "@V6.5:~$";
+    prompt.style.color = activeAssistant === "MYRA" ? "#00ffaa" : "#00e5ff";
+  }
+}
+
+function switchAssistant(name) {
+  activeAssistant = name === "MINHAJ" ? "MINHAJ" : "MYRA";
+  updateStatus();
+  say(activeAssistant === "MYRA" ? "MYRA মোড সক্রিয়। আমি আপনার নির্দেশের অপেক্ষায় আছি।" : "MINHAJ কন্ট্রোল মোড সক্রিয়। MYRA-এর নারী কণ্ঠ অপরিবর্তিত থাকবে।", true);
 }
 
 function beep(freq = 620, duration = .06) {
@@ -89,7 +134,7 @@ function log(who, message, className) {
 }
 
 function say(message, voice = true) {
-  log("MINHAJ AI", message, "console-assistant");
+  log(activeAssistant, message, activeAssistant === "MYRA" ? "console-assistant" : "console-system");
   // Reuse the project's configured MYRA voice; browser speech is not forced.
   if (voice && window.MinhajAIVoice?.speak) {
     Promise.resolve(window.MinhajAIVoice.speak(String(message)))
@@ -159,7 +204,7 @@ function playYouTubeSong(query) {
 }
 
 function help() {
-  say('কমান্ড উদাহরণ: "youtube", "github", "gmail", "whatsapp", "chatgpt", "google", "গান: নাম", "open youtube", "নতুন ফিচার: নাম", অথবা "help"।');
+  say('কমান্ড: MYRA MODE, MINHAJ MODE, AUTO MODE, STANDARD MODE, youtube, github, gmail, whatsapp, chatgpt, গান: নাম, open youtube, নতুন ফিচার: নাম, search: বিষয়, help।');
 }
 
 async function run(raw) {
@@ -170,6 +215,10 @@ async function run(raw) {
   const low = value.toLowerCase();
 
   if (low === "help" || low === "সাহায্য" || low === "কমান্ড") help();
+  else if (low === "myra mode" || low === "মাইরা মোড") switchAssistant("MYRA");
+  else if (low === "minhaj mode" || low === "মিনহাজ মোড") switchAssistant("MINHAJ");
+  else if (low === "auto mode" || low === "নিরাপদ অটো মোড") { autonomousMode = true; updateStatus(); say("নিরাপদ অটো মোড চালু। শুধু নিরাপদ কমান্ড স্বয়ংক্রিয়ভাবে চলবে।"); }
+  else if (low === "standard mode" || low === "স্ট্যান্ডার্ড মোড") { autonomousMode = false; updateStatus(); say("স্ট্যান্ডার্ড মোড চালু।"); }
   else if (low.startsWith("নতুন ফিচার:") || low.startsWith("add feature:") || low.startsWith("new feature:")) {
     addFeature(value.slice(value.indexOf(":") + 1));
   } else if (low.startsWith("গান:") || low.startsWith("youtube search:") || low.startsWith("play:")) {
@@ -245,6 +294,7 @@ if (!autoHealSystem()) {
     const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
     if (Array.isArray(saved)) saved.slice(0, 50).forEach(name => addFeature(name, null, false));
   } catch (_) {}
+  updateStatus();
   say("MINHAJ AI V6.5 Console অনলাইন। help লিখে কমান্ড দেখুন।", false);
 }
 
@@ -265,5 +315,5 @@ window.setInterval(() => {
   }
 }, 15000);
 
-window.MinhajFeatureConsole = { run, addFeature, beep, playYouTubeSong, autoHealSystem };
+window.MinhajFeatureConsole = { run, addFeature, beep, playYouTubeSong, autoHealSystem, switchAssistant };
 })();
