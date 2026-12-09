@@ -399,9 +399,14 @@
       addChatMessage(answer, "assistant");
       window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "MYRA / MINHAJ AI", answer, "assistant-reply");
       if (options.speak !== false) {
-        // Keep the actual voice error visible; do not overwrite it with READY.
-        const voicePlayed = await speak(answer);
-        if (voicePlayed) setStatus("প্রস্তুত");
+        // Show the text reply and release the chat immediately; TTS must not
+        // block the next message while its audio request is still running.
+        setStatus("উত্তর দেওয়া হয়েছে — MYRA ভয়েস প্রস্তুত হচ্ছে…");
+        Promise.resolve().then(() => speak(answer)).then(voicePlayed => {
+          if (voicePlayed && !busy) setStatus("প্রস্তুত");
+        }).catch(voiceError => {
+          console.warn("MYRA background voice error:", voiceError);
+        });
       } else {
         setStatus("প্রস্তুত");
       }
