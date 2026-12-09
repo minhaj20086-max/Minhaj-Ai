@@ -94,8 +94,8 @@
     const savedURI = localStorage.getItem(character === "minhaj" ? "minhaj-backup-voice-uri" : "myra-backup-voice-uri") || "";
     const saved = voices.find(v => v.voiceURI === savedURI && (v.lang || "").toLowerCase().startsWith(wantedLanguage));
     if (saved) return saved;
-    const maleHints = /\\b(male|man|david|daniel|alex|james|george|mark|tom|aaron|guy|lee)\\b/i;
-    const femaleHints = /\\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny)\\b/i;
+    const maleHints = /\b(male|man|david|daniel|alex|james|george|mark|tom|aaron|guy|lee)\b/i;
+    const femaleHints = /\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny)\b/i;
     const isMale = v => maleHints.test((v.name || "") + " " + (v.voiceURI || ""));
     const isFemale = v => femaleHints.test((v.name || "") + " " + (v.voiceURI || ""));
     const matchesLanguage = v => (v.lang || "").toLowerCase().startsWith(wantedLanguage);
