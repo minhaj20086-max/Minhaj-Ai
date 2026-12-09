@@ -50,17 +50,3 @@ button{cursor:pointer}
 .dual-ai-status>#badge-auto.is-auto{border-color:#ffd166;background:rgba(255,209,102,.12);color:#ffe699}
 .dynamic-feature-card{display:inline-flex;flex-direction:column;align-items:flex-start;text-align:left}
 .console-system{color:#9cf6ff}
-
-
-/* সম্মান — isolated chat assistant panel */
-.samman-chat{width:min(480px,calc(100% - 28px));margin:0 auto 36px;background:#fff;color:#111827;border:1px solid #dbe3ef;border-radius:12px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.18)}
-.samman-header{background:#1e3a8a;color:#fff;padding:16px;font-weight:700;font-size:18px}
-.samman-messages{height:340px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#f4f6f9}
-.samman-msg{padding:10px 14px;border-radius:10px;max-width:85%;line-height:1.5;overflow-wrap:anywhere}
-.samman-bot{background:#e5e7eb;align-self:flex-start;color:#111827}
-.samman-user{background:#2563eb;align-self:flex-end;color:#fff}
-.samman-input-area{display:flex;border-top:1px solid #e5e7eb;padding:10px;gap:8px;background:#fff}
-.samman-input-area input{flex:1;min-width:0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;color:#111827;background:#fff}
-.samman-input-area button{padding:10px 16px;background:#1e3a8a;color:#fff;border:0;border-radius:8px;cursor:pointer;font-size:15px}
-.samman-input-area button:hover{background:#172554}
-@media(max-width:560px){.samman-chat{width:calc(100% - 24px)}.samman-messages{height:300px}}
