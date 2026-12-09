@@ -216,7 +216,7 @@
     if (emotionEl && window.MyraEmotion) {
       emotionEl.textContent = window.MyraEmotion.detectEmotion(text);
     }
-    setStatus("শুনেছি — ভাষা শনাক্ত হয়েছে: " + (messageLanguage === "en" ? "English" : "বাংলা") + "। এখন উত্তর তৈরি করছি…");
+    setStatus("শুনছি, BOSS…");
     window.MinhajUISounds?.startProcessing?.();
     busy = true;
     try {
