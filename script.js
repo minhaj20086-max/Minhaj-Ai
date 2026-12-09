@@ -167,6 +167,50 @@
     });
   }
 
+  async function speakWithAzure(text) {
+    const endpoint = String(window.MINHAJ_AI_AZURE_TTS_ENDPOINT || "").trim();
+    if (!endpoint) return false;
+    try {
+      window.MinhajElevenLabs?.stop?.();
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      setStatus("Microsoft বাংলা নারী কণ্ঠ সংযোগ হচ্ছে…");
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: String(text || "").trim() }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(45000)
+      });
+      if (!response.ok) {
+        let failure = {};
+        try { failure = await response.json(); } catch (_) {}
+        throw new Error("Azure Speech HTTP " + response.status + (failure.upstreamStatus ? " (Microsoft " + failure.upstreamStatus + ")" : "") + ": " + String(failure.error || failure.detail || response.statusText).slice(0, 180));
+      }
+      const blob = await response.blob();
+      if (!blob.type.startsWith("audio/") || !blob.size) throw new Error("Microsoft returned invalid audio");
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audio.preload = "auto";
+      const animation = document.getElementById("voiceAnimation");
+      audio.onplay = () => {
+        animation?.classList.add("active");
+        setStatus("MYRA Microsoft বাংলা নারী কণ্ঠে কথা বলছে");
+      };
+      const cleanup = () => {
+        animation?.classList.remove("active");
+        URL.revokeObjectURL(url);
+      };
+      audio.onended = cleanup;
+      audio.onerror = cleanup;
+      await audio.play();
+      return true;
+    } catch (error) {
+      console.warn("Microsoft Azure backup voice error:", error);
+      setStatus("Microsoft Backup Voice সমস্যা: " + String(error?.message || "সংযোগ হয়নি"));
+      return false;
+    }
+  }
+
   async function speak(text) {
     const message = String(text || "").trim();
     if (!message) return;
@@ -176,7 +220,10 @@
     // device/browser voice, because that can sound different or use the wrong
     // language/character and hide a broken online connection.
     if (!window.MinhajElevenLabs?.speak) {
-      setStatus("MYRA ElevenLabs ভয়েস মডিউল লোড হয়নি");
+      setStatus("ElevenLabs মডিউল নেই — Microsoft Backup চেষ্টা করছি…");
+      const azurePlayed = await speakWithAzure(message);
+      if (azurePlayed) return true;
+      setStatus("ElevenLabs ও Microsoft Backup Voice পাওয়া যায়নি");
       return false;
     }
     if (Date.now() < elevenLabsCooldownUntil) {
@@ -200,9 +247,11 @@
       } else {
         setStatus("ElevenLabs সংযোগে সমস্যা — Backup নারী কণ্ঠ চেষ্টা করছি…");
       }
+      const azurePlayed = await speakWithAzure(message);
+      if (azurePlayed) return true;
       const fallbackPlayed = await speakWithBrowser(message, selectedCharacter);
       if (fallbackPlayed) return true;
-      setStatus("ElevenLabs/Backup Voice চালু হয়নি — এই ডিভাইসে বাংলা নারী কণ্ঠ ইনস্টল আছে কি না দেখুন");
+      setStatus("ElevenLabs, Microsoft ও ডিভাইস Backup Voice—কোনোটিই চালু হয়নি। Azure key/region ও ভয়েস সেটিং পরীক্ষা করুন।");
       return false;
     }
   }
