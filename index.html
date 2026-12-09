@@ -14,64 +14,29 @@
 
 </head>
 <body>
-<div class="app v65-app">
-  <header class="topbar">
-    <div class="topbar-left"><span class="code-mark">&lt;/&gt;</span><strong>Programming Console</strong></div>
-    <div class="topbar-right"><span>SERVER #2 • LOCAL SESSION</span><span class="access-lock">▣ ACCESS GRANTED</span><button id="settingsBtn" class="icon-button" type="button" aria-label="Settings">⚙</button><span id="clock">00:00:00</span></div>
+<div class="app">
+  <header class="clean-header">
+    <strong>MINHAJ AI</strong>
+    <span id="clock">SYSTEM READY</span>
+    <button id="settingsBtn" type="button" aria-label="Settings">Settings</button>
   </header>
-
-  <main class="v65-grid">
-    <aside class="left-column">
-      <section class="hud-panel programming-panel">
-        <h2>PROGRAMMING CONSOLE</h2>
-        <pre id="codeText">import sys
-class MinhajAI:
-  intelligent = True
-  developer = "Minhaj Ahmed"
-  status = "Online"
-
-&gt;&gt;&gt; Initializing AI Core...
-&gt;&gt;&gt; Loading Modules...
-&gt;&gt;&gt; Ready_</pre>
-        <div class="parameters"><b>Parameters:</b><span>• speed : adaptive</span><span>• accuracy : verified</span><span>• memory : local</span></div>
-      </section>
-      <section class="hud-panel equalizer-panel"><h2>SYSTEM SIGNAL</h2><div class="equalizer" aria-hidden="true"><i style="--bar:18%"></i><i style="--bar:35%"></i><i style="--bar:52%"></i><i style="--bar:69%"></i><i style="--bar:86%"></i><i style="--bar:28%"></i><i style="--bar:45%"></i><i style="--bar:62%"></i><i style="--bar:79%"></i><i style="--bar:21%"></i><i style="--bar:38%"></i><i style="--bar:55%"></i><i style="--bar:72%"></i><i style="--bar:89%"></i><i style="--bar:31%"></i><i style="--bar:48%"></i><i style="--bar:65%"></i><i style="--bar:82%"></i><i style="--bar:24%"></i><i style="--bar:41%"></i><i style="--bar:58%"></i><i style="--bar:75%"></i><i style="--bar:92%"></i><i style="--bar:34%"></i></div></section>
-    </aside>
-
-    <section class="center-column">
-      <section class="hero-panel hud-panel">
-        <div class="hero-title"><h1>MINHAJ AI V6.5</h1><p>//// ARTIFICIAL INTELLIGENCE ASSISTANT ////</p></div>
-        <div class="core-layout">
-          <nav class="module-list" aria-label="System modules"><span>› AI CORE</span><span>› MEMORY</span><span>› PROCESS</span><span>› NETWORK</span><span>› SECURITY</span><span>› SYSTEM</span></nav>
-          <button class="ai-core" id="aiCore" type="button" aria-label="Toggle MINHAJ AI voice"><span class="core-rings"><i></i><i></i><i></i><b>✧</b></span></button>
-          <div class="core-identity"><b>MINHAJ AI</b><span>Always Here...</span><em>For You ♡</em></div>
-        </div>
-        <div class="core-footer"><span>CORE STATUS</span><b id="responseState">READY</b><span id="voiceState">VOICE STANDBY</span></div>
-      </section>
-      <section class="console-panel hud-panel">
-        <h2>CONSOLE</h2>
-        <div class="console-lines" id="commandActivity" aria-live="polite"><p>[INFO] System Ready</p><p>[INFO] AI Online</p><p>[INFO] Awaiting Input...</p></div>
-        <div class="voice-state"><div class="waveform" id="voiceAnimation"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="mainStatus">SYSTEM READY — SAY SOMETHING...</span></div>
-        <form id="minhajCommandForm" class="command-form"><input id="userInput" type="text" autocomplete="off" placeholder="Type a command or ask Minhaj AI..." aria-label="Write command"><button type="submit">SEND ➤</button></form>
-        <div class="command-actions"><button id="voiceCommandBtn" type="button">🎙 VOICE</button><button id="interruptCommandBtn" type="button">■ INTERRUPT</button></div>
-      </section>
+  <main class="clean-workspace">
+    <section class="assistant-area">
+      <div class="assistant-orb" id="aiCore" role="button" tabindex="0" aria-label="MINHAJ AI voice"><span>MYRA</span></div>
+      <h1>Welcome Minhaj World</h1>
+      <p id="reply">আসসালামু আলাইকুম BOSS। আমি প্রস্তুত আছি। আপনার নির্দেশ দিন।</p>
+      <small id="emotion">READY</small>
+      <div class="voice-state"><div id="voiceAnimation" class="waveform"><i></i><i></i><i></i><i></i><i></i></div><span id="mainStatus">SYSTEM READY</span></div>
+      <form id="minhajCommandForm" class="command-form">
+        <input id="userInput" type="text" autocomplete="off" placeholder="এখানে কমান্ড লিখুন..." aria-label="Write command">
+        <button type="submit">পাঠান</button>
+      </form>
+      <div class="command-actions">
+        <button id="voiceCommandBtn" type="button">কথা বলুন</button>
+        <button id="interruptCommandBtn" type="button">থামান</button>
+      </div>
     </section>
-
-    <aside class="right-column">
-      <section class="hud-panel system-panel"><h2>SYSTEM INFO</h2><div><span>CPU</span><b id="cpuValue">N/A</b></div><div><span>RAM</span><b id="memoryValue">N/A</b></div><div><span>NETWORK</span><b id="networkState">CHECKING</b></div><div><span>VOICE</span><b id="voiceStateMirror">STANDBY</b></div></section>
-      <section class="hud-panel activity-panel"><h2>ACTIVITY LOG</h2><p>[INFO] System Ready</p><p>[INFO] AI Online</p><p>[INFO] Awaiting Input...</p><div class="mini-bars"><i style="--bar:15%"></i><i style="--bar:38%"></i><i style="--bar:61%"></i><i style="--bar:84%"></i><i style="--bar:32%"></i><i style="--bar:55%"></i><i style="--bar:78%"></i><i style="--bar:26%"></i><i style="--bar:49%"></i><i style="--bar:72%"></i><i style="--bar:20%"></i><i style="--bar:43%"></i><i style="--bar:66%"></i><i style="--bar:89%"></i><i style="--bar:37%"></i><i style="--bar:60%"></i><i style="--bar:83%"></i><i style="--bar:31%"></i><i style="--bar:54%"></i><i style="--bar:77%"></i><i style="--bar:25%"></i><i style="--bar:48%"></i></div></section>
-      <section class="hud-panel response-panel"><h2>MINHAJ AI / RESPONSE</h2><p id="reply">আসসালামু আলাইকুম BOSS। আমি প্রস্তুত আছি। আপনার নির্দেশ দিন।</p><small id="emotion">READY</small></section>
-      <section class="hud-panel globe-panel" aria-hidden="true"><div class="globe">◎</div><span>GLOBAL NETWORK</span></section>
-    </aside>
   </main>
-
-  <footer class="bottom-bar">
-    <button id="hudSettingsBtn" type="button">⚙ <span>SETTINGS</span></button>
-    <div class="bottom-stat"><span class="battery-icon">▰</span><b id="hudBatteryValue">--%</b></div>
-    <div class="bottom-stat network-stat"><span class="wifi-icon">⌁</span><b id="hudNetworkValue">NETWORK</b></div>
-    <button id="hudMicBtn" type="button" aria-label="Toggle microphone" aria-pressed="false">🎙 <span>MIC</span></button>
-    <div class="bottom-stat clock-stat">◷ <b id="hudClock">--:--:--</b></div>
-  </footer>
 </div>
 
 
