@@ -194,7 +194,7 @@
     } catch (error) {
       console.error("MYRA ElevenLabs voice error:", error);
       const errorMessage = String(error?.message || "সার্ভার সংযোগ হয়নি");
-      if (/\\b402\\b/.test(errorMessage)) {
+      if (/\b402\b/.test(errorMessage)) {
         elevenLabsCooldownUntil = Date.now() + 5 * 60 * 1000;
         setStatus("ElevenLabs 402 — ৫ মিনিট Backup নারী কণ্ঠ ব্যবহার করছি…");
       } else {
