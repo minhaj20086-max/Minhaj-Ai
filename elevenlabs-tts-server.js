@@ -485,7 +485,7 @@ const server = http.createServer(async (req, res) => {
       const text = String(input.text || "").trim();
       if (!text) return send(res, 400, JSON.stringify({ error: "Text is required" }));
       if (text.length > 4500) return send(res, 413, JSON.stringify({ error: "Text exceeds 4500 characters" }));
-      const model = process.env.GEMINI_TTS_MODEL || "gemini-3.8-flash-tts";
+      const model = process.env.GEMINI_TTS_MODEL || "gemini-2.5-flash-tts";
       const upstream = await fetch(
         "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
         {
