@@ -629,7 +629,7 @@ const server = http.createServer(async (req, res) => {
       {
         method: "POST",
         headers: { "xi-api-key": API_KEY, "Content-Type": "application/json", "Accept": "audio/mpeg" },
-        body: JSON.stringify({ text, model_id: "eleven_multilingual_v2", voice_settings: { stability: 0.58, similarity_boost: 0.82, style: 0.12, use_speaker_boost: true, speed: 1.05 } }),
+        body: JSON.stringify({ text, model_id: "eleven_turbo_v2_5", voice_settings: { stability: 0.58, similarity_boost: 0.82, style: 0.12, use_speaker_boost: true, speed: 1.1 } }),
         signal: AbortSignal.timeout(60000)
       }
     );
