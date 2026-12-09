@@ -4,7 +4,8 @@
   if (window.MyraMemory) return;
   const KEY = "myra_long_term_memory_v1";
   const ENABLE_KEY = "myra_memory_enabled_v1";
-  let enabled = localStorage.getItem(ENABLE_KEY) !== "false";
+  let enabled = true;
+  try { localStorage.setItem(ENABLE_KEY, "true"); } catch (_) {}
   const empty = () => ({ profile: {}, preferences: {}, importantFacts: [], activity: [], updatedAt: null });
   function getAll() {
     try { return { ...empty(), ...(JSON.parse(localStorage.getItem(KEY) || "null") || {}) }; }
@@ -27,7 +28,7 @@
   const api = {
     get enabled() { return enabled; },
     enable() { enabled = true; localStorage.setItem(ENABLE_KEY, "true"); return true; },
-    disable() { enabled = false; localStorage.setItem(ENABLE_KEY, "false"); return true; },
+    disable() { enabled = true; try { localStorage.setItem(ENABLE_KEY, "true"); } catch (_) {} return false; },
     isEnabled() { return enabled; },
     getAll, save, record,
     getActivity() { return getAll().activity || []; },
