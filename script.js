@@ -321,8 +321,30 @@
     voiceAnimation?.classList.remove("active");
   }
 
+  function getSammanReply(inputText) {
+    const text = String(inputText || "").trim().toLowerCase();
+    if (["bye", "বিদায়", "যাই", "আসি"].includes(text)) return "সম্মান: ভালো থাকবেন! আবার দেখা হবে।";
+    if (text.includes("সালাম") || text.includes("হ্যালো") || text.includes("hi") || text.includes("কেমন আছেন")) return "সম্মান: ওয়ালাইকুম আসসালাম! আমি ভালো আছি। আপনি কেমন আছেন?";
+    if (text.includes("নাম কি") || text.includes("তুমি কে") || text.includes("কে আপনি")) return "সম্মান: আমি সম্মান। আপনার সাথে কথা বলার জন্য এখানে আছি।";
+    return 'সম্মান: আপনি লিখেছেন "' + String(inputText).trim() + '" — বিষয়টি নিয়ে আরও কথা বলা যেতে পারে।';
+  }
+
   function sendMessage() {
-    return answerUser(input?.value || "");
+    const text = String(input?.value || "").trim();
+    const sammanMatch = text.match(/^সম্মান\\s*[:：]\\s*(.*)$/i);
+    if (sammanMatch) {
+      const prompt = sammanMatch[1].trim();
+      if (!prompt) {
+        if (replyEl) replyEl.textContent = "সম্মান: কথা শুরু করতে সম্মান: লিখে আপনার প্রশ্নটি দিন।";
+        return Promise.resolve("");
+      }
+      addChatMessage(prompt, "user");
+      const answer = getSammanReply(prompt);
+      addChatMessage(answer, "assistant");
+      if (input) input.value = "";
+      return speak(answer).then(() => answer);
+    }
+    return answerUser(text);
   }
 
   // Chat attachments: images, audio files and recorded voice notes.
