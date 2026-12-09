@@ -129,3 +129,46 @@
 @media(max-width:900px){.core-content{grid-template-columns:minmax(82px,1fr) minmax(150px,42%) minmax(100px,1fr)}}
 @media(max-width:580px){.core-content{grid-template-columns:68px minmax(125px,1fr) 70px}.reactor.myra-hologram{max-width:210px}.myra-hologram-portrait{inset:13% 4% 3%}.holo-butterfly{font-size:13px}.core-menu span{padding:4px 2px;border-left-width:2px}}
 @media(prefers-reduced-motion:reduce){.holo-butterfly{animation:none}}
+
+
+/* MYRA AI v1.0 — reference-matched HUD layout */
+:root{--cyan:#00eaff;--blue:#168dff}
+.cyber-shell{padding:12px 16px 10px;background:radial-gradient(ellipse at 50% 42%,#09214a 0,#030c20 48%,#01040c 100%)}
+.cyber-topbar{height:54px}
+.cyber-grid{grid-template-columns:minmax(235px,24%) minmax(400px,1fr) minmax(220px,17%);gap:12px}
+.hero-frame{background:radial-gradient(ellipse at 50% 52%,#092a58 0,#06152c 55%,#030b1b 100%)}
+.hero-heading h1{font-size:clamp(25px,3vw,45px);letter-spacing:5px}
+.hero-heading p{letter-spacing:3px}
+.core-content{grid-template-columns:minmax(115px,1fr) minmax(210px,42%) minmax(130px,1fr);gap:8px}
+.core-menu{gap:11px}
+.core-menu span{padding:6px 8px;border-bottom:1px solid #0878b866}
+.reactor.myra-hologram{max-width:350px;width:100%;overflow:visible}
+.myra-hologram-portrait{inset:13% 9% 4%;background-position:center bottom;background-size:contain;filter:drop-shadow(0 0 16px #39dfff) saturate(1.15)}
+.reactor.myra-hologram:before{content:"";position:absolute;z-index:3;inset:8%;border-radius:50%;border:1px solid #55eaff77;box-shadow:0 0 25px #00dfff55,inset 0 0 25px #00aaff33;pointer-events:none}
+.holo-butterfly{z-index:5;color:#8af6ff;text-shadow:0 0 10px #00dfff,0 0 22px #008bff;animation:holoFloat 4s ease-in-out infinite}
+.butterfly-one{top:18%;left:5%}.butterfly-two{right:5%;bottom:23%;animation-delay:1.4s}
+@keyframes holoFloat{0%,100%{transform:translateY(0) rotate(-10deg);opacity:.65}50%{transform:translateY(-12px) rotate(12deg);opacity:1}}
+.console-panel{min-height:235px}
+.console-panel>.console-output{flex:1}
+.console-panel>.assistant-reply{min-height:35px;max-height:90px;margin:5px 2px;padding:7px 10px;font-size:12px}
+.info-column{grid-template-rows:auto 1fr minmax(155px,30%)}
+.info-panel div{font-size:13px}
+.globe{width:clamp(100px,8vw,135px);overflow:visible}
+.globe span{display:block;font-size:58px;animation:globeSpin 16s linear infinite;filter:drop-shadow(0 0 10px #00cfff)}
+.globe:before{inset:12px 29px;animation:globeSpin 10s linear infinite reverse}
+.globe:after{inset:40px -16px;animation:globeSpin 7s linear infinite}
+@keyframes globeSpin{to{transform:rotateY(360deg)}}
+.cyber-statusbar{height:68px;gap:0}
+.settings-trigger{min-width:22%;font-size:20px}
+.status-item{min-width:10%;justify-content:center;font-size:22px}
+.status-item b{font-size:15px}
+.voice-trigger{height:100%;min-width:70px;border-left:1px solid #0879b8!important;border-right:1px solid #0879b8!important;color:#00eaff!important;font-size:27px}
+.audio-wave{height:48px;min-width:190px;display:flex;align-items:center;justify-content:center;gap:3px;padding:0 12px;border-right:1px solid #0879b8}
+.audio-wave i{width:3px;height:calc(8px + (var(--n) % 7)*5px);border-radius:3px;background:linear-gradient(180deg,#00f4ff,#087aff);box-shadow:0 0 7px #00bfff;animation:audioPulse .75s ease-in-out infinite alternate;animation-delay:calc(var(--n)*-0.045s)}
+@keyframes audioPulse{from{transform:scaleY(.38);opacity:.65}to{transform:scaleY(1);opacity:1}}
+.clock{min-width:21%;font-size:23px}
+.clock b{font-size:clamp(13px,1.5vw,20px)}
+.power-trigger{font-size:23px!important}
+@media(max-width:900px){.cyber-grid{grid-template-columns:minmax(0,1fr) 190px}.core-content{grid-template-columns:minmax(82px,1fr) minmax(150px,42%) minmax(100px,1fr)}.audio-wave{min-width:100px}.settings-trigger{min-width:18%}.clock{min-width:18%}}
+@media(max-width:580px){.cyber-grid{display:flex;flex-direction:column}.core-content{grid-template-columns:68px minmax(125px,1fr) 70px}.reactor.myra-hologram{max-width:210px}.console-panel{min-height:270px}.settings-trigger{min-width:auto;padding:0 8px;font-size:0}.settings-trigger span{font-size:10px}.status-item{min-width:auto;padding:0 8px;font-size:16px}.status-item b{font-size:10px}.voice-trigger{min-width:42px;font-size:20px}.audio-wave{min-width:58px;height:38px;padding:0 5px;gap:2px}.audio-wave i{width:2px;height:calc(5px + (var(--n) % 5)*3px)}.clock{min-width:auto;font-size:16px;padding:0 7px}.clock b{font-size:10px}.power-trigger{padding:0 7px}}
+@media(prefers-reduced-motion:reduce){.holo-butterfly,.globe span,.audio-wave i{animation:none!important}}
