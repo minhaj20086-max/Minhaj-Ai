@@ -41,3 +41,12 @@ button{cursor:pointer}
 .console-cursor{color:#00ffaa;animation:console-blink 1s steps(2,start) infinite}
 @keyframes console-blink{to{visibility:hidden}}.console-help{display:block;margin-top:9px}
 @media(max-width:560px){.console-panel{width:calc(100% - 24px);padding:12px}.console-panel-heading{align-items:flex-start;flex-direction:column}}
+
+/* Dual assistant status badges */
+.dual-ai-status{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;font:12px monospace}
+.dual-ai-status>span{display:inline-flex;align-items:center;padding:5px 10px;border:1px solid #3a6b8c;border-radius:5px;background:rgba(10,30,50,.65);color:#7aa7c7;font-weight:normal}
+.dual-ai-status>#badge-myra.is-active-myra{border-color:#00ffaa;background:rgba(0,255,170,.14);color:#a8ffdf;font-weight:bold}
+.dual-ai-status>#badge-minhaj.is-active-minhaj{border-color:#00e5ff;background:rgba(0,229,255,.16);color:#9cf6ff;font-weight:bold}
+.dual-ai-status>#badge-auto.is-auto{border-color:#ffd166;background:rgba(255,209,102,.12);color:#ffe699}
+.dynamic-feature-card{display:inline-flex;flex-direction:column;align-items:flex-start;text-align:left}
+.console-system{color:#9cf6ff}
