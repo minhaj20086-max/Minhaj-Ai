@@ -9,7 +9,8 @@
     "start": "electron .",
     "dist:win": "electron-builder --win nsis --x64 --publish never",
     "prepare:web": "node scripts/prepare-web.js",
-    "android:sync": "npm run prepare:web && cap sync android && node scripts/prepare-android-native.js && cap sync android"
+    "android:sync": "npm run prepare:web && cap sync android && node scripts/prepare-android-native.js && cap sync android",
+    "desktop:voice": "py desktop_assistant.py"
   },
   "devDependencies": {
     "electron": "30.5.1",
