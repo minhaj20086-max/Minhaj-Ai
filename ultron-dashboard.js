@@ -202,27 +202,41 @@
     log("MINHAJ DAILY SELF-AUDIT: " + passed + "/" + audit.checks.length + " checks passed." +
       (audit.failed.length ? " Attention: " + audit.failed.join(", ") : " সব স্থানীয় মডিউল প্রস্তুত।"), audit.failed.length ? "error" : "complete");
   });
-  // First-entry welcome greeting must use MYRA's ElevenLabs voice only.
+  // First-entry greeting: wait for a real user gesture so Android/WebView
+  // permits audio playback. Retry on the first tap/key if autoplay was blocked.
   function welcomeBoss() {
     const greeting = "Welcome to your world, Boss.";
     const status = $("mainStatus");
-    if (status) status.textContent = "MYRA ElevenLabs voice ready";
+    let started = false;
     const say = async () => {
-      if (sessionStorage.getItem("minhaj-welcome-spoken") === "yes") return;
+      if (started || sessionStorage.getItem("minhaj-welcome-spoken") === "yes") return;
       if (!window.MinhajElevenLabs?.speak) {
         if (status) status.textContent = "ElevenLabs voice module not loaded";
         return;
       }
+      started = true;
       try {
+        await window.MinhajElevenLabs.unlock?.();
         const played = await window.MinhajElevenLabs.speak(greeting, "myra");
-        if (played) sessionStorage.setItem("minhaj-welcome-spoken", "yes");
+        if (played) {
+          sessionStorage.setItem("minhaj-welcome-spoken", "yes");
+          document.removeEventListener("pointerdown", onFirstGesture, true);
+          document.removeEventListener("keydown", onFirstGesture, true);
+        } else {
+          started = false;
+          if (status) status.textContent = "ElevenLabs welcome voice failed — tap again to retry";
+        }
       } catch (error) {
+        started = false;
         console.warn("MYRA ElevenLabs welcome voice failed:", error);
-        if (status) status.textContent = "ElevenLabs welcome voice failed — tap to retry";
+        if (status) status.textContent = "ElevenLabs welcome voice failed — tap again to retry";
       }
     };
-    if (document.readyState === "complete") setTimeout(say, 700);
-    else window.addEventListener("load", () => setTimeout(say, 700), { once: true });
+    const onFirstGesture = () => { void say(); };
+    if (sessionStorage.getItem("minhaj-welcome-spoken") === "yes") return;
+    if (status) status.textContent = "MYRA READY — প্রথমবার স্ক্রিনে ট্যাপ করো, আমি ElevenLabs-এ কথা বলব";
+    document.addEventListener("pointerdown", onFirstGesture, true);
+    document.addEventListener("keydown", onFirstGesture, true);
   }
   welcomeBoss();
 
