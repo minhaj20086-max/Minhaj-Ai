@@ -1,5 +1,6 @@
 /* MINHAJ AI — YouTube Music search launcher.
-   Opens official YouTube Music search results; BOSS chooses the exact track to play.
+   Searches YouTube and automatically attempts to play the first embeddable result.
+   Browser autoplay restrictions may still require a user gesture.
    No scraping, downloading, or unlicensed audio extraction.
 */
 (() => {
@@ -31,7 +32,7 @@
     panel.id = "myraYouTubePlayer";
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", "YouTube গান প্লেয়ার");
-    panel.innerHTML = `<div class="myra-yt-head"><strong>♫ MYRA MUSIC PLAYER</strong><button type="button" data-yt-close>✕</button></div><p class="myra-yt-title"></p><div class="myra-yt-frame"><iframe title="YouTube music player" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div><button type="button" class="myra-yt-primary" data-yt-play>▶ প্রথম গান চালাও</button><div class="myra-yt-results"></div><div class="myra-yt-actions"><a target="_blank" rel="noopener noreferrer" data-yt-open>YouTube-এ খুলুন</a><button type="button" data-yt-stop>বন্ধ করো</button></div><small>কিছু ভিডিওতে মালিকের নিষেধাজ্ঞায় embed playback বন্ধ থাকতে পারে।</small>`;
+    panel.innerHTML = `<div class="myra-yt-head"><strong>♫ MYRA MUSIC PLAYER</strong><button type="button" data-yt-close>✕</button></div><p class="myra-yt-title"></p><div class="myra-yt-frame"><iframe title="YouTube music player" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div><p class="myra-yt-autostatus" aria-live="polite">মায়রা নিজে থেকেই গান চালানোর চেষ্টা করছে…</p><button type="button" class="myra-yt-primary" data-yt-play hidden>▶ ব্রাউজার অটো-প্লে আটকে দিয়েছে — চালু করো</button><div class="myra-yt-results"></div><div class="myra-yt-actions"><a target="_blank" rel="noopener noreferrer" data-yt-open>YouTube-এ খুলুন</a><button type="button" data-yt-stop>বন্ধ করো</button></div><small>কিছু ভিডিওতে মালিকের নিষেধাজ্ঞায় embed playback বন্ধ থাকতে পারে।</small>`;
     const style = document.createElement("style");
     style.textContent = `#myraYouTubePlayer{position:fixed;z-index:99999;right:18px;bottom:82px;width:min(460px,calc(100vw - 28px));max-height:78vh;overflow:auto;padding:14px;background:#071522;color:#e8f8ff;border:1px solid #20c9ff;border-radius:14px;box-shadow:0 12px 45px #000b;font:14px system-ui}#myraYouTubePlayer .myra-yt-head,#myraYouTubePlayer .myra-yt-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}#myraYouTubePlayer button,#myraYouTubePlayer a{color:#b9efff;background:#102b3b;border:1px solid #287b9b;border-radius:8px;padding:8px 11px;cursor:pointer;text-decoration:none}#myraYouTubePlayer .myra-yt-title{margin:10px 0;font-weight:600}#myraYouTubePlayer .myra-yt-primary{display:block;width:100%;margin:10px 0;background:#087ea4;color:#fff;font-weight:700;font-size:16px}#myraYouTubePlayer .myra-yt-frame{aspect-ratio:16/9;background:#000;border-radius:9px;overflow:hidden}#myraYouTubePlayer iframe{width:100%;height:100%;border:0}#myraYouTubePlayer .myra-yt-results{display:grid;gap:6px;margin:10px 0}#myraYouTubePlayer .myra-yt-result{display:flex;align-items:center;gap:9px;width:100%;text-align:left}#myraYouTubePlayer .myra-yt-result img{width:88px;aspect-ratio:16/9;object-fit:cover;border-radius:5px}#myraYouTubePlayer .myra-yt-result span{font-size:12px}#myraYouTubePlayer small{display:block;margin-top:9px;color:#9cb8c7}`;
     document.head.appendChild(style);
@@ -67,8 +68,11 @@
       list.replaceChildren();
       if (!results.length) { list.textContent = "কোনো Embed করা যায় এমন ভিডিও পাওয়া যায়নি। YouTube লিংক ব্যবহার করো।"; return { ok: false, query: title, url: panel.querySelector("[data-yt-open]").href }; }
       const playVideo = item => {
+        panel.dataset.selectedVideoId = item.videoId;
         panel.querySelector(".myra-yt-title").textContent = item.title;
-        panel.querySelector("iframe").src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(item.videoId) + "?autoplay=1&playsinline=1";
+        panel.querySelector(".myra-yt-autostatus").textContent = "মায়রা গানটি নিজে থেকেই চালু করার চেষ্টা করছে…";
+        panel.querySelector("[data-yt-play]").hidden = true;
+        panel.querySelector("iframe").src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(item.videoId) + "?autoplay=1&playsinline=1&rel=0";
       };
       results.forEach((item, index) => {
         const button = document.createElement("button");
@@ -84,7 +88,7 @@
         list.appendChild(button);
         if (index === 0) playVideo(item);
       });
-      return { ok: true, requiresUserTap: true, query: title, videoId: results[0].videoId, title: results[0].title, url: panel.querySelector("[data-yt-open]").href };
+      return { ok: true, autoplayAttempted: true, query: title, videoId: results[0].videoId, title: results[0].title, url: panel.querySelector("[data-yt-open]").href };
     } catch (error) {
       panel.querySelector(".myra-yt-results").textContent = "সার্চ চালু হয়নি: " + String(error.message || error);
       return { ok: false, query: title, error: String(error.message || error), url: panel.querySelector("[data-yt-open]").href };
