@@ -40,8 +40,9 @@
     getPrompt() {
       if (!enabled) return "";
       const d = getAll();
-      const recent = (d.activity || []).slice(-35).map(x => "[" + x.source + " / " + x.speaker + "] " + x.content);
-      return "MYRA-র শেয়ার্ড মেমোরি (আগের কথাবার্তা ও কাজের লগ): " + JSON.stringify({ profile: d.profile, preferences: d.preferences, importantFacts: d.importantFacts.slice(-30), recentActivity: recent });
+      // Keep prompt context compact so large chat histories do not slow every request.
+      const recent = (d.activity || []).slice(-8).map(x => "[" + x.source + " / " + x.speaker + "] " + String(x.content || "").slice(0, 350));
+      return "MYRA-র শেয়ার্ড মেমোরি (সংক্ষিপ্ত প্রেক্ষাপট): " + JSON.stringify({ profile: d.profile, preferences: d.preferences, importantFacts: d.importantFacts.slice(-12), recentActivity: recent });
     },
     clear() { try { localStorage.removeItem(KEY); return true; } catch { return false; } }
   };
