@@ -236,6 +236,23 @@ async function run(raw) {
   beep(520, .05);
   const low = value.toLowerCase();
 
+  // Route documented commands before sending unknown commands to AI.
+  try {
+    const routed = window.MinhajCommandRouter?.handle?.(value);
+    if (routed?.handled) {
+      say(routed.message || "কমান্ড সম্পন্ন হয়েছে।", false);
+      command = "";
+      if (live) live.textContent = "";
+      if (box) box.scrollTop = box.scrollHeight;
+      return;
+    }
+  } catch (error) {
+    say("কমান্ড চালাতে সমস্যা হয়েছে: " + (error?.message || "অজানা ত্রুটি"), false);
+    command = "";
+    if (live) live.textContent = "";
+    return;
+  }
+
   if (low === "help" || low === "সাহায্য" || low === "কমান্ড") help();
   else if (low === "myra mode" || low === "মাইরা মোড") switchAssistant("MYRA");
   else if (low === "minhaj mode" || low === "মিনহাজ মোড") switchAssistant("MINHAJ");
