@@ -63,7 +63,8 @@ function chatRateLimited(ip) {
 function send(res, status, body, type = "application/json; charset=utf-8") {
   res.writeHead(status, {
     "Content-Type": type,
-    "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(String(res.req?.headers?.origin || "null")) ? String(res.req?.headers?.origin || "null") : "null",\n    "Vary": "Origin",
+    "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(String(res.req?.headers?.origin || "null")) ? String(res.req?.headers?.origin || "null") : "null",
+    "Vary": "Origin",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, X-Minhaj-Admin-Key",
     "X-Content-Type-Options": "nosniff",
