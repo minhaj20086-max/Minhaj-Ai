@@ -176,6 +176,50 @@
     });
   }
 
+  async function speakWithGemini(text) {
+    const base = String(window.MINHAJ_AI_GEMINI_TTS_ENDPOINT || "").trim();
+    if (!base) return false;
+    try {
+      window.MinhajElevenLabs?.stop?.();
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      setStatus("Gemini বাংলা নারী কণ্ঠ সংযোগ হচ্ছে…");
+      const response = await fetch(base, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: String(text || "").trim() }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(60000)
+      });
+      if (!response.ok) {
+        let failure = {};
+        try { failure = await response.json(); } catch (_) {}
+        throw new Error("Gemini TTS HTTP " + response.status + (failure.upstreamStatus ? " (Google " + failure.upstreamStatus + ")" : "") + ": " + String(failure.error || failure.detail || response.statusText).slice(0, 180));
+      }
+      const blob = await response.blob();
+      if (!blob.size || (!blob.type.startsWith("audio/") && blob.type !== "application/octet-stream")) throw new Error("Gemini returned invalid audio");
+      const context = window.MinhajElevenLabs?.unlock ? null : (window.AudioContext || window.webkitAudioContext);
+      const audio = new Audio(URL.createObjectURL(blob));
+      audio.preload = "auto";
+      const animation = document.getElementById("voiceAnimation");
+      audio.onplay = () => {
+        animation?.classList.add("active");
+        setStatus("MYRA Gemini বাংলা নারী কণ্ঠে কথা বলছে");
+      };
+      const cleanup = () => {
+        animation?.classList.remove("active");
+        URL.revokeObjectURL(audio.src);
+      };
+      audio.onended = cleanup;
+      audio.onerror = cleanup;
+      await audio.play();
+      return true;
+    } catch (error) {
+      console.warn("Gemini TTS backup voice error:", error);
+      setStatus("Gemini Backup Voice সমস্যা: " + String(error?.message || "সংযোগ হয়নি"));
+      return false;
+    }
+  }
+
   async function speakWithAzure(text) {
     const endpoint = String(window.MINHAJ_AI_AZURE_TTS_ENDPOINT || "").trim();
     if (!endpoint) return false;
@@ -262,7 +306,7 @@
       if (azurePlayed) return true;
       const fallbackPlayed = await speakWithBrowser(message, selectedCharacter);
       if (fallbackPlayed) return true;
-      setStatus("ElevenLabs, Microsoft ও ডিভাইস Backup Voice—কোনোটিই চালু হয়নি। Azure key/region ও ভয়েস সেটিং পরীক্ষা করুন।");
+      setStatus("ElevenLabs, Gemini, Microsoft ও ডিভাইস Backup Voice—কোনোটিই চালু হয়নি। Railway Gemini API key ও TTS সেটিং পরীক্ষা করুন।");
       return false;
     }
   }
