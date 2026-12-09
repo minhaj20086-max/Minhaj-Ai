@@ -6,6 +6,8 @@
 const http = require("node:http");
 const PORT = Number(process.env.PORT || 8787);
 const API_KEY = process.env.ELEVENLABS_API_KEY;
+const AZURE_SPEECH_KEY = process.env.AZURE_SPEECH_KEY;
+const AZURE_SPEECH_REGION = process.env.AZURE_SPEECH_REGION;
 const AI_API_KEY = process.env.AI_API_KEY;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
@@ -442,6 +444,57 @@ const server = http.createServer(async (req, res) => {
       return send(res, status, JSON.stringify({ error: error.message }));
     }
   }
+  if (req.method === "POST" && pathname === "/api/tts/azure") {
+    if (!AZURE_SPEECH_KEY || !AZURE_SPEECH_REGION) {
+      return send(res, 503, JSON.stringify({ error: "Microsoft Azure Speech is not configured. Add AZURE_SPEECH_KEY and AZURE_SPEECH_REGION to Railway Variables." }));
+    }
+    try {
+      let raw = "";
+      for await (const chunk of req) {
+        raw += chunk;
+        if (raw.length > 20000) return send(res, 413, JSON.stringify({ error: "Request is too large" }));
+      }
+      const input = JSON.parse(raw || "{}");
+      const text = String(input.text || "").trim();
+      if (!text) return send(res, 400, JSON.stringify({ error: "Text is required" }));
+      if (text.length > 4500) return send(res, 413, JSON.stringify({ error: "Text exceeds 4500 characters" }));
+      const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+      const ssml = "<speak version='1.0' xml:lang='bn-BD'><voice name='bn-BD-NabanitaNeural'>" + escaped + "</voice></speak>";
+      const endpoint = "https://" + encodeURIComponent(AZURE_SPEECH_REGION) + ".tts.speech.microsoft.com/cognitiveservices/v1";
+      const upstream = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Ocp-Apim-Subscription-Key": AZURE_SPEECH_KEY,
+          "Content-Type": "application/ssml+xml",
+          "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
+          "User-Agent": "MINHAJ-AI"
+        },
+        body: ssml,
+        signal: AbortSignal.timeout(60000)
+      });
+      if (!upstream.ok) {
+        const detail = await upstream.text();
+        console.error("Azure Speech upstream error:", upstream.status, detail.slice(0, 500));
+        return send(res, 502, JSON.stringify({ error: "Microsoft Azure Speech request failed", upstreamStatus: upstream.status, detail: detail.slice(0, 250) }));
+      }
+      const audio = Buffer.from(await upstream.arrayBuffer());
+      res.writeHead(200, {
+        "Content-Type": "audio/mpeg",
+        "Content-Length": audio.length,
+        "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(String(req.headers.origin || "null")) ? String(req.headers.origin || "null") : "null",
+        "Vary": "Origin",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff"
+      });
+      res.end(audio);
+    } catch (error) {
+      console.error("Azure Speech service error:", error.message);
+      const timedOut = error.name === "TimeoutError" || error.name === "AbortError";
+      send(res, timedOut ? 504 : 500, JSON.stringify({ error: timedOut ? "Azure Speech connection timed out" : "Azure Speech service error", detail: String(error.message || "Unknown server error").slice(0, 250) }));
+    }
+    return;
+  }
+
   if (req.method !== "POST" || pathname !== "/api/tts") {
     return send(res, 404, JSON.stringify({ error: "Not found" }));
   }
