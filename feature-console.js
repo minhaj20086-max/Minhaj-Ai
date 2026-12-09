@@ -203,8 +203,30 @@ function playYouTubeSong(query) {
     openExternal("https://www.youtube.com/results?search_query=" + encodeURIComponent(search), "YouTube search"), false);
 }
 
+
+async function systemHealth() {
+  const checks = [];
+  checks.push("ইন্টারনেট: " + (navigator.onLine ? "অনলাইন" : "অফলাইন"));
+  checks.push("ব্রাউজার: " + (navigator.userAgentData?.brands?.map(x => x.brand).join(", ") || navigator.userAgent));
+  checks.push("প্ল্যাটফর্ম: " + (navigator.userAgentData?.platform || navigator.platform || "অজানা"));
+  checks.push("স্ক্রিন: " + screen.width + " × " + screen.height);
+  if (navigator.getBattery) {
+    try {
+      const battery = await navigator.getBattery();
+      checks.push("ব্যাটারি: " + Math.round(battery.level * 100) + "%" + (battery.charging ? " (চার্জ হচ্ছে)" : ""));
+    } catch (_) { checks.push("ব্যাটারি: তথ্য পাওয়া যায়নি"); }
+  } else checks.push("ব্যাটারি: এই ব্রাউজারে Battery API নেই");
+  if (window.MyraDesktop?.diagnosePC) {
+    try {
+      const report = await window.MyraDesktop.diagnosePC();
+      checks.push("ডেস্কটপ ডায়াগনস্টিক: " + JSON.stringify(report).slice(0, 1800));
+    } catch (error) { checks.push("ডেস্কটপ ডায়াগনস্টিক: " + (error.message || "ব্যর্থ")); }
+  } else checks.push("ডেস্কটপ ডায়াগনস্টিক: Windows desktop companion সংযুক্ত নয়; browser-only তথ্য দেখানো হয়েছে");
+  say(checks.join("\n"), false);
+}
+
 function help() {
-  say('কমান্ড: MYRA MODE, MINHAJ MODE, AUTO MODE, STANDARD MODE, youtube, github, gmail, whatsapp, chatgpt, গান: নাম, open youtube, নতুন ফিচার: নাম, search: বিষয়, help।');
+  say('কমান্ড: MYRA MODE, MINHAJ MODE, AUTO MODE, STANDARD MODE, health / সিস্টেম রিপোর্ট, mic on / mic off, open app-name, youtube, github, gmail, whatsapp, chatgpt, গান: নাম, নতুন ফিচার: নাম, search: বিষয়, help।');
 }
 
 async function run(raw) {
@@ -219,7 +241,18 @@ async function run(raw) {
   else if (low === "minhaj mode" || low === "মিনহাজ মোড") switchAssistant("MINHAJ");
   else if (low === "auto mode" || low === "নিরাপদ অটো মোড") { autonomousMode = true; updateStatus(); say("নিরাপদ অটো মোড চালু। শুধু নিরাপদ কমান্ড স্বয়ংক্রিয়ভাবে চলবে।"); }
   else if (low === "standard mode" || low === "স্ট্যান্ডার্ড মোড") { autonomousMode = false; updateStatus(); say("স্ট্যান্ডার্ড মোড চালু।"); }
-  else if (low.startsWith("নতুন ফিচার:") || low.startsWith("add feature:") || low.startsWith("new feature:")) {
+  else if (["health", "system health", "সিস্টেম রিপোর্ট", "পিসি রিপোর্ট", "কম্পিউটার পরীক্ষা"].includes(low)) {
+    await systemHealth();
+  } else if (["mic on", "মাইক চালু", "শোনা শুরু"].includes(low)) {
+    const started = await window.MinhajAIMain?.startListening?.();
+    say(started ? "মাইক্রোফোন চালু করার অনুরোধ পাঠানো হয়েছে।" : "মাইক্রোফোন চালু হয়নি; Chrome/Edge permission পরীক্ষা করুন।", false);
+  } else if (["mic off", "মাইক বন্ধ", "শোনা বন্ধ"].includes(low)) {
+    window.MinhajAIMain?.stopListening?.();
+    say("মাইক্রোফোন শোনা বন্ধ করেছি।", false);
+  } else if (/^(?:open|ওপেন)\s+.+$/i.test(value) && window.MyraCommander?.execute) {
+    const handled = await window.MyraCommander.execute(value);
+    if (!handled) say("এই অ্যাপ খোলার কমান্ডটি এই ডিভাইসে সমর্থিত নয়।", false);
+  } else if (low.startsWith("নতুন ফিচার:") || low.startsWith("add feature:") || low.startsWith("new feature:")) {
     addFeature(value.slice(value.indexOf(":") + 1));
   } else if (low.startsWith("গান:") || low.startsWith("youtube search:") || low.startsWith("play:")) {
     playYouTubeSong(value.slice(value.indexOf(":") + 1));
@@ -257,6 +290,13 @@ function bindConsole() {
   if (!ensureCoreElements() || box.dataset.consoleBound === "yes") return;
   box.dataset.consoleBound = "yes";
   box.addEventListener("click", () => box.focus());
+  box.addEventListener("paste", event => {
+    const pasted = event.clipboardData?.getData("text") || "";
+    if (!pasted) return;
+    event.preventDefault();
+    command = (command + pasted.replace(/[\r\n]+/g, " ").slice(0, 240)).slice(0, 240);
+    live.textContent = command;
+  });
   box.addEventListener("keydown", event => {
     if (event.key === "Enter") {
       event.preventDefault();
