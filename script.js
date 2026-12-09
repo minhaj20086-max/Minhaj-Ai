@@ -47,7 +47,7 @@
 
   function detectMessageLanguage(message) {
     const value = String(message || "");
-    const bengali = (value.match(/[\\u0980-\\u09FF]/g) || []).length;
+    const bengali = (value.match(/[\u0980-\u09FF]/g) || []).length;
     const latin = (value.match(/[A-Za-z]/g) || []).length;
     if (bengali > latin) return "bn";
     if (latin > bengali) return "en";
@@ -86,7 +86,7 @@
     });
   }
 
-  function getDeviceVoice(character, availableVoices) {
+  function getDeviceVoice(character, availableVoices, language = activeLanguage) {
     if (!("speechSynthesis" in window)) return null;
     const voices = availableVoices || window.speechSynthesis.getVoices() || [];
     if (!voices.length) return null;
