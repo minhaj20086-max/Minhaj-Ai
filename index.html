@@ -24,7 +24,36 @@
 
   <main class="layout">
     <aside class="left-panel">
-      <section class="glass panel">
+      <section class="glass panel programming-console">
+        <div class="panel-title"><span>〈/〉 PROGRAMMING CONSOLE</span><em>ONLINE</em></div>
+        <pre class="console-code"><b>import myra_ai</b>
+
+class MyraAI:
+  Attributes:
+    - Intelligent : True
+    - version     : v6.0
+    - developer   : Minhaj Ahmed
+
+  def __init__(self):
+    self.name = "Minhaj AI"
+    self.status = "Online"
+
+<span class="console-ok">&gt;&gt;&gt; Initializing Minhaj AI Core...
+&gt;&gt;&gt; Loading Modules...
+&gt;&gt;&gt; Connecting to System...
+&gt;&gt;&gt; Ready!</span></pre>
+      </section>
+      <section class="glass panel ai-core-info">
+        <div class="panel-title"><span>♧ AI CORE</span><em>ACTIVE</em></div>
+        <div class="core-info-row"><b>✧</b> speed <strong>ultra</strong></div>
+        <div class="core-info-row"><b>✧</b> accuracy <strong>99.99%</strong></div>
+        <div class="core-info-row"><b>✧</b> memory <strong>browser</strong></div>
+      </section>
+      <section class="glass panel performance-panel">
+        <div class="panel-title"><span>PERFORMANCE</span><em>LIVE</em></div>
+        <div class="performance-bars" aria-hidden="true"><i style="--bar:18%"></i><i style="--bar:55%"></i><i style="--bar:92%"></i><i style="--bar:54%"></i><i style="--bar:91%"></i><i style="--bar:53%"></i><i style="--bar:90%"></i><i style="--bar:52%"></i><i style="--bar:89%"></i><i style="--bar:51%"></i><i style="--bar:88%"></i><i style="--bar:50%"></i><i style="--bar:87%"></i><i style="--bar:49%"></i><i style="--bar:86%"></i><i style="--bar:48%"></i><i style="--bar:85%"></i><i style="--bar:47%"></i><i style="--bar:84%"></i><i style="--bar:46%"></i><i style="--bar:83%"></i><i style="--bar:45%"></i><i style="--bar:82%"></i><i style="--bar:44%"></i><i style="--bar:81%"></i><i style="--bar:43%"></i><i style="--bar:80%"></i><i style="--bar:42%"></i><i style="--bar:79%"></i><i style="--bar:41%"></i></div>
+      </section>
+      <section class="glass panel" hidden>
         <div class="panel-title"><span>01 / SYSTEM STATUS</span><em>LIVE</em></div>
         <div class="status-line"><span>CORE ENGINE</span><b class="good">OPERATIONAL</b></div>
         <div class="status-line"><span>AI NETWORK</span><b id="networkState">CHECKING</b></div>
@@ -41,7 +70,7 @@
     </aside>
 
     <section class="center-panel">
-      <div class="center-heading"><span>NEURAL CORE INTERFACE</span><span>MINHAJ AI // ACTIVE</span></div>
+      <div class="center-heading center-branding"><span>♛</span><div><b>Minhaj AI v6.0</b><small>//// ARTIFICIAL INTELLIGENCE ASSISTANT ////</small></div><span>SERVER #1 · SECURE</span></div>
       <div class="core-stage">
         <div class="code-rain" aria-hidden="true"><pre id="codeText"></pre><span class="cursor">▌</span></div>
         <div class="corner corner-a"></div><div class="corner corner-b"></div><div class="corner corner-c"></div><div class="corner corner-d"></div>
@@ -60,25 +89,42 @@
         
         <div class="scan-beam"></div>
       </div>
-      <div class="voice-state"><div class="waveform" id="voiceAnimation"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="mainStatus">SYSTEM READY — BOSS, YOUR COMMAND?</span></div>
-      
-    </section>
-
-    <aside class="right-panel">
-      <section class="glass panel intelligence">
-        <div class="panel-title"><span>04 / AI OUTPUT</span><em>● LIVE</em></div>
-        <div class="assistant-id"><div class="mini-core">M</div><div><b>MINHAJ AI</b><small>YOUR PERSONAL ASSISTANT</small></div><span class="online-tag">ONLINE</span></div>
-        <div class="reply-box"><div class="reply-label">AI RESPONSE / BOSS</div><p id="reply">আসসালামু আলাইকুম BOSS। আমি প্রস্তুত আছি। আপনার নির্দেশ দিন।</p></div>
-        <div class="feed-meta"><span>ASSISTANT OUTPUT</span><b id="emotion">NEUTRAL</b></div>
-      </section>
-      <section class="glass panel command-panel">
-        <div class="panel-title"><span>COMMANDER BOX</span><em>COMMAND LINK READY</em></div>
-        <div class="command-shortcuts">◈ COMMAND CONTROL &nbsp; • &nbsp; VOICE &nbsp; • &nbsp; TASKS</div><div id="commandActivity" class="command-activity" aria-live="polite"><small>NO TASK STARTED</small></div>
+      <div class="voice-state"><div class="waveform" id="voiceAnimation"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <section class="glass panel command-dock">
+        <div class="command-conversation"><div class="command-greeting">Minhaj : <span>Hello Myra, How are you?</span></div><div class="reply-box"><div class="reply-label">MYRA</div><p id="reply">আমি ভালো আছি, মিনহাজ! তুমি কেমন আছো? 💙</p></div></div>
+              <section class="glass panel command-panel">
+        <div class="panel-title"><span>⌁ COMMAND</span><em>COMMAND LINK READY</em></div>
+        <div class="command-shortcuts">Minhaj : &nbsp; Hello Myra, How are you?</div><div id="commandActivity" class="command-activity" aria-live="polite"><small>NO TASK STARTED</small></div>
         <form id="minhajCommandForm" class="minhaj-command-form">
           <input id="userInput" type="text" autocomplete="off" placeholder="Type a command or question..." aria-label="Write command">
           <button type="submit" aria-label="Send command">➤</button>
         </form>
         <div class="command-actions"><button id="voiceCommandBtn" type="button">🎙 VOICE ACTIVE</button><button id="interruptCommandBtn" type="button">◉ INTERRUPT</button></div></section>
+      </section><span id="mainStatus">SYSTEM READY — BOSS, YOUR COMMAND?</span></div>
+      
+    </section>
+
+    <aside class="right-panel">
+      <section class="glass panel system-info-panel">
+        <div class="panel-title"><span>▣ SYSTEM INFO</span><em>LIVE</em></div>
+        <div class="sys-info-row"><span>▦ CPU</span><b id="sysCpu">--</b></div>
+        <div class="sys-info-row"><span>▤ RAM</span><b id="sysRam">--</b></div>
+        <div class="sys-info-row"><span>♨ TEMP</span><b>Not available</b></div>
+        <div class="sys-info-row"><span>◷ UPTIME</span><b id="sysUptime">00:00:00</b></div>
+      </section>
+      <section class="glass panel activity-panel">
+        <div class="panel-title"><span>ACTIVITY LOG</span><em>LIVE</em></div>
+        <div class="activity-list" id="activityLog" aria-live="polite">
+          <p><b>●</b> [INFO] System Ready</p>
+          <p><b>●</b> [INFO] Minhaj AI Online</p>
+          <p><b>●</b> [INFO] Listening...</p>
+          <p><b>●</b> [INFO] Waiting Input...</p>
+        </div>
+      </section>
+      <section class="glass panel globe-panel">
+        <div class="hud-globe" aria-hidden="true">🌐</div>
+        <small>GLOBAL NETWORK</small>
+      </section>
     </aside>
   </main>
 
