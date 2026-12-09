@@ -1,67 +1,78 @@
 <!doctype html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#050a10">
-<title>MYRA AI</title>
-<link rel="manifest" href="manifest.json">
-<style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#050a10;color:#c9faff;font:16px system-ui,sans-serif;display:grid;place-items:center;padding:20px}
-#myraMinimal{width:min(720px,100%);display:grid;gap:14px}
-#myraCommandForm{display:flex;gap:8px}
-#userInput{flex:1;min-width:0;background:#071a2b;border:1px solid #00bfff;color:#e6fcff;border-radius:10px;padding:14px;font:inherit;outline:none}
-#myraCommandForm button,#settingsBtn,#voiceCommandBtn{background:#06233b;border:1px solid #00bfff;color:#65efff;border-radius:10px;padding:12px 16px;font:inherit;cursor:pointer}
-#reply{min-height:90px;padding:14px;border:1px solid #0879c9;border-radius:10px;background:#071321;white-space:pre-wrap}
-#minimalActions{display:flex;gap:10px;justify-content:flex-end}
-#runtimeKeepalive{display:none}
-</style>
-</head>
-<body>
-<main id="myraMinimal">
-<form id="minhajCommandForm" class="cyber-input-row">
-<label for="userInput" style="align-self:center;color:#00eaff">&gt;</label>
-<input id="userInput" type="text" autocomplete="off" placeholder="MYRA-কে কমান্ড দাও..." aria-label="কমান্ড লিখুন">
-<button type="submit" aria-label="Send command">➤</button>
-</form>
-<p id="reply" aria-live="polite">আসসালামু আলাইকুম BOSS। আমি MYRA, তোমার নির্দেশের অপেক্ষায় আছি।</p>
-<div id="minimalActions"><button id="voiceCommandBtn" type="button" aria-label="মাইক্রোফোন চালু">🎙 মাইক্রোফোন</button><button id="settingsBtn" type="button">⚙ সেটিংস</button></div>
-<div id="runtimeKeepalive">
-<div id="consoleOutput"><p id="consoleLatest">MYRA ready</p></div><div id="consoleState"></div><div id="activityLatest"></div>
-<div id="mainStatus">MYRA READY</div><div id="emotion"></div><div id="voiceAnimation"></div>
-<div id="memoryInfo"></div><div id="voiceInfo"></div><div id="uptimeInfo"></div><div id="clockTime"></div>
-<button id="myraPowerButton" type="button"></button>
-</div>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#020817"><title>Minhaj AI v6.0</title>
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="minhaj-cyber-console.css?v=20261210-hud-v6">
+</head><body>
+<div class="hud-shell">
+<header class="topbar">
+  <div class="brand"><span class="code-icon">&lt;/&gt;</span><span>Programming Console</span></div>
+  <div class="server-chip"><span class="pulse"></span> Server #1 <i>•</i> IP 192.168.1.10 <b>▣</b> Access Granted</div>
+</header>
+<main class="dashboard-grid">
+  <aside class="left-column">
+    <section class="panel source-panel"><h2>import myra_ai</h2><pre><b>class MinhajAI:</b>
+  Attributes:
+    - intelligent : True
+    - version     : V6.0
+    - developer   : Minhaj Ahmed
+
+  <b>def __init__(self):</b>
+    self.name = "Minhaj AI"
+    self.status = "Online"
+
+<span class="good">&gt;&gt;&gt; Initializing Minhaj Core...</span>
+<span class="good">&gt;&gt;&gt; Loading Modules...</span>
+<span class="good">&gt;&gt;&gt; Connecting to System...</span>
+<span class="good">&gt;&gt;&gt; Ready!_</span>
+
+Parameters:
+  • speed    : ultra
+  • accuracy : 99.99%
+  • memory   : unlimited</pre></section>
+    <section class="panel core-stats"><h2>◈ AI CORE</h2><div>› speed <b>ultra</b></div><div>› accuracy <b>99.99%</b></div><div>› memory <b>active</b></div><div class="meter-bars" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i><i style="--i:16"></i><i style="--i:17"></i><i style="--i:18"></i><i style="--i:19"></i><i style="--i:20"></i><i style="--i:21"></i><i style="--i:22"></i><i style="--i:23"></i><i style="--i:24"></i><i style="--i:25"></i></div></section>
+  </aside>
+  <section class="center-column">
+    <section class="hero-panel panel">
+      <div class="hero-heading"><h1>Minhaj AI <em>V6.0</em></h1><p>//// ARTIFICIAL INTELLIGENCE ASSISTANT ////</p></div>
+      <div class="hero-content">
+        <nav class="core-menu" aria-label="AI system modules"><span>› AI CORE</span><span>› MEMORY</span><span>› PROCESS</span><span>› NETWORK</span><span>› SECURITY</span><span>› SYSTEM</span></nav>
+        <button id="aiCore" class="holo-stage" type="button" aria-label="Start voice command">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
+          <div class="portrait"></div><span class="butterfly b1">✦</span><span class="butterfly b2">✧</span><span class="butterfly b3">✦</span>
+        </button>
+        <div class="hero-signature"><strong>MINHAJ AI</strong><span>Always With You...</span><i>For You ♡</i></div>
+      </div>
+      <div class="hero-status"><span class="pulse"></span><span id="mainStatus">SYSTEM READY — BOSS, YOUR COMMAND?</span></div>
+    </section>
+    <section class="panel command-panel">
+      <div class="panel-title">› COMMAND CONSOLE</div>
+      <div class="console-log" id="commandActivity" aria-live="polite"><div class="command-log">[SYSTEM] Minhaj AI V6.0 ready. Boss, give your command.</div></div>
+      <form id="minhajCommandForm" class="command-form">
+        <label for="userInput">MINHAJ &gt;</label><input id="userInput" autocomplete="off" placeholder="এখানে কমান্ড লিখুন..." aria-label="কমান্ড লিখুন">
+        <button type="submit">SEND ↗</button>
+      </form>
+      <div id="reply" class="assistant-reply" aria-live="polite">আসসালামু আলাইকুম BOSS। আমি Minhaj AI, তোমার নির্দেশের অপেক্ষায় আছি।</div>
+      <button id="interruptCommandBtn" class="interrupt-btn" type="button">■ STOP</button>
+    </section>
+  </section>
+  <aside class="right-column">
+    <section class="panel info-panel"><h2>▣ SYSTEM INFO</h2><div><span>CPU</span><b id="cpuValue">N/A</b></div><div><span>RAM</span><b id="memoryValue">N/A</b></div><div><span>TEMP</span><b>—</b></div><div><span>UPTIME</span><b id="uptimeInfo">00:00:00</b></div><div class="meter-track"><i id="cpuMeter"></i></div><div class="meter-track"><i id="memoryMeter"></i></div></section>
+    <section class="panel info-panel activity-panel"><h2>▤ ACTIVITY LOG</h2><p>[INFO] System Ready</p><p>[INFO] Minhaj AI Online</p><p id="activityLatest">[INFO] Awaiting Input...</p><p id="chatConnectionStatus">Checking AI connection...</p><p id="networkState">Checking network...</p><p id="voiceState">STANDBY</p></section>
+    <section class="panel globe-panel"><div class="globe"><span>🌐</span></div><p>GLOBAL NETWORK</p></section>
+  </aside>
 </main>
-<script>
-(() => {
- const start=Date.now(), clock=document.getElementById('clockTime'), up=document.getElementById('uptimeInfo');
- const pad=n=>String(n).padStart(2,'0');
- function tick(){const d=new Date();clock.textContent=d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});const sec=Math.floor((Date.now()-start)/1000);up.textContent=pad(Math.floor(sec/3600))+':'+pad(Math.floor(sec/60)%60)+':'+pad(sec%60);}
- tick();setInterval(tick,1000);
- const output=document.getElementById('consoleOutput'), latest=document.getElementById('consoleLatest');
- function log(msg){const p=document.createElement('p');p.textContent='['+new Date().toLocaleTimeString('en-GB')+'] '+String(msg).slice(0,180);output.appendChild(p);while(output.children.length>7)output.removeChild(output.firstChild);output.scrollTop=output.scrollHeight;latest.textContent=p.textContent;document.getElementById('activityLatest').textContent='[INFO] '+String(msg).slice(0,70);}
- window.addEventListener('minhaj-assistant-status',e=>{const msg=e.detail?.message||'MYRA status updated';document.getElementById('mainStatus').textContent=msg;log(msg);});
- // The submit event is handled once by ultron-dashboard.js. Avoid duplicate AI requests.
- document.getElementById('voiceCommandBtn').addEventListener('click',async()=>{
-  const voiceInfo=document.getElementById('voiceInfo');
-  voiceInfo.textContent='LISTENING';
-  log('MYRA voice listening requested');
-  if(!window.MinhajAIMain?.startListening){
-    voiceInfo.textContent='UNAVAILABLE';
-    log('MYRA voice controller is not loaded');
-    return;
-  }
-  const started=await window.MinhajAIMain.startListening();
-  if(!started){
-    voiceInfo.textContent='ERROR';
-    log(document.getElementById('mainStatus')?.textContent||'MYRA microphone could not start');
-  }
-});
- document.getElementById('myraPowerButton').addEventListener('click',()=>{document.getElementById('voiceInfo').textContent='STOPPED';log('MYRA voice stopped');});
- document.getElementById('settingsBtn').addEventListener('click',()=>{log('Settings requested — assistant settings module');});
-})();
-</script>
+<footer class="statusbar">
+  <button id="settingsBtn" class="status-settings" type="button">⚙ SETTINGS</button>
+  <div class="status-item battery">▰ <b id="batteryValue">--%</b><i id="batteryFill"></i></div>
+  <div class="status-item wifi"><span id="wifiIcon">◉</span><b id="hudNetworkValue">ONLINE</b></div>
+  <button id="voiceCommandBtn" class="mic-button" type="button" aria-label="মাইক্রোফোন চালু">🎙</button>
+  <div id="voiceAnimation" class="voice-wave" aria-label="Voice activity"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i><i style="--i:16"></i><i style="--i:17"></i><i style="--i:18"></i><i style="--i:19"></i><i style="--i:20"></i><i style="--i:21"></i><i style="--i:22"></i><i style="--i:23"></i><i style="--i:24"></i><i style="--i:25"></i><i style="--i:26"></i><i style="--i:27"></i><i style="--i:28"></i></div>
+  <div class="status-item time">◷ <b id="clock">--:--:--</b><span id="hudClock" hidden></span></div>
+</footer>
+<div id="runtimeKeepalive" hidden><div id="consoleOutput"><p id="consoleLatest">Ready</p></div><div id="consoleState"></div><div id="memoryInfo"></div><div id="voiceInfo"></div><div id="emotion"></div><button id="myraPowerButton" type="button"></button><button id="myraNewMode"></button><button id="myraClassicMode"></button><button id="openSettingsModule"></button></div>
+</div>
 <script src="coding-assistant.js"></script>
 <script src="ai-chat-bridge.js"></script>
 <script src="myra-memory.js"></script>
