@@ -14,9 +14,23 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
 
 
-/* Hide only the terminal/status overlay; keep MYRA's reply and the rest of the dashboard intact. */
+
+
+/* Keep the console reply stream, but remove the red-marked status badges and command prompt. */
 #dual-ai-status,
 #dynamic-features-area,
-#console-box {
+#console-box .console-input-line,
+#console-box .console-log-line:first-child {
   display: none !important;
+}
+#console-box {
+  display: block !important;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+#console-logs {
+  display: block !important;
 }
