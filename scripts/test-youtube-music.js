@@ -10,7 +10,7 @@ assert.ok(music, "YouTube Music module should load");
 
 const cases = [
   ["ইউটিউবে Shape of You চালাও", "Shape of You"],
-  ["Shape of You গান চালাও", "Shape of You"],
+  ["Shape of You গান চালাও", "Shape of You"],\n  ["Bekaraar Kare Kyu Ham গানটি চালাও", "Bekaraar Kare Kyu Ham"],\n  ["Bekaraar Kare Kyu Ham গানটা চালাও", "Bekaraar Kare Kyu Ham"],
   ["play Shape of You on YouTube", "Shape of You"],
   ["YouTube Music play Blinding Lights", "Blinding Lights"],
   ["ইউটিউবে গান চালাও", ""]
