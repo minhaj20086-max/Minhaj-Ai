@@ -103,7 +103,8 @@
     const matching = voices.filter(matchesLanguage);
     if (!matching.length) return null;
     if (character === "minhaj") return matching.find(isMale) || matching.find(v => !isFemale(v)) || matching[0];
-    return matching.find(isFemale) || matching[0];
+    // MYRA must never silently fall back to an unknown/default (possibly male) device voice.
+    return matching.find(isFemale) || null;
   }
 
   async function speakWithBrowser(text, characterOverride) {
@@ -118,10 +119,14 @@
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
     const voiceList = await waitForDeviceVoices();
     const voice = getDeviceVoice(character, voiceList, activeLanguage);
+    if (character === "myra" && !voice) {
+      setStatus("নারী কণ্ঠ পাওয়া যায়নি—MYRA অনলাইন Voice সংযোগ পরীক্ষা করুন");
+      return false;
+    }
     utterance.lang = voice?.lang || (activeLanguage === "en" ? "en-US" : "bn-BD");
     utterance.rate = 0.92;
     utterance.pitch = character === "minhaj" ? 0.88 : 1.12;
-    utterance.voice = voice;
+    if (voice) utterance.voice = voice;
     utterance.onstart = () => {
       voiceAnimation?.classList.add("active");
       setStatus(character === "minhaj" ? "MINHAJ backup device voice চালু" : "MYRA backup device voice চালু");
