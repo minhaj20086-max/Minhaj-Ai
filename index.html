@@ -257,5 +257,48 @@ class MyraAI:
 <script src="cartoon-team.js"></script>
 <script src="youtube-studio.js"></script>
 <script src="boss-private-room.js"></script>
+
+<script>
+(() => {
+  const started = performance.now();
+  const cpu = document.getElementById("sysCpu");
+  const ram = document.getElementById("sysRam");
+  const uptime = document.getElementById("sysUptime");
+  const clock = document.getElementById("hudClock");
+  const battery = document.getElementById("hudBatteryValue");
+  const network = document.getElementById("hudNetworkValue");
+  const log = document.getElementById("activityLog");
+  const two = n => String(n).padStart(2,"0");
+  function tick(){
+    const seconds = Math.floor((performance.now()-started)/1000);
+    if(uptime) uptime.textContent = two(Math.floor(seconds/3600))+":"+two(Math.floor(seconds/60)%60)+":"+two(seconds%60);
+    if(clock) clock.textContent = new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  }
+  if(cpu) cpu.textContent = navigator.hardwareConcurrency ? navigator.hardwareConcurrency+" logical cores" : "Browser managed";
+  if(ram) ram.textContent = navigator.deviceMemory ? "≈ "+navigator.deviceMemory+" GB device hint" : "Browser managed";
+  if(network) network.textContent = navigator.onLine ? "ONLINE" : "OFFLINE";
+  if(navigator.getBattery){
+    navigator.getBattery().then(b => {
+      const paint=()=>{if(battery) battery.textContent=Math.round(b.level*100)+"%";};
+      paint(); b.addEventListener("levelchange",paint);
+    }).catch(()=>{if(battery)battery.textContent="N/A";});
+  } else if(battery) battery.textContent="N/A";
+  window.addEventListener("online",()=>{if(network)network.textContent="ONLINE";});
+  window.addEventListener("offline",()=>{if(network)network.textContent="OFFLINE";});
+  function addLog(message){
+    if(!log)return;
+    const p=document.createElement("p"), b=document.createElement("b");
+    b.textContent="●"; p.append(b,document.createTextNode(" [INFO] "+message)); log.prepend(p);
+    while(log.children.length>6)log.lastElementChild.remove();
+  }
+  document.getElementById("minhajCommandForm")?.addEventListener("submit",()=>{
+    const value=document.getElementById("userInput")?.value?.trim();
+    if(value)addLog("Command received");
+  });
+  document.getElementById("aiCore")?.addEventListener("click",()=>addLog("Voice interface activated"));
+  tick(); setInterval(tick,1000);
+})();
+</script>
+
 </body>
 </html>
