@@ -492,3 +492,9 @@ body{background:radial-gradient(ellipse at 50% 43%,#26070d 0,#100407 46%,#020102
 .core-halo{opacity:.18!important}
 .ai-core{background:radial-gradient(circle,#d9fbff 0,#27dfff 14%,#0875a8 42%,#05223a 78%)!important;border:1px solid #a5ffff!important;box-shadow:0 0 20px #00eaff,0 0 48px #00bfff55!important;overflow:hidden}
 .core-static-mark{position:relative;z-index:2;color:#eaffff;font:700 13px Orbitron,sans-serif;letter-spacing:2px;text-shadow:0 0 12px #00dfff}
+
+
+/* BOSS-selected blue MYRA character in the existing center stage */
+.ai-core{width:min(72%,440px);height:min(92%,560px);padding:0;overflow:visible;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;}
+.ai-core .myra-blue-avatar{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 0 16px #168dff99);}
+@media(max-width:700px){.ai-core{width:min(82%,320px);height:min(92%,500px)}}
