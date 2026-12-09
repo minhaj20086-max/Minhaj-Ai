@@ -95,7 +95,21 @@ Parameters:
  function log(msg){const p=document.createElement('p');p.textContent='['+new Date().toLocaleTimeString('en-GB')+'] '+String(msg).slice(0,180);output.appendChild(p);while(output.children.length>7)output.removeChild(output.firstChild);output.scrollTop=output.scrollHeight;latest.textContent=p.textContent;document.getElementById('activityLatest').textContent='[INFO] '+String(msg).slice(0,70);}
  window.addEventListener('minhaj-assistant-status',e=>{const msg=e.detail?.message||'MYRA status updated';document.getElementById('mainStatus').textContent=msg;log(msg);});
  document.getElementById('minhajCommandForm').addEventListener('submit',event=>{event.preventDefault();const field=document.getElementById('userInput');const value=field.value.trim();if(!value)return;log('BOSS > '+value);if(window.MinhajAIMain?.sendMessage)window.MinhajAIMain.sendMessage();else log('MYRA command module is still loading');});
- document.getElementById('voiceCommandBtn').addEventListener('click',()=>{document.getElementById('voiceInfo').textContent='LISTENING';log('MYRA voice listening requested');});
+ document.getElementById('voiceCommandBtn').addEventListener('click',async()=>{
+  const voiceInfo=document.getElementById('voiceInfo');
+  voiceInfo.textContent='LISTENING';
+  log('MYRA voice listening requested');
+  if(!window.MinhajAIMain?.startListening){
+    voiceInfo.textContent='UNAVAILABLE';
+    log('MYRA voice controller is not loaded');
+    return;
+  }
+  const started=await window.MinhajAIMain.startListening();
+  if(!started){
+    voiceInfo.textContent='ERROR';
+    log(document.getElementById('mainStatus')?.textContent||'MYRA microphone could not start');
+  }
+});
  document.getElementById('myraPowerButton').addEventListener('click',()=>{document.getElementById('voiceInfo').textContent='STOPPED';log('MYRA voice stopped');});
  document.getElementById('settingsBtn').addEventListener('click',()=>{log('Settings requested — assistant settings module');});
 })();
