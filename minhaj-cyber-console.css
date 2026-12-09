@@ -106,3 +106,26 @@
     font-size: 12px;
   }
 }
+
+
+/* MINHAJ AI — neon hologram dashboard refresh (2026-12-10).
+   Existing assistant controls/IDs are intentionally preserved. */
+.hero-frame{background:radial-gradient(ellipse at 50% 48%,#07356a 0,#06152d 53%,#020817 100%),linear-gradient(135deg,#020b1a,#06152b)}
+.hero-heading h1{letter-spacing:clamp(2px,.45vw,7px)}
+.hero-heading p{letter-spacing:clamp(1px,.22vw,4px)}
+.core-content{grid-template-columns:minmax(110px,1fr) minmax(190px,42%) minmax(125px,1fr)}
+.core-menu span{padding:7px 10px;border:1px solid #0878b866;border-left:3px solid #00dfff;background:linear-gradient(90deg,#05213bba,#03132955);clip-path:polygon(0 0,92% 0,100% 50%,92% 100%,0 100%)}
+.reactor.myra-hologram{max-width:360px;width:100%;isolation:isolate;overflow:visible}
+.myra-hologram-portrait{position:absolute;z-index:2;inset:13% 9% 4%;background-image:url("data:image/jpeg;base64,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");background-position:center bottom;background-repeat:no-repeat;background-size:contain;filter:drop-shadow(0 0 16px #39dfff) saturate(1.12);mask-image:radial-gradient(ellipse at 50% 52%,#000 56%,#000b 72%,transparent 88%)}
+.myra-hologram:before{content:"";position:absolute;z-index:3;inset:8%;border-radius:50%;border:1px solid #55eaff77;box-shadow:0 0 25px #00dfff55,inset 0 0 25px #00aaff33;pointer-events:none}
+.myra-hologram .reactor-ring{z-index:4}
+.holo-butterfly{position:absolute;z-index:5;color:#8af6ff;font-size:clamp(15px,2vw,25px);text-shadow:0 0 10px #00dfff,0 0 22px #008bff;animation:holoFloat 4s ease-in-out infinite}
+.butterfly-one{top:18%;left:5%}.butterfly-two{right:5%;bottom:23%;animation-delay:1.4s}
+@keyframes holoFloat{0%,100%{transform:translateY(0) rotate(-10deg);opacity:.65}50%{transform:translateY(-12px) rotate(12deg);opacity:1}}
+.core-signature b{color:#b9faff}
+.console-panel{border-color:#00aaff;box-shadow:inset 0 0 24px #007bff1c,0 0 20px #007bff30}
+.info-panel h2{color:#39edff}
+.cyber-statusbar{border-color:#00aaff;box-shadow:0 0 22px #008bff45}
+@media(max-width:900px){.core-content{grid-template-columns:minmax(82px,1fr) minmax(150px,42%) minmax(100px,1fr)}}
+@media(max-width:580px){.core-content{grid-template-columns:68px minmax(125px,1fr) 70px}.reactor.myra-hologram{max-width:210px}.myra-hologram-portrait{inset:13% 4% 3%}.holo-butterfly{font-size:13px}.core-menu span{padding:4px 2px;border-left-width:2px}}
+@media(prefers-reduced-motion:reduce){.holo-butterfly{animation:none}}
