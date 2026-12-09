@@ -42,6 +42,35 @@ export default {
     if (request.method === "GET" && url.pathname === "/health") {
       return json({ ok: true, service: "MINHAJ AI Free Backend", chatConfigured: !!env.AI, ttsConfigured: !!env.ELEVENLABS_API_KEY, model: MODEL, voiceFallback: "device speech synthesis" });
     }
+    if (request.method === "POST" && url.pathname === "/api/youtube-search") {
+      if (rateLimited(request)) return json({ ok: false, error: "Free server rate limit reached. একটু পরে আবার চেষ্টা করুন।" }, 429);
+      if (!env.YOUTUBE_API_KEY) return json({ ok: false, error: "YouTube Data API key is not configured on the server." }, 503);
+      let body;
+      try { body = await request.json(); } catch { return json({ ok: false, error: "Invalid JSON request" }, 400); }
+      const query = String(body.query || "").trim().slice(0, 180);
+      if (!query) return json({ ok: false, error: "গানের নাম লিখুন।" }, 400);
+      try {
+        const params = new URLSearchParams({
+          part: "snippet", type: "video", maxResults: "8", q: query, key: env.YOUTUBE_API_KEY
+        });
+        const upstream = await fetch("https://www.googleapis.com/youtube/v3/search?" + params.toString());
+        const data = await upstream.json();
+        if (!upstream.ok) {
+          const reason = data?.error?.errors?.[0]?.reason || "YouTube API request failed";
+          return json({ ok: false, error: reason }, upstream.status === 403 ? 429 : 502);
+        }
+        const items = (Array.isArray(data.items) ? data.items : []).map(item => ({
+          videoId: item?.id?.videoId,
+          title: item?.snippet?.title || "YouTube video",
+          channel: item?.snippet?.channelTitle || "",
+          thumbnail: item?.snippet?.thumbnails?.medium?.url || item?.snippet?.thumbnails?.default?.url || ""
+        })).filter(item => item.videoId);
+        return json({ ok: true, items });
+      } catch (error) {
+        console.error("YouTube Data API search failed:", error?.message || error);
+        return json({ ok: false, error: "YouTube search service is temporarily unavailable." }, 502);
+      }
+    }
     if (request.method === "POST" && url.pathname === "/api/chat") {
       if (rateLimited(request)) return json({ error: "Free server rate limit reached. একটু পরে আবার চেষ্টা করুন।" }, 429);
       let body;
