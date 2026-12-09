@@ -4,7 +4,7 @@
   "description": "MINHAJ AI desktop assistant",
   "author": "Minhaj Ahmed",
   "private": true,
-  "main": "electron-main.js",
+  "main": "electron-entry.js",
   "scripts": {
     "start": "electron .",
     "dist:win": "electron-builder --win nsis --x64 --publish never",
@@ -15,6 +15,7 @@
   "devDependencies": {
     "electron": "30.5.1",
     "electron-builder": "^25.1.8",
+    "electron-updater": "^6.6.2",
     "@capacitor/cli": "^6.2.1",
     "@capacitor/android": "^6.2.1",
     "@capacitor/core": "^6.2.1"
@@ -38,6 +39,14 @@
       "!**/*.p12",
       "!**/*.jks",
       "!**/*.keystore"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "minhaj20086-max",
+        "repo": "Minhaj-Ai",
+        "releaseType": "release"
+      }
     ],
     "win": {
       "target": [
