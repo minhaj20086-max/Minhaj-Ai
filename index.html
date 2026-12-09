@@ -94,7 +94,7 @@ Parameters:
  const output=document.getElementById('consoleOutput'), latest=document.getElementById('consoleLatest');
  function log(msg){const p=document.createElement('p');p.textContent='['+new Date().toLocaleTimeString('en-GB')+'] '+String(msg).slice(0,180);output.appendChild(p);while(output.children.length>7)output.removeChild(output.firstChild);output.scrollTop=output.scrollHeight;latest.textContent=p.textContent;document.getElementById('activityLatest').textContent='[INFO] '+String(msg).slice(0,70);}
  window.addEventListener('minhaj-assistant-status',e=>{const msg=e.detail?.message||'MYRA status updated';document.getElementById('mainStatus').textContent=msg;log(msg);});
- document.getElementById('minhajCommandForm').addEventListener('submit',event=>{event.preventDefault();const field=document.getElementById('userInput');const value=field.value.trim();if(!value)return;log('BOSS > '+value);if(window.MinhajAIMain?.sendMessage)window.MinhajAIMain.sendMessage();else log('MYRA command module is still loading');});
+ // The submit event is handled once by ultron-dashboard.js. Avoid duplicate AI requests.
  document.getElementById('voiceCommandBtn').addEventListener('click',async()=>{
   const voiceInfo=document.getElementById('voiceInfo');
   voiceInfo.textContent='LISTENING';
