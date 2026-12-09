@@ -264,6 +264,32 @@
     }
   }
 
+  let elevenLabsLoadPromise = null;
+  async function ensureElevenLabsModule() {
+    if (window.MinhajElevenLabs && typeof window.MinhajElevenLabs.speak === "function") return true;
+    if (!elevenLabsLoadPromise) {
+      elevenLabsLoadPromise = new Promise((resolve) => {
+        const existing = document.querySelector('script[data-myra-elevenlabs-loader="1"]');
+        const script = existing || document.createElement("script");
+        const finish = () => resolve(!!(window.MinhajElevenLabs && typeof window.MinhajElevenLabs.speak === "function"));
+        script.addEventListener("load", finish, { once: true });
+        script.addEventListener("error", () => {
+          console.error("MYRA: unable to load elevenlabs-voice.js", script.src);
+          resolve(false);
+        }, { once: true });
+        if (!existing) {
+          script.src = new URL("./elevenlabs-voice.js?v=20261210-loader-recovery", document.baseURI).href;
+          script.async = true;
+          script.dataset.myraElevenlabsLoader = "1";
+          document.head.appendChild(script);
+        } else if (window.MinhajElevenLabs) {
+          finish();
+        }
+      }).finally(() => { elevenLabsLoadPromise = null; });
+    }
+    return elevenLabsLoadPromise;
+  }
+
   async function speak(text) {
     const message = String(text || "").trim();
     if (!message) return false;
@@ -271,9 +297,9 @@
 
     // MYRA must speak through ElevenLabs directly. Never switch to Gemini,
     // Azure, or device/browser speech when ElevenLabs is unavailable.
-    if (!window.MinhajElevenLabs || typeof window.MinhajElevenLabs.speak !== "function") {
-      const reason = "ElevenLabs voice module is not loaded";
-      setStatus("ElevenLabs মডিউল পাওয়া যায়নি — voice module/load order পরীক্ষা করুন");
+    if (!(await ensureElevenLabsModule())) {
+      const reason = "ElevenLabs voice module could not be loaded";
+      setStatus("ElevenLabs মডিউল লোড হয়নি — পেজ রিফ্রেশ করে আবার চেষ্টা করুন");
       console.error("MYRA ElevenLabs voice error:", reason);
       return false;
     }
