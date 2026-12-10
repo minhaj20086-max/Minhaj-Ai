@@ -284,6 +284,24 @@ ipcMain.handle("myra:open-app", async (_event, appKey) => {
   }
   throw new Error("এই নামে ইনস্টল করা অ্যাপের শর্টকাট পাওয়া যায়নি।");
 });
+
+ipcMain.handle("myra:close-app", async (_event, appName) => {
+  if (process.platform !== "win32") throw new Error("এই সুবিধাটি Windows ডেস্কটপে পাওয়া যায়।");
+  const name = String(appName || "").trim().replace(/\\.(lnk|exe|appref-ms)$/i, "");
+  if (!name || name.length > 80 || !/^[a-zA-Z0-9 ._()-]+$/.test(name)) throw new Error("অ্যাপের নাম নিরাপদভাবে শনাক্ত করা যায়নি।");
+  const escaped = name.replace(/'/g, "''");
+  const script = "$ErrorActionPreference='Stop'; $n='" + escaped + "'; " +
+    "$p=Get-Process -Name $n -ErrorAction SilentlyContinue; " +
+    "if(-not $p){$p=Get-Process | Where-Object {$_.ProcessName -like ($n+'*')}}; " +
+    "if(-not $p){throw 'চালু থাকা অ্যাপের প্রসেস পাওয়া যায়নি.'}; " +
+    "$p | ForEach-Object { try { $_.CloseMainWindow() | Out-Null } catch {} }; " +
+    "Start-Sleep -Milliseconds 900; " +
+    "$left=Get-Process -Name $n -ErrorAction SilentlyContinue; " +
+    "if($left){$left | Stop-Process -Force}; 'closed'";
+  await runPowerShell(script, 12000);
+  return { ok: true, app: name };
+});
+
 ipcMain.handle("myra:open-settings", async (_event, panel) => {
   const targets = { settings: "ms-settings:", wifi: "ms-settings:network-wifi", bluetooth: "ms-settings:bluetooth", sound: "ms-settings:sound", display: "ms-settings:display" };
   const target = targets[String(panel || "settings")];
