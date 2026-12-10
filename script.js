@@ -343,28 +343,45 @@
     const character = nextVoiceCharacter || selectedVoiceCharacter();
     nextVoiceCharacter = null;
     if (character === "myra") {
-      // MYRA is configured to use ONLY her dedicated ElevenLabs female voice.
-      // Never route her speech through Gemini, Azure, or a device voice.
-      if (!await ensureElevenLabsModule()) {
-        setStatus("MYRA ElevenLabs module লোড হয়নি");
-        return false;
-      }
-      try {
-        setStatus("MYRA-র ElevenLabs নারী কণ্ঠ সংযোগ হচ্ছে…");
-        window.MinhajElevenLabs.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
-        const played = await window.MinhajElevenLabs.speak(message, "myra");
-        if (played) {
-          setStatus("MYRA ElevenLabs নারী কণ্ঠে কথা বলছে");
-          return true;
+      // MYRA stays female-only. Try online female providers in order, then
+      // a verified female Bengali device voice as the final fallback.
+      if (await ensureElevenLabsModule()) {
+        try {
+          if (!myraElevenLabsUnavailableUntil || Date.now() >= myraElevenLabsUnavailableUntil) {
+            setStatus("MYRA-র ElevenLabs নারী কণ্ঠ সংযোগ হচ্ছে…");
+            window.MinhajElevenLabs.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
+            const played = await window.MinhajElevenLabs.speak(message, "myra");
+            if (played) {
+              myraElevenLabsUnavailableUntil = 0;
+              try { localStorage.removeItem(MYRA_ELEVENLABS_LOCK_KEY); } catch (_) {}
+              setStatus("MYRA ElevenLabs নারী কণ্ঠে কথা বলছে");
+              return true;
+            }
+            throw new Error("ElevenLabs থেকে অডিও পাওয়া যায়নি");
+          }
+        } catch (error) {
+          console.warn("MYRA ElevenLabs failed; trying online female backups:", error);
+          myraElevenLabsUnavailableUntil = Date.now() + 5 * 60 * 1000;
+          try { localStorage.setItem(MYRA_ELEVENLABS_LOCK_KEY, String(myraElevenLabsUnavailableUntil)); } catch (_) {}
         }
-        setStatus("MYRA ElevenLabs থেকে অডিও পাওয়া যায়নি");
-        return false;
-      } catch (error) {
-        console.error("MYRA ElevenLabs voice failed:", error);
-        const detail = String(error?.message || "সংযোগ ব্যর্থ");
-        setStatus("MYRA ElevenLabs সমস্যা: " + detail.slice(0, 150));
-        return false;
       }
+
+      // The endpoints are the existing Railway TTS routes; no secret is exposed
+      // in the browser. Gemini's 429 cooldown is respected and retried later.
+      const apiBase = String(window.MINHAJ_AI_API_BASE || "https://minhaj-ai-voice-production.up.railway.app").replace(/\\/$/, "");
+      if (!window.MINHAJ_AI_GEMINI_TTS_ENDPOINT) window.MINHAJ_AI_GEMINI_TTS_ENDPOINT = apiBase + "/api/tts/gemini";
+      if (!window.MINHAJ_AI_AZURE_TTS_ENDPOINT) window.MINHAJ_AI_AZURE_TTS_ENDPOINT = apiBase + "/api/tts/azure";
+
+      if (!geminiTtsQuotaExceeded && await speakWithGemini(message)) return true;
+      if (await speakWithAzure(message)) return true;
+
+      const backupPlayed = await speakWithBrowser(message, "myra");
+      if (backupPlayed) {
+        setStatus("MYRA-র নারী Backup Voice চালু");
+        return true;
+      }
+      setStatus("MYRA-র নারী কণ্ঠের অনলাইন ও ডিভাইস Backup—সবগুলোতেই সমস্যা হয়েছে");
+      return false;
     }
 
     if (await ensureElevenLabsModule()) {
