@@ -236,6 +236,7 @@
     } catch (error) {
       console.warn("Gemini TTS backup voice error:", error);
       if (Number(error?.upstreamStatus) === 429) {
+        geminiTtsQuotaExceeded = true;
         setStatus("BOSS, Gemini-র আজকের ফ্রি Voice সীমা শেষ। ফোনের বাংলা Backup Voice চেষ্টা করছি…");
       } else {
         setStatus("Gemini Backup Voice সমস্যা: " + String(error?.message || "সংযোগ হয়নি"));
@@ -289,6 +290,8 @@
   }
 
   let elevenLabsLoadPromise = null;
+  // Do not repeatedly hit providers after Google reports its daily free TTS quota is exhausted.
+  let geminiTtsQuotaExceeded = false;
   async function ensureElevenLabsModule() {
     if (window.MinhajElevenLabs && typeof window.MinhajElevenLabs.speak === "function") return true;
     if (!elevenLabsLoadPromise) {
@@ -328,10 +331,14 @@
       // Gemini TTS is the primary MYRA voice. The configured ElevenLabs
       // library voice currently returns HTTP 402 on this account, so keep it
       // as a secondary option rather than blocking the first playback attempt.
-      const geminiPlayed = await speakWithGemini(message);
-      if (geminiPlayed) return true;
+      if (!geminiTtsQuotaExceeded) {
+        const geminiPlayed = await speakWithGemini(message);
+        if (geminiPlayed) return true;
+      }
 
-      if (await ensureElevenLabsModule()) {
+      // The current ElevenLabs account rejects this library voice with HTTP 402;
+      // after Gemini quota exhaustion, go directly to the device Bengali voice.
+      if (!geminiTtsQuotaExceeded && await ensureElevenLabsModule()) {
         try {
           setStatus("Gemini Voice পাওয়া যায়নি — ElevenLabs Backup চেষ্টা করছি…");
           window.MinhajElevenLabs.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
