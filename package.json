@@ -10,7 +10,9 @@
     "dist:win": "electron-builder --win nsis --x64 --publish never",
     "prepare:web": "node scripts/prepare-web.js",
     "android:sync": "npm run prepare:web && cap sync android && node scripts/prepare-android-native.js && cap sync android",
-    "desktop:voice": "py desktop_assistant.py"
+    "desktop:voice": "py desktop_assistant.py",
+    "prestart": "node scripts/fetch-myra-charvi.mjs",
+    "pre-dist:win": "node scripts/fetch-myra-charvi.mjs"
   },
   "devDependencies": {
     "electron": "30.5.1",

@@ -1,6 +1,8 @@
 name: Build MINHAJ AI Android APK
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -29,6 +31,13 @@ jobs:
         run: npm install
       - name: Prepare web app
         run: npm run prepare:web
+      - name: Verify Charvi runtime and model assets
+        run: |
+          test -s www/mithi/worker.mjs
+          test -s www/mithi/onnx/voices.json
+          test -s www/mithi/onnx/decoder.onnx.gz
+          test -s www/mithi/onnx/reader.onnx.gz
+          echo "Charvi runtime and model assets are present in Android web bundle."
       - name: Add Android platform
         run: npx cap add android
       - name: Install MYRA native voice commander
