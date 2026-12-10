@@ -25,7 +25,7 @@ button{font:inherit;cursor:pointer}
 .console-prompt{color:#ff4a61}
 .console-cursor{color:#fff;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
-.commander-input{display:block;width:100%;min-height:74px;margin-top:8px;padding:12px;border:1px solid #333;border-radius:8px;outline:none;resize:vertical;background:#101010;color:#fff;font:16px/1.6 inherit;caret-color:#fff}
+.commander-input{display:block;width:100%;min-height:74px;margin-top:8px;padding:12px;border:1px solid #333;border-radius:8px;outline:none;resize:vertical;background:#101010;color:#fff;font:inherit;font-size:16px;line-height:1.6;caret-color:#fff}
 .commander-input::placeholder{color:#888}
 .commander-input:focus{border-color:#aaa;box-shadow:0 0 0 2px #ffffff12}
 .console-actions{display:flex;gap:10px}
