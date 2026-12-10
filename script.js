@@ -34,9 +34,9 @@
   let elevenLabsCooldownUntil = 0;
 
   function selectedVoiceCharacter() {
-    // MINHAJ and the shared team use the online Bengali male voice by default.
-    // MYRA can still explicitly request her own female voice.
-    return "minhaj";
+    // MYRA uses her own female voice; team members select their male voice explicitly.
+    const configured = window.MyraSettings?.get?.().voiceCharacter;
+    return nextVoiceCharacter || (configured === "minhaj" ? "minhaj" : "myra");
   }
 
   function detectLanguageCommand(text) {
@@ -313,7 +313,8 @@
       return true;
     }
 
-    const character = selectedVoiceCharacter();
+    const character = nextVoiceCharacter || selectedVoiceCharacter();
+    nextVoiceCharacter = null;
     if (character === "myra") {
       // Gemini TTS is the primary MYRA voice. The configured ElevenLabs
       // library voice currently returns HTTP 402 on this account, so keep it
