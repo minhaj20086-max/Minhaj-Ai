@@ -241,7 +241,11 @@
       console.warn("Gemini TTS backup voice error:", error);
       if (Number(error?.upstreamStatus) === 429) {
         geminiTtsQuotaExceeded = true;
-        setStatus("BOSS, Gemini-র আজকের ফ্রি Voice সীমা শেষ। ফোনের বাংলা Backup Voice চেষ্টা করছি…");
+        // Google supplies a retry-after duration in its quota message; keep a safe 20h lock if absent.
+        const retry = String(error?.message || "").match(/retry in\\s+(?:(\\d+)h)?(?:(\\d+)m)?(?:(\\d+)\\.?\\d*s)?/i);
+        const waitMs = retry ? ((Number(retry[1] || 0) * 3600 + Number(retry[2] || 0) * 60 + Number(retry[3] || 0)) * 1000) : 20 * 60 * 60 * 1000;
+        try { localStorage.setItem(MYRA_GEMINI_QUOTA_KEY, String(Date.now() + Math.max(waitMs, 60 * 60 * 1000))); } catch (_) {}
+        setStatus("BOSS, Gemini-র ফ্রি Voice সীমা শেষ। ফোনের বাংলা Backup Voice চেষ্টা করছি…");
       } else {
         setStatus("Gemini Backup Voice সমস্যা: " + String(error?.message || "সংযোগ হয়নি"));
       }
@@ -294,8 +298,15 @@
   }
 
   let elevenLabsLoadPromise = null;
-  // Do not repeatedly hit providers after Google reports its daily free TTS quota is exhausted.
-  let geminiTtsQuotaExceeded = false;
+  // Persist provider lockouts so a page refresh cannot repeatedly burn exhausted free quotas.
+  const MYRA_GEMINI_QUOTA_KEY = "myra-gemini-tts-unavailable-until";
+  const MYRA_ELEVENLABS_LOCK_KEY = "myra-elevenlabs-tts-unavailable-until";
+  const readFutureLock = key => {
+    try { const until = Number(localStorage.getItem(key) || 0); if (until > Date.now()) return until; localStorage.removeItem(key); } catch (_) {}
+    return 0;
+  };
+  let geminiTtsQuotaExceeded = !!readFutureLock(MYRA_GEMINI_QUOTA_KEY);
+  let myraElevenLabsUnavailableUntil = readFutureLock(MYRA_ELEVENLABS_LOCK_KEY);
   async function ensureElevenLabsModule() {
     if (window.MinhajElevenLabs && typeof window.MinhajElevenLabs.speak === "function") return true;
     if (!elevenLabsLoadPromise) {
@@ -341,7 +352,7 @@
       }
 
       // MYRA's own configured ElevenLabs voice is the next independent route.
-      if (await ensureElevenLabsModule()) {
+      if (Date.now() >= myraElevenLabsUnavailableUntil && await ensureElevenLabsModule()) {
         try {
           setStatus("MYRA-র নির্দিষ্ট নারী কণ্ঠ সংযোগ হচ্ছে…");
           window.MinhajElevenLabs.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
@@ -352,6 +363,11 @@
           }
         } catch (error) {
           console.warn("MYRA female ElevenLabs voice failed:", error);
+          if (/HTTP 402|paid_plan_required|payment_required/i.test(String(error?.message || ""))) {
+            // The current free ElevenLabs plan cannot call this library voice; avoid retrying on every reply.
+            myraElevenLabsUnavailableUntil = Date.now() + 24 * 60 * 60 * 1000;
+            try { localStorage.setItem(MYRA_ELEVENLABS_LOCK_KEY, String(myraElevenLabsUnavailableUntil)); } catch (_) {}
+          }
         }
       }
 
