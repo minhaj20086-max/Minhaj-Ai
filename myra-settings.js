@@ -64,7 +64,15 @@
     volume.addEventListener("input", () => { const v=Number(volume.value)/100; content.querySelector("#myraVolumeValue").textContent=volume.value+"%"; updateSetting("volume",v); });
     content.querySelector("#myraVoiceCharacter").addEventListener("change",e=>updateSetting("voiceCharacter",e.target.value));
     content.querySelector("#myraAutoSpeak").addEventListener("change",e=>updateSetting("autoSpeak",e.target.checked));
-    content.querySelector("#myraMicEnabled").addEventListener("change",e=>updateSetting("microphone",e.target.checked));
+    content.querySelector("#myraMicEnabled").addEventListener("change",e=>{
+      const enabled=e.target.checked;
+      updateSetting("microphone",enabled);
+      if(!enabled) window.MinhajAIMain?.stopListening?.();
+      const micStatus=content.querySelector("#myraMicStatus");
+      if(micStatus) micStatus.textContent=enabled
+        ? "মাইক্রোফোন অনুমোদিত। ব্যবহার করতে ভয়েস কমান্ড দিন।"
+        : "মাইক্রোফোন বন্ধ; চলমান শোনা বন্ধ করা হয়েছে।";
+    });
     content.querySelector("#myraLanguage").addEventListener("change",e=>{updateSetting("language",e.target.value);localStorage.setItem("minhaj-ai-language",e.target.value);});
     content.querySelector("#myraAnimation").addEventListener("change",e=>updateSetting("animation",e.target.checked));
     content.querySelector("#myraMicCheck").addEventListener("click",async()=>{
