@@ -74,7 +74,7 @@
         // Some worker builds do not emit a ready event; the first synth request
         // is accepted by the official demo protocol immediately after init.
         setTimeout(() => {
-          if (!settled && worker) { settled = true; clearTimeout(initTimer); resolve(true); }
+          if (!settled && worker) { settled = true; workerReady = true; clearTimeout(initTimer); resolve(true); }
         }, 1800);
       } catch (error) { reject(error); }
     }).finally(() => { workerStarting = null; });
