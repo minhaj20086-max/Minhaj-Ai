@@ -368,9 +368,10 @@
 
       // The endpoints are the existing Railway TTS routes; no secret is exposed
       // in the browser. Gemini's 429 cooldown is respected and retried later.
-      const apiBase = String(window.MINHAJ_AI_API_BASE || "https://minhaj-ai-voice-production.up.railway.app").replace(/\\/$/, "");
-      if (!window.MINHAJ_AI_GEMINI_TTS_ENDPOINT) window.MINHAJ_AI_GEMINI_TTS_ENDPOINT = apiBase + "/api/tts/gemini";
-      if (!window.MINHAJ_AI_AZURE_TTS_ENDPOINT) window.MINHAJ_AI_AZURE_TTS_ENDPOINT = apiBase + "/api/tts/azure";
+      const apiBase = String(window.MINHAJ_AI_API_BASE || "https://minhaj-ai-voice-production.up.railway.app");
+      const apiRoot = apiBase.endsWith("/") ? apiBase.slice(0, -1) : apiBase;
+      if (!window.MINHAJ_AI_GEMINI_TTS_ENDPOINT) window.MINHAJ_AI_GEMINI_TTS_ENDPOINT = apiRoot + "/api/tts/gemini";
+      if (!window.MINHAJ_AI_AZURE_TTS_ENDPOINT) window.MINHAJ_AI_AZURE_TTS_ENDPOINT = apiRoot + "/api/tts/azure";
 
       if (!geminiTtsQuotaExceeded && await speakWithGemini(message)) return true;
       if (await speakWithAzure(message)) return true;
