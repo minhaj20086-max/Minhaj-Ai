@@ -18,3 +18,5 @@ button{font:inherit;color:inherit;cursor:pointer}.app-shell{min-height:100vh;dis
 .console-assistant{color:#25dfff;}
 .console-system{color:#80efba;}
 @media(max-width:900px){.console-box{min-height:180px;max-height:260px;}}
+
+.backend-state{display:inline-block;margin-left:12px;padding:4px 7px;border:1px solid #31414e;border-radius:5px;font-size:9px;letter-spacing:.7px;color:#9db1c2;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}.top-status .pulse.offline{background:#ff304d;box-shadow:0 0 13px #ff304d}.top-status .pulse.online{background:#00f59a;box-shadow:0 0 13px #00f59a}@media(max-width:900px){.backend-state{display:none}}
