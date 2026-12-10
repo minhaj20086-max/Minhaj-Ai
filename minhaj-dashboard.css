@@ -536,3 +536,17 @@ html,body{min-height:100%;background:#050505!important}
   .robot-stage{height:52vh;min-height:330px}
   .console-panel{height:auto;min-height:420px}
 }
+
+
+/* Commander input: native textarea supports Android/Bengali IME and paste reliably */
+#console-box{display:flex;flex-direction:column;gap:10px;cursor:text}
+#console-box #console-logs{flex:0 0 auto}
+#console-box .console-input-line{display:none!important}
+#commanderInput{
+  display:block;width:100%;min-height:88px;max-height:180px;resize:vertical;
+  border:0;outline:0;border-radius:7px;padding:10px 12px;
+  background:#080b10;color:#f2f7ff;font:16px/1.55 inherit;
+  font-family:inherit;caret-color:#25dfff;
+}
+#commanderInput::placeholder{color:#718194}
+#commanderInput:focus{box-shadow:inset 0 0 0 1px #25dfff55}
