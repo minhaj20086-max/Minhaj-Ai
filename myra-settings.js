@@ -10,8 +10,8 @@
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const style = document.createElement("style");
   style.textContent = `
-  #myraSettingsOverlay{position:fixed;inset:0;z-index:99999;background:#010817df;display:none;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif;color:#d9faff}
-  #myraSettingsPanel{width:min(680px,100%);max-height:90vh;overflow:auto;background:linear-gradient(145deg,#071a31,#020917);border:1px solid #078bd1;box-shadow:0 0 35px #00bfff33;padding:20px;border-radius:14px}
+  #myraSettingsOverlay{position:fixed;inset:0;z-index:99999;background:#020b18;display:none;align-items:stretch;justify-content:stretch;padding:0;font-family:system-ui,sans-serif;color:#d9faff}
+  #myraSettingsPanel{width:100%;height:100%;min-height:100dvh;max-height:100dvh;overflow:auto;background:radial-gradient(ellipse at top,#0a2947 0%,#041426 42%,#020917 100%);border:0;border-radius:0;box-shadow:none;padding:clamp(18px,4vw,42px);padding-bottom:max(24px,env(safe-area-inset-bottom));}
   #myraSettingsPanel h2{margin:0;color:#56eaff;font-size:20px}#myraSettingsPanel .myra-sub{color:#83baca;font-size:12px;margin:5px 0 16px}
   #myraSettingsPanel .myra-tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
   #myraSettingsPanel button,#myraSettingsPanel select,#myraSettingsPanel input,#myraSettingsPanel textarea{font:inherit}
@@ -29,7 +29,7 @@
   #myraSettingsPanel .myra-actions{display:flex;justify-content:space-between;gap:8px;margin-top:14px;flex-wrap:wrap}
   #myraSettingsPanel .myra-danger{border-color:#a34b62;color:#ffc5d1;background:#35101c}
   html.myra-motion-off *,html.myra-motion-off *:before,html.myra-motion-off *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  @media(max-width:520px){#myraSettingsPanel{padding:14px}#myraSettingsPanel .myra-row{align-items:flex-start;flex-direction:column}#myraSettingsPanel input[type=range]{width:100%}}
+  @media(max-width:520px){#myraSettingsPanel{padding:16px;padding-bottom:max(24px,env(safe-area-inset-bottom))}#myraSettingsPanel .myra-row{align-items:flex-start;flex-direction:column}#myraSettingsPanel input[type=range]{width:100%}}
   `;
   document.head.appendChild(style);
   const overlay = document.createElement("div");
