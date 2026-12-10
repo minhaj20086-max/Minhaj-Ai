@@ -332,13 +332,15 @@
     const character = nextVoiceCharacter || selectedVoiceCharacter();
     nextVoiceCharacter = null;
     if (character === "myra") {
-      // Use Microsoft's explicitly female Bengali NabanitaNeural voice first.
-      // This avoids depending on the device's incomplete female-voice list.
-      const azurePlayed = await speakWithAzure(message);
-      if (azurePlayed) return true;
+      // The dedicated /api/tts/gemini route uses Gemini's explicit Aoede voice
+      // and a Bangla (bn-BD) female-voice instruction. It is separate from chat TTS
+      // and cannot select MINHAJ's ElevenLabs male profile.
+      if (!geminiTtsQuotaExceeded) {
+        const geminiPlayed = await speakWithGemini(message);
+        if (geminiPlayed) return true;
+      }
 
-      // Never use the shared Gemini endpoint: it may resolve to MINHAJ's male profile.
-      // If Azure is not configured, try MYRA's own ElevenLabs character voice.
+      // MYRA's own configured ElevenLabs voice is the next independent route.
       if (await ensureElevenLabsModule()) {
         try {
           setStatus("MYRA-র নির্দিষ্ট নারী কণ্ঠ সংযোগ হচ্ছে…");
@@ -352,6 +354,10 @@
           console.warn("MYRA female ElevenLabs voice failed:", error);
         }
       }
+
+      // Optional Microsoft Bangladesh female voice; only works if Azure keys are set.
+      const azurePlayed = await speakWithAzure(message);
+      if (azurePlayed) return true;
 
       const backupPlayed = await speakWithBrowser(message, "myra");
       if (backupPlayed) {
