@@ -57,9 +57,9 @@
     content.innerHTML = `<div class="myra-section">
       <div class="myra-row"><label for="myraVolume">🔊 Myra-র কথা বলার সাউন্ড</label><strong id="myraVolumeValue">${Math.round(settings.volume*100)}%</strong></div>
       <div class="myra-row"><span class="myra-muted">কম</span><input id="myraVolume" type="range" min="0" max="100" value="${Math.round(settings.volume*100)}" aria-label="ভয়েস ভলিউম"><span class="myra-muted">বেশি</span></div>
-      <div class="myra-row"><label>AI চরিত্র ও প্রধান কণ্ঠ</label><strong style="color:#56eaff">MYRA · আগের বাংলা নারী কণ্ঠ (Backup)</strong></div>
+      <div class="myra-row"><label>AI চরিত্র ও প্রধান কণ্ঠ</label><strong style="color:#56eaff">MYRA · আগের বাংলা নারী কণ্ঠ (অপরিবর্তিত)</strong></div>
       <div class="myra-row"><label for="myraCharviEnabled">Charvi বাংলা নারী Offline Voice ব্যবহার</label><input id="myraCharviEnabled" type="checkbox" ${settings.charviEnabled?"checked":""}></div>
-      <p class="myra-muted">চালু করলে প্রথমবার প্রয়োজনীয় মডেল ফাইল ডাউনলোড হবে (প্রায় ৪৫ MB); পরে একই ডিভাইসে ক্যাশ থেকে অফলাইনে চলবে। Charvi ব্যর্থ হলে আগের MYRA কণ্ঠ স্বয়ংক্রিয়ভাবে চালু হবে।</p>
+      <p id="myraCharviNote" class="myra-muted">চালু করলে প্রথমবার প্রয়োজনীয় মডেল ফাইল ডাউনলোড হবে (প্রায় ৪৫ MB); পরে একই ডিভাইসে ক্যাশ থেকে অফলাইনে চলবে। Charvi ব্যর্থ হলে আগের MYRA কণ্ঠ স্বয়ংক্রিয়ভাবে চালু হবে।</p>
       <div class="myra-row"><label for="myraAutoSpeak">উত্তরের পর Myra স্বয়ংক্রিয়ভাবে কথা বলবে</label><input id="myraAutoSpeak" type="checkbox" ${settings.autoSpeak?"checked":""}></div>
       <div class="myra-row"><label for="myraMicEnabled">মাইক্রোফোন ব্যবহার অনুমোদন</label><input id="myraMicEnabled" type="checkbox" ${settings.microphone?"checked":""}></div>
       <div class="myra-row"><label for="myraLanguage">কথোপকথনের ভাষা</label><select id="myraLanguage"><option value="bn" ${settings.language==="bn"?"selected":""}>বাংলা</option><option value="en" ${settings.language==="en"?"selected":""}>English</option></select></div>
@@ -71,7 +71,7 @@
     content.querySelector("#myraCharviEnabled").addEventListener("change",e=>{
       updateSetting("charviEnabled",e.target.checked);
       if(e.target.checked){
-        const note=content.querySelector(".myra-muted");
+        const note=content.querySelector("#myraCharviNote");
         if(note) note.textContent="Charvi মডেল প্রস্তুত হচ্ছে। প্রথমবার ইন্টারনেট ও প্রায় ৪৫ MB ডাউনলোড প্রয়োজন; প্রস্তুত হলে অফলাইনেও চলবে।";
         window.MyraCharvi?.preload?.();
       } else window.MyraCharvi?.stop?.();
