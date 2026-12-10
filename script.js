@@ -29,7 +29,9 @@
   let listeningEnabled = false;
   let restartTimer = null;
   let nativeRecognitionPending = false;
-  let activeLanguage = localStorage.getItem("minhaj-ai-language") || "bn";
+  let activeLanguage = "bn";
+  // Start in Bengali by default; an explicit English voice command can switch it for this session.
+  localStorage.setItem("minhaj-ai-language", "bn");
   let nextVoiceCharacter = null;
   let elevenLabsCooldownUntil = 0;
 
@@ -123,8 +125,9 @@
       const candidates = matching.length ? matching : voices;
       return candidates.find(isMale) || candidates.find(v => !isFemale(v)) || candidates[0] || null;
     }
-    const candidates = matching.length ? matching : voices;
-    return candidates.find(isFemale) || candidates.find(v => !isMale(v)) || candidates[0] || null;
+    // MYRA must never read Bengali text with an English voice.
+    if (!matching.length) return null;
+    return matching.find(isFemale) || matching.find(v => !isMale(v)) || matching[0] || null;
   }
 
   async function speakWithBrowser(text, characterOverride) {
@@ -140,7 +143,7 @@
     const voiceList = await waitForDeviceVoices();
     const voice = getDeviceVoice(character, voiceList, activeLanguage);
     if (character === "myra" && !voice) {
-      setStatus("এই ডিভাইসে কোনো Text-to-Speech কণ্ঠ পাওয়া যায়নি");
+      setStatus("বাংলা Text-to-Speech কণ্ঠ নেই। Windows Settings থেকে Bengali speech voice যোগ করুন।");
       return false;
     }
     utterance.lang = voice?.lang || (activeLanguage === "en" ? "en-US" : "bn-BD");
