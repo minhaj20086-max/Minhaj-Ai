@@ -3,302 +3,98 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080507">
+<meta name="theme-color" content="#020a17">
 <link rel="icon" type="image/png" href="assets/minhaj-ai-icon.png">
 <link rel="apple-touch-icon" href="assets/minhaj-ai-icon.png">
 <link rel="manifest" href="manifest.json">
-<title>MINHAJ AI — Neural Interface</title>
-<link rel="stylesheet" href="dashboard.css">
-<link rel="stylesheet" href="feature-lab.css">
+<title>Minhaj AI v6.0 — Programming Console</title>
+<link rel="stylesheet" href="myra-console.css">
 </head>
 <body>
-<div class="app">
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="MINHAJ AI">
-      <span class="brand-symbol">◉</span>
-      <span><strong>MINHAJ <i>AI</i></strong><small>PERSONAL AI COMMAND SYSTEM</small></span>
-    </a>
-    <div class="system-state"><span class="live-dot"></span> LISTENING</div>
-    <div class="top-right"><span id="sessionState">SECURE SESSION</span><span class="version" id="clock">00:00:00</span><button id="settingsBtn" class="bottom-icon" aria-label="Settings" title="Settings">⚙</button></div>
+<div class="mc-shell">
+  <header class="mc-top">
+    <div class="mc-chip">&lt;/&gt;</div>
+    <h1>Programming Console</h1>
+    <div class="mc-crown" aria-hidden="true">♛</div>
+    <div class="mc-server"><span>Server #1 • <b id="srvState">Online</b></span><i></i><span class="mc-lock">🔒</span><b class="ok">Access Granted</b></div>
   </header>
-
-  <main class="layout">
-    <aside class="left-panel">
-      <section class="glass panel programming-console">
-        <div class="panel-title"><span>〈/〉 PROGRAMMING CONSOLE</span><em>ONLINE</em></div>
-        <pre class="console-code"><b>import myra_ai</b>
-
-class MyraAI:
-  Attributes:
-    - Intelligent : True
-    - version     : v6.0
-    - developer   : Minhaj Ahmed
-
-  def __init__(self):
-    self.name = "Minhaj AI"
-    self.status = "Online"
-
-<span class="console-ok">&gt;&gt;&gt; Initializing Minhaj AI Core...
-&gt;&gt;&gt; Loading Modules...
-&gt;&gt;&gt; Connecting to System...
-&gt;&gt;&gt; Ready!</span></pre>
+  <main class="mc-main">
+    <div class="mc-col mc-left">
+      <section class="hud mc-code"><pre id="codeText" aria-label="Minhaj AI source"></pre></section>
+      <section class="hud mc-core"><h3>◈ AI Core</h3>
+        <ul><li><span>voice</span><b id="cVoice">Myra</b></li><li><span>language</span><b>বাংলা / English</b></li><li><span>memory</span><b id="cMem">local</b></li></ul>
       </section>
-      <section class="glass panel ai-core-info">
-        <div class="panel-title"><span>♧ AI CORE</span><em>ACTIVE</em></div>
-        <div class="core-info-row"><b>✧</b> speed <strong>ultra</strong></div>
-        <div class="core-info-row"><b>✧</b> accuracy <strong>99.99%</strong></div>
-        <div class="core-info-row"><b>✧</b> memory <strong>browser</strong></div>
-      </section>
-      <section class="glass panel performance-panel">
-        <div class="panel-title"><span>PERFORMANCE</span><em>LIVE</em></div>
-        <div class="performance-bars" aria-hidden="true"><i style="--bar:18%"></i><i style="--bar:55%"></i><i style="--bar:92%"></i><i style="--bar:54%"></i><i style="--bar:91%"></i><i style="--bar:53%"></i><i style="--bar:90%"></i><i style="--bar:52%"></i><i style="--bar:89%"></i><i style="--bar:51%"></i><i style="--bar:88%"></i><i style="--bar:50%"></i><i style="--bar:87%"></i><i style="--bar:49%"></i><i style="--bar:86%"></i><i style="--bar:48%"></i><i style="--bar:85%"></i><i style="--bar:47%"></i><i style="--bar:84%"></i><i style="--bar:46%"></i><i style="--bar:83%"></i><i style="--bar:45%"></i><i style="--bar:82%"></i><i style="--bar:44%"></i><i style="--bar:81%"></i><i style="--bar:43%"></i><i style="--bar:80%"></i><i style="--bar:42%"></i><i style="--bar:79%"></i><i style="--bar:41%"></i></div>
-      </section>
-      <section class="glass panel" hidden>
-        <div class="panel-title"><span>01 / SYSTEM STATUS</span><em>LIVE</em></div>
-        <div class="status-line"><span>CORE ENGINE</span><b class="good">OPERATIONAL</b></div>
-        <div class="status-line"><span>AI NETWORK</span><b id="networkState">CHECKING</b></div>
-        <div class="status-line"><span>VOICE MODULE</span><b id="voiceState">STANDBY</b></div>
-        <div class="status-line"><span>MEMORY BANK</span><b>LOCAL</b></div>
-      </section>
-      <section class="glass panel telemetry">
-        <div class="panel-title"><span>02 / LIVE TELEMETRY</span><em>MONITOR</em></div>
-        <div class="metric"><div><span>CPU USAGE (BROWSER LIMIT)</span><b id="cpuValue">18%</b></div><div class="meter"><i id="cpuMeter"></i></div></div>
-        <div class="metric"><div><span>MEMORY (BROWSER LIMIT)</span><b id="memoryValue">42%</b></div><div class="meter"><i id="memoryMeter"></i></div></div>
-        <div class="metric"><div><span>LINK QUALITY</span><b class="good">STABLE</b></div><div class="signal"><i></i><i></i><i></i><i></i><i></i></div></div>
-      </section>
-      
-    </aside>
-
-    <section class="center-panel">
-      <div class="center-heading center-branding"><span>♛</span><div><b>Minhaj AI v6.0</b><small>//// ARTIFICIAL INTELLIGENCE ASSISTANT ////</small></div><span>SERVER #1 · SECURE</span></div>
-      <div class="core-stage">
-        <div class="code-rain" aria-hidden="true"><pre id="codeText"></pre><span class="cursor">▌</span></div>
-        <div class="corner corner-a"></div><div class="corner corner-b"></div><div class="corner corner-c"></div><div class="corner corner-d"></div>
-        <div class="orbit orbit-a"><i></i><i></i><i></i></div>
-        <div class="orbit orbit-b"><i></i><i></i></div>
-        <div class="orbit orbit-c"><i></i></div>
-        <div class="orbit orbit-d"></div>
-        <div class="core-halo"></div>
-        <button class="ai-core" id="aiCore" aria-label="Activate MINHAJ AI voice">
-          <img class="myra-blue-avatar" src="https://raw.githubusercontent.com/minhaj20086-max/Minhaj-Ai/main/InCollage_20261210_045530830.png" alt="MYRA blue hologram avatar">
-        </button>
-        
-        <div class="core-readout readout-left"><small>PROCESS</small><b>NEURAL ENGINE</b><small>STATUS: ACTIVE</small></div>
-        <div class="core-readout readout-right"><small>RESPONSE</small><b id="responseState">READY</b><small>MODE: ASSISTANT</small></div>
-        
-        
-        <div class="scan-beam"></div>
-      </div>
-      <div class="voice-state"><div class="waveform" id="voiceAnimation"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<span id="mainStatus">SYSTEM READY — BOSS, YOUR COMMAND?</span></div>
-      <section class="glass panel command-dock">
-        <div class="command-conversation"><div class="command-greeting">Minhaj : <span>Hello Myra, How are you?</span></div><div class="reply-box"><div class="reply-label">MYRA</div><p id="reply">আমি ভালো আছি, মিনহাজ! তুমি কেমন আছো? 💙</p></div></div>
-              <section class="glass panel command-panel">
-        <div class="panel-title"><span>⌁ COMMAND</span><em>COMMAND LINK READY</em></div>
-        <div class="command-shortcuts">Minhaj : &nbsp; Hello Myra, How are you?</div><div id="commandActivity" class="command-activity" aria-live="polite"><small>NO TASK STARTED</small></div>
-        <form id="minhajCommandForm" class="minhaj-command-form">
-          <input id="userInput" type="text" autocomplete="off" placeholder="Type a command or question..." aria-label="Write command">
-          <button type="submit" aria-label="Send command">➤</button>
-        </form>
-        <div class="command-actions"><button id="voiceCommandBtn" type="button">🎙 VOICE ACTIVE</button><button id="interruptCommandBtn" type="button">◉ INTERRUPT</button></div></section>
-      </section>
-      
-    </section>
-
-    <aside class="right-panel">
-      <section class="glass panel system-info-panel">
-        <div class="panel-title"><span>▣ SYSTEM INFO</span><em>LIVE</em></div>
-        <div class="sys-info-row"><span>▦ CPU</span><b id="sysCpu">--</b></div>
-        <div class="sys-info-row"><span>▤ RAM</span><b id="sysRam">--</b></div>
-        <div class="sys-info-row"><span>♨ TEMP</span><b>Not available</b></div>
-        <div class="sys-info-row"><span>◷ UPTIME</span><b id="sysUptime">00:00:00</b></div>
-      </section>
-      <section class="glass panel activity-panel">
-        <div class="panel-title"><span>ACTIVITY LOG</span><em>LIVE</em></div>
-        <div class="activity-list" id="activityLog" aria-live="polite">
-          <p><b>●</b> [INFO] System Ready</p>
-          <p><b>●</b> [INFO] Minhaj AI Online</p>
-          <p><b>●</b> [INFO] Listening...</p>
-          <p><b>●</b> [INFO] Waiting Input...</p>
+      <section class="hud mc-perf"><h3>Voice Activity</h3><canvas id="eqBig"></canvas></section>
+    </div>
+    <div class="mc-col mc-center">
+      <section class="hud mc-hero" id="hero">
+        <canvas class="mc-stars" id="stars" aria-hidden="true"></canvas>
+        <div class="mc-title"><h2>Minhaj AI <em>v6.0</em></h2><p>//// ARTIFICIAL INTELLIGENCE ASSISTANT ////</p></div>
+        <nav class="mc-menu" aria-label="Modules">
+          <button data-mod="core">AI CORE</button><button data-mod="memory">MEMORY</button><button data-mod="process">PROCESS</button>
+          <button data-mod="network">NETWORK</button><button data-mod="security">SECURITY</button><button data-mod="system">SYSTEM</button>
+        </nav>
+        <div class="mc-stage" id="stage">
+          <div class="mc-beams" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="mc-platform" aria-hidden="true"><b class="p1"></b><b class="p2"></b><b class="p3"></b><b class="p4"></b></div>
+          <div class="mc-girl" aria-label="MYRA">
+            <div class="g-layer g-body"></div>
+            <div class="g-layer g-cloth"></div>
+          </div>
+          <svg class="mc-fly" width="0" height="0" aria-hidden="true"><defs>
+            <linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ff3ff"/><stop offset="1" stop-color="#1d7bff"/></linearGradient>
+            <symbol id="bfly" viewBox="0 0 40 30"><g class="wings"><path d="M20 15 C14 2 2 2 3 11 C4 19 12 21 20 15Z M20 15 C14 28 6 28 8 21 C10 17 15 16 20 15Z" fill="url(#wg)" opacity=".9"/><path d="M20 15 C26 2 38 2 37 11 C36 19 28 21 20 15Z M20 15 C26 28 34 28 32 21 C30 17 25 16 20 15Z" fill="url(#wg)" opacity=".9"/></g><path d="M20 8 V22" stroke="#d9fbff" stroke-width="1.4"/></symbol></defs></svg>
+          <svg class="bf b1"><use href="#bfly"/></svg><svg class="bf b2"><use href="#bfly"/></svg><svg class="bf b3"><use href="#bfly"/></svg>
+          <svg class="bf b4"><use href="#bfly"/></svg><svg class="bf b5"><use href="#bfly"/></svg>
         </div>
       </section>
-      <section class="glass panel globe-panel">
-        <div class="hud-globe" aria-hidden="true">🌐</div>
-        <small>GLOBAL NETWORK</small>
+      <section class="hud mc-console">
+        <div class="mc-tab">&gt;_ Command <em id="consoleState">READY</em></div>
+        <div class="mc-out" id="out" aria-live="polite"></div>
+        <form id="minhajCommandForm" class="mc-in">
+          <label for="userInput">Minhaj :</label>
+          <input id="userInput" type="text" autocomplete="off" spellcheck="false" placeholder="এখানে কমান্ড লেখো…" aria-label="কমান্ড লিখুন">
+          <button type="submit" aria-label="পাঠাও">➤</button>
+        </form>
       </section>
-    </aside>
-  </main>
-
-<footer class="hud-bottom-bar" aria-label="System controls">
-  <button id="hudSettingsBtn" type="button" aria-label="Open settings">⚙ <span>SETTINGS</span></button>
-  <div class="hud-battery"><span class="battery-glyph">▰</span><b id="hudBatteryValue">--%</b></div>
-  <div class="hud-network"><i></i><span id="hudNetworkValue">NETWORK</span></div>
-  <button id="hudMicBtn" class="hud-mic" type="button" aria-label="Toggle microphone" aria-pressed="false">🎙 <span>MICROPHONE</span></button>
-  <div class="hud-clock"><span>◷</span><b id="hudClock">--:--:--</b></div>
-</footer>
-
-</div>
-
-
-<section id="cartoonTeamPage" class="cartoon-team-page" hidden aria-label="Ghost cartoon production team"></section>
-<section id="youtubeStudioPage" class="youtube-studio-page" hidden aria-label="YouTube Studio team"></section>
-<section id="bossPrivateRoomPage" class="boss-private-room-page" hidden aria-label="BOSS Private Room 03"></section>
-
-
-<section id="myraPage" class="myra-page" hidden aria-label="MYRA AI companion page">
-  <header class="myra-page-header"><div><b>MYRA <i>AI</i></b><small>PERSONAL DIGITAL COMPANION</small></div><button id="myraPageClose" type="button" aria-label="Close MYRA page">× CLOSE</button></header>
-  <div class="myra-page-content">
-    <div class="myra-page-side"><span class="myra-overline">◈ DIGITAL HUMAN INTERFACE</span><h2>আসসালামু আলাইকুম, BOSS</h2><p id="myraPageReply">আমি MYRA। আপনার সঙ্গে কথা বলার জন্য প্রস্তুত।</p><div class="myra-status-line"><i></i><span id="myraPageStatus">MYRA ONLINE — BOSS-এর অপেক্ষায়</span></div><div class="myra-controls" aria-label="MYRA voice controls">
-      <button id="myraVoiceBtn" type="button"><span>◉</span><b>VOICE ON</b><small>কমান্ড শুনতে চাপুন</small></button>
-      <button id="myraPowerBtn" type="button"><span>⏻</span><b>VOICE OFF</b><small>শোনা ও কথা বন্ধ করুন</small></button>
     </div>
-    <div class="myra-global-command-note">MINHAJ GLOBAL COMMAND-এর মাধ্যমে BOSS-এর নির্দেশ গ্রহণ করছি।</div></div>
-  </div>
-</section>
-
-<dialog id="featureLabDialog" class="feature-lab-dialog">
-  <div class="feature-lab-header"><h2>MINHAJ AUTONOMOUS FEATURE LAB</h2><button id="featureLabClose" type="button" aria-label="Close">×</button></div>
-  <p class="feature-lab-intro">MINHAJ প্রতিদিন উন্নতির প্রস্তাব তৈরি করবে। অন্য অ্যাপ থেকে শেখার জন্য তাদের public feature-এর নাম/ধারণা এখানে লিখতে পারো। কোনো অ্যাপের private data বা proprietary code পড়া/কপি করা হয় না।</p>
-  <div class="feature-lab-stats"><span>Saved proposals</span><strong id="featureProposalCount">0</strong><span>· Local device storage</span></div>
-  <form id="featureAppForm" class="feature-app-form">
-    <input id="featureAppName" maxlength="80" placeholder="অ্যাপের নাম (যেমন: Notion)" required>
-    <input id="featureAppIdea" maxlength="500" placeholder="কোন ফিচারটি ভালো লেগেছে?" required>
-    <button type="submit">IDEA যোগ</button>
-  </form>
-  <div class="feature-lab-actions"><button id="featureDailyReview" type="button">আজকের উন্নতি যাচাই</button><button id="featureExport" type="button">Backup Export</button></div>
-  <div id="featureProposalList" class="feature-proposal-list" aria-live="polite"></div>
-  <p id="featureLabStatus" class="feature-lab-status" aria-live="polite">Feature Lab প্রস্তুত।</p>
-  <p class="feature-lab-intro">নিরাপত্তা: অনুমোদন মানে proposal queue-তে রাখা—নিজে থেকে কোড চালানো বা সফটওয়্যার পরিবর্তন নয়। বাস্তবায়নের আগে code review, test, backup ও explicit installation approval লাগবে।</p>
-</dialog>
-<dialog id="settingsDialog" class="settings-dialog">
-  <div class="dialog-head"><strong>MINHAJ AI SETTINGS</strong><button id="closeSettings" aria-label="Close">×</button></div>
-  <div class="setting-row"><span>System</span><b>MINHAJ AI — ALL SYSTEMS NOMINAL</b></div>
-  <div class="setting-row"><span>Battery</span><span class="battery-item"><span class="battery-icon"><i id="batteryFill"></i></span><b id="batteryValue">--%</b></span></div>
-  <div class="setting-row"><span>Network</span><span id="wifiIcon" class="wifi-icon online" title="Network status">◔</span></div>
-
-  <p>ASSISTANT MODE</p>
-  <div class="setting-row"><span>MYRA / MINHAJ MODE</span><button id="assistantModeToggle" class="save-settings" type="button">MYRA ACTIVE</button></div>
-  <small>MINHAJ MODE চালু করলে MYRA-এর voice ও listening বন্ধ হবে। আবার MYRA MODE চালু করলে MYRA সক্রিয় হবে।</small>
-  <p>ASSISTANT & TEAM WORKSPACES</p>
-  <div class="setting-row"><span>MYRA AI</span><button id="myraPageBtn" class="save-settings myra-page-button" type="button">OPEN</button></div>
-  <div class="setting-row"><span>YouTube Team</span><button id="youtubeStudioBtn" class="save-settings youtube-studio-button" type="button">OPEN</button></div>
-  <div class="setting-row"><span>Ghost Cartoon Team</span><button id="cartoonTeamBtn" class="save-settings cartoon-team-button" type="button">OPEN</button></div>
-  <div class="setting-row"><span>BOSS Private Room 03</span><button id="bossPrivateRoomBtn" class="save-settings room03-button" type="button">OPEN</button></div>
-  <p>PROCESSING SOUND / প্রসেসিং সাউন্ড</p>
-  <div class="setting-row sound-volume-setting"><label for="processingSoundVolume">Processing Sound Volume</label><strong id="processingSoundVolumeValue">50%</strong></div>
-  <div class="setting-row sound-volume-control"><input id="processingSoundVolume" type="range" min="0" max="100" step="1" value="50" aria-label="Processing sound volume"></div>
-  <small>কাজ চলার সময়ের প্রসেসিং সাউন্ড কমাতে বা বাড়াতে স্লাইডার সরান। ০% করলে প্রসেসিং সাউন্ড বন্ধ থাকবে।</small>
-  <p>VOICE CHARACTER</p><div class="setting-row"><span>Assistant voice</span><b>MYRA — FEMALE (ALWAYS ON)</b></div><small>MYRA is the only assistant character and speaking voice.</small><p>LOCAL MEMORY</p><div class="setting-row"><span>Enable assistant memory</span><button id="memoryToggle" class="toggle">OFF</button></div>
-  <small>Memory stays in this browser. You can switch it off at any time.</small>
-  <p>TEAM MEMBERS / মোট সদস্য</p>
-  <div class="setting-row"><span>১৬ জন কর্মীর Meeting Room</span><button id="meetingRoomSettingsBtn" class="save-settings" type="button">OPEN MEETING</button></div>
-  <div id="myraTeamRoster" class="myra-team-roster" aria-live="polite">
-    <div class="setting-row"><span>MYRA</span><b>AI Companion & Coordinator</b></div>
-    <div class="setting-row"><span>YouTube Team</span><b>৭ জন কর্মী</b></div>
-    <div class="setting-row"><span>Ghost Cartoon Team</span><b>৬ জন কর্মী</b></div>
-    <div class="setting-row"><span>AI Advisors</span><b>২ জন উপদেষ্টা</b></div>
-  </div><div class="setting-row"><span>সব টিম + উপদেষ্টা + MYRA</span><b id="totalMemberCount" style="color:#27eaff">১৬ জন</b></div><small>৭ YouTube + ৬ Ghost Cartoon + ২ উপদেষ্টা + MYRA। BOSS গণনায় অন্তর্ভুক্ত নন।</small>
-  <p>MYRA SHARED MEMORY</p><div class="setting-row"><span>সব রুমের কথা ও কাজ অটো সেভ</span><b id="myraMemoryStatus" style="color:#54ffc2">ON</b></div><small>এই ডিভাইসের ব্রাউজারে সংরক্ষিত হবে; Memory OFF করলে নতুন লগ সেভ হবে না।</small>
-</dialog>
-
-<dialog id="meetingDialog" class="settings-dialog meeting-dialog">
-  <div class="dialog-head"><strong>MINHAJ AI / MEETING ROOM</strong><button id="meetingClose" aria-label="Close">×</button></div>
-  <div class="meeting-room-toolbar"><span class="room-live-dot"></span><b>TEAM ROOM</b><span class="room-state">ROOM ACTIVE</span><button id="meetingPowerOff" type="button">TEAM ROOM OFF</button></div>
-  <section class="meeting-stage" aria-label="AI team meeting table">
-    <div class="room-window"><i></i><i></i><i></i></div>
-    <div class="room-wall-label">MINHAJ AI // PRIVATE CONFERENCE SUITE</div>
-    <div id="meetingAdvisors" class="meeting-advisors" aria-label="বিশেষ AI উপদেষ্টা"></div>
-    <div id="meetingSeats" class="meeting-seats"></div>
-    <div class="meeting-table"><span>MINHAJ AI</span><small>TEAM CONFERENCE TABLE</small></div>
-    <div class="boss-seat"><div class="boss-avatar"><i></i></div><b>BOSS</b><small>YOUR SEAT</small></div>
-  </section>
-  <div class="meeting-rules">
-    <b>MEETING PROTOCOL</b>
-    <span>নিজেদের আলোচনা • BOSS যাকে প্রশ্ন করবেন শুধু সে উত্তর দেবে • অন্যরা পালা চাইলে অনুমতি চাইবে • এক সময়ে একজনই কথা বলবে</span>
-  </div>
-  <div class="meeting-current">বর্তমান বক্তা: <b id="meetingSpeaker">কেউ কথা বলছে না</b></div>
-  <div id="meetingFeed" class="meeting-feed" aria-live="polite"><div class="meeting-message"><b>MINHAJ AI</b><p>BOSS, Meeting Room প্রস্তুত। কাকে প্রশ্ন করবেন, নির্বাচন করুন।</p></div></div>
-  <label class="meeting-label" for="meetingWho">কাকে কথা বলার অনুমতি দিচ্ছেন?</label>
-  <select id="meetingWho" class="meeting-select"></select>
-  <textarea id="meetingPrompt" rows="2" placeholder="BOSS-এর প্রশ্ন বা নির্দেশ লিখুন…"></textarea>
-  <div class="meeting-options"><label><input id="meetingAutoVoice" type="checkbox" checked> উত্তর ভয়েসে শোনাও</label></div>
-  <div class="meeting-actions">
-    <button id="meetingRequest" type="button">অনুমতি চাও</button>
-    <button id="meetingSpeakNext" type="button" disabled>পরের বক্তাকে অনুমতি</button>
-    <button id="meetingSend" type="button">পাঠাও</button>
-    <button id="meetingStop" type="button" class="meeting-stop">সবাই চুপ</button>
-  </div>
-  <small id="meetingStatus" aria-live="polite">AI Backend সংযুক্ত হলে স্বয়ংক্রিয় আলোচনা চালু হবে।</small>
-</dialog>
-
+    <div class="mc-col mc-right">
+      <section class="hud mc-sys"><h3>▣ SYSTEM INFO</h3>
+        <dl><dt>CPU</dt><dd id="sCpu">—</dd><dt>RAM</dt><dd id="sRam">—</dd><dt>NET</dt><dd id="sNet">—</dd><dt>UPTIME</dt><dd id="sUp">00:00:00</dd></dl>
+      </section>
+      <section class="hud mc-log"><h3>ACTIVITY LOG</h3><div id="logList"></div></section>
+      <section class="hud mc-globe"><canvas id="globe" aria-label="ঘুরন্ত পৃথিবী"></canvas></section>
+    </div>
+  </main>
+  <footer class="mc-bar">
+    <button id="settingsBtn" type="button" class="mc-set"><span class="gear">⚙</span> SETTINGS</button>
+    <span class="sep"></span>
+    <div class="mc-bat" title="Battery"><i id="batFill"></i><b id="batTxt">—</b></div>
+    <span class="sep"></span>
+    <div class="mc-wifi" id="wifi" title="Network"><i></i><i></i><i></i><i></i></div>
+    <button id="voiceCommandBtn" type="button" class="mc-mic" aria-label="মাইক চালু/বন্ধ">🎙</button>
+    <canvas id="eqBar"></canvas>
+    <span class="sep"></span>
+    <div class="mc-clock">◷ <b id="clock">--:--:--</b></div>
+    <button id="myraPowerButton" type="button" class="mc-pow" aria-label="ভয়েস বন্ধ" title="ভয়েস বন্ধ">⏻</button>
+  </footer>
+</div>
+<div hidden><p id="reply"></p><div id="mainStatus"></div><div id="emotion"></div><div id="voiceAnimation"></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="clothWind" x="-15%" y="-15%" width="130%" height="130%">
+    <feTurbulence id="windNoise" type="fractalNoise" baseFrequency="0.008 0.016" numOctaves="2" seed="5" result="n"/>
+    <feDisplacementMap id="windMap" in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
 <script src="coding-assistant.js"></script>
 <script src="ai-chat-bridge.js"></script>
 <script src="myra-memory.js"></script>
-<script src="myra-emotional-companion.js"></script>
-<script src="myra-ai-teacher.js"></script>
-<script src="myra-funny-character.js"></script>
-<script src="myra-horror-story-character.js"></script>
 <script src="voice-config.js"></script>
-<script src="elevenlabs-voice.js"></script>
-<script src="script.js"></script>
-<script src="feature-upgrade.js"></script>
-<script src="feature-command-panel.js"></script>
-<script src="autonomous-feature-lab.js"></script>
-<script src="command-router.js"></script>
-<script src="dashboard.js"></script>
-<script src="reference-dashboard.js"></script>
-<script src="youtube-music.js"></script>
-<script src="ultron-dashboard.js"></script>
-<script src="ai-team.js"></script>
-<script src="meeting-room.js"></script>
-<script src="myra-page.js"></script>
-<script src="assistant-mode.js"></script>
+<script src="elevenlabs-voice.js?v=20261210-voice-playback-fix"></script>
+<script src="myra-console.js"></script>
+<script src="script.js?v=20261210-voice-playback-fix"></script>
+<script src="youtube-music.js?v=20261209-autoplay"></script>
 <script src="myra-commander.js"></script>
-<script src="cartoon-team.js"></script>
-<script src="youtube-studio.js"></script>
-<script src="boss-private-room.js"></script>
-
-<script>
-(() => {
-  const started = performance.now();
-  const cpu = document.getElementById("sysCpu");
-  const ram = document.getElementById("sysRam");
-  const uptime = document.getElementById("sysUptime");
-  const clock = document.getElementById("hudClock");
-  const battery = document.getElementById("hudBatteryValue");
-  const network = document.getElementById("hudNetworkValue");
-  const log = document.getElementById("activityLog");
-  const two = n => String(n).padStart(2,"0");
-  function tick(){
-    const seconds = Math.floor((performance.now()-started)/1000);
-    if(uptime) uptime.textContent = two(Math.floor(seconds/3600))+":"+two(Math.floor(seconds/60)%60)+":"+two(seconds%60);
-    if(clock) clock.textContent = new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
-  }
-  if(cpu) cpu.textContent = navigator.hardwareConcurrency ? navigator.hardwareConcurrency+" logical cores" : "Browser managed";
-  if(ram) ram.textContent = navigator.deviceMemory ? "≈ "+navigator.deviceMemory+" GB device hint" : "Browser managed";
-  if(network) network.textContent = navigator.onLine ? "ONLINE" : "OFFLINE";
-  if(navigator.getBattery){
-    navigator.getBattery().then(b => {
-      const paint=()=>{if(battery) battery.textContent=Math.round(b.level*100)+"%";};
-      paint(); b.addEventListener("levelchange",paint);
-    }).catch(()=>{if(battery)battery.textContent="N/A";});
-  } else if(battery) battery.textContent="N/A";
-  window.addEventListener("online",()=>{if(network)network.textContent="ONLINE";});
-  window.addEventListener("offline",()=>{if(network)network.textContent="OFFLINE";});
-  function addLog(message){
-    if(!log)return;
-    const p=document.createElement("p"), b=document.createElement("b");
-    b.textContent="●"; p.append(b,document.createTextNode(" [INFO] "+message)); log.prepend(p);
-    while(log.children.length>6)log.lastElementChild.remove();
-  }
-  document.getElementById("minhajCommandForm")?.addEventListener("submit",()=>{
-    const value=document.getElementById("userInput")?.value?.trim();
-    if(value)addLog("Command received");
-  });
-  document.getElementById("aiCore")?.addEventListener("click",()=>addLog("Voice interface activated"));
-  tick(); setInterval(tick,1000);
-})();
-</script>
-
+<script src="myra-settings.js?v=20261210-dual-voice"></script>
 </body>
 </html>
