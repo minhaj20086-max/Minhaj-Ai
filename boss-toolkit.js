@@ -47,7 +47,7 @@
         case "habit": d.habits.unshift({id:id(),text:value,day:now.toISOString().slice(0,10)}); save(d); return notify("আজকের অভ্যাস নথিভুক্ত হয়েছে।");
         case "goal": d.goals.unshift({id:id(),text:value,done:false,at:now.toISOString()}); save(d); return notify("লক্ষ্য সংরক্ষণ হয়েছে।");
         case "journal": d.journal.unshift({id:id(),text:value,at:now.toISOString()}); save(d); return notify("জার্নাল এন্ট্রি সংরক্ষণ হয়েছে।");
-        case "calculator": { if(!/^[0-9+*/().%\s-]+$/.test(value)) throw Error("শুধু সংখ্যা ও + - * / % ( ) ব্যবহার করুন।"); const result=Function('"use strict";return ('+value+')')(); if(!Number.isFinite(result)) throw Error("হিসাব করা যায়নি।"); return notify("ফলাফল: "+result); }
+        case "calculator": { const result=calculate(value); return notify("ফলাফল: "+result); }
         case "wordcount": return notify("শব্দ: "+(value.match(/\S+/g)||[]).length+" · অক্ষর: "+value.length+" · লাইন: "+(value?value.split(/\r?\n/).length:0));
         case "case": return notify("UPPERCASE: "+value.toUpperCase()+"\n lowercase: "+value.toLowerCase());
         case "clean": return notify(value.replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim());
