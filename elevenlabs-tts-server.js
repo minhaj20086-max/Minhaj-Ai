@@ -556,6 +556,48 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.method === "POST" && pathname === "/api/tts/edge") {
+    try {
+      let raw = "";
+      for await (const chunk of req) {
+        raw += chunk;
+        if (raw.length > 20000) return send(res, 413, JSON.stringify({ error: "Request is too large" }));
+      }
+      const input = JSON.parse(raw || "{}");
+      const text = String(input.text || "").trim();
+      if (!text) return send(res, 400, JSON.stringify({ error: "Text is required" }));
+      if (text.length > 3000) return send(res, 413, JSON.stringify({ error: "Text exceeds 3000 characters" }));
+      // Microsoft Edge online neural voice: Bangladeshi Bengali female only.
+      const { EdgeTTS } = require("node-edge-tts");
+      const tts = new EdgeTTS({
+        voice: "bn-BD-NabanitaNeural",
+        lang: "bn-BD",
+        outputFormat: "audio-24khz-48kbitrate-mono-mp3",
+        timeout: 60000
+      });
+      const chunks = [];
+      for await (const chunk of tts.streamAudio(text)) {
+        if (Buffer.isBuffer(chunk)) chunks.push(chunk);
+      }
+      const audio = Buffer.concat(chunks);
+      if (!audio.length) return send(res, 502, JSON.stringify({ error: "Microsoft Edge TTS returned no audio" }));
+      res.writeHead(200, {
+        "Content-Type": "audio/mpeg",
+        "Content-Length": audio.length,
+        "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(String(req.headers.origin || "null")) ? String(req.headers.origin || "null") : "null",
+        "Vary": "Origin",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff"
+      });
+      res.end(audio);
+    } catch (error) {
+      console.error("Edge TTS service error:", error.message);
+      const timedOut = error.name === "TimeoutError" || error.name === "AbortError";
+      send(res, timedOut ? 504 : 502, JSON.stringify({ error: timedOut ? "Microsoft Edge TTS connection timed out" : "Microsoft Edge TTS service error", detail: String(error.message || "Unknown error").slice(0, 250) }));
+    }
+    return;
+  }
+
   if (req.method === "POST" && pathname === "/api/tts/azure") {
     if (!AZURE_SPEECH_KEY || !AZURE_SPEECH_REGION) {
       return send(res, 503, JSON.stringify({ error: "Microsoft Azure Speech is not configured. Add AZURE_SPEECH_KEY and AZURE_SPEECH_REGION to Railway Variables." }));
