@@ -23,7 +23,7 @@
   const statusEl = $("mainStatus");
   const emotionEl = $("emotion");
   const avatar = $("myraAvatar") || $("minhajAvatar");
-  const voiceAnimation = $("voiceAnimation");
+  const voiceAnimation = $("voiceAnimation") || document.querySelector(".core-orb");
   let recognition = null;
   let busy = false;
   let listeningEnabled = false;
@@ -350,6 +350,7 @@
 
   function buildPrompt(message) {
     let prompt = String(message || "");
+    prompt += "\n\nREPLY STYLE: Answer BOSS briefly and directly in Bengali unless BOSS uses another language. Usually 1–3 short sentences. Do not add long explanations, repeated greetings, or unnecessary details. Expand only when BOSS explicitly asks for detail or the task requires essential safety information.";
     if (window.MyraEmotion?.getPrompt) prompt = window.MyraEmotion.getPrompt(prompt);
     if (window.MyraTeacher?.isTeacherRequest?.(message)) {
       prompt = window.MyraTeacher.getPrompt(message);
