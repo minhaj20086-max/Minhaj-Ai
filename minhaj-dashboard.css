@@ -179,3 +179,36 @@ body {
     background: linear-gradient(180deg, #680018 0%, #4b0012 100%) !important;
   }
 }
+
+
+/* BOSS request: vivid red halo immediately around the robot face */
+.robot-stage .robot-wrap{
+  isolation:isolate;
+  filter:drop-shadow(0 0 22px #ff1738aa) drop-shadow(0 0 48px #ff001f88) !important;
+}
+.robot-stage .robot-wrap::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:50%;
+  top:50%;
+  width:112%;
+  aspect-ratio:1;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  border:2px solid #ff244f;
+  background:radial-gradient(circle, #ff123522 0%, #ff001f18 48%, transparent 72%);
+  box-shadow:
+    0 0 14px 4px #ff1738,
+    0 0 34px 10px #ff002fbb,
+    0 0 72px 18px #ff001f77,
+    inset 0 0 28px #ff173866;
+  pointer-events:none;
+}
+.robot-stage .orbit,
+.robot-stage .orbit-one,
+.robot-stage .orbit-two,
+.robot-stage .orbit-three{
+  border-color:#ff254f !important;
+  box-shadow:0 0 20px #ff1738bb, inset 0 0 28px #ff173866 !important;
+}
