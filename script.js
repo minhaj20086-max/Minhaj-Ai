@@ -70,6 +70,10 @@
       history.push({ id: (window.crypto?.randomUUID?.() || String(Date.now()) + Math.random()), role, text: String(message), time: new Date().toISOString() });
       localStorage.setItem("minhaj-chat-memory", JSON.stringify(history.slice(-2000)));
     } catch (error) { console.warn("Chat memory could not be saved", error); }
+    if (role === "assistant") {
+      const liveReply = document.getElementById("reply-stream");
+      if (liveReply) liveReply.textContent = String(message);
+    }
     if (typeof window.addMessage === "function") {
       window.addMessage(message, role);
       return;
