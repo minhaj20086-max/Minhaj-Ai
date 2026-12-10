@@ -313,36 +313,32 @@
 
     const character = selectedVoiceCharacter();
     if (character === "myra") {
-      // Use BOSS's configured ElevenLabs MYRA voice first. Gemini and the
-      // device voice are fallbacks so a temporary provider failure is not silent.
-      if (await ensureElevenLabsModule()) {
-        try {
-          setStatus("MYRA ElevenLabs বাংলা কণ্ঠ সংযোগ হচ্ছে…");
-          window.MinhajElevenLabs.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
-          const played = await window.MinhajElevenLabs.speak(message, "myra");
-          if (played) {
-            setStatus("MYRA ElevenLabs কণ্ঠে কথা বলছে");
-            return true;
-          }
-          throw new Error("ElevenLabs থেকে অডিও পাওয়া যায়নি");
-        } catch (error) {
-          console.warn("MYRA ElevenLabs failed; trying Gemini TTS:", error);
-          setStatus("ElevenLabs পাওয়া যায়নি — Gemini Backup Voice চেষ্টা করছি");
-        }
-      } else {
-        setStatus("ElevenLabs মডিউল লোড হয়নি — Gemini Backup Voice চেষ্টা করছি");
-      }
-
+      // Gemini TTS is the primary MYRA voice. The configured ElevenLabs
+      // library voice currently returns HTTP 402 on this account, so keep it
+      // as a secondary option rather than blocking the first playback attempt.
       const geminiPlayed = await speakWithGemini(message);
       if (geminiPlayed) return true;
 
-      console.warn("MYRA: online TTS failed; trying Bengali female device voice.");
+      if (await ensureElevenLabsModule()) {
+        try {
+          setStatus("Gemini Voice পাওয়া যায়নি — ElevenLabs Backup চেষ্টা করছি…");
+          window.MinhajElevenLabs.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
+          const played = await window.MinhajElevenLabs.speak(message, "myra");
+          if (played) {
+            setStatus("MYRA ElevenLabs Backup কণ্ঠে কথা বলছে");
+            return true;
+          }
+        } catch (error) {
+          console.warn("MYRA ElevenLabs backup failed:", error);
+        }
+      }
+
       const backupPlayed = await speakWithBrowser(message, "myra");
       if (backupPlayed) {
         setStatus("অনলাইন Voice পাওয়া যায়নি — ফোনের বাংলা নারী Backup Voice চালু");
         return true;
       }
-      setStatus("কথা বলা যায়নি: ElevenLabs, Gemini ও ফোনের বাংলা নারী Voice—সবগুলো ব্যর্থ");
+      setStatus("কথা বলা যায়নি: Gemini, ElevenLabs ও ফোনের বাংলা নারী Voice—সবগুলো ব্যর্থ");
       return false;
     }
 
