@@ -20,11 +20,10 @@
     <section class="main-grid">
       <section class="core-stage" aria-label="MINHAJ AI core">
         <div class="stage-label"><span>CORE ENGINE</span><span>V6.5 / ONLINE INTERFACE</span></div>
-        <div class="core-orb" id="voiceAnimation" aria-label="AI core animation">
+        <div class="core-orb" id="voiceAnimation" role="button" tabindex="0" aria-label="মাইক্রোফোন চালু বা বন্ধ করুন" aria-pressed="false">
           <div class="orb-grid"></div><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div><div class="orb-ring ring-three"></div><div class="orb-ring ring-four"></div>
           <div class="orb-center"><span></span></div>
           <div class="orb-cross cross-x"></div><div class="orb-cross cross-y"></div>
-          <button id="coreMicToggle" class="core-mic-toggle" type="button" aria-label="মাইক্রোফোন চালু করুন" aria-pressed="false"><span class="mic-light" aria-hidden="true"></span><span class="mic-symbol" aria-hidden="true">🎙</span><span class="mic-label">MIC OFF</span></button>
         </div>
         <div class="core-readout"><span class="readout-dot"></span><span id="coreState">CORE STANDBY</span><span class="readout-value">100%</span></div>
         <div class="core-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -93,17 +92,15 @@
         $("activityProgress")?.classList.toggle("working", busy);
         $("commandState").textContent = busy ? "PROCESSING" : "READY";
       };
-      const micButton = $("coreMicToggle");
+      const coreOrb = $("voiceAnimation");
       let micActive = false;
       const paintMic = (active) => {
         micActive = !!active;
-        micButton?.classList.toggle("is-listening", micActive);
-        micButton?.setAttribute("aria-pressed", String(micActive));
-        micButton?.setAttribute("aria-label", micActive ? "মাইক্রোফোন বন্ধ করুন" : "মাইক্রোফোন চালু করুন");
-        const label = micButton?.querySelector(".mic-label");
-        if (label) label.textContent = micActive ? "MIC ON" : "MIC OFF";
+        coreOrb?.classList.toggle("active", micActive);
+        coreOrb?.setAttribute("aria-pressed", String(micActive));
+        coreOrb?.setAttribute("aria-label", micActive ? "মাইক্রোফোন বন্ধ করুন" : "মাইক্রোফোন চালু বা বন্ধ করুন");
       };
-      micButton?.addEventListener("click", async () => {
+      const toggleMic = async () => {
         if (micActive) {
           window.MinhajAIMain?.stopListening?.();
           window.MyraSettings?.setMicrophoneEnabled?.(false);
@@ -112,15 +109,22 @@
           return;
         }
         window.MyraSettings?.setMicrophoneEnabled?.(true);
-        micButton.disabled = true;
+        coreOrb?.setAttribute("aria-disabled", "true");
         const started = await window.MinhajAIMain?.startListening?.();
-        micButton.disabled = false;
+        coreOrb?.removeAttribute("aria-disabled");
         if (started) {
           paintMic(true);
           log("Microphone listening", true);
         } else {
           paintMic(false);
           log("Microphone could not start — check browser permission");
+        }
+      };
+      coreOrb?.addEventListener("click", toggleMic);
+      coreOrb?.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          toggleMic();
         }
       });
       window.addEventListener("minhaj-voice-listening-error", () => paintMic(false));
