@@ -35,3 +35,17 @@ button{font:inherit;color:inherit;cursor:pointer}.app-shell{min-height:100vh;dis
 .mouth-light.active{height:24px;width:17%;opacity:.9;animation:talk .13s infinite alternate}
 @media(min-width:901px){.robot-wrap{width:min(78%,660px);height:min(90%,680px)}}
 @media(max-width:900px){.robot-wrap{width:min(82%,390px);height:330px}}
+
+
+/* RED perimeter around the MINHAJ core — remove the black side treatment */
+body{background:radial-gradient(ellipse at 50% 45%,#5b0717 0%,#30040d 48%,#160208 100%)!important}
+.app-shell{background:linear-gradient(135deg,#22030a 0%,#100207 48%,#26030b 100%)}
+.robot-stage{
+  background:
+    radial-gradient(ellipse at 50% 48%,#790b20 0%,#520817 42%,#35040f 72%,#26030b 100%),
+    linear-gradient(135deg,#3b0611,#700b20 50%,#30030c)!important;
+  border-color:#c21c3b;
+  box-shadow:inset 0 0 70px #ff173855,0 0 32px #ff173833;
+}
+.stage-grid{background-image:linear-gradient(#ff536820 1px,transparent 1px),linear-gradient(90deg,#ff536820 1px,transparent 1px)}
+.orbit-three{border-color:#ff334d66}
