@@ -5,7 +5,10 @@
   const KEY = "myra_settings_v1";
   const defaults = { volume: 0.8, autoSpeak: true, microphone: true, language: "bn", animation: true, voiceCharacter: "myra" };
   const read = () => { try { return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || "{}")) }; } catch { return { ...defaults }; } };
-  let settings = read();\n  // This build keeps only the female MYRA character available.\n  settings.voiceCharacter = "myra";\n  try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (_) {}
+  let settings = read();
+  // MYRA keeps her own female voice selection.
+  settings.voiceCharacter = "myra";
+  try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (_) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(settings)); return true; } catch (_) { return false; } };
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const style = document.createElement("style");
@@ -62,7 +65,6 @@
     </div><div class="myra-section"><b>নিরাপত্তা ও ডেটা</b><p class="myra-muted">সেটিংস ও মেমোরি এই ডিভাইসের ব্রাউজার স্টোরেজে রাখা হয়। ব্রাউজারের ডেটা মুছে ফেললে এগুলো হারাতে পারে। API Key কখনো এখানে সংরক্ষণ করা হয় না।</p><button type="button" id="myraMicCheck">মাইক্রোফোন পারমিশন পরীক্ষা</button><p id="myraMicStatus" class="myra-muted"></p></div>`;
     const volume = content.querySelector("#myraVolume");
     volume.addEventListener("input", () => { const v=Number(volume.value)/100; content.querySelector("#myraVolumeValue").textContent=volume.value+"%"; updateSetting("volume",v); });
-    content.querySelector("#myraVoiceCharacter").addEventListener("change",e=>updateSetting("voiceCharacter",e.target.value));
     content.querySelector("#myraAutoSpeak").addEventListener("change",e=>updateSetting("autoSpeak",e.target.checked));
     content.querySelector("#myraMicEnabled").addEventListener("change",e=>{
       const enabled=e.target.checked;
