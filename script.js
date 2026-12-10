@@ -34,7 +34,7 @@
   let elevenLabsCooldownUntil = 0;
 
   function selectedVoiceCharacter() {
-    return window.MyraSettings?.get?.().voiceCharacter === "minhaj" ? "minhaj" : "myra";
+    return "myra";
   }
 
   function detectLanguageCommand(text) {
