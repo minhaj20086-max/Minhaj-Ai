@@ -110,24 +110,23 @@
     if (!voices.length) return null;
     const wantedLanguage = language === "en" ? "en" : "bn";
     const savedURI = localStorage.getItem(character === "minhaj" ? "minhaj-backup-voice-uri" : "myra-backup-voice-uri") || "";
-    const saved = voices.find(v => v.voiceURI === savedURI && (v.lang || "").toLowerCase().startsWith(wantedLanguage));
-    if (saved) return saved;
     const maleHints = /\b(male|man|david|daniel|alex|james|george|mark|tom|aaron|guy|lee)\b/i;
     const femaleHints = /\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny)\b/i;
     const isMale = v => maleHints.test((v.name || "") + " " + (v.voiceURI || ""));
     const isFemale = v => femaleHints.test((v.name || "") + " " + (v.voiceURI || ""));
     const matchesLanguage = v => (v.lang || "").toLowerCase().startsWith(wantedLanguage);
-    // Prefer a voice matching the requested language. If the device has no
-    // Bengali TTS voice installed, fall back to its available voice so MYRA
-    // does not fail silently; Bengali pronunciation may depend on the device.
     const matching = voices.filter(matchesLanguage);
     if (character === "minhaj") {
+      const saved = voices.find(v => v.voiceURI === savedURI && matchesLanguage(v));
+      if (saved) return saved;
       const candidates = matching.length ? matching : voices;
       return candidates.find(isMale) || candidates.find(v => !isFemale(v)) || candidates[0] || null;
     }
-    // MYRA must never read Bengali text with an English voice.
+    // MYRA is female-voice-only: reject saved or unidentified/male voices.
     if (!matching.length) return null;
-    return matching.find(isFemale) || matching.find(v => !isMale(v)) || matching[0] || null;
+    return matching.find(v => v.voiceURI === savedURI && isFemale(v))
+      || matching.find(isFemale)
+      || null;
   }
 
   async function speakWithBrowser(text, characterOverride) {
@@ -142,11 +141,10 @@
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
     const voiceList = await waitForDeviceVoices();
     const voice = getDeviceVoice(character, voiceList, activeLanguage);
-    // Never assign an English voice to MYRA. If the device does not expose
-    // a Bengali voice in getVoices(), still let its native TTS engine try the
-    // Bengali locale instead of failing before speechSynthesis.speak().
+    // MYRA must never fall back to the device default, which may be a male voice.
     if (character === "myra" && !voice) {
-      setStatus("ডিভাইসের বাংলা Voice Engine দিয়ে কথা বলার চেষ্টা করছি…");
+      setStatus("MYRA-র নারী বাংলা Backup Voice এই ডিভাইসে পাওয়া যায়নি");
+      return false;
     }
     utterance.lang = voice?.lang || (activeLanguage === "en" ? "en-US" : "bn-BD");
     utterance.rate = activeLanguage === "bn" ? 1.0 : 1.02;
