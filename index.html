@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -8,16 +8,14 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="assets/minhaj-ai-icon.png">
   <link rel="stylesheet" href="minhaj-dashboard.css">
-  <link rel="stylesheet" href="minhaj-cyber-console.css">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <div class="brand"><span class="brand-mark">M</span><div><strong>MINHAJ <em>AI</em></strong><small>YOUR PERSONAL AI SYSTEM</small></div></div>
-      <div class="top-status"><span class="pulse"></span><span id="mainStatus">সিস্টেম প্রস্তুত হচ্ছে...</span></div>
+      <div class="top-status"><span class="pulse"></span><span id="mainStatus">SYSTEM READY</span></div>
       <div class="version">CORE SYSTEM <b>ONLINE</b></div>
     </header>
-
     <main class="workspace">
       <section class="robot-stage" aria-label="MINHAJ AI robot">
         <div class="stage-grid"></div>
@@ -31,27 +29,17 @@
         <div class="stage-readout left-readout"><small>PROCESSOR</small><b>AI CORE <i>ACTIVE</i></b><span class="meter"><i></i></span></div>
         <div class="stage-readout right-readout"><small>NETWORK</small><b>CONNECTED</b><span class="meter"><i></i></span></div>
       </section>
-
       <aside class="console-panel">
-        <div class="panel-heading"><span class="terminal-icon">›_</span><div><h1>COMMAND BOX</h1><small>বাংলায় নির্দেশ দিন, BOSS</small></div><span class="live-dot"></span></div>
-        <div class="command-hint">SYSTEM COMMAND INTERFACE <span>SECURE SESSION</span></div>
-        <div id="console-box" class="console-box" tabindex="0" role="textbox" aria-label="কমান্ড লিখুন" contenteditable="true" spellcheck="false">
-          <div id="console-logs" class="console-logs" aria-live="polite"></div>
-          <div class="console-input-line"><span class="console-prompt">MINHAJ@CORE:~$</span><span id="live-typed-cmd"></span><span class="console-cursor">█</span></div>
+        <div class="panel-heading"><span class="terminal-icon">›_</span><div><h1>UNIVERSAL COMMANDER</h1><small>ONE BOX · FULL SYSTEM CONTROL</small></div><span class="live-dot"></span></div>
+        <div class="command-hint">ENTER ANY REQUEST <span>SECURE COMMAND INTERFACE</span></div>
+        <div id="console-box" class="console-box" tabindex="0" role="textbox" aria-label="Universal command input" aria-multiline="false" contenteditable="true" spellcheck="false" data-placeholder="Type any command or request..."></div>
+        <div class="console-actions">
+          <button id="runCommand" type="button">EXECUTE COMMAND <span>↗</span></button>
+          <button id="clearCommand" type="button" class="ghost-btn">CLEAR</button>
         </div>
-        <div class="console-actions"><button id="runCommand" type="button">কমান্ড চালাও <span>↗</span></button><button id="clearCommand" type="button" class="ghost-btn">CLEAR</button></div>
-        <div class="quick-title">QUICK SYSTEM COMMANDS</div>
-        <div class="quick-commands">
-          <button type="button" data-command="AI মস্তিষ্ক ডাউনলোড করো"><span>◈</span> AI মস্তিষ্ক ডাউনলোড করো</button>
-          <button type="button" data-command="সিস্টেম আপডেট করো"><span>⟳</span> সিস্টেম আপডেট করো</button>
-          <button type="button" data-command="সমস্যা খুঁজে সমাধান করো"><span>⌁</span> সমস্যা খুঁজে সমাধান করো</button>
-          <button type="button" data-command="সিস্টেম রিপোর্ট দেখাও"><span>▤</span> সিস্টেম রিপোর্ট দেখাও</button>
-          <button type="button" data-command="MYRA কে ডাকো"><span>◉</span> MYRA কে ডাকো</button>
-        </div>
-        <div class="engine-card"><div class="engine-icon">芯</div><div><small>AI ENGINE</small><b id="engineState">READY — WAITING FOR COMMAND</b><span>Backend connection is controlled by configured API services.</span></div><span class="engine-bars"><i></i><i></i><i></i></span></div>
+        <div class="engine-card"><div class="engine-icon">芯</div><div><small>AI ENGINE</small><b id="engineState">READY — WAITING FOR COMMAND</b><span>One commander routes requests to available AI and system tools.</span></div><span class="engine-bars"><i></i><i></i><i></i></span></div>
       </aside>
     </main>
-
     <footer class="bottom-bar">
       <div class="footer-state"><span class="pulse"></span> SYSTEM STANDBY</div>
       <nav aria-label="Main navigation">
@@ -64,14 +52,12 @@
       <div class="footer-version">MINHAJ AI <b>V1.0</b></div>
     </footer>
   </div>
-
   <input id="userInput" class="sr-only" aria-label="AI chat input">
   <div id="reply" class="sr-only"></div><div id="emotion" class="sr-only"></div>
   <input id="chatImageInput" type="file" accept="image/*" hidden>
   <input id="chatAudioInput" type="file" accept="audio/*" hidden>
   <div id="chatAttachmentStatus" class="sr-only"></div><div id="chatAttachmentPreview" class="sr-only"></div>
   <button id="attachImageButton" hidden></button><button id="attachAudioButton" hidden></button><button id="recordVoiceButton" hidden></button>
-
   <script src="voice-config.js"></script>
   <script src="myra-settings.js"></script>
   <script src="elevenlabs-voice.js"></script>
@@ -89,27 +75,21 @@
     (() => {
       const box = document.getElementById('console-box');
       const run = document.getElementById('runCommand');
-      const setCommand = value => {
-        if (!box) return;
-        box.focus();
-        const live = document.getElementById('live-typed-cmd');
-        if (live) live.textContent = value;
-        if (window.MinhajFeatureConsole?.run) window.MinhajFeatureConsole.run(value);
-      };
-      run?.addEventListener('click', () => setCommand(document.getElementById('live-typed-cmd')?.textContent || ''));
+      const getCommand = () => (document.getElementById('live-typed-cmd')?.textContent || '').trim();
+      run?.addEventListener('click', () => {
+        const command = getCommand();
+        if (command && window.MinhajFeatureConsole?.run) window.MinhajFeatureConsole.run(command);
+      });
       document.getElementById('clearCommand')?.addEventListener('click', () => {
         const logs = document.getElementById('console-logs'); if (logs) logs.replaceChildren();
         const live = document.getElementById('live-typed-cmd'); if (live) live.textContent = '';
         box?.focus();
       });
-      document.querySelectorAll('[data-command]').forEach(button => button.addEventListener('click', () => setCommand(button.dataset.command)));
       document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
         const view = button.dataset.view;
-        if (view === 'myra') setCommand('MYRA কে ডাকো');
-        else if (view === 'team') setCommand('Minhaj টিম দেখাও');
-        else if (view === 'settings') setCommand('সেটিংস দেখাও');
-        else if (view === 'minhaj') setCommand('MINHAJ MODE');
-        else setCommand('help');
+        const commands = {myra:'MYRA MODE',team:'open meeting',settings:'open settings',minhaj:'MINHAJ MODE',home:'help'};
+        const command = commands[view] || 'help';
+        if (window.MinhajFeatureConsole?.run) window.MinhajFeatureConsole.run(command);
       }));
       window.addEventListener('minhaj-assistant-status', event => {
         const state = document.getElementById('engineState');
