@@ -354,7 +354,7 @@
 
   function buildPrompt(message) {
     let prompt = String(message || "");
-    prompt += "\n\nREPLY STYLE: Answer BOSS briefly and directly in Bengali unless BOSS uses another language. Usually 1–3 short sentences. Do not add long explanations, repeated greetings, or unnecessary details. Expand only when BOSS explicitly asks for detail or the task requires essential safety information.";
+    prompt += "\n\nREPLY STYLE: Address the user as BOSS. Answer briefly and directly in Bengali unless BOSS uses another language. Usually 1–3 short sentences; no long explanations or repeated greetings. Expand only when asked or when essential.\n\nSELF-IMPROVEMENT POLICY: Proactively review MINHAJ AI features, identify bugs, outdated components, and useful upgrades; run available diagnostics and prepare a clear improvement plan. Report important findings briefly to BOSS. Never claim a repair, test, deployment, or update that was not actually completed. Do not edit source files, install dependencies, change settings, or apply upgrades without BOSS's explicit approval. After approval, make only the approved changes, preserve voice and existing features, then run available checks and report the result.";
     if (window.MyraEmotion?.getPrompt) prompt = window.MyraEmotion.getPrompt(prompt);
     if (window.MyraTeacher?.isTeacherRequest?.(message)) {
       prompt = window.MyraTeacher.getPrompt(message);
