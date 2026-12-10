@@ -142,9 +142,11 @@
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
     const voiceList = await waitForDeviceVoices();
     const voice = getDeviceVoice(character, voiceList, activeLanguage);
+    // Never assign an English voice to MYRA. If the device does not expose
+    // a Bengali voice in getVoices(), still let its native TTS engine try the
+    // Bengali locale instead of failing before speechSynthesis.speak().
     if (character === "myra" && !voice) {
-      setStatus("বাংলা Text-to-Speech কণ্ঠ নেই। Windows Settings থেকে Bengali speech voice যোগ করুন।");
-      return false;
+      setStatus("ডিভাইসের বাংলা Voice Engine দিয়ে কথা বলার চেষ্টা করছি…");
     }
     utterance.lang = voice?.lang || (activeLanguage === "en" ? "en-US" : "bn-BD");
     utterance.rate = activeLanguage === "bn" ? 1.0 : 1.02;
