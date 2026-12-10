@@ -320,25 +320,32 @@
       return false;
     }
 
-    // Boy voice is provided only by ElevenLabs. Never fall back to another provider.
-    if (!(await ensureElevenLabsModule())) {
-      setStatus("ElevenLabs মডিউল লোড হয়নি — পেজ রিফ্রেশ করে আবার চেষ্টা করুন");
-      console.error("MINHAJ ElevenLabs voice error: module could not be loaded");
-      return false;
+    // Try the configured ElevenLabs Bengali male voice first; keep a Bengali
+    // device voice as automatic fallback when ElevenLabs is unavailable.
+    if (await ensureElevenLabsModule()) {
+      setStatus("ElevenLabs বাংলা বয়েজ কণ্ঠ সংযোগ হচ্ছে…");
+      try {
+        window.MinhajElevenLabs.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
+        const played = await window.MinhajElevenLabs.speak(message, "minhaj");
+        if (!played) throw new Error("ElevenLabs থেকে অডিও পাওয়া যায়নি");
+        setStatus("ElevenLabs বয়েজ কণ্ঠে কথা বলছে");
+        return true;
+      } catch (error) {
+        console.warn("MINHAJ ElevenLabs failed; using Bengali device voice:", error);
+        setStatus("ElevenLabs পাওয়া যায়নি — বাংলা Backup Voice চালু হচ্ছে");
+      }
+    } else {
+      console.warn("MINHAJ ElevenLabs module could not be loaded; using Bengali device voice.");
+      setStatus("ElevenLabs মডিউল পাওয়া যায়নি — বাংলা Backup Voice চালু হচ্ছে");
     }
-    setStatus("ElevenLabs বাংলা বয়েজ কণ্ঠ সংযোগ হচ্ছে…");
-    try {
-      window.MinhajElevenLabs.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
-      const played = await window.MinhajElevenLabs.speak(message, "minhaj");
-      if (!played) throw new Error("ElevenLabs থেকে অডিও পাওয়া যায়নি");
-      setStatus("ElevenLabs বয়েজ কণ্ঠে কথা বলছে");
+
+    const backupPlayed = await speakWithBrowser(message, "minhaj");
+    if (backupPlayed) {
+      setStatus("ElevenLabs সংযোগ না থাকায় ডিভাইসের বাংলা পুরুষ Backup Voice চালু");
       return true;
-    } catch (error) {
-      const errorMessage = String(error?.message || "সার্ভার সংযোগ হয়নি");
-      console.error("MINHAJ ElevenLabs voice error:", error);
-      setStatus("ElevenLabs বয়েজ কণ্ঠ চালু হয়নি: " + errorMessage.slice(0, 180));
-      return false;
     }
+    setStatus("কথা বলা যায়নি: ElevenLabs ও ডিভাইসের বাংলা Backup Voice—দুটিই ব্যর্থ");
+    return false;
   }
 
   function buildPrompt(message) {
