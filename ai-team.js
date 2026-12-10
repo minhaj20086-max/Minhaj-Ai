@@ -194,22 +194,18 @@
     const text = String(message || "").trim();
     if (!text) return Promise.resolve(false);
 
-    // Team members use male voices already installed on the phone/computer.
-    // MYRA and MINHAJ alone use the separately configured ElevenLabs voices.
+    // All team characters use a female device voice; never fall back to a male voice.
     if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
       return Promise.resolve(false);
     }
     window.MinhajElevenLabs?.stop?.();
     window.speechSynthesis.cancel();
 
-    const maleName = /\b(male|david|mark|daniel|james|george|guy|ryan|liam|oliver|thomas|alex|fred|jorge|aaron|christopher|matthew|google uk english male|microsoft david)\b/i;
+    const femaleName = /\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny|sara|sophie|ava|emma|google uk english female|microsoft zira)\b/i;
     const chooseVoice = () => {
       const voices = window.speechSynthesis.getVoices() || [];
-      const maleVoices = voices.filter(voice => maleName.test((voice.name || "") + " " + (voice.voiceURI || "")));
-      const bengaliMale = maleVoices.find(voice => (voice.lang || "").toLowerCase().startsWith("bn"));
-      const male = bengaliMale || maleVoices[0];
-      const bengali = voices.find(voice => (voice.lang || "").toLowerCase().startsWith("bn"));
-      return male || bengali || voices.find(voice => voice.default) || voices[0] || null;
+      const femaleVoices = voices.filter(voice => femaleName.test((voice.name || "") + " " + (voice.voiceURI || "")));
+      return femaleVoices.find(voice => (voice.lang || "").toLowerCase().startsWith("bn")) || femaleVoices[0] || null;
     };
 
     return new Promise(resolve => {
@@ -230,6 +226,7 @@
         utterance.rate = 0.92;
         utterance.pitch = 1.12;
         utterance.voice = chooseVoice();
+        if (!utterance.voice) { done(false); return; }
         utterance.onend = () => done(true);
         utterance.onerror = () => done(false);
         window.speechSynthesis.speak(utterance);
