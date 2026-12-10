@@ -629,3 +629,9 @@ body{background:#000!important}
 #settingsDialog .setting-row{border-color:#292929!important}
 #settingsDialog .setting-row button,.save-settings{background:#111!important;color:#eee!important;border-color:#444!important}
 @media(max-width:700px){.app{padding:8px!important}.layout{display:flex!important}.core-stage{min-height:48vh!important}.command-dock{display:flex!important}.hud-bottom-bar{margin:0!important}}
+
+
+/* BOSS request: hide the dashboard UI while preserving assistant modules and command logic. */
+html, body { min-height:100%; background:#000 !important; }
+body { margin:0 !important; overflow:hidden !important; background:#000 !important; }
+.app { display:none !important; }
