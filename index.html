@@ -11,12 +11,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <header class="topbar">
-      <div class="brand"><span class="brand-mark">M</span><div><strong>MINHAJ <em>AI</em></strong><small>YOUR PERSONAL AI SYSTEM</small></div></div>
-      <div class="top-status"><span class="pulse"></span><span id="mainStatus">SYSTEM READY</span><span class="backend-state" id="backendStatus">CHECKING BACKEND</span></div>
-      <div class="version">CORE SYSTEM <b>ONLINE</b></div>
-    </header>
-    <main class="workspace">
+      <main class="workspace">
       <section class="robot-stage" aria-label="MINHAJ AI robot">
         <div class="stage-grid"></div>
         <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
@@ -41,17 +36,6 @@
         <div class="engine-card"><div class="engine-icon">芯</div><div><small>AI ENGINE</small><b id="engineState">READY — WAITING FOR COMMAND</b><span>Routes requests to configured AI and connected tools.</span></div><span class="engine-bars"><i></i><i></i><i></i></span></div>
       </aside>
     </main>
-    <footer class="bottom-bar">
-      <div class="footer-state"><span class="pulse"></span> SYSTEM STANDBY</div>
-      <nav aria-label="Main navigation">
-        <button class="nav-active" type="button" data-view="home">⌂ <span>HOME</span></button>
-        <button type="button" data-view="myra">◉ <span>MYRA</span></button>
-        <button type="button" data-view="minhaj">⬡ <span>MINHAJ</span></button>
-        <button type="button" data-view="team">♧ <span>TEAM</span></button>
-        <button type="button" data-view="settings">⚙ <span>SETTINGS</span></button>
-      </nav>
-      <div class="footer-version">MINHAJ AI <b>V1.0</b></div>
-    </footer>
   </div>
   <input id="userInput" class="sr-only" aria-label="AI chat input">
   <div id="reply" class="sr-only"></div><div id="emotion" class="sr-only"></div>
