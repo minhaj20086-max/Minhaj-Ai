@@ -1,4 +1,4 @@
-""""Isolated Bengali female TTS test service for MYRA. Does not alter the app's current voice path."""
+"""Isolated Bengali female TTS test service for MYRA. Does not alter the app's current voice path."""
 import os
 import tempfile
 import threading
