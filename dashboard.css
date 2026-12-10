@@ -588,3 +588,44 @@ body{background:#01040d!important;color:var(--white)}
 .core-stage .ai-core{left:50%!important;top:47%!important;width:min(74%,440px)!important;height:94%!important;max-width:440px!important;transform:translate(-50%,-50%)!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;animation:myraFloat 5s ease-in-out infinite!important;}
 .core-stage .ai-core .myra-blue-avatar{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;mix-blend-mode:screen;filter:drop-shadow(0 0 18px #087dffbb)!important;}
 @media(max-width:700px){.core-stage{min-height:440px!important}.core-stage .ai-core{width:min(94%,360px)!important;height:96%!important;}}
+
+
+/* BOSS request: remove the neon HUD dashboard styling and switch to a clean black interface. */
+:root{--cyan:#d7d7d7;--blue:#777;--green:#d0d0d0;--line:#292929;--white:#f2f2f2}
+html,body{background:#000!important;color:#eee!important}
+body{background:#000!important}
+.app{min-height:100vh!important;padding:12px!important;background:#000!important;color:#eee!important}
+.layout{display:flex!important;flex-direction:column!important;gap:12px!important;padding:0!important;min-height:calc(100vh - 90px)!important}
+.topbar{display:flex!important;background:#050505!important;border:1px solid #222!important;box-shadow:none!important}
+.left-panel,.right-panel{display:none!important}
+.center-panel{width:100%!important;min-height:0!important;gap:10px!important}
+.center-heading{height:auto!important;min-height:56px!important;color:#eee!important}
+.center-branding b,.center-branding small,.center-branding>span{color:#eee!important;text-shadow:none!important}
+.core-stage{min-height:52vh!important;flex:1!important;background:#000!important;border:1px solid #222!important;box-shadow:none!important}
+.core-stage:before,.core-stage:after{display:none!important}
+.core-stage .corner,.core-stage .orbit,.core-stage .core-halo,.core-stage .code-rain,.core-stage .core-readout,.core-stage .scan-beam{display:none!important}
+.core-stage .ai-core{left:50%!important;top:50%!important;width:min(72%,420px)!important;height:94%!important;max-width:420px!important;transform:translate(-50%,-50%)!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;animation:myraFloat 5s ease-in-out infinite!important}
+.core-stage .ai-core .myra-blue-avatar{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;mix-blend-mode:normal!important;filter:none!important}
+.voice-state{color:#ddd!important}
+.waveform i{background:#aaa!important;box-shadow:none!important}
+.command-dock{display:flex!important;flex-direction:column!important;grid-template-columns:1fr!important;margin:0!important;padding:12px!important;min-height:0!important;border:1px solid #292929!important;background:#050505!important;box-shadow:none!important}
+.command-conversation .reply-box{border:1px solid #292929!important;background:#080808!important}
+.command-conversation .reply-label,.command-greeting{color:#eee!important}
+.command-conversation .reply-box p,.command-greeting span{color:#ddd!important}
+.command-panel{border:0!important;background:transparent!important;box-shadow:none!important}
+.command-panel .panel-title{color:#eee!important;border-bottom:1px solid #292929!important}
+.command-panel input,.minhaj-command-form input{background:#000!important;color:#fff!important;border:1px solid #444!important;box-shadow:none!important}
+.command-panel button,.minhaj-command-form button,.command-actions button{background:#111!important;color:#eee!important;border:1px solid #444!important}
+.hud-bottom-bar{background:#050505!important;border:1px solid #292929!important;box-shadow:none!important;color:#eee!important}
+.hud-bottom-bar button,.hud-battery,.hud-network,.hud-clock,.battery-glyph{color:#eee!important}
+.hud-battery,.hud-network,.hud-clock{border-color:#292929!important}
+.hud-network i{background:#aaa!important;box-shadow:none!important}
+.hud-mic{border-color:#777!important;box-shadow:none!important}
+.glass,.panel{background:#050505!important;border-color:#292929!important;box-shadow:none!important}
+.panel-title{color:#eee!important;border-color:#292929!important}
+.settings-dialog,#settingsDialog.settings-dialog{background:#050505!important;color:#eee!important;border-color:#333!important}
+#settingsDialog .dialog-head{background:#050505!important;border-color:#333!important}
+#settingsDialog>p{color:#ddd!important}
+#settingsDialog .setting-row{border-color:#292929!important}
+#settingsDialog .setting-row button,.save-settings{background:#111!important;color:#eee!important;border-color:#444!important}
+@media(max-width:700px){.app{padding:8px!important}.layout{display:flex!important}.core-stage{min-height:48vh!important}.command-dock{display:flex!important}.hud-bottom-bar{margin:0!important}}
