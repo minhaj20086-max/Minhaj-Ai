@@ -35,3 +35,7 @@
 @media(max-width:900px){.main-grid{grid-template-columns:1fr}.core-stage{min-height:380px}.core-orb{width:min(65vw,340px)}.side-stack{min-height:520px}.system-panel{margin-top:0}}
 @media(max-width:560px){.hud-shell{padding:8px;gap:9px}.topbar{align-items:flex-start;padding:10px}.brand-mark strong{font-size:18px}.top-status{font-size:9px;gap:6px;flex-wrap:wrap;justify-content:flex-end}.core-stage{min-height:330px}.stage-label{left:14px;right:14px;font-size:9px}.side-stack{min-height:500px}.system-metrics{gap:10px}.footerbar{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.core-orb.active .orb-ring,.core-orb.active .orb-center,.core-wave i,.console-cursor,.activity-track div.working{animation:none}}
+
+.settings-launch{margin-left:12px;padding:7px 12px;border:1px solid #087eae;border-radius:7px;background:#05243c;color:#7deaff;font:600 11px/1.2 inherit;letter-spacing:1px;cursor:pointer;box-shadow:0 0 12px #00bfff22}
+.settings-launch:hover{background:#06415f;box-shadow:0 0 16px #00cfff55}
+@media(max-width:640px){.settings-launch{margin-left:4px;padding:6px 8px;font-size:10px}}
