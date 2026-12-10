@@ -249,17 +249,17 @@ async function run(raw) {
   const low = value.toLowerCase();
 
   // Optional modules are loaded only after BOSS explicitly asks to activate them.
-  const activateMatch = value.match(/^(?:ফিচার\\s*চালু\\s*করো|activate\\s+feature|enable\\s+feature)\\s*[:：-]?\\s*(.+)$/i);
+  const activateMatch = value.match(/^(?:ফিচার\s*চালু\s*করো|activate\s+feature|enable\s+feature)\s*[:：-]?\s*(.+)$/i);
   if (activateMatch) {
     const result = await window.MinhajFeatureLoader?.activate?.(activateMatch[1]);
     say(result?.message || "Feature loader এখনো প্রস্তুত নয়।", false);
     command = ""; if (live) live.textContent = ""; if (box) box.scrollTop = box.scrollHeight;
     return;
   }
-  if (/^(?:ফিচার\\s*তালিকা|feature\\s*list|show\\s+features)$/i.test(value)) {
+  if (/^(?:ফিচার\s*তালিকা|feature\s*list|show\s+features)$/i.test(value)) {
     const state = window.MinhajFeatureLoader?.status?.();
     if (!state) say("Feature registry পাওয়া যায়নি।", false);
-    else say("মোট "+state.total+"টি ঐচ্ছিক ফিচার। সক্রিয়: "+state.ready+"টি, অপেক্ষায়: "+state.dormant+"টি।\\n"+state.features.map(x => x.name+" — "+(x.status==="ready"?"সক্রিয়":x.status==="failed"?"সমস্যা":"নিষ্ক্রিয়")).join("\\n"), false);
+    else say("মোট "+state.total+"টি ঐচ্ছিক ফিচার। সক্রিয়: "+state.ready+"টি, অপেক্ষায়: "+state.dormant+"টি।\n"+state.features.map(x => x.name+" — "+(x.status==="ready"?"সক্রিয়":x.status==="failed"?"সমস্যা":"নিষ্ক্রিয়")).join("\n"), false);
     command = ""; if (live) live.textContent = ""; if (box) box.scrollTop = box.scrollHeight;
     return;
   }
