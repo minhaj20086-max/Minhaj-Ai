@@ -226,6 +226,18 @@ public class MyraCommanderPlugin extends Plugin {
   }
 
   @PluginMethod
+  @PluginMethod
+  public void openAppSettings(PluginCall call) {
+    String packageName = call.getString("packageName", "");
+    if (packageName.isEmpty()) { call.reject("অ্যাপের প্যাকেজ পাওয়া যায়নি"); return; }
+    try {
+      Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + packageName));
+      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+      getActivity().startActivity(intent);
+      call.resolve();
+    } catch (Exception e) { call.reject("App Info খোলা যায়নি: " + e.getMessage()); }
+  }
+
   public void setAlarm(PluginCall call) {
     Integer hour = call.getInt("hour"), minute = call.getInt("minute");
     if (hour == null || minute == null || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
