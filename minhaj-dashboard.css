@@ -41,14 +41,8 @@
 @media(max-width:640px){.settings-launch{margin-left:4px;padding:6px 8px;font-size:10px}}
 
 
-/* Microphone toggle embedded in the blue core aura */
-.core-mic-toggle{position:absolute;z-index:5;left:50%;bottom:8%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;min-width:104px;justify-content:center;padding:8px 12px;border:1px solid rgba(63,225,255,.8);border-radius:999px;background:rgba(2,24,48,.92);color:#baf8ff;font:11px 'Share Tech Mono',monospace;letter-spacing:1px;box-shadow:0 0 14px rgba(0,205,255,.34),inset 0 0 12px rgba(0,205,255,.12);backdrop-filter:blur(8px);transition:background .2s,border-color .2s,box-shadow .2s}
-.core-mic-toggle:hover{background:rgba(4,65,98,.96);box-shadow:0 0 20px rgba(0,220,255,.55)}
-.core-mic-toggle:disabled{opacity:.65;cursor:wait}
-.core-mic-toggle .mic-light{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#5b8da5;box-shadow:0 0 5px rgba(90,150,180,.4)}
-.core-mic-toggle .mic-symbol{font-size:14px;line-height:1}
-.core-mic-toggle .mic-label{font-size:10px}
-.core-mic-toggle.is-listening{border-color:#ff3c54;background:rgba(62,5,18,.94);color:#ffdce1;box-shadow:0 0 16px rgba(255,25,55,.5),inset 0 0 12px rgba(255,35,60,.16)}
-.core-mic-toggle.is-listening .mic-light{background:#ff263f;box-shadow:0 0 7px #ff263f,0 0 16px #ff263f;animation:micRedPulse .9s ease-in-out infinite alternate}
-@keyframes micRedPulse{to{opacity:.45;transform:scale(.72)}}
-@media(max-width:560px){.core-mic-toggle{bottom:7%;padding:7px 10px;min-width:96px}}
+
+/* Entire blue core aura toggles the microphone */
+.core-orb{cursor:pointer;touch-action:manipulation}
+.core-orb[aria-disabled="true"]{cursor:wait}
+.core-orb:focus-visible{outline:2px solid var(--cyan);outline-offset:8px}
