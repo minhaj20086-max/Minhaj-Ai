@@ -15,7 +15,6 @@
   "devDependencies": {
     "electron": "30.5.1",
     "electron-builder": "^25.1.8",
-    "electron-updater": "^6.6.2",
     "@capacitor/cli": "^6.2.1",
     "@capacitor/android": "^6.2.1",
     "@capacitor/core": "^6.2.1"
@@ -67,5 +66,8 @@
       "createStartMenuShortcut": true,
       "shortcutName": "MINHAJ AI"
     }
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
   }
 }
