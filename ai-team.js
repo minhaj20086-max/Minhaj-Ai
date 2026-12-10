@@ -194,18 +194,18 @@
     const text = String(message || "").trim();
     if (!text) return Promise.resolve(false);
 
-    // All team characters use a female device voice; never fall back to a male voice.
+    // All team members use a male device voice. MYRA's separate voice settings are unchanged.
     if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
       return Promise.resolve(false);
     }
     window.MinhajElevenLabs?.stop?.();
     window.speechSynthesis.cancel();
 
-    const femaleName = /\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny|sara|sophie|ava|emma|google uk english female|microsoft zira)\b/i;
+    const maleName = /\b(male|man|david|mark|george|james|daniel|guy|ryan|tom|alexander|microsoft david|google uk english male|ravi|hemant|prabhat)\b/i;
     const chooseVoice = () => {
       const voices = window.speechSynthesis.getVoices() || [];
-      const femaleVoices = voices.filter(voice => femaleName.test((voice.name || "") + " " + (voice.voiceURI || "")));
-      return femaleVoices.find(voice => (voice.lang || "").toLowerCase().startsWith("bn")) || femaleVoices[0] || null;
+      const maleVoices = voices.filter(voice => maleName.test((voice.name || "") + " " + (voice.voiceURI || "")));
+      return maleVoices.find(voice => (voice.lang || "").toLowerCase().startsWith("bn")) || maleVoices[0] || null;
     };
 
     return new Promise(resolve => {
@@ -224,7 +224,7 @@
         const utterance = new SpeechSynthesisUtterance("BOSS, " + text);
         utterance.lang = "bn-BD";
         utterance.rate = 0.92;
-        utterance.pitch = 1.12;
+        utterance.pitch = 0.9;
         utterance.voice = chooseVoice();
         if (!utterance.voice) { done(false); return; }
         utterance.onend = () => done(true);
