@@ -253,6 +253,51 @@
     }
   }
 
+  async function speakWithEdge(text) {
+    const endpoint = String(window.MINHAJ_AI_EDGE_TTS_ENDPOINT || "").trim();
+    if (!endpoint) return false;
+    try {
+      window.MinhajElevenLabs?.stop?.();
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      setStatus("Microsoft Edge বাংলা নারী কণ্ঠ সংযোগ হচ্ছে…");
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: String(text || "").trim() }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(65000)
+      });
+      if (!response.ok) {
+        let failure = {};
+        try { failure = await response.json(); } catch (_) {}
+        throw new Error("Edge TTS HTTP " + response.status + ": " + String(failure.error || failure.detail || response.statusText).slice(0, 180));
+      }
+      const blob = await response.blob();
+      if (!blob.type.startsWith("audio/") || !blob.size) throw new Error("Microsoft Edge returned invalid audio");
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audio.preload = "auto";
+      audio.volume = Math.max(0, Math.min(1, Number(window.MyraSettings?.get?.().volume ?? 0.8)));
+      const animation = document.getElementById("voiceAnimation");
+      audio.onplay = () => {
+        animation?.classList.add("active");
+        setStatus("MYRA Microsoft Edge বাংলা নারী কণ্ঠে কথা বলছে");
+      };
+      const cleanup = () => {
+        animation?.classList.remove("active");
+        URL.revokeObjectURL(url);
+      };
+      audio.onended = cleanup;
+      audio.onerror = cleanup;
+      await audio.play();
+      return true;
+    } catch (error) {
+      console.warn("Microsoft Edge female TTS backup error:", error);
+      setStatus("Microsoft Edge নারী কণ্ঠ সমস্যা: " + String(error?.message || "সংযোগ হয়নি"));
+      return false;
+    }
+  }
+
   async function speakWithAzure(text) {
     const endpoint = String(window.MINHAJ_AI_AZURE_TTS_ENDPOINT || "").trim();
     if (!endpoint) return false;
@@ -372,8 +417,10 @@
       const apiRoot = apiBase.endsWith("/") ? apiBase.slice(0, -1) : apiBase;
       if (!window.MINHAJ_AI_GEMINI_TTS_ENDPOINT) window.MINHAJ_AI_GEMINI_TTS_ENDPOINT = apiRoot + "/api/tts/gemini";
       if (!window.MINHAJ_AI_AZURE_TTS_ENDPOINT) window.MINHAJ_AI_AZURE_TTS_ENDPOINT = apiRoot + "/api/tts/azure";
+      if (!window.MINHAJ_AI_EDGE_TTS_ENDPOINT) window.MINHAJ_AI_EDGE_TTS_ENDPOINT = apiRoot + "/api/tts/edge";
 
       if (!geminiTtsQuotaExceeded && await speakWithGemini(message)) return true;
+      if (await speakWithEdge(message)) return true;
       if (await speakWithAzure(message)) return true;
 
       const backupPlayed = await speakWithBrowser(message, "myra");
