@@ -306,49 +306,65 @@
   async function speak(text) {
     const message = String(text || "").trim();
     if (!message) return false;
-    if (window.MyraSettings?.get?.().autoSpeak === false) { setStatus("Myra-র স্বয়ংক্রিয় কথা বলা সেটিংস থেকে বন্ধ আছে"); return true; }
+    if (window.MyraSettings?.get?.().autoSpeak === false) {
+      setStatus("MYRA-র স্বয়ংক্রিয় কথা বলা সেটিংস থেকে বন্ধ আছে");
+      return true;
+    }
 
     const character = selectedVoiceCharacter();
     if (character === "myra") {
-      // Gemini remains the primary female voice. If its service or audio playback
-      // fails, try the device's Bengali female voice instead of staying silent.
+      // Use BOSS's configured ElevenLabs MYRA voice first. Gemini and the
+      // device voice are fallbacks so a temporary provider failure is not silent.
+      if (await ensureElevenLabsModule()) {
+        try {
+          setStatus("MYRA ElevenLabs বাংলা কণ্ঠ সংযোগ হচ্ছে…");
+          window.MinhajElevenLabs.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
+          const played = await window.MinhajElevenLabs.speak(message, "myra");
+          if (played) {
+            setStatus("MYRA ElevenLabs কণ্ঠে কথা বলছে");
+            return true;
+          }
+          throw new Error("ElevenLabs থেকে অডিও পাওয়া যায়নি");
+        } catch (error) {
+          console.warn("MYRA ElevenLabs failed; trying Gemini TTS:", error);
+          setStatus("ElevenLabs পাওয়া যায়নি — Gemini Backup Voice চেষ্টা করছি");
+        }
+      } else {
+        setStatus("ElevenLabs মডিউল লোড হয়নি — Gemini Backup Voice চেষ্টা করছি");
+      }
+
       const geminiPlayed = await speakWithGemini(message);
       if (geminiPlayed) return true;
-      console.warn("MYRA: Gemini TTS failed; trying Bengali female device voice.");
+
+      console.warn("MYRA: online TTS failed; trying Bengali female device voice.");
       const backupPlayed = await speakWithBrowser(message, "myra");
       if (backupPlayed) {
-        setStatus("Gemini পাওয়া যায়নি — ডিভাইসের বাংলা নারী Backup Voice চালু");
+        setStatus("অনলাইন Voice পাওয়া যায়নি — ফোনের বাংলা নারী Backup Voice চালু");
         return true;
       }
-      setStatus("কথা বলা যায়নি: Gemini ও ডিভাইসের বাংলা নারী Voice—দুটিই ব্যর্থ");
+      setStatus("কথা বলা যায়নি: ElevenLabs, Gemini ও ফোনের বাংলা নারী Voice—সবগুলো ব্যর্থ");
       return false;
     }
 
-    // Try the configured ElevenLabs Bengali male voice first; keep a Bengali
-    // device voice as automatic fallback when ElevenLabs is unavailable.
     if (await ensureElevenLabsModule()) {
-      setStatus("ElevenLabs বাংলা বয়েজ কণ্ঠ সংযোগ হচ্ছে…");
       try {
+        setStatus("MINHAJ ElevenLabs বাংলা পুরুষ কণ্ঠ সংযোগ হচ্ছে…");
         window.MinhajElevenLabs.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
         const played = await window.MinhajElevenLabs.speak(message, "minhaj");
-        if (!played) throw new Error("ElevenLabs থেকে অডিও পাওয়া যায়নি");
-        setStatus("ElevenLabs বয়েজ কণ্ঠে কথা বলছে");
-        return true;
+        if (played) {
+          setStatus("MINHAJ ElevenLabs পুরুষ কণ্ঠে কথা বলছে");
+          return true;
+        }
       } catch (error) {
         console.warn("MINHAJ ElevenLabs failed; using Bengali device voice:", error);
-        setStatus("ElevenLabs পাওয়া যায়নি — বাংলা Backup Voice চালু হচ্ছে");
       }
-    } else {
-      console.warn("MINHAJ ElevenLabs module could not be loaded; using Bengali device voice.");
-      setStatus("ElevenLabs মডিউল পাওয়া যায়নি — বাংলা Backup Voice চালু হচ্ছে");
     }
-
     const backupPlayed = await speakWithBrowser(message, "minhaj");
     if (backupPlayed) {
-      setStatus("ElevenLabs সংযোগ না থাকায় ডিভাইসের বাংলা পুরুষ Backup Voice চালু");
+      setStatus("ফোনের বাংলা পুরুষ Backup Voice চালু");
       return true;
     }
-    setStatus("কথা বলা যায়নি: ElevenLabs ও ডিভাইসের বাংলা Backup Voice—দুটিই ব্যর্থ");
+    setStatus("কথা বলা যায়নি: ElevenLabs ও ফোনের বাংলা Backup Voice—দুটিই ব্যর্থ");
     return false;
   }
 
