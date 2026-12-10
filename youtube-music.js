@@ -19,6 +19,7 @@
     value = value.replace(/^(?:গান|মিউজিক|song|music)\s*/i, "");
     value = value.replace(/^(?:চালাও|বাজাও|শোনাও|play)\s*/i, "");
     value = value.replace(/\s*(?:ইউটিউবে|youtube(?:\s+music)?(?:\s+এ|\s+তে)?|on\s+youtube)$/i, "");
+    value = value.replace(/\s*(?:গানটি|গানটা|গানখানা|গানগুলো|গান)$/i, "");
     value = value.replace(/^play\s+/i, "");
     value = value.replace(/\s*(?:গান|মিউজিক|song|music)?\s*(?:চালাও|বাজাও|শোনাও|play)$/i, "");
     value = value.replace(/^(?:গান|মিউজিক|song|music)\s*(?:চালাও|বাজাও|শোনাও|play)$/i, "");
