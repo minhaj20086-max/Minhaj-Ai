@@ -120,7 +120,10 @@
     if (!matching.length) return null;
     if (character === "minhaj") return matching.find(isMale) || matching.find(v => !isFemale(v)) || matching[0];
     // MYRA must never silently fall back to an unknown/default (possibly male) device voice.
-    return matching.find(isFemale) || null;
+    // Prefer a known female Bengali voice. If the device does not label its
+    // Bengali voice as female, use a Bengali voice as the last-resort fallback
+    // rather than leaving MYRA completely silent; the utterance pitch stays higher.
+    return matching.find(isFemale) || matching.find(v => !isMale(v)) || matching[0] || null;
   }
 
   async function speakWithBrowser(text, characterOverride) {
@@ -199,7 +202,9 @@
       if (!response.ok) {
         let failure = {};
         try { failure = await response.json(); } catch (_) {}
-        throw new Error("Gemini TTS HTTP " + response.status + (failure.upstreamStatus ? " (Google " + failure.upstreamStatus + ")" : "") + ": " + String(failure.error || failure.detail || response.statusText).slice(0, 180));
+        const ttsError = new Error("Gemini TTS HTTP " + response.status + (failure.upstreamStatus ? " (Google " + failure.upstreamStatus + ")" : "") + ": " + String(failure.error || failure.detail || response.statusText).slice(0, 180));
+        ttsError.upstreamStatus = Number(failure.upstreamStatus || 0);
+        throw ttsError;
       }
       const blob = await response.blob();
       if (!blob.size || (!blob.type.startsWith("audio/") && blob.type !== "application/octet-stream")) throw new Error("Gemini returned invalid audio");
@@ -230,7 +235,11 @@
       return true;
     } catch (error) {
       console.warn("Gemini TTS backup voice error:", error);
-      setStatus("Gemini Backup Voice সমস্যা: " + String(error?.message || "সংযোগ হয়নি"));
+      if (Number(error?.upstreamStatus) === 429) {
+        setStatus("BOSS, Gemini-র আজকের ফ্রি Voice সীমা শেষ। ফোনের বাংলা Backup Voice চেষ্টা করছি…");
+      } else {
+        setStatus("Gemini Backup Voice সমস্যা: " + String(error?.message || "সংযোগ হয়নি"));
+      }
       return false;
     }
   }
