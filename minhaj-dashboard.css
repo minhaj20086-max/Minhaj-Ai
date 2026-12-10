@@ -212,3 +212,66 @@ body {
   border-color:#ff254f !important;
   box-shadow:0 0 20px #ff1738bb, inset 0 0 28px #ff173866 !important;
 }
+
+
+/* FINAL FACE HALO FIX: visible rings are layered above the robot image edges */
+.robot-stage .robot-wrap{
+  position:relative !important;
+  isolation:isolate !important;
+  overflow:visible !important;
+  filter:drop-shadow(0 0 18px #ff1638) drop-shadow(0 0 38px #ff002f) !important;
+}
+.robot-stage .robot-wrap img,
+.robot-stage .robot-wrap .minhaj-core-image{
+  position:relative !important;
+  z-index:1 !important;
+  background:transparent !important;
+}
+.robot-stage .robot-wrap::before{
+  content:"";
+  position:absolute;
+  z-index:2;
+  pointer-events:none;
+  left:50%;
+  top:50%;
+  width:116%;
+  height:116%;
+  transform:translate(-50%,-50%);
+  border:3px solid #ff234b;
+  border-radius:50%;
+  background:radial-gradient(circle,
+    transparent 0 57%,
+    #ff12351c 59%,
+    #ff12351c 61%,
+    transparent 68%,
+    #ff244c44 70%,
+    transparent 73%);
+  box-shadow:
+    0 0 10px 3px #ff1738,
+    0 0 26px 8px #ff002f,
+    0 0 55px 15px #ff002f99,
+    inset 0 0 24px #ff173866;
+}
+.robot-stage .robot-wrap::after{
+  content:"";
+  position:absolute;
+  z-index:2;
+  pointer-events:none;
+  left:50%;
+  top:50%;
+  width:130%;
+  height:130%;
+  transform:translate(-50%,-50%);
+  border:2px dashed #ff526d;
+  border-radius:50%;
+  box-shadow:0 0 18px #ff1738, inset 0 0 18px #ff173855;
+  animation:faceHaloPulse 2.2s ease-in-out infinite;
+}
+@keyframes faceHaloPulse{
+  0%,100%{opacity:.65;filter:drop-shadow(0 0 5px #ff1738)}
+  50%{opacity:1;filter:drop-shadow(0 0 16px #ff1738)}
+}
+@media(max-width:900px){
+  .robot-stage .robot-wrap::before{width:112%;height:112%;border-width:2px}
+  .robot-stage .robot-wrap::after{width:124%;height:124%}
+}
