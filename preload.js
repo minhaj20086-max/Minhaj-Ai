@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld("MyraDesktop", Object.freeze({
   openBrowser: url => ipcRenderer.invoke("myra:open-browser", url),
   listApps: () => ipcRenderer.invoke("myra:list-apps"),
   openApp: appKey => ipcRenderer.invoke("myra:open-app", appKey),
+  closeApp: appName => ipcRenderer.invoke("myra:close-app", appName),
   openSettings: panel => ipcRenderer.invoke("myra:open-settings", panel),
   buildWindows: () => ipcRenderer.invoke("minhaj:build-windows"),
   onBuildProgress: callback => {
