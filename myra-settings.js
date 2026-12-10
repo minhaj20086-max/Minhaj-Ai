@@ -117,7 +117,7 @@
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&overlay.style.display==="flex")close();});
   const button=document.getElementById("settingsBtn");
   button?.addEventListener("click",open);
-  window.MyraSettings={open,close,get:()=>({...settings}),save};
+  window.MyraSettings={open,close,get:()=>({...settings}),save,setMicrophoneEnabled:(enabled)=>{updateSetting("microphone",!!enabled);return settings.microphone;}};
   window.MinhajElevenLabs?.setVolume?.(settings.volume);
   document.documentElement.classList.toggle("myra-motion-off", !settings.animation);
   console.info("MYRA settings and memory panel ready");
