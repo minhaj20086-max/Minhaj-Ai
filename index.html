@@ -24,6 +24,7 @@
           <div class="orb-grid"></div><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div><div class="orb-ring ring-three"></div><div class="orb-ring ring-four"></div>
           <div class="orb-center"><span></span></div>
           <div class="orb-cross cross-x"></div><div class="orb-cross cross-y"></div>
+          <button id="coreMicToggle" class="core-mic-toggle" type="button" aria-label="মাইক্রোফোন চালু করুন" aria-pressed="false"><span class="mic-light" aria-hidden="true"></span><span class="mic-symbol" aria-hidden="true">🎙</span><span class="mic-label">MIC OFF</span></button>
         </div>
         <div class="core-readout"><span class="readout-dot"></span><span id="coreState">CORE STANDBY</span><span class="readout-value">100%</span></div>
         <div class="core-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -92,6 +93,43 @@
         $("activityProgress")?.classList.toggle("working", busy);
         $("commandState").textContent = busy ? "PROCESSING" : "READY";
       };
+      const micButton = $("coreMicToggle");
+      let micActive = false;
+      const paintMic = (active) => {
+        micActive = !!active;
+        micButton?.classList.toggle("is-listening", micActive);
+        micButton?.setAttribute("aria-pressed", String(micActive));
+        micButton?.setAttribute("aria-label", micActive ? "মাইক্রোফোন বন্ধ করুন" : "মাইক্রোফোন চালু করুন");
+        const label = micButton?.querySelector(".mic-label");
+        if (label) label.textContent = micActive ? "MIC ON" : "MIC OFF";
+      };
+      micButton?.addEventListener("click", async () => {
+        if (micActive) {
+          window.MinhajAIMain?.stopListening?.();
+          window.MyraSettings?.setMicrophoneEnabled?.(false);
+          paintMic(false);
+          log("Microphone stopped");
+          return;
+        }
+        window.MyraSettings?.setMicrophoneEnabled?.(true);
+        micButton.disabled = true;
+        const started = await window.MinhajAIMain?.startListening?.();
+        micButton.disabled = false;
+        if (started) {
+          paintMic(true);
+          log("Microphone listening", true);
+        } else {
+          paintMic(false);
+          log("Microphone could not start — check browser permission");
+        }
+      });
+      window.addEventListener("minhaj-voice-listening-error", () => paintMic(false));
+      window.addEventListener("minhaj-assistant-status", event => {
+        if (/শুনছি|listening/i.test(event.detail?.message || "")) paintMic(true);
+        if (/প্রস্তুত|বন্ধ|সমস্যা|error/i.test(event.detail?.message || "")) {
+          if (!window.MinhajAIMain?.isListening?.()) paintMic(false);
+        }
+      });
       $("runCommand")?.addEventListener("click", () => {
         log("Command submitted to AI engine", true);
         $("coreState").textContent = "PROCESSING COMMAND";
