@@ -22,6 +22,7 @@
     value = value.replace(/\s*(?:গানটি|গানটা|গানখানা|গানগুলো|গান)$/i, "");
     value = value.replace(/^play\s+/i, "");
     value = value.replace(/\s*(?:গান|মিউজিক|song|music)?\s*(?:চালাও|বাজাও|শোনাও|play)$/i, "");
+    value = value.replace(/\s*(?:গানটি|গানটা|গানখানা|গানগুলো|গান)$/i, "");
     value = value.replace(/^(?:গান|মিউজিক|song|music)\s*(?:চালাও|বাজাও|শোনাও|play)$/i, "");
     return value.replace(/^[\s:：,.-]+|[\s:：,.-]+$/g, "").slice(0, 180);
   }
