@@ -3,7 +3,7 @@
   "use strict";
   if (window.MyraSettings) return;
   const KEY = "myra_settings_v1";
-  const defaults = { volume: 0.8, autoSpeak: true, microphone: true, language: "bn", animation: true, voiceCharacter: "myra" };
+  const defaults = { volume: 0.8, autoSpeak: true, microphone: true, language: "bn", animation: true, voiceCharacter: "myra", charviEnabled: false };
   const read = () => { try { return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || "{}")) }; } catch { return { ...defaults }; } };
   let settings = read();
   // MYRA keeps her own female voice selection.
@@ -57,7 +57,10 @@
     content.innerHTML = `<div class="myra-section">
       <div class="myra-row"><label for="myraVolume">🔊 Myra-র কথা বলার সাউন্ড</label><strong id="myraVolumeValue">${Math.round(settings.volume*100)}%</strong></div>
       <div class="myra-row"><span class="myra-muted">কম</span><input id="myraVolume" type="range" min="0" max="100" value="${Math.round(settings.volume*100)}" aria-label="ভয়েস ভলিউম"><span class="myra-muted">বেশি</span></div>
-      <div class="myra-row"><label>AI চরিত্র ও কথা বলার কণ্ঠ</label><strong style="color:#56eaff">MYRA · Nabanita বাংলা নারী Neural Voice (প্রধান)</strong></div>
+      <div class="myra-row"><label>বর্তমান প্রধান কণ্ঠ</label><strong style="color:#56eaff">MYRA · Nabanita বাংলা নারী Neural Voice</strong></div>
+      <div class="myra-row"><label for="myraCharviEnabled">Charvi বাংলা নারী কণ্ঠ (পরীক্ষামূলক)</label><input id="myraCharviEnabled" type="checkbox" ${settings.charviEnabled?"checked":""}></div>
+      <div class="myra-row"><span class="myra-muted">প্রথমবার প্রায় ৪৫ MB মডেল/রানটাইম ডাউনলোড হবে। চালু করলে Charvi আগে চেষ্টা হবে; ব্যর্থ হলে আগের MYRA কণ্ঠ চলবে।</span><button type="button" id="myraCharviTest">Charvi পরীক্ষা</button></div>
+      <p id="myraCharviStatus" class="myra-muted" aria-live="polite"></p>
       <div class="myra-row"><label for="myraAutoSpeak">উত্তরের পর Myra স্বয়ংক্রিয়ভাবে কথা বলবে</label><input id="myraAutoSpeak" type="checkbox" ${settings.autoSpeak?"checked":""}></div>
       <div class="myra-row"><label for="myraMicEnabled">মাইক্রোফোন ব্যবহার অনুমোদন</label><input id="myraMicEnabled" type="checkbox" ${settings.microphone?"checked":""}></div>
       <div class="myra-row"><label for="myraLanguage">কথোপকথনের ভাষা</label><select id="myraLanguage"><option value="bn" ${settings.language==="bn"?"selected":""}>বাংলা</option><option value="en" ${settings.language==="en"?"selected":""}>English</option></select></div>
@@ -66,6 +69,16 @@
     const volume = content.querySelector("#myraVolume");
     volume.addEventListener("input", () => { const v=Number(volume.value)/100; content.querySelector("#myraVolumeValue").textContent=volume.value+"%"; updateSetting("volume",v); });
     content.querySelector("#myraAutoSpeak").addEventListener("change",e=>updateSetting("autoSpeak",e.target.checked));
+    content.querySelector("#myraCharviEnabled").addEventListener("change",e=>updateSetting("charviEnabled",e.target.checked));
+    content.querySelector("#myraCharviTest").addEventListener("click",async()=>{
+      const out=content.querySelector("#myraCharviStatus");
+      out.textContent="Charvi মডেল প্রস্তুত হচ্ছে…";
+      window.MinhajElevenLabs?.stop?.();
+      if("speechSynthesis" in window) window.speechSynthesis.cancel();
+      window.MyraCharviVoice?.setVolume?.(settings.volume);
+      const ok=await window.MyraCharviVoice?.speak?.("বস, আমি মায়রা। এটি আমার নতুন বাংলা নারী কণ্ঠ।");
+      out.textContent=ok?"✓ Charvi কণ্ঠে অডিও চলছে।":"Charvi চালু হয়নি। আগের MYRA কণ্ঠ অপরিবর্তিত আছে।";
+    });
     content.querySelector("#myraMicEnabled").addEventListener("change",e=>{
       const enabled=e.target.checked;
       updateSetting("microphone",enabled);
