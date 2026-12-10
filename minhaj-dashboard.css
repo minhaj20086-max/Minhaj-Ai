@@ -475,3 +475,45 @@ html, body,
 .robot-stage .robot-wrap{
   filter:drop-shadow(0 0 18px #ff1738) !important;
 }
+
+
+/* BOSS: blacken all space around the robot head; keep the head itself untouched */
+html, body,
+.app-shell,
+.workspace,
+.robot-stage{
+  background:#050505 !important;
+  background-image:none !important;
+}
+.robot-stage{
+  border-color:#ff2448 !important;
+  box-shadow:inset 0 0 55px #000, 0 0 22px #ff173855 !important;
+}
+.robot-stage .robot-wrap{
+  background:transparent !important;
+  filter:drop-shadow(0 0 12px #ff1738) !important;
+}
+.robot-stage .robot-wrap::before,
+.robot-stage .robot-wrap::after{
+  content:none !important;
+  display:none !important;
+  background:none !important;
+  border:0 !important;
+  box-shadow:none !important;
+  animation:none !important;
+}
+/* Remove decorative circles/rings only; do not affect the robot image. */
+.robot-stage .orbit,
+.robot-stage .orbit-one,
+.robot-stage .orbit-two,
+.robot-stage .orbit-three,
+.robot-stage .orbit-ring,
+.robot-stage .ring,
+.robot-stage [class*="orbit"],
+.robot-stage [class*="ring"]{
+  display:none !important;
+  visibility:hidden !important;
+  animation:none !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
