@@ -20,3 +20,18 @@ button{font:inherit;color:inherit;cursor:pointer}.app-shell{min-height:100vh;dis
 @media(max-width:900px){.console-box{min-height:180px;max-height:260px;}}
 
 .backend-state{display:inline-block;margin-left:12px;padding:4px 7px;border:1px solid #31414e;border-radius:5px;font-size:9px;letter-spacing:.7px;color:#9db1c2;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}.top-status .pulse.offline{background:#ff304d;box-shadow:0 0 13px #ff304d}.top-status .pulse.online{background:#00f59a;box-shadow:0 0 13px #00f59a}@media(max-width:900px){.backend-state{display:none}}
+
+
+/* MINHAJ red-metal face: Full HD stage image, timed eye blink and voice mouth motion */
+.robot-wrap{width:min(76%,620px);height:min(88%,650px);animation:idle 4s ease-in-out infinite}
+.minhaj-core-image{display:block;width:100%;height:100%;object-fit:contain;object-position:center;filter:drop-shadow(0 0 22px #ff173866);user-select:none;-webkit-user-drag:none}
+.eye-blink{position:absolute;z-index:3;left:17%;top:43.5%;width:66%;height:16%;pointer-events:none;transform:scaleY(0);transform-origin:center;
+  background:linear-gradient(180deg,#9ca2aa 0%,#d9dce0 18%,#42454d 44%,#171a20 70%,#8b929a 100%);
+  clip-path:polygon(0 5%,16% 0,50% 35%,84% 0,100% 5%,83% 72%,50% 100%,17% 72%);
+  filter:drop-shadow(0 0 7px #ff1738)}
+.eye-blink{animation:coreBlink 12s infinite}
+@keyframes coreBlink{0%,96.8%,100%{transform:scaleY(0)}97.15%{transform:scaleY(1)}97.8%{transform:scaleY(0)}}
+.mouth-light{z-index:4;top:78%;width:13%;height:2px;opacity:0;background:linear-gradient(90deg,#650713,#ff253f,#650713);box-shadow:0 0 8px 3px #ff1738;border-radius:45% 45% 55% 55%}
+.mouth-light.active{height:24px;width:17%;opacity:.9;animation:talk .13s infinite alternate}
+@media(min-width:901px){.robot-wrap{width:min(78%,660px);height:min(90%,680px)}}
+@media(max-width:900px){.robot-wrap{width:min(82%,390px);height:330px}}
