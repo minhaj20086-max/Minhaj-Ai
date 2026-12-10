@@ -1,4 +1,4 @@
-"""Isolated Bengali female TTS test service for MYRA. Does not alter the app's current voice path."""
+""""Isolated Bengali female TTS test service for MYRA. Does not alter the app's current voice path."""
 import os
 import tempfile
 import threading
@@ -8,6 +8,7 @@ import soundfile as sf
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
+from starlette.background import BackgroundTask
 
 MODEL_DIR = Path(os.getenv("TINY_SWARA_DIR", "/opt/tiny-swara"))
 API_KEY = os.getenv("MYRA_VOICE_API_KEY", "").strip()
@@ -15,7 +16,7 @@ MAX_CHARS = int(os.getenv("MYRA_VOICE_MAX_CHARS", "1200"))
 
 app = FastAPI(title="MYRA Voice Lab", version="0.1.0")
 _model = None
-_model_lock = threading.Lock()
+_model_lock = threading.RLock()
 
 
 class SpeechRequest(BaseModel):
@@ -61,7 +62,6 @@ def synthesize(payload: SpeechRequest, authorization: str | None = Header(defaul
     try:
         with _model_lock:
             get_model().save(text, output_path)
-        # Validate that a proper WAV was produced before returning it.
         info = sf.info(output_path)
         if info.samplerate != 24000 or info.frames <= 0:
             raise RuntimeError("Unexpected audio output")
@@ -69,7 +69,7 @@ def synthesize(payload: SpeechRequest, authorization: str | None = Header(defaul
             output_path,
             media_type="audio/wav",
             filename="myra-bengali-female.wav",
-            background=None,
+            background=BackgroundTask(Path(output_path).unlink, missing_ok=True),
         )
     except Exception as exc:
         Path(output_path).unlink(missing_ok=True)
