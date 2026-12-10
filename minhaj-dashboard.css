@@ -348,3 +348,20 @@ body {
   .robot-stage .robot-wrap::before{width:116%;height:116%;border-width:2px}
   .robot-stage .robot-wrap::after{width:126%;height:126%}
 }
+
+
+/* BOSS request: keep the robot head completely still; HUD rings may continue rotating */
+.robot-stage .robot-wrap,
+.robot-stage .robot-wrap:hover,
+.robot-stage .robot-wrap:focus,
+.robot-stage .robot-wrap:active{
+  animation:none !important;
+  transform:none !important;
+  transition:none !important;
+}
+.robot-stage .robot-wrap img,
+.robot-stage .robot-wrap .minhaj-core-image{
+  animation:none !important;
+  transform:none !important;
+  transition:none !important;
+}
