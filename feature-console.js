@@ -51,6 +51,18 @@ function ensureCoreElements() {
     line.append(prompt, live, cursor);
     box.append(line);
   }
+  let input = document.getElementById("commanderInput");
+  if (!input) {
+    input = document.createElement("textarea");
+    input.id = "commanderInput";
+    input.className = "commander-input";
+    input.setAttribute("aria-label", "বাংলা বা ইংরেজিতে কমান্ড লিখুন");
+    input.setAttribute("placeholder", "এখানে কমান্ড লিখুন...");
+    input.rows = 2;
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    box.append(input);
+  }
   let status = document.getElementById("dual-ai-status");
   if (!status) {
     status = document.createElement("div");
@@ -303,35 +315,47 @@ async function run(raw) {
   if (box) box.scrollTop = box.scrollHeight;
 }
 
+function submitInput() {
+  const input = document.getElementById("commanderInput");
+  const value = String(input?.value || "").trim();
+  if (!value) {
+    input?.focus();
+    return false;
+  }
+  input.value = "";
+  command = "";
+  if (live) live.textContent = "";
+  Promise.resolve(run(value)).catch(error => {
+    console.error("MINHAJ command failed:", error);
+    say("কমান্ড পাঠানো যায়নি: " + (error?.message || "অজানা সমস্যা"), false);
+  });
+  input?.focus();
+  return true;
+}
+
 function bindConsole() {
   if (!ensureCoreElements() || box.dataset.consoleBound === "yes") return;
   box.dataset.consoleBound = "yes";
-  box.addEventListener("click", () => box.focus());
-  box.addEventListener("paste", event => {
-    const pasted = event.clipboardData?.getData("text") || "";
-    if (!pasted) return;
-    event.preventDefault();
-    command = (command + pasted.replace(/[\r\n]+/g, " ").slice(0, 240)).slice(0, 240);
-    live.textContent = command;
-  });
-  box.addEventListener("keydown", event => {
-    if (event.key === "Enter") {
+  const input = document.getElementById("commanderInput");
+  if (!input) return;
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
-      run(command);
-    } else if (event.key === "Backspace") {
-      event.preventDefault();
-      command = command.slice(0, -1);
-      live.textContent = command;
-      beep(360, .025);
-    } else if (event.key === "Escape") {
-      command = "";
-      live.textContent = "";
-    } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      event.preventDefault();
-      if (command.length < 240) command += event.key;
-      live.textContent = command;
-      beep(700, .018);
+      submitInput();
     }
+  });
+  input.addEventListener("input", () => {
+    command = input.value;
+    if (live) live.textContent = command;
+  });
+  input.addEventListener("paste", () => {
+    window.setTimeout(() => {
+      command = input.value;
+      if (live) live.textContent = command;
+    }, 0);
+  });
+  box.addEventListener("click", event => {
+    if (event.target === box || event.target === logs) input.focus();
   });
 }
 
@@ -372,5 +396,5 @@ window.setInterval(() => {
   }
 }, 15000);
 
-window.MinhajFeatureConsole = { run, addFeature, beep, playYouTubeSong, autoHealSystem, switchAssistant };
+window.MinhajFeatureConsole = { run, submitInput, addFeature, beep, playYouTubeSong, autoHealSystem, switchAssistant };
 })();
