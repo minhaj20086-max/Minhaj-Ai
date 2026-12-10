@@ -34,7 +34,9 @@
   let elevenLabsCooldownUntil = 0;
 
   function selectedVoiceCharacter() {
-    return "myra";
+    // MINHAJ and the shared team use the online Bengali male voice by default.
+    // MYRA can still explicitly request her own female voice.
+    return "minhaj";
   }
 
   function detectLanguageCommand(text) {
