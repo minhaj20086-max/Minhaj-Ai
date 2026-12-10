@@ -52,3 +52,9 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 @media(prefers-reduced-motion:reduce){.g-cloth,.bf,.bf .wings,.mc-platform b,.mc-beams i{animation:none}}
 /* User request: remove the centered Minhaj AI picture from the dashboard stage. */
 .mc-girl{display:none!important}
+
+/* Centered blue dress character: static, no animation; matched to the navy dashboard. */
+.mc-girl{display:block!important;position:absolute;left:50%;top:50%;bottom:auto;height:76%;max-height:620px;aspect-ratio:200/233;transform:translate(-50%,-50%);filter:drop-shadow(0 0 18px rgba(20,145,255,.42));animation:none!important}
+.mc-girl .g-layer{background-image:url('assets/minhaj-ai-blue-dress.png');background-position:center;background-size:contain;background-repeat:no-repeat;animation:none!important;filter:none!important;transform:none!important;-webkit-mask-image:none!important;mask-image:none!important}
+.mc-girl .g-body,.mc-girl .g-cloth{display:none!important}
+@media(max-width:900px){.mc-girl{height:62%;max-height:520px;top:46%;bottom:auto}}
