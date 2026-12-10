@@ -332,9 +332,13 @@
     const character = nextVoiceCharacter || selectedVoiceCharacter();
     nextVoiceCharacter = null;
     if (character === "myra") {
-      // MYRA must never use the shared Gemini endpoint: its server-side voice
-      // may resolve to MINHAJ's male profile. Use only the explicit MYRA
-      // ElevenLabs character, then a verified female Bengali device voice.
+      // Use Microsoft's explicitly female Bengali NabanitaNeural voice first.
+      // This avoids depending on the device's incomplete female-voice list.
+      const azurePlayed = await speakWithAzure(message);
+      if (azurePlayed) return true;
+
+      // Never use the shared Gemini endpoint: it may resolve to MINHAJ's male profile.
+      // If Azure is not configured, try MYRA's own ElevenLabs character voice.
       if (await ensureElevenLabsModule()) {
         try {
           setStatus("MYRA-র নির্দিষ্ট নারী কণ্ঠ সংযোগ হচ্ছে…");
