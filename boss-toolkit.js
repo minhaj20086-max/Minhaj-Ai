@@ -24,6 +24,16 @@
     const out=$("bossToolsOutput"); if(out) out.textContent=msg;
     window.dispatchEvent(new CustomEvent("minhaj-assistant-status",{detail:{message:msg}}));
   }
+  function calculate(expression) {
+    const tokens = String(expression).match(/\\d+(?:\\.\\d+)?|[()+*/%\\-]/g) || [];
+    if (tokens.join("") !== String(expression).replace(/\\s+/g,"")) throw Error("হিসাবে অবৈধ চিহ্ন আছে।");
+    let i=0;
+    function atom(){ const t=tokens[i++]; if(t==="("){const v=add();if(tokens[i++]!==")")throw Error("বন্ধনী মেলেনি।");return v;} if(t==="-")return -atom(); const n=Number(t);if(!Number.isFinite(n))throw Error("সংখ্যা সঠিক নয়।");return n; }
+    function mul(){let v=atom();while(["*","/","%"].includes(tokens[i])){const op=tokens[i++],b=atom();if((op==="/"||op==="%")&&b===0)throw Error("শূন্য দিয়ে ভাগ করা যায় না।");v=op==="*" ? v*b : op==="/" ? v/b : v%b;}return v;}
+    function add(){let v=mul();while(tokens[i]==="+"||tokens[i]==="-"){const op=tokens[i++],b=mul();v=op==="+"?v+b:v-b;}return v;}
+    if(!tokens.length)throw Error("হিসাব লিখুন।");
+    const result=add();if(i!==tokens.length||!Number.isFinite(result))throw Error("হিসাবের ফরম্যাট সঠিক নয়।");return result;
+  }
   function run(kind, raw) {
     const value=String(raw||"").trim(), d=read(), now=new Date();
     if (!value && !["backup"].includes(kind)) return notify("BOSS, আগে কিছু লিখুন।");
@@ -31,7 +41,7 @@
       switch(kind) {
         case "task": d.tasks.unshift({id:id(),text:value,done:false,at:now.toISOString()}); save(d); return notify("কাজের তালিকায় যোগ হয়েছে।");
         case "note": d.notes.unshift({id:id(),text:value,at:now.toISOString()}); save(d); return notify("নোট সংরক্ষণ হয়েছে।");
-        case "reminder": { const dt=new Date(value); if(!Number.isFinite(dt.getTime())||dt<=now) throw Error("ভবিষ্যতের তারিখ-সময় লিখুন (যেমন 2026-12-11 18:30)।"); d.reminders.push({id:id(),text:"আপনার রিমাইন্ডার",at:dt.toISOString(),done:false}); save(d); startReminderCheck(); return notify("রিমাইন্ডার সেট হয়েছে। অ্যাপ খোলা থাকলে সময় হলে জানাবে।"); }
+        case "reminder": { const parts=value.split("|"); const dt=new Date(parts[0].trim()); const reminderText=(parts.slice(1).join("|").trim()||"আপনার রিমাইন্ডার"); if(!Number.isFinite(dt.getTime())||dt<=now) throw Error("সময় | বার্তা লিখুন (যেমন 2026-12-11 18:30 | মিটিং আছে)।"); d.reminders.push({id:id(),text:reminderText,at:dt.toISOString(),done:false}); save(d); startReminderCheck(); return notify("রিমাইন্ডার সেট হয়েছে: "+reminderText); }
         case "focus": { const mins=Math.min(180,Math.max(1,Number(value)||25)); clearInterval(focusTimer); focusEnds=Date.now()+mins*60000; const tick=()=>{const left=Math.max(0,Math.ceil((focusEnds-Date.now())/1000)); notify("ফোকাস চলছে: "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0")); if(!left){clearInterval(focusTimer);focusTimer=null;notify("BOSS, ফোকাস সেশন শেষ। একটু বিরতি নিন।");}}; tick(); focusTimer=setInterval(tick,1000); return; }
         case "planner": d.goals.unshift({id:id(),text:"আজকের পরিকল্পনা: "+value,at:now.toISOString()}); save(d); return notify("দৈনিক পরিকল্পনা সংরক্ষণ হয়েছে।");
         case "habit": d.habits.unshift({id:id(),text:value,day:now.toISOString().slice(0,10)}); save(d); return notify("আজকের অভ্যাস নথিভুক্ত হয়েছে।");
