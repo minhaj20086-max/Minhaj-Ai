@@ -67,6 +67,47 @@
     const normalizeApp = value => String(value || "").toLowerCase().replace(/[^a-z0-9\\u0980-\\u09ff]/g, "");
     const requestedAlias = Object.entries(appAliases).find(([, names]) => names.some(name => normalizeApp(name) === normalizeApp(cleanAppName)))?.[0] || cleanAppName;
 
+    // MYRA web, YouTube and WhatsApp actions. Speech behavior is unchanged.
+    const digitsOnly = value => String(value || "").replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/[^0-9+]/g, "");
+    const waCall = command.match(/(?:হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ|whatsapp).{0,24}(?:কল|call).{0,12}(\+?[0-9০-৯][0-9০-৯ -]{5,})|(?:কল|call).{0,16}(?:হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ|whatsapp).{0,12}(\+?[0-9০-৯][0-9০-৯ -]{5,})/i);
+    if (waCall && api?.openBrowser) {
+      const number = digitsOnly(waCall[1] || waCall[2]);
+      try { await api.openBrowser({ url: "https://wa.me/" + number.replace(/^\+/, "") }); await say("BOSS, WhatsApp-এ ওই নম্বরের চ্যাট খুলেছি। কল শুরু করতে WhatsApp-এর voice বা video call আইকনে চাপ দিন।"); }
+      catch (e) { await say(e.message || "WhatsApp চ্যাট খোলা যায়নি।"); }
+      return true;
+    }
+    const youtubeMatch = command.match(/(?:ইউটিউব|youtube).{0,24}(?:গান|ভিডিও|চালাও|বাজাও|প্লে|play|শোনাও).{0,8}(.+)?|(?:গান|ভিডিও).{0,8}(.+?).{0,16}(?:ইউটিউব|youtube).{0,16}(?:চালাও|বাজাও|play)/i);
+    if (youtubeMatch) {
+      const query = (youtubeMatch[1] || youtubeMatch[2] || "").replace(/^(?:এ|তে|এর|একটা)\s*/,"").trim();
+      try {
+        if (!query) { if (api?.openApp) await api.openApp({ packageName: "com.google.android.youtube" }); else if (api?.openBrowser) await api.openBrowser({ url: "https://www.youtube.com" }); else throw new Error("YouTube খোলা যাচ্ছে না।"); await say("YouTube খুলেছি, BOSS।"); }
+        else { const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(query); if (api?.openBrowser) await api.openBrowser({ url }); else if (desktopApi?.openBrowser) await desktopApi.openBrowser(url); else throw new Error("YouTube সার্চ খোলা যাচ্ছে না।"); await say("BOSS, YouTube-এ " + query + " খুঁজে দিয়েছি। গানটি চালাতে ফলাফলে চাপ দিন।"); }
+      } catch (e) { await say(e.message || "YouTube খোলা যায়নি।"); }
+      return true;
+    }
+    const webSearch = command.match(/^(?:মাইরা[, ]*)?(?:গুগলে|ইন্টারনেটে|ওয়েবে|ওয়েবে|google এ|search)\s*(?:খুঁজে দাও|খুঁজো|সার্চ করো|search|find)?\s*(.+)$/i);
+    if (webSearch && webSearch[1]) {
+      const query = webSearch[1].trim();
+      try { const url = "https://www.google.com/search?q=" + encodeURIComponent(query); if (api?.openBrowser) await api.openBrowser({ url }); else if (desktopApi?.openBrowser) await desktopApi.openBrowser(url); else throw new Error("ওয়েব সার্চ খোলা যাচ্ছে না।"); await say("BOSS, " + query + " খুঁজে দিয়েছি।"); }
+      catch (e) { await say(e.message || "সার্চ করা যায়নি।"); }
+      return true;
+    }
+    const closeRequest = command.match(/^(?:মাইরা[, ]*)?(?:বন্ধ করো|বন্ধ করে দাও|close|quit|exit)\s+(.+?)(?: অ্যাপ)?$/i);
+    if (closeRequest) {
+      const target = closeRequest[1].trim();
+      try {
+        const response = api?.listApps ? await api.listApps() : await desktopApi?.listApps?.();
+        const apps = response?.apps || response || [];
+        const key = Object.entries(appAliases).find(([, names]) => names.some(n => normalizeApp(n) === normalizeApp(target)))?.[0];
+        const aliases = appAliases[key] || [target];
+        const wanted = aliases.map(normalizeApp);
+        const match = apps.find(app => wanted.includes(normalizeApp(app.name)) || wanted.some(n => n && normalizeApp(app.name).includes(n)));
+        if (match?.packageName && api?.openAppSettings) { await api.openAppSettings({ packageName: match.packageName }); await say("BOSS, " + match.name + "-এর App Info খুলেছি। Android-এ Force stop চাপলে অ্যাপটি বন্ধ হবে।"); }
+        else if (desktopApi?.closeApp) { await desktopApi.closeApp(match?.name || target); await say(target + " বন্ধ করেছি, BOSS।"); }
+        else await say("BOSS, Android অন্য অ্যাপকে সরাসরি Force stop করতে দেয় না। App Info খুলে Force stop করতে হবে।");
+      } catch (e) { await say(e.message || "অ্যাপ বন্ধ করার অপশন খোলা যায়নি।"); }
+      return true;
+    }
     if (/^(ফাইল|ফাইল ম্যানেজার|ফাইল ব্রাউজার|file manager|file explorer|explorer)( খুলে দাও| খোলো| খোল| খুল| ওপেন| open)?$/i.test(command)) {
       try {
         if (api?.openFileBrowser) await api.openFileBrowser();
