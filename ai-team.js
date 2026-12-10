@@ -228,7 +228,7 @@
         const utterance = new SpeechSynthesisUtterance("BOSS, " + text);
         utterance.lang = "bn-BD";
         utterance.rate = 0.92;
-        utterance.pitch = 0.88;
+        utterance.pitch = 1.12;
         utterance.voice = chooseVoice();
         utterance.onend = () => done(true);
         utterance.onerror = () => done(false);
