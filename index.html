@@ -13,7 +13,7 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand"><span class="brand-mark">M</span><div><strong>MINHAJ <em>AI</em></strong><small>YOUR PERSONAL AI SYSTEM</small></div></div>
-      <div class="top-status"><span class="pulse"></span><span id="mainStatus">SYSTEM READY</span></div>
+      <div class="top-status"><span class="pulse"></span><span id="mainStatus">SYSTEM READY</span><span class="backend-state" id="backendStatus">CHECKING BACKEND</span></div>
       <div class="version">CORE SYSTEM <b>ONLINE</b></div>
     </header>
     <main class="workspace">
@@ -27,7 +27,7 @@
         </div>
         <div class="core-caption"><span>NEURAL INTERFACE</span><b>READY FOR COMMAND</b></div>
         <div class="stage-readout left-readout"><small>PROCESSOR</small><b>AI CORE <i>ACTIVE</i></b><span class="meter"><i></i></span></div>
-        <div class="stage-readout right-readout"><small>NETWORK</small><b>CONNECTED</b><span class="meter"><i></i></span></div>
+        <div class="stage-readout right-readout"><small>NETWORK</small><b id="networkState">CHECKING</b><span class="meter"><i></i></span></div>
       </section>
       <aside class="console-panel">
         <div class="panel-heading"><span class="terminal-icon">›_</span><div><h1>UNIVERSAL COMMANDER</h1><small>ONE INPUT · AI + AVAILABLE COMMANDS</small></div><span class="live-dot"></span></div>
@@ -59,6 +59,10 @@
   <div id="chatAttachmentStatus" class="sr-only"></div><div id="chatAttachmentPreview" class="sr-only"></div>
   <button id="attachImageButton" hidden></button><button id="attachAudioButton" hidden></button><button id="recordVoiceButton" hidden></button>
   <script src="voice-config.js"></script>
+  <script src="connection-health.js"></script>
+  <script src="coding-assistant.js"></script>
+  <script src="myra-ai-teacher.js"></script>
+  <script src="youtube-music.js"></script>
   <script src="myra-settings.js"></script>
   <script src="elevenlabs-voice.js"></script>
   <script src="voice-speaker.js"></script>
