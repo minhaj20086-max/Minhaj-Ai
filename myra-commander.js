@@ -70,9 +70,9 @@
     // MYRA web, YouTube and WhatsApp actions. Speech behavior is unchanged.
     const digitsOnly = value => String(value || "").replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/[^0-9+]/g, "");
     const waCall = command.match(/(?:হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ|whatsapp).{0,12}(?:এ|তে)?\s*(\+?[0-9০-৯][0-9০-৯ -]{5,}).{0,16}(?:কল|call)|(?:কল|call).{0,16}(?:হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ|whatsapp).{0,12}(\+?[0-9০-৯][0-9০-৯ -]{5,})/i);
-    if (waCall && api?.openBrowser) {
+    if (waCall && (api?.openBrowser || desktopApi?.openBrowser)) {
       const number = digitsOnly(waCall[1] || waCall[2]);
-      try { await api.openBrowser({ url: "https://wa.me/" + number.replace(/^\+/, "") }); await say("BOSS, WhatsApp-এ ওই নম্বরের চ্যাট খুলেছি। কল শুরু করতে WhatsApp-এর voice বা video call আইকনে চাপ দিন।"); }
+      try { const url = "https://wa.me/" + number.replace(/^\+/, ""); if (api?.openBrowser) await api.openBrowser({ url }); else await desktopApi.openBrowser(url); await say("BOSS, WhatsApp-এ ওই নম্বরের চ্যাট খুলেছি। কল শুরু করতে WhatsApp-এর voice বা video call আইকনে চাপ দিন।"); }
       catch (e) { await say(e.message || "WhatsApp চ্যাট খোলা যায়নি।"); }
       return true;
     }
@@ -103,8 +103,8 @@
         const wanted = aliases.map(normalizeApp);
         const match = apps.find(app => wanted.includes(normalizeApp(app.name)) || wanted.some(n => n && normalizeApp(app.name).includes(n)));
         if (match?.packageName && api?.openAppSettings) { await api.openAppSettings({ packageName: match.packageName }); await say("BOSS, " + match.name + "-এর App Info খুলেছি। Android-এ Force stop চাপলে অ্যাপটি বন্ধ হবে।"); }
-        else if (desktopApi?.closeApp) { await desktopApi.closeApp(match?.name || target); await say(target + " বন্ধ করেছি, BOSS।"); }
-        else await say("BOSS, Android অন্য অ্যাপকে সরাসরি Force stop করতে দেয় না। App Info খুলে Force stop করতে হবে।");
+        else if (desktopApi?.closeApp) { await desktopApi.closeApp(match?.name || target); await say(target + " বন্ধ করার নির্দেশ দিয়েছি, BOSS।"); }
+        else await say(api ? "BOSS, Android অন্য অ্যাপকে সরাসরি Force stop করতে দেয় না। App Info খুলে Force stop করতে হবে।" : "BOSS, এই অ্যাপটি Windows-এ বন্ধ করার উপযোগী প্রসেস পাওয়া যায়নি।");
       } catch (e) { await say(e.message || "অ্যাপ বন্ধ করার অপশন খোলা যায়নি।"); }
       return true;
     }
