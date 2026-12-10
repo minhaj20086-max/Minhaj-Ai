@@ -46,6 +46,24 @@ def health():
     }
 
 
+SAMPLE_TEXT = "হ্যালো বস, আমি মাইরা। আমি এখন বাংলা ভাষায় কথা বলছি।"
+SAMPLE_PATH = Path(tempfile.gettempdir()) / "myra-bengali-female-sample.wav"
+
+
+@app.get("/sample.wav")
+def sample_audio():
+    """Return one cached, fixed demo sentence; does not expose arbitrary unauthenticated TTS."""
+    if not SAMPLE_PATH.exists():
+        with _model_lock:
+            if not SAMPLE_PATH.exists():
+                get_model().save(SAMPLE_TEXT, str(SAMPLE_PATH))
+                info = sf.info(str(SAMPLE_PATH))
+                if info.samplerate != 24000 or info.frames <= 0:
+                    SAMPLE_PATH.unlink(missing_ok=True)
+                    raise HTTPException(status_code=500, detail="Unexpected audio output")
+    return FileResponse(str(SAMPLE_PATH), media_type="audio/wav", filename="myra-bengali-female-sample.wav")
+
+
 @app.post("/api/myra/voice")
 def synthesize(payload: SpeechRequest, authorization: str | None = Header(default=None)):
     if API_KEY and authorization != f"Bearer {API_KEY}":
