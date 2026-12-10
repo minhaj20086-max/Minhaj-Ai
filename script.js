@@ -115,15 +115,16 @@
     const isMale = v => maleHints.test((v.name || "") + " " + (v.voiceURI || ""));
     const isFemale = v => femaleHints.test((v.name || "") + " " + (v.voiceURI || ""));
     const matchesLanguage = v => (v.lang || "").toLowerCase().startsWith(wantedLanguage);
-    // Avoid selecting an English voice for Bengali text; it may mispronounce or fail.
+    // Prefer a voice matching the requested language. If the device has no
+    // Bengali TTS voice installed, fall back to its available voice so MYRA
+    // does not fail silently; Bengali pronunciation may depend on the device.
     const matching = voices.filter(matchesLanguage);
-    if (!matching.length) return null;
-    if (character === "minhaj") return matching.find(isMale) || matching.find(v => !isFemale(v)) || matching[0];
-    // MYRA must never silently fall back to an unknown/default (possibly male) device voice.
-    // Prefer a known female Bengali voice. If the device does not label its
-    // Bengali voice as female, use a Bengali voice as the last-resort fallback
-    // rather than leaving MYRA completely silent; the utterance pitch stays higher.
-    return matching.find(isFemale) || matching.find(v => !isMale(v)) || matching[0] || null;
+    if (character === "minhaj") {
+      const candidates = matching.length ? matching : voices;
+      return candidates.find(isMale) || candidates.find(v => !isFemale(v)) || candidates[0] || null;
+    }
+    const candidates = matching.length ? matching : voices;
+    return candidates.find(isFemale) || candidates.find(v => !isMale(v)) || candidates[0] || null;
   }
 
   async function speakWithBrowser(text, characterOverride) {
@@ -139,7 +140,7 @@
     const voiceList = await waitForDeviceVoices();
     const voice = getDeviceVoice(character, voiceList, activeLanguage);
     if (character === "myra" && !voice) {
-      setStatus("নারী কণ্ঠ পাওয়া যায়নি—MYRA অনলাইন Voice সংযোগ পরীক্ষা করুন");
+      setStatus("এই ডিভাইসে কোনো Text-to-Speech কণ্ঠ পাওয়া যায়নি");
       return false;
     }
     utterance.lang = voice?.lang || (activeLanguage === "en" ? "en-US" : "bn-BD");
