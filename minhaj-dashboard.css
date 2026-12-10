@@ -49,3 +49,78 @@ body{background:radial-gradient(ellipse at 50% 45%,#5b0717 0%,#30040d 48%,#16020
 }
 .stage-grid{background-image:linear-gradient(#ff536820 1px,transparent 1px),linear-gradient(90deg,#ff536820 1px,transparent 1px)}
 .orbit-three{border-color:#ff334d66}
+
+
+/* BOSS request: replace remaining black dashboard surround with deep neon red */
+:root{
+  --bg:#24030b;
+  --panel:#350510;
+  --line:#a51b35;
+}
+html,body{
+  background:#26030b!important;
+}
+body{
+  background:
+    radial-gradient(ellipse at 50% 18%,#8b102b 0%,#520817 38%,#2d030c 78%,#1b0208 100%)!important;
+}
+.app-shell{
+  background:
+    linear-gradient(120deg,#3a0612 0%,#21030b 48%,#450817 100%)!important;
+}
+.topbar{
+  background:linear-gradient(100deg,#30040e 0%,#650b20 52%,#2a030b 100%)!important;
+  border-bottom-color:#ff2448;
+  box-shadow:0 4px 28px #ff173844,inset 0 -1px 0 #ff3555;
+}
+.robot-stage{
+  background:
+    radial-gradient(ellipse at 50% 48%,#8b1029 0%,#650b20 42%,#480616 72%,#30040e 100%)!important;
+  border-color:#ff3154!important;
+  box-shadow:inset 0 0 80px #ff173866,0 0 35px #ff173855!important;
+}
+.console-panel{
+  background:
+    linear-gradient(145deg,#5a0a1bfa 0%,#390611fa 52%,#26030bfa 100%)!important;
+  border-color:#c72a49!important;
+  box-shadow:0 0 30px #0008,0 0 25px #ff173844,inset 0 0 35px #ff17381c!important;
+}
+.panel-heading{
+  border-bottom-color:#a52a43!important;
+}
+.console-box{
+  background:linear-gradient(145deg,#24030b 0%,#390510 55%,#1c0208 100%)!important;
+  border-color:#e52b4d!important;
+  box-shadow:inset 0 0 22px #ff17382b,0 0 12px #ff173822!important;
+}
+.console-box:focus{
+  border-color:#ff526b!important;
+  box-shadow:0 0 16px #ff173855,inset 0 0 22px #ff173833!important;
+}
+.engine-card{
+  background:linear-gradient(110deg,#4a0717,#2b030c)!important;
+  border-color:#b32643!important;
+}
+.bottom-bar{
+  background:linear-gradient(90deg,#30040e 0%,#5a091b 50%,#28030b 100%)!important;
+  border-top-color:#f02b4d!important;
+  box-shadow:0 -5px 25px #ff173822;
+}
+.bottom-bar nav button{
+  background:linear-gradient(145deg,#590a1d,#31040e)!important;
+  border-color:#9e1e3b!important;
+}
+.bottom-bar nav button.nav-active{
+  background:linear-gradient(145deg,#8b1029,#4b0616)!important;
+}
+.stage-readout{
+  background:#390611e8!important;
+  border-color:#a92743!important;
+}
+.quick-commands button{
+  background:linear-gradient(90deg,#590a1d,#33040e)!important;
+  border-color:#9e1e3b!important;
+}
+@media(max-width:900px){
+  .workspace{background:linear-gradient(180deg,#3c0612 0%,#24030b 100%)!important}
+}
