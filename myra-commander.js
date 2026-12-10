@@ -92,9 +92,9 @@
       catch (e) { await say(e.message || "সার্চ করা যায়নি।"); }
       return true;
     }
-    const closeRequest = command.match(/^(?:মাইরা[, ]*)?(?:বন্ধ করো|বন্ধ করে দাও|close|quit|exit)\s+(.+?)(?: অ্যাপ)?$/i);
+    const closeRequest = command.match(/^(?:মাইরা[, ]*)?(?:বন্ধ করো|বন্ধ করে দাও|close|quit|exit)\s+(.+?)$|^(.+?)\s+(?:বন্ধ করো|বন্ধ করে দাও|close|quit|exit)$/i);
     if (closeRequest) {
-      const target = closeRequest[1].trim();
+      const target = (closeRequest[1] || closeRequest[2] || "").replace(/(?: অ্যাপ)$/i, "").trim();
       try {
         const response = api?.listApps ? await api.listApps() : await desktopApi?.listApps?.();
         const apps = response?.apps || response || [];
