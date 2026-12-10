@@ -332,36 +332,29 @@
     const character = nextVoiceCharacter || selectedVoiceCharacter();
     nextVoiceCharacter = null;
     if (character === "myra") {
-      // Gemini TTS is the primary MYRA voice. The configured ElevenLabs
-      // library voice currently returns HTTP 402 on this account, so keep it
-      // as a secondary option rather than blocking the first playback attempt.
-      if (!geminiTtsQuotaExceeded) {
-        const geminiPlayed = await speakWithGemini(message);
-        if (geminiPlayed) return true;
-      }
-
-      // The current ElevenLabs account rejects this library voice with HTTP 402;
-      // after Gemini quota exhaustion, go directly to the device Bengali voice.
-      if (!geminiTtsQuotaExceeded && await ensureElevenLabsModule()) {
+      // MYRA must never use the shared Gemini endpoint: its server-side voice
+      // may resolve to MINHAJ's male profile. Use only the explicit MYRA
+      // ElevenLabs character, then a verified female Bengali device voice.
+      if (await ensureElevenLabsModule()) {
         try {
-          setStatus("Gemini Voice পাওয়া যায়নি — ElevenLabs Backup চেষ্টা করছি…");
+          setStatus("MYRA-র নির্দিষ্ট নারী কণ্ঠ সংযোগ হচ্ছে…");
           window.MinhajElevenLabs.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
           const played = await window.MinhajElevenLabs.speak(message, "myra");
           if (played) {
-            setStatus("MYRA ElevenLabs Backup কণ্ঠে কথা বলছে");
+            setStatus("MYRA নারী কণ্ঠে কথা বলছে");
             return true;
           }
         } catch (error) {
-          console.warn("MYRA ElevenLabs backup failed:", error);
+          console.warn("MYRA female ElevenLabs voice failed:", error);
         }
       }
 
       const backupPlayed = await speakWithBrowser(message, "myra");
       if (backupPlayed) {
-        setStatus("অনলাইন Voice পাওয়া যায়নি — ফোনের বাংলা নারী Backup Voice চালু");
+        setStatus("ফোনের যাচাইকৃত বাংলা নারী Backup Voice চালু");
         return true;
       }
-      setStatus("কথা বলা যায়নি: Gemini, ElevenLabs ও ফোনের বাংলা নারী Voice—সবগুলো ব্যর্থ");
+      setStatus("MYRA-র নারী কণ্ঠ পাওয়া যায়নি — পুরুষ কণ্ঠ চালু করা হয়নি");
       return false;
     }
 
