@@ -1,4 +1,5 @@
 const fs = require("node:fs");
+const { execFileSync } = require("node:child_process");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
@@ -8,6 +9,9 @@ if (!fs.existsSync(htmlPath)) throw new Error("index.html is missing");
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
+// Download the optional offline MYRA Charvi runtime before collecting assets.
+try { execFileSync(process.execPath, [path.join(__dirname, "fetch-myra-charvi.mjs")], { stdio: "inherit" }); }
+catch (error) { console.warn("[MYRA Charvi] Asset fetch skipped; current voice providers are unchanged."); }
 const html = fs.readFileSync(htmlPath, "utf8");
 const refs = new Set(["index.html"]);
 for (const match of html.matchAll(/(?:src|href)=["']([^"']+)["']/g)) {
@@ -27,4 +31,6 @@ for (const ref of refs) {
 }
 const assets = path.join(root, "assets");
 if (fs.existsSync(assets)) fs.cpSync(assets, path.join(out, "assets"), { recursive: true });
+const mithi = path.join(root, "mithi");
+if (fs.existsSync(mithi)) fs.cpSync(mithi, path.join(out, "mithi"), { recursive: true });
 console.log("Prepared " + refs.size + " local web files for MINHAJ AI Android.");
