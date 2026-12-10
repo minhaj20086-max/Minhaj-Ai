@@ -3,9 +3,9 @@
   "use strict";
   if (window.MyraSettings) return;
   const KEY = "myra_settings_v1";
-  const defaults = { volume: 0.8, autoSpeak: true, microphone: true, language: "bn", animation: true, voiceCharacter: "minhaj" };
+  const defaults = { volume: 0.8, autoSpeak: true, microphone: true, language: "bn", animation: true, voiceCharacter: "myra" };
   const read = () => { try { return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || "{}")) }; } catch { return { ...defaults }; } };
-  let settings = read();
+  let settings = read();\n  // This build keeps only the female MYRA character available.\n  settings.voiceCharacter = "myra";\n  try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (_) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(settings)); return true; } catch (_) { return false; } };
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const style = document.createElement("style");
@@ -54,7 +54,7 @@
     content.innerHTML = `<div class="myra-section">
       <div class="myra-row"><label for="myraVolume">🔊 Myra-র কথা বলার সাউন্ড</label><strong id="myraVolumeValue">${Math.round(settings.volume*100)}%</strong></div>
       <div class="myra-row"><span class="myra-muted">কম</span><input id="myraVolume" type="range" min="0" max="100" value="${Math.round(settings.volume*100)}" aria-label="ভয়েস ভলিউম"><span class="myra-muted">বেশি</span></div>
-      <div class="myra-row"><label for="myraVoiceCharacter">কথা বলার কণ্ঠ</label><select id="myraVoiceCharacter"><option value="myra" ${settings.voiceCharacter!=="minhaj"?"selected":""}>বাংলা নারী কণ্ঠ — MYRA (Gemini)</option><option value="minhaj" ${settings.voiceCharacter==="minhaj"?"selected":""}>অনলাইন বাংলা পুরুষ কণ্ঠ — MINHAJ (ElevenLabs)</option></select></div>
+      <div class="myra-row"><label>AI চরিত্র ও কথা বলার কণ্ঠ</label><strong style="color:#56eaff">MYRA · বাংলা নারী কণ্ঠ</strong></div>
       <div class="myra-row"><label for="myraAutoSpeak">উত্তরের পর Myra স্বয়ংক্রিয়ভাবে কথা বলবে</label><input id="myraAutoSpeak" type="checkbox" ${settings.autoSpeak?"checked":""}></div>
       <div class="myra-row"><label for="myraMicEnabled">মাইক্রোফোন ব্যবহার অনুমোদন</label><input id="myraMicEnabled" type="checkbox" ${settings.microphone?"checked":""}></div>
       <div class="myra-row"><label for="myraLanguage">কথোপকথনের ভাষা</label><select id="myraLanguage"><option value="bn" ${settings.language==="bn"?"selected":""}>বাংলা</option><option value="en" ${settings.language==="en"?"selected":""}>English</option></select></div>
