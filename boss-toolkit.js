@@ -58,7 +58,7 @@
         case "meeting": d.meetings.unshift({id:id(),text:value,at:now.toISOString()}); save(d); return notify("মিটিং নোট সংরক্ষণ হয়েছে।");
         case "project": d.projects.unshift({id:id(),text:value,status:"পরিকল্পনায়",at:now.toISOString()}); save(d); return notify("প্রজেক্ট নথিভুক্ত হয়েছে।");
         case "backup": { const blob=new Blob([JSON.stringify({app:"MINHAJ AI BOSS Toolkit",exportedAt:now.toISOString(),data:d},null,2)],{type:"application/json"}); const url=URL.createObjectURL(blob); const a=document.createElement("a");a.href=url;a.download="minhaj-boss-toolkit-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return notify("ব্যাকআপ ফাইল তৈরি হয়েছে।"); }
-        case "search": { const q=value.toLocaleLowerCase(); const hits=[]; ["tasks","notes","goals","journal","meetings","projects"].forEach(k=>d[k].forEach(x=>{if(String(x.text||"").toLocaleLowerCase().includes(q))hits.push(k+": "+x.text)})); return notify(hits.length?hits.slice(0,20).join("\n"):"কোনো মিল পাওয়া যায়নি।"); }
+        case "search": { const q=value.toLocaleLowerCase(); const hits=[]; ["tasks","notes","reminders","goals","journal","meetings","projects","habits"].forEach(k=>d[k].forEach(x=>{const label=x.text||x.title||x.name||x.id; if(!q||String(label).toLocaleLowerCase().includes(q))hits.push(k+": "+label+(x.done?" ✓":""));})); return notify(hits.length?hits.slice(0,30).join("\n"):"কোনো মিল পাওয়া যায়নি।"); }
         default: return notify("এই টুলটি পাওয়া যায়নি।");
       }
     } catch(e) { notify("BOSS, সমস্যা: "+e.message); }
