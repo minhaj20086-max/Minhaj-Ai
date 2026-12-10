@@ -343,45 +343,28 @@
     const character = nextVoiceCharacter || selectedVoiceCharacter();
     nextVoiceCharacter = null;
     if (character === "myra") {
-      // The dedicated /api/tts/gemini route uses Gemini's explicit Aoede voice
-      // and a Bangla (bn-BD) female-voice instruction. It is separate from chat TTS
-      // and cannot select MINHAJ's ElevenLabs male profile.
-      if (!geminiTtsQuotaExceeded) {
-        const geminiPlayed = await speakWithGemini(message);
-        if (geminiPlayed) return true;
+      // MYRA is configured to use ONLY her dedicated ElevenLabs female voice.
+      // Never route her speech through Gemini, Azure, or a device voice.
+      if (!await ensureElevenLabsModule()) {
+        setStatus("MYRA ElevenLabs module লোড হয়নি");
+        return false;
       }
-
-      // MYRA's own configured ElevenLabs voice is the next independent route.
-      if (Date.now() >= myraElevenLabsUnavailableUntil && await ensureElevenLabsModule()) {
-        try {
-          setStatus("MYRA-র নির্দিষ্ট নারী কণ্ঠ সংযোগ হচ্ছে…");
-          window.MinhajElevenLabs.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
-          const played = await window.MinhajElevenLabs.speak(message, "myra");
-          if (played) {
-            setStatus("MYRA নারী কণ্ঠে কথা বলছে");
-            return true;
-          }
-        } catch (error) {
-          console.warn("MYRA female ElevenLabs voice failed:", error);
-          if (/HTTP 402|paid_plan_required|payment_required/i.test(String(error?.message || ""))) {
-            // The current free ElevenLabs plan cannot call this library voice; avoid retrying on every reply.
-            myraElevenLabsUnavailableUntil = Date.now() + 24 * 60 * 60 * 1000;
-            try { localStorage.setItem(MYRA_ELEVENLABS_LOCK_KEY, String(myraElevenLabsUnavailableUntil)); } catch (_) {}
-          }
+      try {
+        setStatus("MYRA-র ElevenLabs নারী কণ্ঠ সংযোগ হচ্ছে…");
+        window.MinhajElevenLabs.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
+        const played = await window.MinhajElevenLabs.speak(message, "myra");
+        if (played) {
+          setStatus("MYRA ElevenLabs নারী কণ্ঠে কথা বলছে");
+          return true;
         }
+        setStatus("MYRA ElevenLabs থেকে অডিও পাওয়া যায়নি");
+        return false;
+      } catch (error) {
+        console.error("MYRA ElevenLabs voice failed:", error);
+        const detail = String(error?.message || "সংযোগ ব্যর্থ");
+        setStatus("MYRA ElevenLabs সমস্যা: " + detail.slice(0, 150));
+        return false;
       }
-
-      // Optional Microsoft Bangladesh female voice; only works if Azure keys are set.
-      const azurePlayed = await speakWithAzure(message);
-      if (azurePlayed) return true;
-
-      const backupPlayed = await speakWithBrowser(message, "myra");
-      if (backupPlayed) {
-        setStatus("ফোনের যাচাইকৃত বাংলা নারী Backup Voice চালু");
-        return true;
-      }
-      setStatus("MYRA-র নারী কণ্ঠ পাওয়া যায়নি — পুরুষ কণ্ঠ চালু করা হয়নি");
-      return false;
     }
 
     if (await ensureElevenLabsModule()) {
