@@ -275,3 +275,76 @@ body {
   .robot-stage .robot-wrap::before{width:112%;height:112%;border-width:2px}
   .robot-stage .robot-wrap::after{width:124%;height:124%}
 }
+
+
+/* Refined face treatment matching the approved bright-red circular HUD preview */
+.robot-stage .robot-wrap{
+  width:min(68%,520px) !important;
+  height:auto !important;
+  aspect-ratio:1 / 1 !important;
+  flex:0 0 auto !important;
+  position:relative !important;
+  overflow:visible !important;
+  isolation:isolate !important;
+  background:transparent !important;
+  filter:drop-shadow(0 0 16px #ff1738) drop-shadow(0 0 42px #ff001f) !important;
+}
+.robot-stage .robot-wrap::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  left:50%;
+  top:50%;
+  width:120%;
+  height:120%;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  border:3px solid #ff294f;
+  background:
+    radial-gradient(circle,
+      transparent 0 56%,
+      #ff001f18 59%,
+      #ff001f28 62%,
+      transparent 69%,
+      #ff123944 72%,
+      transparent 76%);
+  box-shadow:
+    0 0 12px 3px #ff1738,
+    0 0 30px 9px #ff002f,
+    0 0 65px 17px #ff002fbb,
+    inset 0 0 30px #ff173877;
+  pointer-events:none;
+}
+.robot-stage .robot-wrap::after{
+  content:"";
+  position:absolute;
+  z-index:2;
+  left:50%;
+  top:50%;
+  width:132%;
+  height:132%;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  border:2px dashed #ff7187;
+  box-shadow:0 0 18px #ff1738, inset 0 0 20px #ff173866;
+  animation:faceHaloPulse 2s ease-in-out infinite;
+  pointer-events:none;
+}
+.robot-stage .robot-wrap .minhaj-core-image{
+  position:relative !important;
+  z-index:1 !important;
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  object-fit:contain !important;
+  background:transparent !important;
+}
+@media(max-width:900px){
+  .robot-stage .robot-wrap{
+    width:min(78vw,360px) !important;
+    height:auto !important;
+    aspect-ratio:1 / 1 !important;
+  }
+  .robot-stage .robot-wrap::before{width:116%;height:116%;border-width:2px}
+  .robot-stage .robot-wrap::after{width:126%;height:126%}
+}
