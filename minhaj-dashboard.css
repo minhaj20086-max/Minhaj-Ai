@@ -395,3 +395,43 @@ body {
     0 0 34px #ff001f88,
     inset 0 0 28px #ff173866 !important;
 }
+
+
+/* BOSS: solid red circular disc directly behind the robot head */
+.robot-stage .robot-wrap{
+  position:relative !important;
+  isolation:isolate !important;
+  overflow:visible !important;
+}
+.robot-stage .robot-wrap::before{
+  content:"" !important;
+  position:absolute !important;
+  z-index:0 !important;
+  left:50% !important;
+  top:50% !important;
+  width:118% !important;
+  height:118% !important;
+  transform:translate(-50%,-50%) !important;
+  border-radius:50% !important;
+  background:radial-gradient(circle,
+    #ff243f 0%,
+    #e00028 34%,
+    #a00020 58%,
+    #650015 73%,
+    #39000d 84%,
+    transparent 100%) !important;
+  border:3px solid #ff263f !important;
+  box-shadow:
+    0 0 16px 5px #ff1738,
+    0 0 38px 12px #ff002fbb,
+    0 0 75px 20px #ff002f77,
+    inset 0 0 28px #ff718455 !important;
+  pointer-events:none !important;
+}
+.robot-stage .robot-wrap img,
+.robot-stage .robot-wrap .minhaj-core-image{
+  position:relative !important;
+  z-index:1 !important;
+  mix-blend-mode:screen !important;
+  background:transparent !important;
+}
