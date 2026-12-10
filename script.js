@@ -388,6 +388,21 @@
     const character = nextVoiceCharacter || selectedVoiceCharacter();
     nextVoiceCharacter = null;
     if (character === "myra") {
+      // Optional on-device Charvi voice. Any model/runtime/playback error falls
+      // through to the unchanged online and existing female-device providers.
+      if (window.MyraSettings?.get?.().charviEnabled === true && window.MyraCharvi?.speak) {
+        try {
+          setStatus("MYRA Charvi বাংলা Offline Voice প্রস্তুত হচ্ছে…");
+          const played = await window.MyraCharvi.speak(message, activeLanguage);
+          if (played) {
+            setStatus("MYRA Charvi বাংলা নারী Offline Voice-এ কথা বলছে");
+            return true;
+          }
+        } catch (error) {
+          console.warn("MYRA Charvi failed; using the existing voice providers:", error);
+          setStatus("Charvi চালু হয়নি; MYRA-র আগের কণ্ঠে ফিরে যাচ্ছি…");
+        }
+      }
       // MYRA stays female-only. Nabanita Bengali Neural TTS is the primary
       // online voice; existing providers remain available as automatic fallbacks.
       const apiBase = String(window.MINHAJ_AI_API_BASE || "https://minhaj-ai-voice-production.up.railway.app");
