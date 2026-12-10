@@ -22,7 +22,7 @@ const files = [
   ].map(p => [MODEL + "onnx/" + p, "onnx/" + p])
 ];
 
-const marker = path.join(root, "onnx", "files.json");
+const marker = path.join(root, "onnx", "voices.json");
 if (fs.existsSync(marker) && fs.existsSync(path.join(root, "worker.mjs"))) {
   console.log("[MYRA Charvi] Browser model assets already cached.");
   process.exit(0);
