@@ -53,8 +53,10 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 /* User request: remove the centered Minhaj AI picture from the dashboard stage. */
 .mc-girl{display:none!important}
 
-/* Centered blue dress character: static, no animation; matched to the navy dashboard. */
-.mc-girl{display:block!important;position:absolute;left:50%;top:50%;bottom:auto;height:76%;max-height:620px;aspect-ratio:200/233;transform:translate(-50%,-50%);filter:drop-shadow(0 0 18px rgba(20,145,255,.42));animation:none!important}
-.mc-girl .g-layer{background-image:url('assets/minhaj-ai-blue-dress.png');background-position:center;background-size:contain;background-repeat:no-repeat;animation:none!important;filter:none!important;transform:none!important;-webkit-mask-image:none!important;mask-image:none!important}
-.mc-girl .g-body,.mc-girl .g-cloth{display:none!important}
-@media(max-width:900px){.mc-girl{height:62%;max-height:520px;top:46%;bottom:auto}}
+
+
+/* Place the static blue-dress girl precisely at the center of the hero stage. */
+.mc-girl{display:block!important;position:absolute!important;left:50%!important;top:50%!important;bottom:auto!important;height:76%!important;max-height:620px;width:auto!important;aspect-ratio:682/1100!important;transform:translate(-50%,-50%)!important;filter:drop-shadow(0 0 16px rgba(20,145,255,.38));animation:none!important}
+.mc-girl .g-layer{background-image:url('assets/minhaj-ai-blue-dress.png')!important;background-position:center!important;background-size:contain!important;background-repeat:no-repeat!important;animation:none!important;filter:none!important;transform:none!important;-webkit-mask-image:none!important;mask-image:none!important}
+.mc-girl .g-body{display:block!important}.mc-girl .g-cloth{display:none!important}
+@media(max-width:900px){.mc-girl{height:70%!important;max-height:500px!important;top:48%!important;bottom:auto!important}}
