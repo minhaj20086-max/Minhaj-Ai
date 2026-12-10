@@ -69,16 +69,16 @@
 
     // MYRA web, YouTube and WhatsApp actions. Speech behavior is unchanged.
     const digitsOnly = value => String(value || "").replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/[^0-9+]/g, "");
-    const waCall = command.match(/(?:হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ|whatsapp).{0,24}(?:কল|call).{0,12}(\+?[0-9০-৯][0-9০-৯ -]{5,})|(?:কল|call).{0,16}(?:হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ|whatsapp).{0,12}(\+?[0-9০-৯][0-9০-৯ -]{5,})/i);
+    const waCall = command.match(/(?:হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ|whatsapp).{0,12}(?:এ|তে)?\s*(\+?[0-9০-৯][0-9০-৯ -]{5,}).{0,16}(?:কল|call)|(?:কল|call).{0,16}(?:হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ|whatsapp).{0,12}(\+?[0-9০-৯][0-9০-৯ -]{5,})/i);
     if (waCall && api?.openBrowser) {
       const number = digitsOnly(waCall[1] || waCall[2]);
       try { await api.openBrowser({ url: "https://wa.me/" + number.replace(/^\+/, "") }); await say("BOSS, WhatsApp-এ ওই নম্বরের চ্যাট খুলেছি। কল শুরু করতে WhatsApp-এর voice বা video call আইকনে চাপ দিন।"); }
       catch (e) { await say(e.message || "WhatsApp চ্যাট খোলা যায়নি।"); }
       return true;
     }
-    const youtubeMatch = command.match(/(?:ইউটিউব|youtube).{0,24}(?:গান|ভিডিও|চালাও|বাজাও|প্লে|play|শোনাও).{0,8}(.+)?|(?:গান|ভিডিও).{0,8}(.+?).{0,16}(?:ইউটিউব|youtube).{0,16}(?:চালাও|বাজাও|play)/i);
+    const youtubeMatch = command.match(/(?:ইউটিউব|youtube)(?:এ|তে)?\s+(.+?)\s+(?:গান|ভিডিও)?\s*(?:চালাও|বাজাও|প্লে করো|play)|(?:ইউটিউব|youtube).{0,16}(?:গান|ভিডিও|চালাও|বাজাও|প্লে|play|শোনাও)/i);
     if (youtubeMatch) {
-      const query = (youtubeMatch[1] || youtubeMatch[2] || "").replace(/^(?:এ|তে|এর|একটা)\s*/,"").trim();
+      const query = (youtubeMatch[1] || "").replace(/^(?:গান|ভিডিও|একটা)\s*/,"").replace(/(?:\s+এর)?\s*(?:গান|ভিডিও)$/,"").trim();
       try {
         if (!query) { if (api?.openApp) await api.openApp({ packageName: "com.google.android.youtube" }); else if (api?.openBrowser) await api.openBrowser({ url: "https://www.youtube.com" }); else throw new Error("YouTube খোলা যাচ্ছে না।"); await say("YouTube খুলেছি, BOSS।"); }
         else { const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(query); if (api?.openBrowser) await api.openBrowser({ url }); else if (desktopApi?.openBrowser) await desktopApi.openBrowser(url); else throw new Error("YouTube সার্চ খোলা যাচ্ছে না।"); await say("BOSS, YouTube-এ " + query + " খুঁজে দিয়েছি। গানটি চালাতে ফলাফলে চাপ দিন।"); }
