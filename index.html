@@ -1,48 +1,46 @@
 <!doctype html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#050609">
+  <meta name="theme-color" content="#050505">
   <title>MINHAJ AI</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="assets/minhaj-ai-icon.png">
   <link rel="stylesheet" href="minhaj-dashboard.css">
 </head>
 <body>
-  <div class="app-shell">
-      <main class="workspace">
-      <section class="robot-stage" aria-label="MINHAJ AI robot">
-        <div class="stage-grid"></div>
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
-        <div class="robot-label"><span class="pulse"></span> MINHAJ CORE <small>VOICE INTERFACE ACTIVE</small></div>
-        <div class="robot-wrap" id="minhajAvatar" role="button" tabindex="0" aria-label="MINHAJ voice assistant">
-          <img class="minhaj-core-image" src="assets/minhaj-core.jpg" alt="MINHAJ red and silver robotic face" fetchpriority="high">
-          <div class="eye-blink" aria-hidden="true"></div>
-          <div class="mouth-light" id="voiceAnimation" aria-hidden="true"></div>
-        </div>
-        <div class="core-caption"><span>NEURAL INTERFACE</span><b>READY FOR COMMAND</b></div>
-        <div class="stage-readout left-readout"><small>PROCESSOR</small><b>AI CORE <i>ACTIVE</i></b><span class="meter"><i></i></span></div>
-        <div class="stage-readout right-readout"><small>NETWORK</small><b id="networkState">CHECKING</b><span class="meter"><i></i></span></div>
-      </section>
-      <aside class="console-panel">
-        <div class="panel-heading"><span class="terminal-icon">›_</span><div><h1>UNIVERSAL COMMANDER</h1><small>ONE INPUT · AI + AVAILABLE COMMANDS</small></div><span class="live-dot"></span></div>
-        <div class="command-hint">ENTER ANY REQUEST <span>SECURE COMMAND INTERFACE</span></div>
-        <div id="console-box" class="console-box" tabindex="0" role="textbox" aria-label="Universal command input" aria-multiline="false" contenteditable="false" data-placeholder="Type any command or request..."></div>
-        <div class="console-actions">
-          <button id="runCommand" type="button">EXECUTE COMMAND <span>↗</span></button>
-          <button id="clearCommand" type="button" class="ghost-btn">CLEAR</button>
-        </div>
-        <div class="engine-card"><div class="engine-icon">芯</div><div><small>AI ENGINE</small><b id="engineState">READY — WAITING FOR COMMAND</b><span>Routes requests to configured AI and connected tools.</span></div><span class="engine-bars"><i></i><i></i><i></i></span></div>
-      </aside>
-    </main>
-  </div>
+  <main class="assistant-workspace">
+    <section class="assistant-portrait" aria-label="MINHAJ AI assistant">
+      <div class="robot-wrap" id="minhajAvatar" role="button" tabindex="0" aria-label="MINHAJ voice assistant">
+        <img class="minhaj-core-image" src="assets/minhaj-core.jpg" alt="MINHAJ robotic face" fetchpriority="high">
+        <div class="eye-blink" aria-hidden="true"></div>
+        <div class="mouth-light" id="voiceAnimation" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="console-panel" aria-label="Universal Commander">
+      <h1>UNIVERSAL COMMANDER</h1>
+      <div id="console-box" class="console-box" tabindex="0" role="textbox" aria-label="বাংলা বা ইংরেজিতে কমান্ড লিখুন" aria-multiline="false" contenteditable="false"></div>
+      <div class="console-actions">
+        <button id="runCommand" type="button">কমান্ড পাঠাও</button>
+        <button id="clearCommand" type="button" class="ghost-btn">মুছুন</button>
+      </div>
+    </section>
+  </main>
+
   <input id="userInput" class="sr-only" aria-label="AI chat input">
-  <div id="reply" class="sr-only"></div><div id="emotion" class="sr-only"></div>
+  <div id="reply" class="sr-only"></div>
+  <div id="emotion" class="sr-only"></div>
   <input id="chatImageInput" type="file" accept="image/*" hidden>
   <input id="chatAudioInput" type="file" accept="audio/*" hidden>
-  <div id="chatAttachmentStatus" class="sr-only"></div><div id="chatAttachmentPreview" class="sr-only"></div>
-  <button id="attachImageButton" hidden></button><button id="attachAudioButton" hidden></button><button id="recordVoiceButton" hidden></button>
+  <div id="chatAttachmentStatus" class="sr-only"></div>
+  <div id="chatAttachmentPreview" class="sr-only"></div>
+  <button id="attachImageButton" hidden></button>
+  <button id="attachAudioButton" hidden></button>
+  <button id="recordVoiceButton" hidden></button>
+
+  <!-- Keep every existing voice, AI, memory, command and feature module connected. -->
   <script src="voice-config.js"></script>
   <script src="connection-health.js"></script>
   <script src="coding-assistant.js"></script>
@@ -63,22 +61,18 @@
   <script>
     (() => {
       const box = document.getElementById('console-box');
-      const run = document.getElementById('runCommand');
-      run?.addEventListener('click', () => {
+      document.getElementById('runCommand')?.addEventListener('click', () => {
         window.MinhajFeatureConsole?.submitInput?.();
       });
       document.getElementById('clearCommand')?.addEventListener('click', () => {
-        const logs = document.getElementById('console-logs'); if (logs) logs.replaceChildren();
-        const live = document.getElementById('live-typed-cmd'); if (live) live.textContent = '';
-        const input = document.getElementById('commanderInput'); if (input) input.value = '';
+        const logs = document.getElementById('console-logs');
+        if (logs) logs.replaceChildren();
+        const live = document.getElementById('live-typed-cmd');
+        if (live) live.textContent = '';
+        const input = document.getElementById('commanderInput');
+        if (input) input.value = '';
         box?.focus();
       });
-      document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
-        const view = button.dataset.view;
-        const commands = {myra:'MYRA MODE',team:'open meeting',settings:'open settings',minhaj:'MINHAJ MODE',home:'help'};
-        const command = commands[view] || 'help';
-        if (window.MinhajFeatureConsole?.run) window.MinhajFeatureConsole.run(command);
-      }));
       window.addEventListener('minhaj-assistant-status', event => {
         const state = document.getElementById('engineState');
         if (state) state.textContent = event.detail?.message || 'READY';
