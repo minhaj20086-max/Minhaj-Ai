@@ -365,3 +365,33 @@ body {
   transform:none !important;
   transition:none !important;
 }
+
+
+/* BOSS request: red-only circular background; no rainbow / multicolour orbit */
+.robot-stage{
+  background:
+    radial-gradient(circle at 50% 48%,
+      #8f001d 0%,
+      #5c0014 34%,
+      #210007 67%,
+      #050505 100%) !important;
+}
+.robot-stage .orbit,
+.robot-stage .orbit-one,
+.robot-stage .orbit-two,
+.robot-stage .orbit-three{
+  border-color:#ff1738 !important;
+  background:transparent !important;
+  box-shadow:
+    0 0 12px #ff1738aa,
+    0 0 28px #ff001f66,
+    inset 0 0 24px #ff173844 !important;
+}
+.robot-stage .orbit-three{
+  border-color:#ff1738 !important;
+  border-style:solid !important;
+  box-shadow:
+    0 0 16px #ff1738cc,
+    0 0 34px #ff001f88,
+    inset 0 0 28px #ff173866 !important;
+}
