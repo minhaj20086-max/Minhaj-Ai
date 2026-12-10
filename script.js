@@ -388,8 +388,13 @@
     const character = nextVoiceCharacter || selectedVoiceCharacter();
     nextVoiceCharacter = null;
     if (character === "myra") {
-      // MYRA stays female-only. Try online female providers in order, then
-      // a verified female Bengali device voice as the final fallback.
+      // MYRA stays female-only. Nabanita Bengali Neural TTS is the primary
+      // online voice; existing providers remain available as automatic fallbacks.
+      const apiBase = String(window.MINHAJ_AI_API_BASE || "https://minhaj-ai-voice-production.up.railway.app");
+      const apiRoot = apiBase.endsWith("/") ? apiBase.slice(0, -1) : apiBase;
+      if (!window.MINHAJ_AI_EDGE_TTS_ENDPOINT) window.MINHAJ_AI_EDGE_TTS_ENDPOINT = apiRoot + "/api/tts/edge";
+      if (await speakWithEdge(message)) return true;
+
       if (await ensureElevenLabsModule()) {
         try {
           if (!myraElevenLabsUnavailableUntil || Date.now() >= myraElevenLabsUnavailableUntil) {
@@ -411,16 +416,12 @@
         }
       }
 
-      // The endpoints are the existing Railway TTS routes; no secret is exposed
-      // in the browser. Gemini's 429 cooldown is respected and retried later.
-      const apiBase = String(window.MINHAJ_AI_API_BASE || "https://minhaj-ai-voice-production.up.railway.app");
-      const apiRoot = apiBase.endsWith("/") ? apiBase.slice(0, -1) : apiBase;
+      // The remaining Railway providers are automatic fallbacks. No API key
+      // is exposed in the browser, and Gemini's 429 cooldown is respected.
       if (!window.MINHAJ_AI_GEMINI_TTS_ENDPOINT) window.MINHAJ_AI_GEMINI_TTS_ENDPOINT = apiRoot + "/api/tts/gemini";
       if (!window.MINHAJ_AI_AZURE_TTS_ENDPOINT) window.MINHAJ_AI_AZURE_TTS_ENDPOINT = apiRoot + "/api/tts/azure";
-      if (!window.MINHAJ_AI_EDGE_TTS_ENDPOINT) window.MINHAJ_AI_EDGE_TTS_ENDPOINT = apiRoot + "/api/tts/edge";
 
       if (!geminiTtsQuotaExceeded && await speakWithGemini(message)) return true;
-      if (await speakWithEdge(message)) return true;
       if (await speakWithAzure(message)) return true;
 
       const backupPlayed = await speakWithBrowser(message, "myra");
