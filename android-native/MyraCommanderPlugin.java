@@ -226,7 +226,6 @@ public class MyraCommanderPlugin extends Plugin {
   }
 
   @PluginMethod
-  @PluginMethod
   public void openAppSettings(PluginCall call) {
     String packageName = call.getString("packageName", "");
     if (packageName.isEmpty()) { call.reject("অ্যাপের প্যাকেজ পাওয়া যায়নি"); return; }
@@ -238,6 +237,7 @@ public class MyraCommanderPlugin extends Plugin {
     } catch (Exception e) { call.reject("App Info খোলা যায়নি: " + e.getMessage()); }
   }
 
+  @PluginMethod
   public void setAlarm(PluginCall call) {
     Integer hour = call.getInt("hour"), minute = call.getInt("minute");
     if (hour == null || minute == null || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
