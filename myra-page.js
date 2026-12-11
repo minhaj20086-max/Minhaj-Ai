@@ -30,8 +30,10 @@
     document.body.classList.add("myra-page-open");
     status.textContent = "MYRA ONLINE — BOSS-এর অপেক্ষায়";
     closeBtn?.focus();
+    window.MyraCommander?.startClapWake?.();
   }
   function close() {
+    window.MyraCommander?.stopClapWake?.();
     powerOff();
     page.hidden = true;
     document.body.classList.remove("myra-page-open");
