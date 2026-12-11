@@ -314,15 +314,17 @@ async function run(raw) {
       const query = value.slice(value.indexOf(":") + 1).trim();
       if (query) openExternal("https://www.google.com/search?q=" + encodeURIComponent(query), "Google search");
       else say("সার্চ করার বিষয়টি লিখুন।");
-    } else if (window.MinhajAIMain?.answerUser) {
-      try {
-        const answer = await window.MinhajAIMain.answerUser(value);
-        if (answer) say(answer, false);
-        else say("কমান্ডটি পাঠানো হয়েছে।", false);
-      } catch (error) {
-        say("কমান্ডটি সম্পন্ন করা যায়নি। " + (error.message || ""), false);
-      }
     } else {
+      const cognitive = await window.MyraCommander?.execute?.(value);
+      if (!cognitive && window.MinhajAIMain?.answerUser) {
+        try {
+          const answer = await window.MinhajAIMain.answerUser(value);
+          if (answer) say(answer, false);
+          else say("কমান্ডটি পাঠানো হয়েছে।", false);
+        } catch (error) {
+          say("কমান্ডটি সম্পন্ন করা যায়নি। " + (error.message || ""), false);
+        }
+      } else if (!cognitive) {
       say("এই কমান্ডের জন্য AI controller এখনো প্রস্তুত নয়। help লিখে সমর্থিত কমান্ড দেখুন।", false);
     }
   }
