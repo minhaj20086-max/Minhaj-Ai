@@ -102,9 +102,9 @@
     cancelAnimationFrame(raf);recorder.stop();await stopped;
     const blob=new Blob(chunks,{type:mime});if(blob.size<100000)throw new Error("ভিডিও ফাইল তৈরি হয়নি; আবার চেষ্টা করুন।");
     const name="MINHAJ-Cartoon-11min-"+Date.now()+".webm";
-    await window.MinhajCartoonLibrary?.save?.(blob,name,"ফ্রি ১১ মিনিটের কার্টুন");
+    let librarySaved=false;try{if(window.MinhajCartoonLibrary?.save){await window.MinhajCartoonLibrary.save(blob,name,"ফ্রি ১১ মিনিটের কার্টুন");librarySaved=true;}}catch(saveError){status.textContent="লাইব্রেরিতে সেভ হয়নি; ডাউনলোড দেওয়া হচ্ছে: "+saveError.message;}
     const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),120000);
-    status.textContent="১১ মিনিটের কার্টুন তৈরি ও Cartoon Library-তে সেভ হয়েছে। ফাইল WebM; বাংলা কণ্ঠের ভয়েস ট্র্যাক এতে নেই।";
+    status.textContent=(librarySaved?"১১ মিনিটের কার্টুন তৈরি ও Cartoon Library-তে সেভ হয়েছে। ":"১১ মিনিটের কার্টুন তৈরি হয়েছে এবং ডাউনলোড দেওয়া হয়েছে; লাইব্রেরিতে সেভ হয়নি। ")+"ফাইল WebM; বাংলা কণ্ঠের ভয়েস ট্র্যাক এতে নেই।";
     music.stop();await audio.close();stream.getTracks().forEach(t=>t.stop());if(wake)await wake.release().catch(()=>{});
     button.disabled=false;
   }
