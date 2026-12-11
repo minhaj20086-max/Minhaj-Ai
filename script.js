@@ -537,7 +537,7 @@
         answer = "AI Chat Bridge লোড হয়নি। coding-assistant.js ও ai-chat-bridge.js আগে যুক্ত করো।";
       }
       addChatMessage(answer, "assistant");
-      if (/^(?:the task is complete,?\\s*BOSS\\.?|কাজ (?:সম্পন্ন|শেষ) হয়েছে,?\\s*BOSS)/i.test(String(answer || "").trim())) {
+      if (/^(?:the task is complete,?\s*BOSS\.?|কাজ (?:সম্পন্ন|শেষ) হয়েছে,?\s*BOSS)/i.test(String(answer || "").trim())) {
         notifyTaskCompleted("BOSS, তোমার দেওয়া কাজটি সম্পন্ন হয়েছে।");
       }
       window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "MYRA / MINHAJ AI", answer, "assistant-reply");
