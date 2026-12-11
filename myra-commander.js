@@ -219,6 +219,9 @@
       await say("মেসেজের খসড়া খুলেছি। পাঠানোর আগে নিজে যাচাই করে নিন, BOSS।");
       return true;
     }
+    const cognitive = await window.MyraCognitiveEngine?.run?.(text);
+    if (cognitive?.handled) { await say(cognitive.message); return true; }
+    if (cognitive?.reply) { await say(cognitive.reply); return true; }
     return false;
     } finally {
       processingSound?.stopProcessing?.();
