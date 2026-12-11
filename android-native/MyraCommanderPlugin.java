@@ -9,6 +9,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.AlarmClock;
 import android.provider.Settings;
+import android.hardware.camera2.CameraCharacteristics;
+import android.hardware.camera2.CameraManager;
 import android.provider.DocumentsContract;
 import android.content.pm.ResolveInfo;
 import android.content.pm.PackageManager;
@@ -32,7 +34,8 @@ import java.util.ArrayList;
 @CapacitorPlugin(
   name = "MyraCommander",
   permissions = {
-    @Permission(alias = "microphone", strings = { Manifest.permission.RECORD_AUDIO })
+    @Permission(alias = "microphone", strings = { Manifest.permission.RECORD_AUDIO }),
+    @Permission(alias = "camera", strings = { Manifest.permission.CAMERA })
   }
 )
 public class MyraCommanderPlugin extends Plugin {
@@ -161,6 +164,41 @@ public class MyraCommanderPlugin extends Plugin {
       if (pending != null) pending.reject("BOSS ভয়েস বন্ধ করেছেন।");
       call.resolve();
     });
+  }
+
+  @PluginMethod
+  public void setFlashlight(PluginCall call) {
+    if (getPermissionState("camera") != PermissionState.GRANTED) {
+      requestPermissionForAlias("camera", call, "cameraPermissionCallback");
+      return;
+    }
+    applyFlashlight(call);
+  }
+
+  @PermissionCallback
+  private void cameraPermissionCallback(PluginCall call) {
+    if (call == null) return;
+    if (getPermissionState("camera") == PermissionState.GRANTED) applyFlashlight(call);
+    else call.reject("ফ্ল্যাশলাইট ব্যবহারের জন্য ক্যামেরা অনুমতি প্রয়োজন।");
+  }
+
+  private void applyFlashlight(PluginCall call) {
+    try {
+      Boolean enabled = call.getBoolean("enabled");
+      if (enabled == null) { call.reject("লাইট অন/অফ নির্দেশ পাওয়া যায়নি।"); return; }
+      CameraManager manager = (CameraManager) getContext().getSystemService(Activity.CAMERA_SERVICE);
+      for (String id : manager.getCameraIdList()) {
+        Boolean available = manager.getCameraCharacteristics(id).get(CameraCharacteristics.FLASH_INFO_AVAILABLE);
+        if (Boolean.TRUE.equals(available)) {
+          manager.setTorchMode(id, enabled);
+          JSObject result = new JSObject();
+          result.put("enabled", enabled);
+          call.resolve(result);
+          return;
+        }
+      }
+      call.reject("এই ফোনে LED ফ্ল্যাশলাইট পাওয়া যায়নি।");
+    } catch (Exception e) { call.reject("ফ্ল্যাশলাইট নিয়ন্ত্রণ করা যায়নি: " + e.getMessage()); }
   }
 
   @PluginMethod
