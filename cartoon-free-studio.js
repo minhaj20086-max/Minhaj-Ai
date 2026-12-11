@@ -89,7 +89,7 @@
     let audio=unlockedAudio||null,music=null,stream=null,recorder=null,wake=null,raf=0;
     try{
       try{if(navigator.wakeLock?.request)wake=await navigator.wakeLock.request("screen").catch(()=>null);}catch(_){}
-      audio=new Audio();await audio.resume();
+      if(!audio)audio=new Audio();await audio.resume();
       const speechFiles=[];
       for(let i=0;i<story.beats.length;i++){
         const speaker=i%2===0?story.hero:story.friend;
@@ -119,7 +119,7 @@
       cancelAnimationFrame(raf);recorder.stop();await stopped;
       const blob=new Blob(chunks,{type:mime});if(blob.size<100000)throw new Error("ভিডিও ফাইল তৈরি হয়নি; আবার চেষ্টা করুন।");
       const name="MINHAJ-Cartoon-11min-"+Date.now()+".webm";
-      try{localStorage.setItem("minhaj-cartoon-last-auto-date",new Date().toISOString().slice(0,10));}catch(_){}
+      try{const now=new Date();localStorage.setItem("minhaj-cartoon-last-auto-date",[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-"));}catch(_){}
       let librarySaved=false;try{if(window.MinhajCartoonLibrary?.save){await window.MinhajCartoonLibrary.save(blob,name,"ফ্রি ১১ মিনিটের কার্টুন");librarySaved=true;}}catch(saveError){status.textContent="লাইব্রেরিতে সেভ হয়নি; ডাউনলোড দেওয়া হচ্ছে: "+saveError.message;}
       const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),120000);
       status.textContent=(librarySaved?"১১ মিনিটের কার্টুন তৈরি ও Cartoon Library-তে সেভ হয়েছে। ":"১১ মিনিটের কার্টুন তৈরি হয়েছে এবং ডাউনলোড দেওয়া হয়েছে; লাইব্রেরিতে সেভ হয়নি। ")+"ফাইল WebM; বাংলা পুরুষ কণ্ঠ ও ব্যাকগ্রাউন্ড সুর যুক্ত আছে।";
@@ -142,8 +142,8 @@
     try{if(Audio){unlockedAudio=new Audio();unlockedAudio.resume().catch(()=>{});}}catch(_){}
     btn.addEventListener("click",async()=>{try{const story=makeStory(section.querySelector("#cartoonStoryIdea").value);section.querySelector("#cartoonFreeStory").textContent="গল্প: "+story.title+" — "+story.beats.slice(0,5).join(" ");drawScene(canvas.getContext("2d"),story,0,0);await createVideo(story,canvas,status,bar,btn,unlockedAudio);}catch(e){status.textContent="ভিডিও তৈরি হয়নি: "+e.message;btn.disabled=false;}});
     let lastDate="";try{lastDate=localStorage.getItem("minhaj-cartoon-last-auto-date")||"";}catch(_){}
-    const today=new Date().toISOString().slice(0,10);
-    if(lastDate===today){status.textContent="আজকের কার্টুন ইতিমধ্যে তৈরি হয়েছে। উপরের Cartoon Library থেকে ডাউনলোড করুন।";}
+    const now=new Date(),today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+    if(lastDate===today){status.textContent="আজকের কার্টুন ইতিমধ্যে তৈরি হয়েছে। উপরের Cartoon Library থেকে ডাউনলোড করুন।";if(unlockedAudio)unlockedAudio.close().catch(()=>{});}
     else{status.textContent="টিম গল্প তৈরি করছে। চাইলে ৮ সেকেন্ডের মধ্যে গল্পের ধারণা লিখুন; না লিখলে টিম নিজে গল্প বেছে নেবে।";setTimeout(()=>{if(!page.hidden&&!btn.disabled)btn.click();},8000);}
   }
   document.addEventListener("click",e=>{if(e.target?.id==="cartoonTeamBtn")setTimeout(mount,80);});
