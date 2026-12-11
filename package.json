@@ -69,6 +69,7 @@
   },
   "dependencies": {
     "electron-updater": "^6.6.2",
-    "node-edge-tts": "1.2.12"
+    "node-edge-tts": "1.2.12",
+    "pyodide": "0.27.7"
   }
 }
