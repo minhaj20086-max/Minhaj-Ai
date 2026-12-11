@@ -39,7 +39,7 @@
     try{channelInput.value=localStorage.getItem(channelKey)||"";}catch(_){}
     page.querySelector("#saveCartoonChannel").addEventListener("click",()=>{
       const value=String(channelInput.value||"").trim();
-      if(value){let valid=false;try{const parsed=new URL(value);valid=(parsed.protocol==="https:"||parsed.protocol==="http:")&&(/(^|\\.)youtube\\.com$/i.test(parsed.hostname)||parsed.hostname==="youtu.be");}catch(_){}if(!valid){page.querySelector("#cartoonResearchStatus").textContent="BOSS, সঠিক YouTube লিংক দিন।";return;}}
+      if(value){let valid=false;try{const parsed=new URL(value);valid=(parsed.protocol==="https:"||parsed.protocol==="http:")&&(parsed.hostname==="youtube.com"||parsed.hostname.endsWith(".youtube.com")||parsed.hostname==="youtu.be");}catch(_){}if(!valid){page.querySelector("#cartoonResearchStatus").textContent="BOSS, সঠিক YouTube লিংক দিন।";return;}}
       try{localStorage.setItem(channelKey,value);page.querySelector("#cartoonResearchStatus").textContent=value?"চ্যানেল লিংক এই ডিভাইসে সেভ হয়েছে।":"চ্যানেল লিংক মুছে দেওয়া হয়েছে।";}catch(_){}
     });
     const chatBox=page.querySelector("#cartoonChatMessages"), chatInput=page.querySelector("#cartoonChatInput");
