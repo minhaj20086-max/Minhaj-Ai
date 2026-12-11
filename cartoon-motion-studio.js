@@ -29,7 +29,6 @@ function build(page){
  '<video id="msAiVideo" controls playsinline style="display:none;width:100%;max-width:760px;border-radius:12px;margin:12px auto;background:#000"></video>',
  '<a id="msAiDownload" href="#" target="_blank" rel="noopener" style="display:none;color:#7ce7ff">তৈরি ভিডিও খুলুন / ডাউনলোড</a>',
  '<p class="ms-note">সতর্কতা: প্রতিটি Generate অনুরোধে Runway-এর ক্রেডিট খরচ হতে পারে। ভিডিওর লিংক ২৪–৪৮ ঘণ্টার মধ্যে মেয়াদ শেষ হতে পারে; এখনো Railway Bucket-এ স্থায়ী সংরক্ষণ বা MP4/WebM রূপান্তর যুক্ত হয়নি।</p>'
-'
  ].join("");
  page.append(section);
  const $=s=>section.querySelector(s),canvas=$("#msCanvas"),ctx=canvas.getContext("2d"),motion=$("#msMotion"),name=$("#msName"),status=$("#msStatus");
