@@ -72,7 +72,7 @@
   document.addEventListener("pointerdown", requestTaskNotificationPermission, { once: true, capture: true });
   document.addEventListener("keydown", requestTaskNotificationPermission, { once: true, capture: true });
 
-  function notifyTaskCompleted(message) {
+  async function notifyTaskCompleted(message) {
     const detail = {
       title: "MYRA — কাজ সম্পন্ন",
       body: String(message || "BOSS, তোমার দেওয়া কাজটি শেষ হয়েছে।").slice(0, 220),
@@ -80,10 +80,28 @@
     };
     window.dispatchEvent(new CustomEvent("myra-task-completed", { detail }));
     try {
+      // Android: use the native Capacitor notification plugin (requests permission when needed).
+      const androidBridge = window.Capacitor?.Plugins?.MyraCommander;
+      if (androidBridge?.notifyTaskCompleted) {
+        await androidBridge.notifyTaskCompleted({ title: detail.title, body: detail.body });
+        return true;
+      }
+      // Windows: use Electron's native operating-system notification.
+      if (window.MyraDesktop?.notifyTaskCompleted) {
+        await window.MyraDesktop.notifyTaskCompleted({ title: detail.title, body: detail.body });
+        return true;
+      }
+      // Browser/PWA fallback.
       if ("Notification" in window && Notification.permission === "granted") {
         new Notification(detail.title, { body: detail.body, tag: detail.tag, renotify: true });
+        return true;
       }
-    } catch (error) { console.warn("Task notification could not be shown:", error); }
+      console.warn("Task notification permission is unavailable on this device.");
+      return false;
+    } catch (error) {
+      console.warn("Task notification could not be shown:", error);
+      return false;
+    }
   }
 
 
