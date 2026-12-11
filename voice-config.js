@@ -9,3 +9,5 @@ window.MINHAJ_AI_UPGRADE_ENDPOINT = "https://minhaj-ai-voice-production.up.railw
 
 window.MINHAJ_AI_YOUTUBE_SEARCH_ENDPOINT = "https://minhaj-ai-voice-production.up.railway.app/api/youtube/search";
 window.MINHAJ_AI_YOUTUBE_RESEARCH_ENDPOINT = "https://minhaj-ai-voice-production.up.railway.app/api/youtube/research";
+
+window.MINHAJ_AI_CARTOON_ENDPOINT = "https://minhaj-ai-voice-production.up.railway.app/api/cartoon";
