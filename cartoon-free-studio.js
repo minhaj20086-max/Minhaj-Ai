@@ -33,7 +33,11 @@
     const base=stories[Math.floor(Math.random()*stories.length)];
     const topic=String(idea||"").trim();
     if(!topic)return {...base,beats:[...base.beats]};
-    const beats=base.beats.map((line,i)=>i%5===0?line.replace(base.goal,topic):line);
+    const beats=[...base.beats];
+    beats[0]=topic+" নিয়ে "+base.hero+"-এর মনে এক নতুন প্রশ্ন জাগল।";
+    beats[8]=base.hero+" ও "+base.friend+" মিলে "+topic+"-এর রহস্য খুঁজতে বের হলো।";
+    beats[17]="তারা "+topic+" সম্পর্কে নতুন একটি সূত্র খুঁজে পেল।";
+    beats[27]="সবাই মিলে "+topic+"-এর সমস্যার সুন্দর সমাধান করল।";
     return {...base,title:topic.slice(0,70)+" — "+base.title,goal:topic,beats};
   }
   function roundRect(ctx,x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();}
