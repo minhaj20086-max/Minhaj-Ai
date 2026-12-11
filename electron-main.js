@@ -325,8 +325,13 @@ function startMyraLocalVoiceEngine() {
   if (process.platform === "android" || myraLocalVoiceProcess) return;
   const engineFile = path.join(__dirname, "myra_local_tts.py");
   if (!fs.existsSync(engineFile)) return;
+  const venvPython = path.join(__dirname, ".venv-myra-voice", "Scripts", "python.exe");
   const candidates = process.platform === "win32"
-    ? [{ command: "py", args: ["-3", engineFile] }, { command: "python", args: [engineFile] }]
+    ? [
+        ...(fs.existsSync(venvPython) ? [{ command: venvPython, args: [engineFile] }] : []),
+        { command: "py", args: ["-3", engineFile] },
+        { command: "python", args: [engineFile] }
+      ]
     : [{ command: "python3", args: [engineFile] }, { command: "python", args: [engineFile] }];
   const tryStart = index => {
     if (index >= candidates.length) {
