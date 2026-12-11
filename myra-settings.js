@@ -39,7 +39,7 @@
   overlay.id = "myraSettingsOverlay";
   overlay.innerHTML = `<section id="myraSettingsPanel" role="dialog" aria-modal="true" aria-label="Myra Settings">
     <h2>MYRA SETTINGS</h2><p class="myra-sub">ভয়েস, সিস্টেম ও মেমোরি নিয়ন্ত্রণ</p>
-    <div class="myra-tabs"><button type="button" data-tab="settings" class="active">⚙ সেটিংস</button><button type="button" data-tab="memory">▤ মেমোরি</button><button type="button" data-tab="python">🐍 Python</button></div>
+    <div class="myra-tabs"><button type="button" data-tab="settings" class="active">⚙ সেটিংস</button><button type="button" data-tab="memory">▤ মেমোরি</button><button type="button" data-tab="python">🐍 Python</button><button type="button" data-tab="repair">🛠 নিজে ঠিক করো</button></div>
     <div id="myraSettingsContent"></div>
     <div class="myra-actions"><span id="myraSaveState" class="myra-muted" aria-live="polite">সেটিংস এই ডিভাইসে সংরক্ষিত</span><button type="button" id="myraSettingsClose">বন্ধ করুন</button></div>
   </section>`;
@@ -117,6 +117,35 @@ print("মোট যোগফল:", sum(numbers))</textarea>
     });
     content.querySelector("#myraPythonStop").addEventListener("click",()=>{window.MyraPython.stop();status.textContent="Python execution থামানো হয়েছে।";});
   }
+  function renderSelfRepair() {
+    const api = window.MyraSelfRepair;
+    content.innerHTML = `<div class="myra-section">
+      <b>🛠 MYRA Self-Diagnostics</b>
+      <p class="myra-muted">MYRA নিজের চালু থাকা অংশগুলো পরীক্ষা করবে। নিরাপদ রিকভারি ছাড়া কোনো ফাইল, API key, কণ্ঠ বা সেটিংস পরিবর্তন করবে না।</p>
+      <div class="myra-actions"><button type="button" id="myraSelfCheck">সমস্যা পরীক্ষা করো</button><button type="button" id="myraSafeRepair">নিরাপদে ঠিক করার চেষ্টা</button><button type="button" id="myraPythonSelfTest">Python পরীক্ষা</button></div>
+      <p id="myraRepairStatus" class="myra-muted" aria-live="polite">পরীক্ষা চালানোর জন্য বোতাম চাপুন।</p>
+      <div id="myraRepairResults" class="myra-memory-list"></div>
+    </div><div class="myra-section"><b>কী নিজে ঠিক করতে পারবে?</b><p class="myra-muted">Python worker আটকে গেলে রিসেট করতে পারবে এবং অনলাইন থাকলে AI সার্ভারের health-check আবার চালাবে। সার্ভারের কোড, API key, কণ্ঠ, অনুমতি বা ডিভাইসের ফাইল নিজে বদলাবে না। যেসব সমস্যা স্বয়ংক্রিয়ভাবে ঠিক করা সম্ভব নয়, সেগুলোর কারণ দেখাবে।</p></div>`;
+    const status=content.querySelector("#myraRepairStatus");
+    const results=content.querySelector("#myraRepairResults");
+    const show=(rows)=>{results.innerHTML=rows.map(x=>'<div class="myra-memory-item"><b style="color:'+(x.ok?'#75f0bb':'#ffb0bd')+'">'+(x.ok?'✓ ':'⚠ ')+esc(x.name)+'</b><br>'+esc(x.detail)+'</div>').join("");};
+    content.querySelector("#myraSelfCheck").addEventListener("click",()=>{
+      if(!api){status.textContent="Self-diagnostics module পাওয়া যায়নি।";return;}
+      show(api.diagnose());status.textContent="পরীক্ষা শেষ। লাল চিহ্নিত বিষয়গুলোতে মনোযোগ দিন।";
+    });
+    content.querySelector("#myraSafeRepair").addEventListener("click",async()=>{
+      if(!api){status.textContent="Self-repair module পাওয়া যায়নি।";return;}
+      status.textContent="নিরাপদ রিকভারি চলছে...";
+      try{const report=await api.repairSafe();show(report.results);status.textContent=report.actions.join(" · ");}
+      catch(error){status.textContent="রিকভারি ব্যর্থ: "+(error.message||error);}
+    });
+    content.querySelector("#myraPythonSelfTest").addEventListener("click",async()=>{
+      if(!api){status.textContent="Self-diagnostics module পাওয়া যায়নি।";return;}
+      status.textContent="Python runtime পরীক্ষা হচ্ছে...";
+      try{await api.testPython();status.textContent="✓ Python runtime সফলভাবে পরীক্ষা হয়েছে।";show(api.diagnose());}
+      catch(error){status.textContent="Python পরীক্ষা ব্যর্থ: "+(error.message||error);show(api.diagnose());}
+    });
+  }
   function renderMemory() {
     const memory = window.MyraMemory;
     const all = memory?.getAll?.() || {};
@@ -143,7 +172,7 @@ print("মোট যোগফল:", sum(numbers))</textarea>
     });
     content.querySelector("#myraMemoryRefresh").addEventListener("click",renderMemory);
   }
-  function render(){overlay.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));tab==="settings"?renderSettings():tab==="memory"?renderMemory():renderPython();}
+  function render(){overlay.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));tab==="settings"?renderSettings():tab==="memory"?renderMemory():tab==="python"?renderPython():renderSelfRepair();}
   function open(){overlay.style.display="flex";tab="settings";render();}
   function close(){overlay.style.display="none";}
   overlay.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;render();}));
