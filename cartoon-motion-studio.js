@@ -18,7 +18,18 @@ function build(page){
  '<div class="ms-controls"><label>চরিত্রের নাম <input id="msName" maxlength="30" placeholder="যেমন: রাহিম"></label><label>মোশন <select id="msMotion"><option value="idle">বিশ্রাম</option><option value="walk">হাঁটা</option><option value="run">দৌড়</option><option value="wave">হাত নাড়া</option><option value="talk">কথা বলা</option></select></label></div>',
  '<div class="ms-controls"><button type="button" id="msPlay">▶ চালু</button><button type="button" id="msPause">Ⅱ থামাও</button><button type="button" id="msRecord">● ভিডিও রেকর্ড</button><button type="button" id="msStop" disabled>■ রেকর্ড বন্ধ ও সেভ</button></div>',
  '<p class="ms-status" id="msStatus" aria-live="polite">প্রিভিউ প্রস্তুত।</p>',
- '<p class="ms-note">রেকর্ডিং ব্রাউজার সমর্থন অনুযায়ী WebM ফরম্যাটে সেভ হবে। MP4 export, পূর্ণ 3D/AI motion generation এবং lip-sync pipeline পরের ধাপ; এখনো সংযুক্ত নয়।</p>'
+ '
+ '<hr style="border-color:#1d536b;margin:20px 0"><h3 class="ms-title">✨ AI দিয়ে বাস্তবসম্মত Character Motion</h3>',
+ '<p class="ms-note">চরিত্রের একটি পরিষ্কার ছবি দিন। AI সেই ছবিকে ভিত্তি করে ছোট ভিডিও তৈরি করবে। API Key ও ক্রেডিট প্রয়োজন; তৈরি ভিডিওর ফলাফল Runway-এর অস্থায়ী লিংকে পাওয়া যাবে।</p>',
+ '<div class="ms-controls"><label>চরিত্রের ছবি (PNG/JPG/WEBP, সর্বোচ্চ 5 MB) <input id="msAiImage" type="file" accept="image/png,image/jpeg,image/webp"></label></div>',
+ '<div class="ms-controls"><label>চলাফেরার নির্দেশ <textarea id="msAiPrompt" rows="3" maxlength="1000" style="min-width:240px;max-width:100%;background:#102d40;color:#e8faff;border:1px solid #28748e;border-radius:9px;padding:9px">The same cartoon character walks naturally toward the camera, with realistic human-like body movement, coordinated arm and leg motion, gentle facial expression, stable character design and smooth animation.</textarea></label></div>',
+ '<div class="ms-controls"><label>দৈর্ঘ্য <select id="msAiDuration"><option value="5">৫ সেকেন্ড</option><option value="10">১০ সেকেন্ড</option><option value="2">২ সেকেন্ড</option></select></label><label>ভিডিও আকার <select id="msAiRatio"><option value="1280:720">Landscape 16:9</option><option value="720:1280">Portrait 9:16</option><option value="960:960">Square 1:1</option></select></label></div>',
+ '<div class="ms-controls"><button type="button" id="msAiGenerate">AI ভিডিও তৈরি করো</button><button type="button" id="msAiCheck" disabled>অবস্থা দেখো</button></div>',
+ '<p class="ms-status" id="msAiStatus" aria-live="polite">ছবি ও নির্দেশ দিলে AI ভিডিও তৈরি করা যাবে।</p>',
+ '<video id="msAiVideo" controls playsinline style="display:none;width:100%;max-width:760px;border-radius:12px;margin:12px auto;background:#000"></video>',
+ '<a id="msAiDownload" href="#" target="_blank" rel="noopener" style="display:none;color:#7ce7ff">তৈরি ভিডিও খুলুন / ডাউনলোড</a>',
+ '<p class="ms-note">সতর্কতা: প্রতিটি Generate অনুরোধে Runway-এর ক্রেডিট খরচ হতে পারে। ভিডিওর লিংক ২৪–৪৮ ঘণ্টার মধ্যে মেয়াদ শেষ হতে পারে; এখনো Railway Bucket-এ স্থায়ী সংরক্ষণ বা MP4/WebM রূপান্তর যুক্ত হয়নি।</p>'
+'
  ].join("");
  page.append(section);
  const $=s=>section.querySelector(s),canvas=$("#msCanvas"),ctx=canvas.getContext("2d"),motion=$("#msMotion"),name=$("#msName"),status=$("#msStatus");
