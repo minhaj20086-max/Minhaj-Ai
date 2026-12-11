@@ -1,6 +1,7 @@
-# Install in a dedicated Python environment on the device.
 torch>=2.2
 transformers>=4.40
 fastapi>=0.110
 uvicorn>=0.27
 soundfile>=0.12
+TTS==0.22.0
+huggingface_hub>=0.24
