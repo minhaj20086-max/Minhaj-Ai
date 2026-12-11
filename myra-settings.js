@@ -95,7 +95,7 @@ print("মোট যোগফল:", sum(numbers))</textarea>
       <div class="myra-actions"><button type="button" id="myraPythonRun">▶ Python চালাও</button><button type="button" id="myraPythonInstall">লাইব্রেরি ইনস্টল</button><button type="button" id="myraPythonStop" class="myra-danger">থামাও</button></div>
       <p id="myraPythonStatus" class="myra-muted" aria-live="polite">প্রস্তুত।</p>
       <pre id="myraPythonOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#010914;border:1px solid #14516c;border-radius:8px;padding:12px;min-height:90px;color:#bffaff"></pre>
-    </div><div class="myra-section"><b>নিরাপত্তা ও অফলাইন ব্যবহার</b><p class="myra-muted">কোড আলাদা Web Worker-এ চলে এবং ১২ সেকেন্ডে সীমাবদ্ধ। Python-এর স্থানীয় standard library অফলাইনে চলে। NumPy/Pandas/Matplotlib-এর মতো অতিরিক্ত প্যাকেজ প্রথমবার নামাতে ইন্টারনেট লাগবে; একবার ডিভাইসে প্রস্তুত হলে ক্যাশ অনুযায়ী পুনরায় ব্যবহার করা যাবে। এটি পূর্ণ ডেস্কটপ Python OS access নয়।</p></div>`;
+    </div><div class="myra-section"><b>নিরাপত্তা ও অফলাইন ব্যবহার</b><p class="myra-muted">কোড আলাদা Web Worker-এ চলে এবং ১২ সেকেন্ডে সীমাবদ্ধ। Python-এর স্থানীয় standard library অফলাইনে চলে। NumPy/Pandas/Matplotlib-এর মতো অতিরিক্ত প্যাকেজ প্রথমবার নামাতে ইন্টারনেট লাগবে; অতিরিক্ত লাইব্রেরি লোড করতে ইন্টারনেট প্রয়োজন হতে পারে; অফলাইন ব্যবহারের জন্য আগে থেকেই প্রয়োজনীয় প্যাকেজ প্রস্তুত করে রাখতে হবে। এটি পূর্ণ ডেস্কটপ Python OS access নয়।</p></div>`;
     const code=content.querySelector("#myraPythonCode");
     const status=content.querySelector("#myraPythonStatus");
     const output=content.querySelector("#myraPythonOutput");
