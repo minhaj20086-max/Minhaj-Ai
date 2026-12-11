@@ -147,7 +147,7 @@
       const writeMeetingBoard=value=>{try{localStorage.setItem(meetingKey,JSON.stringify(value.slice(-160)));}catch(_){}};
       const renderMeetingBoard=()=>{
         const rows=readMeetingBoard();
-        meetingLog.textContent=rows.length?rows.map(item=>(item.from==="boss"?"BOSS":item.name)+" : "+item.text).join("\\n\\n"):"BOSS, মিটিং শুরু করতে নিচে লিখুন।";
+        meetingLog.textContent=rows.length?rows.map(item=>(item.from==="boss"?"BOSS":item.name)+" : "+item.text).join("\n\n"):"BOSS, মিটিং শুরু করতে নিচে লিখুন।";
         meetingLog.scrollTop=meetingLog.scrollHeight;
       };
       content.querySelector("#myraGroupMeetingClear").addEventListener("click",()=>{
@@ -166,8 +166,8 @@
           for(let index=0;index<team.agents.length;index++){
             const agent=team.agents[index];
             meetingStatus.textContent=(index+1)+"/"+team.agents.length+" — "+agent.name+" উত্তর দিচ্ছে...";
-            const recent=readMeetingBoard().slice(-18).map(item=>(item.from==="boss"?"BOSS":item.name)+" : "+item.text).join("\\n");
-            const prompt="তুমি MINHAJ AI-এর ১৬ সদস্যের গ্রুপ মিটিংয়ে "+agent.name+"। তোমার দায়িত্ব: "+agent.role+". "+team.addressRule+" BOSS-এর বক্তব্যের উত্তর দাও এবং আগের সদস্যদের কথার সঙ্গে প্রাসঙ্গিকভাবে আলোচনা করো। ২-৪টি বাক্যে বাংলায় উত্তর দাও। এটি শুধু আলোচনা, মতামত ও পরিকল্পনা; কোনো বাস্তব কাজ, ফাইল পরিবর্তন, ডিভাইস নিয়ন্ত্রণ, অ্যাকাউন্টে প্রবেশ, ভিডিও সম্পাদনা বা প্রকাশনা করবে না এবং এমন কাজ হয়েছে বলেও দাবি করবে না। কাজের প্রস্তাব উঠলে BOSS-এর স্পষ্ট অনুমতি প্রয়োজন বলে জানাবে.\\n\\nমিটিংয়ের সাম্প্রতিক আলোচনা:\\n"+recent+"\\n\\nএখন "+agent.name+" হিসেবে তোমার বক্তব্য:";
+            const recent=readMeetingBoard().slice(-18).map(item=>(item.from==="boss"?"BOSS":item.name)+" : "+item.text).join("\n");
+            const prompt="তুমি MINHAJ AI-এর ১৬ সদস্যের গ্রুপ মিটিংয়ে "+agent.name+"। তোমার দায়িত্ব: "+agent.role+". "+team.addressRule+" BOSS-এর বক্তব্যের উত্তর দাও এবং আগের সদস্যদের কথার সঙ্গে প্রাসঙ্গিকভাবে আলোচনা করো। ২-৪টি বাক্যে বাংলায় উত্তর দাও। এটি শুধু আলোচনা, মতামত ও পরিকল্পনা; কোনো বাস্তব কাজ, ফাইল পরিবর্তন, ডিভাইস নিয়ন্ত্রণ, অ্যাকাউন্টে প্রবেশ, ভিডিও সম্পাদনা বা প্রকাশনা করবে না এবং এমন কাজ হয়েছে বলেও দাবি করবে না। কাজের প্রস্তাব উঠলে BOSS-এর স্পষ্ট অনুমতি প্রয়োজন বলে জানাবে.\n\nমিটিংয়ের সাম্প্রতিক আলোচনা:\n"+recent+"\n\nএখন "+agent.name+" হিসেবে তোমার বক্তব্য:";
             const result=await window.MinhajAIChat.ask(prompt);
             if(!result?.ok)throw new Error(agent.name+"-এর উত্তর পাওয়া যায়নি: "+(result?.error||result?.reply||"AI backend error"));
             const answer=String(result.reply||"").trim();
@@ -176,8 +176,8 @@
             writeMeetingBoard(latest);renderMeetingBoard();
           }
           const finalRows=readMeetingBoard().slice(-17);
-          window.MyraMemory?.record?.("AI TEAM GROUP MEETING","১৬ জনের মিটিং",finalRows.map(item=>item.name+" : "+item.text).join("\\n"),"team-group-meeting");
-          team.saveMeeting?.({id:Date.now().toString(36),type:"group",title:"১৬ জনের মিটিং",notes:finalRows.map(item=>item.name+" : "+item.text).join("\\n").slice(0,5000),createdAt:new Date().toISOString()});
+          window.MyraMemory?.record?.("AI TEAM GROUP MEETING","১৬ জনের মিটিং",finalRows.map(item=>item.name+" : "+item.text).join("\n"),"team-group-meeting");
+          team.saveMeeting?.({id:Date.now().toString(36),type:"group",title:"১৬ জনের মিটিং",notes:finalRows.map(item=>item.name+" : "+item.text).join("\n").slice(0,5000),createdAt:new Date().toISOString()});
           meetingStatus.textContent="✓ ১৬ জনের পালাক্রমিক উত্তর মিটিং বোর্ডে সংরক্ষিত হয়েছে।";
         }catch(error){meetingStatus.textContent="মিটিং মাঝপথে থেমেছে: "+(error.message||error)+". আবার পাঠালে আলোচনা চালানো যাবে।";}
         finally{meetingSend.disabled=false;}
