@@ -20,4 +20,8 @@ if (!manifest.includes("android.permission.RECORD_AUDIO")) {
   manifest = manifest.replace("<application", '<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <queries><intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n    <application');
   fs.writeFileSync(manifestPath, manifest);
 }
+if (!manifest.includes("android.permission.CAMERA")) {
+  manifest = manifest.replace("<application", '<uses-permission android:name="android.permission.CAMERA" />\n    <application');
+  fs.writeFileSync(manifestPath, manifest);
+}
 console.log("Installed MYRA Android voice-command bridge.");
