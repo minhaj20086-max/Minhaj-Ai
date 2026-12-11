@@ -25,6 +25,9 @@ for (const ref of refs) {
   fs.mkdirSync(path.dirname(destination), { recursive: true });
   fs.copyFileSync(source, destination);
 }
+const pyodideSource = path.join(root, "node_modules", "pyodide");
+if (!fs.existsSync(pyodideSource)) throw new Error("Pyodide package is missing. Run npm install first.");
+fs.cpSync(pyodideSource, path.join(out, "vendor", "pyodide"), { recursive: true });
 const assets = path.join(root, "assets");
 if (fs.existsSync(assets)) fs.cpSync(assets, path.join(out, "assets"), { recursive: true });
 console.log("Prepared " + refs.size + " local web files for MINHAJ AI Android.");
