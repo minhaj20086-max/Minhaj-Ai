@@ -2,23 +2,30 @@
 
 MYRA's local voice path uses the Bengali VITS model `facebook/mms-tts-ben` through Transformers. Text-to-audio inference runs on the same device; there is no ElevenLabs, Google/Azure TTS, hosted inference API, API key, or public voice server in this path.
 
-## Desktop setup
+## Windows desktop setup
+
+1. Install Python 3.10 or newer and enable **Add Python to PATH**.
+2. Run `setup-myra-local-voice-windows.bat` once. It creates `.venv-myra-voice` and installs the required packages.
+3. Start MINHAJ AI desktop. Electron automatically starts the local voice process from that virtual environment.
+4. Open MYRA Settings → **Engine পরীক্ষা** → **বাংলা কণ্ঠ পরীক্ষা**.
+
+The first speech request downloads the Bengali model weights. After that, the cached model runs locally and speech generation can work offline. Keep the app folder and `.venv-myra-voice` together.
+
+## Manual setup (other desktop systems)
 
 1. Install Python 3.10 or newer.
-2. In the repository folder, create a virtual environment and install:
+2. Create a virtual environment and install:
    ```bash
-   python -m venv .venv-myra-voice
-   # Windows:
-   .venv-myra-voice\\Scripts\\activate
-   # macOS/Linux:
+   python3 -m venv .venv-myra-voice
    source .venv-myra-voice/bin/activate
    pip install -r requirements-myra-local-voice.txt
    ```
-3. Start the local engine:
-   ```bash
-   python myra_local_tts.py
-   ```
-4. Open MYRA and check the local engine status. The first run needs internet to download the model; later generation uses the cached local model and can work offline.
+3. Start `python myra_local_tts.py`.
+4. Open MYRA Settings and check the local engine status.
+
+## Android and hosted website
+
+The loopback Python runtime is a desktop companion only. It is not yet connected to the Android Capacitor app or a normal hosted website. Android needs a native on-device inference integration and a packaged Bengali model before offline voice can be claimed there.
 
 The runtime listens only on `127.0.0.1:8765`. Do not change this to `0.0.0.0`.
 
