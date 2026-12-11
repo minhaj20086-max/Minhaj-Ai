@@ -388,14 +388,21 @@
     const character = nextVoiceCharacter || selectedVoiceCharacter();
     nextVoiceCharacter = null;
     if (character === "myra") {
-      // MYRA stays female-only. Nabanita Bengali Neural TTS is the primary
-      // online voice; existing providers remain available as automatic fallbacks.
-      const apiBase = String(window.MINHAJ_AI_API_BASE || "https://minhaj-ai-voice-production.up.railway.app");
-      const apiRoot = apiBase.endsWith("/") ? apiBase.slice(0, -1) : apiBase;
-      if (!window.MINHAJ_AI_EDGE_TTS_ENDPOINT) window.MINHAJ_AI_EDGE_TTS_ENDPOINT = apiRoot + "/api/tts/edge";
-      if (await speakWithEdge(message)) return true;
+      // MYRA local voice mode: use the device's installed Bengali female
+      // SpeechSynthesis voice only. Do not contact Edge, ElevenLabs, Gemini,
+      // Azure, or any remote TTS endpoint. Existing settings/providers remain
+      // in the source as an untouched rollback path, but are not called here.
+      window.MinhajElevenLabs?.stop?.();
+      const localPlayed = await speakWithBrowser(message, "myra");
+      if (localPlayed) {
+        setStatus("MYRA স্থানীয় বাংলা নারী কণ্ঠে কথা বলছে");
+        return true;
+      }
+      setStatus("এই ডিভাইসে বাংলা নারী ভয়েস ইনস্টল/সক্রিয় নেই। ডিভাইসের Text-to-Speech সেটিংসে বাংলা নারী ভয়েস যোগ করুন।");
+      return false;
+    }
 
-      if (await ensureElevenLabsModule()) {
+    if (await ensureElevenLabsModule()) {
         try {
           if (!myraElevenLabsUnavailableUntil || Date.now() >= myraElevenLabsUnavailableUntil) {
             setStatus("MYRA-র ElevenLabs নারী কণ্ঠ সংযোগ হচ্ছে…");
