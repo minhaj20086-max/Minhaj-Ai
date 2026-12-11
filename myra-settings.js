@@ -85,7 +85,7 @@
     });
   }
   function renderTeam() {
-    content.innerHTML = '<div class="myra-section"><b>👥 MYRA AI TEAM CONNECTION</b><p class="myra-muted">YouTube টিমের ১৬ জন সদস্যের সঙ্গে আলাদা করে সরাসরি চ্যাট করুন। বাস্তব কাজ শুরু করার আগে BOSS-এর অনুমতি বাধ্যতামূলক।</p><div id="myraTeamStatus" class="myra-muted">টিম মডিউল লোড হচ্ছে...</div><label class="myra-muted" for="myraTeamChatMember">কার সঙ্গে কথা বলবেন?</label><select id="myraTeamChatMember" style="width:100%;padding:10px;background:#081d2b;color:#d9faff;border:1px solid #14516c;border-radius:8px"></select><div id="myraTeamChatLog" role="log" aria-live="polite" style="height:260px;overflow:auto;margin-top:10px;padding:10px;background:#010914;border:1px solid #14516c;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere">সদস্য নির্বাচন করে কথা শুরু করুন, BOSS।</div><textarea id="myraTeamChatInput" rows="3" placeholder="সদস্যকে সরাসরি মেসেজ লিখুন..." style="box-sizing:border-box;width:100%;margin-top:8px;padding:10px;background:#081d2b;color:#d9faff;border:1px solid #14516c;border-radius:8px"></textarea><button type="button" id="myraTeamChatSend" style="margin-top:8px;padding:10px 14px;background:#073348;color:#8df4ff;border:1px solid #1b9bb5;border-radius:8px">মেসেজ পাঠাও</button><div id="myraTeamChatStatus" class="myra-muted" aria-live="polite"></div><hr style="border-color:#16415a;margin:16px 0"><b>কাজের অনুমতি ও দায়িত্ব</b><p class="myra-muted">চ্যাটের মাধ্যমে আলোচনা করা যাবে। ফাইল পরিবর্তন, ডিভাইস নিয়ন্ত্রণ, ভিডিও সম্পাদনা বা YouTube-এ প্রকাশের মতো বাস্তব কাজের আগে আলাদা করে BOSS-এর অনুমতি নিতে হবে।</p><label class="myra-muted" for="myraTeamMember">কাজের দায়িত্বপ্রাপ্ত সদস্য</label><select id="myraTeamMember" style="width:100%;padding:10px;background:#081d2b;color:#d9faff;border:1px solid #14516c;border-radius:8px"></select><textarea id="myraTeamTask" rows="4" placeholder="BOSS, টিমকে কী কাজ দিতে হবে লিখুন..." style="box-sizing:border-box;width:100%;margin-top:8px;padding:10px;background:#081d2b;color:#d9faff;border:1px solid #14516c;border-radius:8px"></textarea><button type="button" id="myraTeamAssign" style="margin-top:8px;padding:10px 14px;background:#073348;color:#8df4ff;border:1px solid #1b9bb5;border-radius:8px">নির্বাচিত সদস্যকে কাজ দাও</button><div id="myraTeamTaskStatus" class="myra-muted" aria-live="polite"></div><pre id="myraTeamTaskReport" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#010914;border:1px solid #14516c;border-radius:8px;padding:10px;color:#bffaff"></pre><div id="myraTeamRoster" style="display:grid;gap:8px;margin-top:12px"></div><div id="myraAdvisorRoster" style="display:grid;gap:8px;margin-top:12px"></div><p class="myra-muted">একই সংযুক্ত AI backend নির্বাচিত সদস্যের দায়িত্ব অনুযায়ী উত্তর তৈরি করে; ১৬টি আলাদা AI মডেল নয়। Gemini/ChatGPT উপদেষ্টা চালাতে আলাদা provider সংযোগ প্রয়োজন।</p></div>';
+    content.innerHTML = '<div class="myra-section"><b>👥 MYRA AI TEAM CONNECTION</b><p class="myra-muted">YouTube টিমের ১৬ জন সদস্যের সঙ্গে আলাদা করে সরাসরি চ্যাট করুন। বাস্তব কাজ শুরু করার আগে BOSS-এর অনুমতি বাধ্যতামূলক।</p><div id="myraTeamStatus" class="myra-muted">টিম মডিউল লোড হচ্ছে...</div><label class="myra-muted" for="myraTeamChatMember">কার সঙ্গে কথা বলবেন?</label><select id="myraTeamChatMember" style="width:100%;padding:10px;background:#081d2b;color:#d9faff;border:1px solid #14516c;border-radius:8px"></select><div id="myraTeamChatLog" role="log" aria-live="polite" style="height:260px;overflow:auto;margin-top:10px;padding:10px;background:#010914;border:1px solid #14516c;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere">সদস্য নির্বাচন করে কথা শুরু করুন, BOSS।</div><textarea id="myraTeamChatInput" rows="3" placeholder="সদস্যকে সরাসরি মেসেজ লিখুন..." style="box-sizing:border-box;width:100%;margin-top:8px;padding:10px;background:#081d2b;color:#d9faff;border:1px solid #14516c;border-radius:8px"></textarea><button type="button" id="myraTeamChatSend" style="margin-top:8px;padding:10px 14px;background:#073348;color:#8df4ff;border:1px solid #1b9bb5;border-radius:8px">মেসেজ পাঠাও</button><div id="myraTeamChatStatus" class="myra-muted" aria-live="polite"></div><hr style="border-color:#16415a;margin:16px 0"><b>🗣️ ১৬ জনের মিটিং রুম</b><p class="myra-muted">এখানে BOSS-এর মেসেজের পর ১৬ জন সদস্য পালাক্রমে লিখে উত্তর দেবে। এটি আলোচনা; বাস্তব কাজের জন্য আলাদা অনুমতি লাগবে।</p><div id="myraGroupMeetingLog" role="log" aria-live="polite" style="height:300px;overflow:auto;margin-top:8px;padding:10px;background:#010914;border:1px solid #14516c;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere">BOSS, মিটিং শুরু করতে নিচে লিখুন।</div><textarea id="myraGroupMeetingInput" rows="3" placeholder="মিটিংয়ে ১৬ জনকে যা বলতে চান লিখুন..." style="box-sizing:border-box;width:100%;margin-top:8px;padding:10px;background:#081d2b;color:#d9faff;border:1px solid #14516c;border-radius:8px"></textarea><button type="button" id="myraGroupMeetingSend" style="margin-top:8px;padding:10px 14px;background:#073348;color:#8df4ff;border:1px solid #1b9bb5;border-radius:8px">১৬ জনের মিটিংয়ে পাঠাও</button><button type="button" id="myraGroupMeetingClear" style="margin:8px 0 0 8px">মিটিং বোর্ড পরিষ্কার</button><div id="myraGroupMeetingStatus" class="myra-muted" aria-live="polite"></div><hr style="border-color:#16415a;margin:16px 0"><b>কাজের অনুমতি ও দায়িত্ব</b><p class="myra-muted">চ্যাটের মাধ্যমে আলোচনা করা যাবে। ফাইল পরিবর্তন, ডিভাইস নিয়ন্ত্রণ, ভিডিও সম্পাদনা বা YouTube-এ প্রকাশের মতো বাস্তব কাজের আগে আলাদা করে BOSS-এর অনুমতি নিতে হবে।</p><label class="myra-muted" for="myraTeamMember">কাজের দায়িত্বপ্রাপ্ত সদস্য</label><select id="myraTeamMember" style="width:100%;padding:10px;background:#081d2b;color:#d9faff;border:1px solid #14516c;border-radius:8px"></select><textarea id="myraTeamTask" rows="4" placeholder="BOSS, টিমকে কী কাজ দিতে হবে লিখুন..." style="box-sizing:border-box;width:100%;margin-top:8px;padding:10px;background:#081d2b;color:#d9faff;border:1px solid #14516c;border-radius:8px"></textarea><button type="button" id="myraTeamAssign" style="margin-top:8px;padding:10px 14px;background:#073348;color:#8df4ff;border:1px solid #1b9bb5;border-radius:8px">নির্বাচিত সদস্যকে কাজ দাও</button><div id="myraTeamTaskStatus" class="myra-muted" aria-live="polite"></div><pre id="myraTeamTaskReport" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#010914;border:1px solid #14516c;border-radius:8px;padding:10px;color:#bffaff"></pre><div id="myraTeamRoster" style="display:grid;gap:8px;margin-top:12px"></div><div id="myraAdvisorRoster" style="display:grid;gap:8px;margin-top:12px"></div><p class="myra-muted">একই সংযুক্ত AI backend নির্বাচিত সদস্যের দায়িত্ব অনুযায়ী উত্তর তৈরি করে; ১৬টি আলাদা AI মডেল নয়। Gemini/ChatGPT উপদেষ্টা চালাতে আলাদা provider সংযোগ প্রয়োজন।</p></div>';
     const status=content.querySelector("#myraTeamStatus");
     const show=()=>{
       const team=window.MinhajAITeam;
@@ -137,6 +137,53 @@
         if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();content.querySelector("#myraTeamChatSend").click();}
       });
       renderChat();
+      // Persistent group meeting board: each of the 16 role prompts replies in turn.
+      const meetingLog=content.querySelector("#myraGroupMeetingLog");
+      const meetingInput=content.querySelector("#myraGroupMeetingInput");
+      const meetingStatus=content.querySelector("#myraGroupMeetingStatus");
+      const meetingSend=content.querySelector("#myraGroupMeetingSend");
+      const meetingKey="myra-team-group-meeting-v1";
+      const readMeetingBoard=()=>{try{const value=JSON.parse(localStorage.getItem(meetingKey)||"[]");return Array.isArray(value)?value:[];}catch(_){return [];}};
+      const writeMeetingBoard=value=>{try{localStorage.setItem(meetingKey,JSON.stringify(value.slice(-160)));}catch(_){}};
+      const renderMeetingBoard=()=>{
+        const rows=readMeetingBoard();
+        meetingLog.textContent=rows.length?rows.map(item=>(item.from==="boss"?"BOSS":item.name)+" : "+item.text).join("\\n\\n"):"BOSS, মিটিং শুরু করতে নিচে লিখুন।";
+        meetingLog.scrollTop=meetingLog.scrollHeight;
+      };
+      content.querySelector("#myraGroupMeetingClear").addEventListener("click",()=>{
+        if(!window.confirm("BOSS, এই ডিভাইসের মিটিং বোর্ডের কথোপকথন মুছে দেবেন?"))return;
+        writeMeetingBoard([]);renderMeetingBoard();meetingStatus.textContent="মিটিং বোর্ড পরিষ্কার হয়েছে।";
+      });
+      meetingSend.addEventListener("click",async()=>{
+        const message=String(meetingInput.value||"").trim();
+        if(!message){meetingStatus.textContent="BOSS, আগে মিটিংয়ের কথা লিখুন।";return;}
+        if(!navigator.onLine||!window.MinhajAIChat?.ask){meetingStatus.textContent="মিটিংয়ের উত্তর পেতে ইন্টারনেট ও AI backend প্রয়োজন।";return;}
+        const history=readMeetingBoard();
+        history.push({from:"boss",name:"BOSS",text:message,at:new Date().toISOString()});
+        writeMeetingBoard(history);meetingInput.value="";renderMeetingBoard();
+        meetingSend.disabled=true;meetingStatus.textContent="১৬ জন সদস্য পালাক্রমে উত্তর তৈরি করছে...";
+        try{
+          for(let index=0;index<team.agents.length;index++){
+            const agent=team.agents[index];
+            meetingStatus.textContent=(index+1)+"/"+team.agents.length+" — "+agent.name+" উত্তর দিচ্ছে...";
+            const recent=readMeetingBoard().slice(-18).map(item=>(item.from==="boss"?"BOSS":item.name)+" : "+item.text).join("\\n");
+            const prompt="তুমি MINHAJ AI-এর ১৬ সদস্যের গ্রুপ মিটিংয়ে "+agent.name+"। তোমার দায়িত্ব: "+agent.role+". "+team.addressRule+" BOSS-এর বক্তব্যের উত্তর দাও এবং আগের সদস্যদের কথার সঙ্গে প্রাসঙ্গিকভাবে আলোচনা করো। ২-৪টি বাক্যে বাংলায় উত্তর দাও। এটি শুধু আলোচনা, মতামত ও পরিকল্পনা; কোনো বাস্তব কাজ, ফাইল পরিবর্তন, ডিভাইস নিয়ন্ত্রণ, অ্যাকাউন্টে প্রবেশ, ভিডিও সম্পাদনা বা প্রকাশনা করবে না এবং এমন কাজ হয়েছে বলেও দাবি করবে না। কাজের প্রস্তাব উঠলে BOSS-এর স্পষ্ট অনুমতি প্রয়োজন বলে জানাবে.\\n\\nমিটিংয়ের সাম্প্রতিক আলোচনা:\\n"+recent+"\\n\\nএখন "+agent.name+" হিসেবে তোমার বক্তব্য:";
+            const result=await window.MinhajAIChat.ask(prompt);
+            if(!result?.ok)throw new Error(agent.name+"-এর উত্তর পাওয়া যায়নি: "+(result?.error||result?.reply||"AI backend error"));
+            const answer=String(result.reply||"").trim();
+            const latest=readMeetingBoard();
+            latest.push({from:"agent",agentId:agent.id,name:agent.name,text:answer||"BOSS, আমি আলোচনায় আছি।",at:new Date().toISOString()});
+            writeMeetingBoard(latest);renderMeetingBoard();
+          }
+          const finalRows=readMeetingBoard().slice(-17);
+          window.MyraMemory?.record?.("AI TEAM GROUP MEETING","১৬ জনের মিটিং",finalRows.map(item=>item.name+" : "+item.text).join("\\n"),"team-group-meeting");
+          team.saveMeeting?.({id:Date.now().toString(36),type:"group",title:"১৬ জনের মিটিং",notes:finalRows.map(item=>item.name+" : "+item.text).join("\\n").slice(0,5000),createdAt:new Date().toISOString()});
+          meetingStatus.textContent="✓ ১৬ জনের পালাক্রমিক উত্তর মিটিং বোর্ডে সংরক্ষিত হয়েছে।";
+        }catch(error){meetingStatus.textContent="মিটিং মাঝপথে থেমেছে: "+(error.message||error)+". আবার পাঠালে আলোচনা চালানো যাবে।";}
+        finally{meetingSend.disabled=false;}
+      });
+      meetingInput.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();meetingSend.click();}});
+      renderMeetingBoard();
       const taskStatus=content.querySelector("#myraTeamTaskStatus");
       const taskReport=content.querySelector("#myraTeamTaskReport");
       content.querySelector("#myraTeamAssign").addEventListener("click",async()=>{
