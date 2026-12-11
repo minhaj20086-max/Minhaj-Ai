@@ -18,7 +18,6 @@ function build(page){
  '<div class="ms-controls"><label>চরিত্রের নাম <input id="msName" maxlength="30" placeholder="যেমন: রাহিম"></label><label>মোশন <select id="msMotion"><option value="idle">বিশ্রাম</option><option value="walk">হাঁটা</option><option value="run">দৌড়</option><option value="wave">হাত নাড়া</option><option value="talk">কথা বলা</option></select></label></div>',
  '<div class="ms-controls"><button type="button" id="msPlay">▶ চালু</button><button type="button" id="msPause">Ⅱ থামাও</button><button type="button" id="msRecord">● ভিডিও রেকর্ড</button><button type="button" id="msStop" disabled>■ রেকর্ড বন্ধ ও সেভ</button></div>',
  '<p class="ms-status" id="msStatus" aria-live="polite">প্রিভিউ প্রস্তুত।</p>',
- '
  '<hr style="border-color:#1d536b;margin:20px 0"><h3 class="ms-title">✨ AI দিয়ে বাস্তবসম্মত Character Motion</h3>',
  '<p class="ms-note">চরিত্রের একটি পরিষ্কার ছবি দিন। AI সেই ছবিকে ভিত্তি করে ছোট ভিডিও তৈরি করবে। API Key ও ক্রেডিট প্রয়োজন; তৈরি ভিডিওর ফলাফল Runway-এর অস্থায়ী লিংকে পাওয়া যাবে।</p>',
  '<div class="ms-controls"><label>চরিত্রের ছবি (PNG/JPG/WEBP, সর্বোচ্চ 5 MB) <input id="msAiImage" type="file" accept="image/png,image/jpeg,image/webp"></label></div>',
