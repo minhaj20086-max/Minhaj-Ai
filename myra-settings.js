@@ -39,7 +39,7 @@
   overlay.id = "myraSettingsOverlay";
   overlay.innerHTML = `<section id="myraSettingsPanel" role="dialog" aria-modal="true" aria-label="Myra Settings">
     <h2>MYRA SETTINGS</h2><p class="myra-sub">ভয়েস, সিস্টেম ও মেমোরি নিয়ন্ত্রণ</p>
-    <div class="myra-tabs"><button type="button" data-tab="settings" class="active">⚙ সেটিংস</button><button type="button" data-tab="memory">▤ মেমোরি</button><button type="button" data-tab="python">🐍 Python</button><button type="button" data-tab="repair">🛠 নিজে ঠিক করো</button></div>
+    <div class="myra-tabs"><button type="button" data-tab="settings" class="active">⚙ সেটিংস</button><button type="button" data-tab="memory">▤ মেমোরি</button><button type="button" data-tab="python">🐍 Python</button><button type="button" data-tab="repair">🛠 নিজে ঠিক করো</button><button type="button" data-tab="update">⬆ আপডেট</button></div>
     <div id="myraSettingsContent"></div>
     <div class="myra-actions"><span id="myraSaveState" class="myra-muted" aria-live="polite">সেটিংস এই ডিভাইসে সংরক্ষিত</span><button type="button" id="myraSettingsClose">বন্ধ করুন</button></div>
   </section>`;
@@ -146,6 +146,31 @@ print("মোট যোগফল:", sum(numbers))</textarea>
       catch(error){status.textContent="Python পরীক্ষা ব্যর্থ: "+(error.message||error);show(api.diagnose());}
     });
   }
+  function renderUpdate() {
+    const updater = window.MyraSelfUpdate;
+    content.innerHTML = `<div class="myra-section">
+      <b>⬆ MYRA Self-Update</b>
+      <p class="myra-muted">MYRA অফিসিয়াল GitHub Release পরীক্ষা করবে। Windows EXE-তে electron-updater নতুন Release স্বয়ংক্রিয়ভাবে নামায় এবং অ্যাপ বন্ধ হলে ইনস্টল করে। Android-এ APK নামিয়ে Android-এর ইনস্টল অনুমতি দিতে হবে; MYRA নীরবে অ্যাপ ইনস্টল করবে না।</p>
+      <div class="myra-actions"><button type="button" id="myraUpdateCheck">আপডেট পরীক্ষা করো</button><button type="button" id="myraOpenRelease">অফিসিয়াল Release খুলুন</button></div>
+      <p id="myraUpdateStatus" class="myra-muted" aria-live="polite">সর্বশেষ সংস্করণ পরীক্ষা করা হয়নি।</p>
+      <div id="myraUpdateDetails" class="myra-memory-list"></div>
+    </div><div class="myra-section"><b>নিরাপত্তা</b><p class="myra-muted">শুধু এই প্রকল্পের অফিসিয়াল GitHub Release দেখানো হবে। MYRA নিজের কণ্ঠ, API Key বা ব্যক্তিগত সেটিংস আপডেটের নামে বদলাবে না। বড় কোড পরিবর্তন পরীক্ষা ও অনুমোদনের পর Release করতে হবে।</p></div>`;
+    const status=content.querySelector("#myraUpdateStatus"), details=content.querySelector("#myraUpdateDetails");
+    content.querySelector("#myraUpdateCheck").addEventListener("click",async()=>{
+      if(!updater){status.textContent="Update module পাওয়া যায়নি।";return;}
+      status.textContent="অফিসিয়াল Release পরীক্ষা হচ্ছে...";details.textContent="";
+      try{
+        const info=await updater.check();
+        status.textContent="✓ অফিসিয়াল Release পাওয়া গেছে: "+info.version;
+        const lines=[info.name,info.publishedAt?"প্রকাশ: "+new Date(info.publishedAt).toLocaleString():"",info.apkUrl?"Android APK পাওয়া গেছে":"Android APK Release-এ নেই",info.exeUrl?"Windows EXE পাওয়া গেছে":"Windows EXE Release-এ নেই",info.notes].filter(Boolean);
+        details.textContent=lines.join("\\n");
+      }catch(error){status.textContent=error.message||"আপডেট পরীক্ষা ব্যর্থ হয়েছে।";}
+    });
+    content.querySelector("#myraOpenRelease").addEventListener("click",()=>{
+      if(updater) updater.openRelease();
+      else window.open("https://github.com/minhaj20086-max/Minhaj-Ai/releases/latest","_blank","noopener");
+    });
+  }
   function renderMemory() {
     const memory = window.MyraMemory;
     const all = memory?.getAll?.() || {};
@@ -172,7 +197,7 @@ print("মোট যোগফল:", sum(numbers))</textarea>
     });
     content.querySelector("#myraMemoryRefresh").addEventListener("click",renderMemory);
   }
-  function render(){overlay.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));tab==="settings"?renderSettings():tab==="memory"?renderMemory():tab==="python"?renderPython():renderSelfRepair();}
+  function render(){overlay.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));tab==="settings"?renderSettings():tab==="memory"?renderMemory():tab==="python"?renderPython():tab==="repair"?renderSelfRepair():renderUpdate();}
   function open(){overlay.style.display="flex";tab="settings";render();}
   function close(){overlay.style.display="none";}
   overlay.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;render();}));
