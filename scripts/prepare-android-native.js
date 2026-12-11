@@ -28,4 +28,14 @@ if (!manifest.includes("android.permission.POST_NOTIFICATIONS")) {
   manifest = manifest.replace("<application", '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application');
   fs.writeFileSync(manifestPath, manifest);
 }
+// Apply the MINHAJ AI robot artwork to every Android launcher icon density.
+const iconSource = path.join(root, "assets/minhaj-ai-icon.png");
+const resDir = path.join(android, "app/src/main/res");
+if (fs.existsSync(iconSource) && fs.existsSync(resDir)) {
+  for (const folder of fs.readdirSync(resDir).filter(name => name.startsWith("mipmap-"))) {
+    const targetDir = path.join(resDir, folder);
+    fs.copyFileSync(iconSource, path.join(targetDir, "ic_launcher.png"));
+    fs.copyFileSync(iconSource, path.join(targetDir, "ic_launcher_round.png"));
+  }
+}
 console.log("Installed MYRA Android voice-command bridge.");
