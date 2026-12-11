@@ -445,6 +445,75 @@ const server = http.createServer(async (req, res) => {
       return send(res, status, JSON.stringify({ error: error.message }));
     }
   }
+  if (req.method === "POST" && pathname === "/api/youtube/research") {
+    if (!YOUTUBE_API_KEY) return send(res, 503, JSON.stringify({ error: "YouTube API key not configured. Add YOUTUBE_API_KEY to Railway Variables." }));
+    try {
+      let raw = "";
+      for await (const chunk of req) { raw += chunk; if (raw.length > 5000) return send(res, 413, JSON.stringify({ error: "Request is too large" })); }
+      const input = JSON.parse(raw || "{}");
+      const channelUrl = String(input.channelUrl || "").trim().slice(0, 500);
+      const query = String(input.query || "Bangladesh cartoon animation").trim().slice(0, 120);
+      let parsed;
+      try { parsed = new URL(channelUrl); } catch { return send(res, 400, JSON.stringify({ error: "A valid YouTube channel URL is required." })); }
+      const host = parsed.hostname.toLowerCase();
+      if (!(host === "youtube.com" || host === "www.youtube.com" || host === "m.youtube.com" || host === "youtu.be" || host.endsWith(".youtube.com"))) {
+        return send(res, 400, JSON.stringify({ error: "A valid YouTube channel URL is required." }));
+      }
+      const parts = parsed.pathname.split("/").filter(Boolean);
+      const handle = parts.find(part => part.startsWith("@"));
+      const channelId = parts[0] === "channel" && parts[1] ? parts[1] : "";
+      const username = parts[0] === "user" && parts[1] ? parts[1] : "";
+      const api = async (path, params) => {
+        const url = new URL("https://www.googleapis.com/youtube/v3/" + path);
+        for (const [key, value] of Object.entries({ ...params, key: YOUTUBE_API_KEY })) url.searchParams.set(key, String(value));
+        const response = await fetch(url, { signal: AbortSignal.timeout(20000) });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error?.message || "YouTube Data API request failed");
+        return data;
+      };
+      let resolvedId = channelId;
+      if (!resolvedId && (handle || username)) {
+        const params = { part: "snippet,statistics" };
+        if (handle) params.forHandle = handle.slice(1);
+        else params.forUsername = username;
+        const data = await api("channels", params);
+        resolvedId = data.items?.[0]?.id || "";
+      }
+      if (!resolvedId && parts.length) {
+        const found = await api("search", { part: "snippet", type: "channel", maxResults: 1, q: parts[parts.length - 1] });
+        resolvedId = found.items?.[0]?.id?.channelId || "";
+      }
+      let channel = null;
+      if (resolvedId) {
+        const data = await api("channels", { part: "snippet,statistics", id: resolvedId });
+        const item = data.items?.[0];
+        if (item) channel = {
+          id: item.id,
+          title: item.snippet?.title || "",
+          description: String(item.snippet?.description || "").slice(0, 700),
+          subscriberCount: item.statistics?.hiddenSubscriberCount ? "গোপন" : Number(item.statistics?.subscriberCount || 0),
+          videoCount: Number(item.statistics?.videoCount || 0),
+          viewCount: Number(item.statistics?.viewCount || 0)
+        };
+      }
+      const publishedAfter = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      const search = await api("search", { part: "snippet", type: "video", maxResults: 10, q: query, order: "viewCount", publishedAfter, regionCode: "BD" });
+      const ids = (search.items || []).map(item => item.id?.videoId).filter(Boolean);
+      const stats = ids.length ? await api("videos", { part: "statistics", id: ids.join(",") }) : { items: [] };
+      const views = Object.fromEntries((stats.items || []).map(item => [item.id, Number(item.statistics?.viewCount || 0)]));
+      const trends = (search.items || []).filter(item => item.id?.videoId).map(item => ({
+        videoId: item.id.videoId,
+        title: String(item.snippet?.title || "").slice(0, 250),
+        channel: String(item.snippet?.channelTitle || "").slice(0, 120),
+        publishedAt: item.snippet?.publishedAt || "",
+        viewCount: views[item.id.videoId] || 0
+      }));
+      return send(res, 200, JSON.stringify({ ok: true, channel, trends, scope: "Bangladesh YouTube search sample from the last 30 days; not all YouTube videos or private Studio analytics." }));
+    } catch (error) {
+      console.error("YouTube research error:", error.message);
+      return send(res, 502, JSON.stringify({ error: error.message || "YouTube research failed" }));
+    }
+  }
   if (req.method === "POST" && pathname === "/api/youtube/search") {
     if (!YOUTUBE_API_KEY) return send(res, 503, JSON.stringify({ error: "YouTube API key not configured. Add YOUTUBE_API_KEY to Railway Variables." }));
     try {
