@@ -46,3 +46,34 @@
 .core-orb{cursor:pointer;touch-action:manipulation}
 .core-orb[aria-disabled="true"]{cursor:wait}
 .core-orb:focus-visible{outline:2px solid var(--cyan);outline-offset:8px}
+
+
+/* Cartoon Studio bottom launcher and two-way team chat */
+.bottom-team-nav{display:flex;justify-content:center;gap:10px;padding:8px;border:1px solid rgba(49,234,255,.28);background:rgba(3,24,45,.92)}
+.bottom-team-nav button{padding:10px 22px;border:1px solid #1cbfe5;border-radius:8px;background:linear-gradient(180deg,#075078,#042b45);color:#c9faff;font-weight:700;letter-spacing:.4px;box-shadow:0 0 16px #00bfff22}
+.cartoon-team-page{position:fixed;inset:0;z-index:100000;overflow:auto;padding:clamp(12px,3vw,28px);padding-bottom:max(28px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at top,#0b2d4b,#020a16 68%);color:#e2faff;font-family:system-ui,'Noto Sans Bengali',sans-serif}
+.cartoon-team-page[hidden]{display:none!important}
+.cartoon-team-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #17607d}
+.cartoon-team-head h2{margin:0;color:#59eaff;font-size:20px}.cartoon-team-head p{margin:4px 0;color:#8cbaca;font-size:12px}
+.cartoon-team-page button{cursor:pointer}
+.cartoon-team-head button,.cartoon-channel-box button,.cartoon-chat-box button,.workspace-action,.workspace-back{padding:9px 13px;border:1px solid #168bb5;border-radius:7px;background:#073550;color:#c9faff}
+.cartoon-team-intro{color:#a5cbd8;font-size:13px}
+.cartoon-member-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
+.cartoon-member-strip .cartoon-member{display:flex;flex-direction:column;gap:5px;align-items:flex-start;padding:10px;border:1px solid #18516b;border-radius:8px;background:#061a2b;color:#c8f6ff;text-align:left}
+.cartoon-member-strip small{color:#8eb7c8;font-size:11px}
+.cartoon-channel-box,.cartoon-chat-box,.cartoon-workspace{margin:14px 0;padding:14px;border:1px solid #15516c;border-radius:10px;background:rgba(3,19,35,.94)}
+.cartoon-channel-box>b,.cartoon-chat-box h3{color:#5feaff}
+.cartoon-channel-box input,.cartoon-chat-box textarea{display:block;box-sizing:border-box;width:100%;margin:9px 0;padding:11px;border:1px solid #23647c;border-radius:7px;background:#020e1c;color:#e2faff;font:inherit}
+.cartoon-channel-box p,.cartoon-chat-note{color:#8eb7c8;font-size:11px}
+#cartoonResearchResults{font-size:12px;overflow-wrap:anywhere}
+#cartoonResearchResults a{color:#77eaff}
+.cartoon-chat-messages{display:flex;flex-direction:column;gap:9px;max-height:42vh;min-height:140px;overflow:auto;padding:10px;border:1px solid #17445d;border-radius:7px;background:#020c18}
+.cartoon-chat-message{max-width:92%;padding:9px 11px;border-radius:9px;overflow-wrap:anywhere}
+.cartoon-chat-message b{font-size:11px;color:#5feaff}.cartoon-chat-message p{margin:4px 0 0;white-space:pre-wrap;font-size:14px;line-height:1.5}
+.cartoon-chat-message.from-boss{align-self:flex-end;background:#073b57;border:1px solid #14799b}
+.cartoon-chat-message.from-team{align-self:flex-start;background:#102638;border:1px solid #24516a}
+#cartoonChatForm{display:flex;align-items:stretch;gap:8px;margin-top:9px}
+#cartoonChatForm textarea{flex:1;resize:vertical;min-height:52px}
+#cartoonChatSend{align-self:stretch;white-space:nowrap}
+.cartoon-team-note{padding:12px;border-left:3px solid #1bbddd;background:#071b2b;color:#9fc8d6;font-size:12px}
+@media(max-width:520px){.cartoon-team-head h2{font-size:16px}.cartoon-member-strip{grid-template-columns:repeat(2,minmax(0,1fr))}#cartoonChatForm{flex-direction:column}#cartoonChatSend{padding:12px}}
