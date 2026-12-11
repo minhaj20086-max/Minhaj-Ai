@@ -89,6 +89,7 @@
     let audio=null,music=null,stream=null,recorder=null,wake=null,raf=0;
     try{
       try{if(navigator.wakeLock?.request)wake=await navigator.wakeLock.request("screen").catch(()=>null);}catch(_){}
+      audio=new Audio();await audio.resume();
       const speechFiles=[];
       for(let i=0;i<story.beats.length;i++){
         const speaker=i%2===0?story.hero:story.friend;
@@ -98,7 +99,7 @@
         if(!response.ok){let detail="";try{detail=(await response.json()).detail||"";}catch(_){}throw new Error("বাংলা ভয়েস তৈরি হয়নি ("+response.status+"). "+detail);}
         speechFiles.push(await response.arrayBuffer());
       }
-      audio=new Audio();await audio.resume();music=makeMusic(audio);
+      music=makeMusic(audio);
       const narrationBuffers=[];
       for(let i=0;i<speechFiles.length;i++){narrationBuffers.push(await audio.decodeAudioData(speechFiles[i]));speechFiles[i]=null;}
       const narrationGain=audio.createGain();narrationGain.gain.value=0.95;narrationGain.connect(music.destination);
