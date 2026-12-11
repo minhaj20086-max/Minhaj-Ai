@@ -32,7 +32,7 @@ if (!manifest.includes("android.permission.POST_NOTIFICATIONS")) {
 const iconSource = path.join(root, "assets/minhaj-ai-icon.png");
 const resDir = path.join(android, "app/src/main/res");
 if (fs.existsSync(iconSource) && fs.existsSync(resDir)) {
-  for (const folder of fs.readdirSync(resDir).filter(name => name.startsWith("mipmap-"))) {
+  for (const folder of fs.readdirSync(resDir).filter(name => name.startsWith("mipmap-") && name !== "mipmap-anydpi-v26")) {
     const targetDir = path.join(resDir, folder);
     fs.copyFileSync(iconSource, path.join(targetDir, "ic_launcher.png"));
     fs.copyFileSync(iconSource, path.join(targetDir, "ic_launcher_round.png"));
