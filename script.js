@@ -59,6 +59,34 @@
     window.dispatchEvent(new CustomEvent("minhaj-assistant-status", { detail: { message: String(message || "") } }));
   }
 
+  let taskNotificationPermissionRequested = false;
+  function requestTaskNotificationPermission() {
+    if (taskNotificationPermissionRequested) return;
+    taskNotificationPermissionRequested = true;
+    try {
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission().catch(() => {});
+      }
+    } catch (error) { console.warn("Notification permission request failed:", error); }
+  }
+  document.addEventListener("pointerdown", requestTaskNotificationPermission, { once: true, capture: true });
+  document.addEventListener("keydown", requestTaskNotificationPermission, { once: true, capture: true });
+
+  function notifyTaskCompleted(message) {
+    const detail = {
+      title: "MYRA — কাজ সম্পন্ন",
+      body: String(message || "BOSS, তোমার দেওয়া কাজটি শেষ হয়েছে।").slice(0, 220),
+      tag: "myra-task-complete"
+    };
+    window.dispatchEvent(new CustomEvent("myra-task-completed", { detail }));
+    try {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(detail.title, { body: detail.body, tag: detail.tag, renotify: true });
+      }
+    } catch (error) { console.warn("Task notification could not be shown:", error); }
+  }
+
+
   function detectMessageLanguage(message) {
     const value = String(message || "");
     const bengali = (value.match(/[\u0980-\u09FF]/g) || []).length;
@@ -509,6 +537,9 @@
         answer = "AI Chat Bridge লোড হয়নি। coding-assistant.js ও ai-chat-bridge.js আগে যুক্ত করো।";
       }
       addChatMessage(answer, "assistant");
+      if (/^(?:the task is complete,?\\s*BOSS\\.?|কাজ (?:সম্পন্ন|শেষ) হয়েছে,?\\s*BOSS)/i.test(String(answer || "").trim())) {
+        notifyTaskCompleted("BOSS, তোমার দেওয়া কাজটি সম্পন্ন হয়েছে।");
+      }
       window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "MYRA / MINHAJ AI", answer, "assistant-reply");
       if (options.speak !== false) {
         // Show the text reply and release the chat immediately; TTS must not
