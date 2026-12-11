@@ -92,7 +92,7 @@
       const speechFiles=[];
       for(let i=0;i<story.beats.length;i++){
         const speaker=i%2===0?story.hero:story.friend;
-        const line=story.beats[i]+" "+speaker+" বলল, আমরা একসঙ্গে চেষ্টা করলে নিশ্চয়ই পারব।";
+        const line=story.beats[i]+" "+speaker+" বলল, "+story.lesson+"। "+(i%2===0?story.friend:story.hero)+" উত্তর দিল, চলো আমরা একসঙ্গে চেষ্টা করি। তারপর তারা চারপাশ ভালো করে দেখে পরের পদক্ষেপ নিল।";
         status.textContent="বাংলা পুরুষ কণ্ঠ তৈরি হচ্ছে ("+(i+1)+"/"+story.beats.length+")…";
         const response=await fetch("https://minhaj-ai-voice-production.up.railway.app/api/tts/cartoon",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:line})});
         if(!response.ok){let detail="";try{detail=(await response.json()).detail||"";}catch(_){}throw new Error("বাংলা ভয়েস তৈরি হয়নি ("+response.status+"). "+detail);}
