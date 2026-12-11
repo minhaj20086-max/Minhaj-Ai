@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("MyraDesktop", Object.freeze({
   openFiles: location => ipcRenderer.invoke("myra:open-files", location),
+  notifyTaskCompleted: payload => ipcRenderer.invoke("myra:task-completed-notification", payload),
   diagnosePC: () => ipcRenderer.invoke("minhaj:pc-diagnostics"),
   repairPC: action => ipcRenderer.invoke("minhaj:pc-repair", action),
   importUpdateZip: () => ipcRenderer.invoke("minhaj:import-update-zip"),
