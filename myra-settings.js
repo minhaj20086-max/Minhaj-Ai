@@ -39,7 +39,7 @@
   overlay.id = "myraSettingsOverlay";
   overlay.innerHTML = `<section id="myraSettingsPanel" role="dialog" aria-modal="true" aria-label="Myra Settings">
     <h2>MYRA SETTINGS</h2><p class="myra-sub">ভয়েস, সিস্টেম ও মেমোরি নিয়ন্ত্রণ</p>
-    <div class="myra-tabs"><button type="button" data-tab="settings" class="active">⚙ সেটিংস</button><button type="button" data-tab="memory">▤ মেমোরি</button><button type="button" data-tab="python">🐍 Python</button><button type="button" data-tab="repair">🛠 নিজে ঠিক করো</button><button type="button" data-tab="update">⬆ আপডেট</button></div>
+    <div class="myra-tabs"><button type="button" data-tab="settings" class="active">⚙ সেটিংস</button><button type="button" data-tab="team">👥 AI Team</button><button type="button" data-tab="memory">▤ মেমোরি</button><button type="button" data-tab="python">🐍 Python</button><button type="button" data-tab="repair">🛠 নিজে ঠিক করো</button><button type="button" data-tab="update">⬆ আপডেট</button></div>
     <div id="myraSettingsContent"></div>
     <div class="myra-actions"><span id="myraSaveState" class="myra-muted" aria-live="polite">সেটিংস এই ডিভাইসে সংরক্ষিত</span><button type="button" id="myraSettingsClose">বন্ধ করুন</button></div>
   </section>`;
@@ -83,6 +83,31 @@
       try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});stream.getTracks().forEach(t=>t.stop());out.textContent="✓ মাইক্রোফোন অনুমতি পাওয়া গেছে।";}
       catch(err){out.textContent="মাইক্রোফোন অনুমতি পাওয়া যায়নি: "+(err.name||"error");}
     });
+  }
+  function renderTeam() {
+    content.innerHTML = '<div class="myra-section"><b>👥 MYRA AI TEAM CONNECTION</b><p class="myra-muted">YouTube টিমের ১৬ জন সদস্য এবং Gemini/ChatGPT উপদেষ্টাদের তালিকা। MYRA এই তালিকা, রিপোর্ট ও মিটিং মেমোরি ব্যবহার করবে।</p><div id="myraTeamStatus" class="myra-muted">টিম মডিউল লোড হচ্ছে...</div><div id="myraTeamRoster" style="display:grid;gap:8px"></div><div id="myraAdvisorRoster" style="display:grid;gap:8px;margin-top:12px"></div><p class="myra-muted">বাস্তব AI-ভিত্তিক আলাদা উত্তর পেতে সংশ্লিষ্ট Gemini/ChatGPT API বা backend provider সংযোগ প্রয়োজন। YouTube আপলোডের আগে BOSS-এর অনুমতি লাগবে।</p></div>';
+    const status=content.querySelector("#myraTeamStatus");
+    const show=()=>{
+      const team=window.MinhajAITeam;
+      if(!team){status.textContent="টিম মডিউল পাওয়া যায়নি।";return;}
+      const roster=content.querySelector("#myraTeamRoster");
+      team.agents.forEach((agent,index)=>{
+        const card=document.createElement("div"); card.style.cssText="padding:10px;border:1px solid #14516c;border-radius:8px;background:#071a2b";
+        const name=document.createElement("b"); name.textContent=(index+1)+". "+agent.name; name.style.color="#56eaff";
+        const role=document.createElement("div"); role.textContent=agent.role; role.style.cssText="font-size:12px;color:#a8cbd5;margin-top:4px";
+        card.append(name,role); roster.append(card);
+      });
+      const advisors=content.querySelector("#myraAdvisorRoster");
+      team.advisors.forEach(advisor=>{
+        const card=document.createElement("div");card.style.cssText="padding:10px;border:1px solid #285b83;border-radius:8px;background:#091b31";
+        const name=document.createElement("b");name.textContent=advisor.name+" — উপদেষ্টা";name.style.color="#9bdcff";
+        const role=document.createElement("div");role.textContent=advisor.role;role.style.cssText="font-size:12px;color:#a8cbd5;margin-top:4px";
+        card.append(name,role);advisors.append(card);
+      });
+      status.textContent="✓ MYRA-র Settings-এ "+team.agents.length+" জন YouTube টিম সদস্য এবং "+team.advisors.length+" জন AI উপদেষ্টা তালিকাভুক্ত।";
+    };
+    if(window.MinhajAITeam){show();return;}
+    const script=document.createElement("script");script.src="ai-team.js";script.onload=show;script.onerror=()=>{status.textContent="ai-team.js লোড করা যায়নি।";};document.head.append(script);
   }
   function renderPython() {
     content.innerHTML = `<div class="myra-section">
