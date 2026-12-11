@@ -42,6 +42,67 @@ export default {
     if (request.method === "GET" && url.pathname === "/health") {
       return json({ ok: true, service: "MINHAJ AI Free Backend", chatConfigured: !!env.AI, ttsConfigured: !!env.ELEVENLABS_API_KEY, model: MODEL, voiceFallback: "device speech synthesis" });
     }
+    if (request.method === "POST" && url.pathname === "/api/youtube-research") {
+      if (rateLimited(request)) return json({ ok: false, error: "Free server rate limit reached. একটু পরে আবার চেষ্টা করুন।" }, 429);
+      if (!env.YOUTUBE_API_KEY) return json({ ok: false, error: "YOUTUBE_API_KEY সার্ভারে সেট করা নেই।" }, 503);
+      let body;
+      try { body = await request.json(); } catch { return json({ ok: false, error: "Invalid JSON request" }, 400); }
+      const channelUrl = String(body.channelUrl || "").trim().slice(0, 500);
+      const query = String(body.query || "cartoon animation").trim().slice(0, 120);
+      if (!/^https?:\\/\\/(www\\.)?(youtube\\.com|youtu\\.be)\\//i.test(channelUrl)) return json({ ok: false, error: "সঠিক YouTube channel URL দিন।" }, 400);
+      try {
+        const parsed = new URL(channelUrl);
+        const parts = parsed.pathname.split("/").filter(Boolean);
+        const handle = parts.find(part => part.startsWith("@"));
+        const channelId = parts[0] === "channel" && parts[1] ? parts[1] : "";
+        const username = parts[0] === "user" && parts[1] ? parts[1] : "";
+        let channel = null;
+        if (channelId || handle || username) {
+          const params = new URLSearchParams({ part: "snippet,statistics", key: env.YOUTUBE_API_KEY });
+          if (channelId) params.set("id", channelId);
+          else if (handle) params.set("forHandle", handle.slice(1));
+          else params.set("forUsername", username);
+          const response = await fetch("https://www.googleapis.com/youtube/v3/channels?" + params.toString());
+          const data = await response.json();
+          if (!response.ok) throw new Error(data?.error?.message || "Channel lookup failed");
+          const item = data.items?.[0];
+          if (item) channel = {
+            title: item.snippet?.title || "",
+            description: (item.snippet?.description || "").slice(0, 700),
+            subscriberCount: item.statistics?.hiddenSubscriberCount ? "গোপন" : Number(item.statistics?.subscriberCount || 0),
+            videoCount: Number(item.statistics?.videoCount || 0),
+            viewCount: Number(item.statistics?.viewCount || 0)
+          };
+        }
+        const publishedAfter = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+        const searchParams = new URLSearchParams({
+          part: "snippet", type: "video", maxResults: "10", q: query,
+          order: "viewCount", publishedAfter, regionCode: "BD", key: env.YOUTUBE_API_KEY
+        });
+        const searchResponse = await fetch("https://www.googleapis.com/youtube/v3/search?" + searchParams.toString());
+        const searchData = await searchResponse.json();
+        if (!searchResponse.ok) throw new Error(searchData?.error?.message || "YouTube search failed");
+        const ids = (searchData.items || []).map(item => item.id?.videoId).filter(Boolean);
+        let stats = {};
+        if (ids.length) {
+          const statParams = new URLSearchParams({ part: "statistics", id: ids.join(","), key: env.YOUTUBE_API_KEY });
+          const statResponse = await fetch("https://www.googleapis.com/youtube/v3/videos?" + statParams.toString());
+          const statData = await statResponse.json();
+          if (statResponse.ok) for (const item of statData.items || []) stats[item.id] = item.statistics?.viewCount || "0";
+        }
+        const trends = (searchData.items || []).filter(item => item.id?.videoId).map(item => ({
+          videoId: item.id.videoId,
+          title: item.snippet?.title || "",
+          channel: item.snippet?.channelTitle || "",
+          publishedAt: item.snippet?.publishedAt || "",
+          viewCount: Number(stats[item.id.videoId] || 0)
+        }));
+        return json({ ok: true, channel, trends, scope: "Bangladesh recent seven-day search sample" });
+      } catch (error) {
+        console.error("YouTube research failed:", error?.message || error);
+        return json({ ok: false, error: error?.message || "YouTube research service unavailable" }, 502);
+      }
+    }
     if (request.method === "POST" && url.pathname === "/api/youtube-search") {
       if (rateLimited(request)) return json({ ok: false, error: "Free server rate limit reached. একটু পরে আবার চেষ্টা করুন।" }, 429);
       if (!env.YOUTUBE_API_KEY) return json({ ok: false, error: "YouTube Data API key is not configured on the server." }, 503);
