@@ -1,4 +1,4 @@
-/* MINHAJ AI — 16-member YouTube & Music team registry.
+/* MINHAJ AI — 17-member YouTube, Cartoon & Music team registry.
    This file defines the team and a common issue-escalation channel.
    Agent reasoning, meetings, and publishing require connected AI/YouTube providers.
 */
@@ -11,6 +11,7 @@
     { id: "cartoon-editor", name: "কার্টুন ভিডিও এডিটর", role: "কার্টুন দৃশ্য সাজানো, কাটিং, ট্রানজিশন, সাবটাইটেল, সাউন্ড ইফেক্ট ও সম্পাদনার পরিকল্পনা" },
     { id: "cartoon-trend", name: "কার্টুন ট্রেন্ড বিশ্লেষক", role: "YouTube-এ চলতি কার্টুন ট্রেন্ড, জনপ্রিয় বিষয়, দর্শকের আগ্রহ ও প্রতিযোগী চ্যানেল বিশ্লেষণ" },
     { id: "youtube-publisher", name: "YouTube প্রকাশনা পরিচালক", role: "ভিডিওর শিরোনাম, বিবরণ, থাম্বনেইল, ট্যাগ ও আপলোড প্রস্তুতি; BOSS-এর স্পষ্ট অনুমতি এবং YouTube সংযোগ থাকলেই প্রকাশ" },
+    { id: "cartoon-animation-qc", name: "কার্টুন অ্যানিমেশন ও মান পরীক্ষক", role: "পুরো ভিডিওর প্রতিটি দৃশ্যে কার্টুন চরিত্রের নড়াচড়া, মুখভঙ্গি, কথা বলার সময়, পোশাক ও চেহারার ধারাবাহিকতা যাচাই; অ্যানিমেশন, দৃশ্যের মিল, কণ্ঠ-সংলাপের সিঙ্ক, অডিও-ভিডিও ও এডিটিংয়ের ভুল পরীক্ষা করে টাইমকোডসহ সংশোধনের রিপোর্ট দেওয়া" },
     { id: "composer", name: "সুরকার", role: "মৌলিক সুর, ব্যাকগ্রাউন্ড স্কোর ও মিউজিক অ্যারেঞ্জমেন্ট" },
     { id: "audio", name: "অডিও ইঞ্জিনিয়ার", role: "ভয়েস রেকর্ডিং, সাউন্ড ইফেক্ট, মিক্সিং ও মাস্টারিং" },
     { id: "songwriter", name: "গীতিকার", role: "মৌলিক গানের কথা, কোরাস ও গান তৈরির পরিকল্পনা" },
@@ -86,7 +87,7 @@
     section.id = "aiTeamSettings";
     section.innerHTML = `
       <p>AI TEAM / YOUTUBE & MUSIC</p>
-      <div class="setting-row"><span>১৬ জনের মূল টিম + ২ উপদেষ্টা</span><b style="color:#27eaff">১৬ + ২</b></div>
+      <div class="setting-row"><span>১৭ জনের মূল টিম + ২ উপদেষ্টা</span><b style="color:#27eaff">১৭ + ২</b></div>
       <div id="aiTeamRoster" style="display:grid;gap:8px;margin-top:10px"></div>
       <div style="margin-top:12px;padding:10px;border:1px solid #285b83;background:#061326">
         <b style="color:#9bdcff;font-size:12px">বিশেষ AI উপদেষ্টা — চেয়ার ছাড়া</b>
@@ -95,10 +96,10 @@
       </div>
       <div style="margin-top:12px;padding:10px;border:1px solid #164254;background:#030e19">
         <b style="color:#27eaff;font-size:12px">মিটিং ও কথোপকথন মেমোরি</b>
-        <p style="margin:6px 0;color:#9bbbc6;font-size:11px">আলাদা বা ১৬ জনকে নিয়ে গ্রুপ মিটিংয়ের বিষয়, নোট ও সিদ্ধান্ত এখানে সেভ থাকবে।</p>
+        <p style="margin:6px 0;color:#9bbbc6;font-size:11px">আলাদা বা ১৭ জনকে নিয়ে গ্রুপ মিটিংয়ের বিষয়, নোট ও সিদ্ধান্ত এখানে সেভ থাকবে।</p>
         <label for="aiTeamMeetingWho" style="display:block;color:#9bbbc6;font-size:11px;margin:8px 0 4px">মিটিং কার সঙ্গে?</label>
         <select id="aiTeamMeetingWho" style="width:100%;padding:9px;background:#081d2b;color:#d8f7ff;border:1px solid #164254;border-radius:5px">
-          <option value="group">১৬ জনের Group Meeting</option>
+          <option value="group">১৭ জনের Group Meeting</option>
           ${agents.map(agent => `<option value="${agent.id}">${agent.name}</option>`).join("")}
         </select>
         <textarea id="aiTeamMeetingNotes" rows="3" placeholder="মিটিংয়ের বিষয়, আলোচনা বা সিদ্ধান্ত লিখুন..." style="box-sizing:border-box;width:100%;margin-top:8px;padding:9px;background:#081d2b;color:#d8f7ff;border:1px solid #164254;border-radius:5px;resize:vertical"></textarea>
