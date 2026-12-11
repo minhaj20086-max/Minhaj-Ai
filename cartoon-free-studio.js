@@ -85,42 +85,50 @@
     const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
     if(!mime)throw new Error("এই ডিভাইসে WebM ভিডিও কোডেক পাওয়া যায়নি।");
     const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw new Error("এই ব্রাউজারে অডিও রেকর্ডিং সমর্থিত নয়।");
-    const audio=new Audio(),music=makeMusic(audio),videoStream=canvas.captureStream(24);
-    const stream=new MediaStream([...videoStream.getVideoTracks(),...music.stream.getAudioTracks()]);
-    const chunks=[],recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1800000,audioBitsPerSecond:96000});
-    let cancelled=false,raf=0,wake=null;
     button.disabled=true;
-    try{if(navigator.wakeLock?.request)wake=await navigator.wakeLock.request("screen").catch(()=>null);}catch(_){}
-    await audio.resume();
-    const narrationBuffers=[];
-    const narrationGain=audio.createGain();narrationGain.gain.value=0.95;narrationGain.connect(music.destination);
-    status.textContent="বাংলা পুরুষ কণ্ঠ তৈরি হচ্ছে (১/৩৩)…";
-    for(let i=0;i<story.beats.length;i++){
-      const speaker=i%2===0?story.hero:story.friend;
-      const line=story.beats[i]+" "+speaker+" বলল, আমরা একসঙ্গে চেষ্টা করলে নিশ্চয়ই পারব।";
-      const response=await fetch("https://minhaj-ai-voice-production.up.railway.app/api/tts/cartoon",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:line})});
-      if(!response.ok){let detail="";try{detail=(await response.json()).detail||"";}catch(_){}throw new Error("বাংলা ভয়েস তৈরি হয়নি ("+response.status+"). "+detail);}
-      const bytes=await response.arrayBuffer();
-      narrationBuffers.push(await audio.decodeAudioData(bytes));
-      status.textContent="বাংলা পুরুষ কণ্ঠ তৈরি হচ্ছে ("+(i+1)+"/"+story.beats.length+")…";
+    let audio=null,music=null,stream=null,recorder=null,wake=null,raf=0;
+    try{
+      try{if(navigator.wakeLock?.request)wake=await navigator.wakeLock.request("screen").catch(()=>null);}catch(_){}
+      const speechFiles=[];
+      for(let i=0;i<story.beats.length;i++){
+        const speaker=i%2===0?story.hero:story.friend;
+        const line=story.beats[i]+" "+speaker+" বলল, আমরা একসঙ্গে চেষ্টা করলে নিশ্চয়ই পারব।";
+        status.textContent="বাংলা পুরুষ কণ্ঠ তৈরি হচ্ছে ("+(i+1)+"/"+story.beats.length+")…";
+        const response=await fetch("https://minhaj-ai-voice-production.up.railway.app/api/tts/cartoon",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:line})});
+        if(!response.ok){let detail="";try{detail=(await response.json()).detail||"";}catch(_){}throw new Error("বাংলা ভয়েস তৈরি হয়নি ("+response.status+"). "+detail);}
+        speechFiles.push(await response.arrayBuffer());
+      }
+      audio=new Audio();await audio.resume();music=makeMusic(audio);
+      const narrationBuffers=[];
+      for(let i=0;i<speechFiles.length;i++){narrationBuffers.push(await audio.decodeAudioData(speechFiles[i]));speechFiles[i]=null;}
+      const narrationGain=audio.createGain();narrationGain.gain.value=0.95;narrationGain.connect(music.destination);
+      const videoStream=canvas.captureStream(24);
+      stream=new MediaStream([...videoStream.getVideoTracks(),...music.stream.getAudioTracks()]);
+      const chunks=[];
+      recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1100000,audioBitsPerSecond:64000});
+      status.textContent="১১ মিনিটের কার্টুন তৈরি হচ্ছে—পেজ খোলা রাখুন, স্ক্রিন বন্ধ করবেন না।";
+      const started=performance.now();
+      const draw=now=>{const elapsed=Math.min(TOTAL_SECONDS,(now-started)/1000),idx=Math.min(SCENE_COUNT-1,Math.floor(elapsed/SCENE_SECONDS));drawScene(canvas.getContext("2d"),story,idx,elapsed%SCENE_SECONDS);progress.style.width=(elapsed/TOTAL_SECONDS*100).toFixed(1)+"%";if(elapsed<TOTAL_SECONDS)raf=requestAnimationFrame(draw);};
+      const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error("ভিডিও রেকর্ডিং ব্যর্থ হয়েছে।"));});
+      recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data);};
+      recorder.start(1000);draw(started);
+      const audioStart=audio.currentTime+0.25;
+      narrationBuffers.forEach((buffer,index)=>{const source=audio.createBufferSource();source.buffer=buffer;source.connect(narrationGain);source.start(audioStart+index*SCENE_SECONDS);});
+      await new Promise(resolve=>{const tick=()=>{if(performance.now()-started>=TOTAL_SECONDS*1000){resolve();return;}setTimeout(tick,500);};tick();});
+      cancelAnimationFrame(raf);recorder.stop();await stopped;
+      const blob=new Blob(chunks,{type:mime});if(blob.size<100000)throw new Error("ভিডিও ফাইল তৈরি হয়নি; আবার চেষ্টা করুন।");
+      const name="MINHAJ-Cartoon-11min-"+Date.now()+".webm";
+      let librarySaved=false;try{if(window.MinhajCartoonLibrary?.save){await window.MinhajCartoonLibrary.save(blob,name,"ফ্রি ১১ মিনিটের কার্টুন");librarySaved=true;}}catch(saveError){status.textContent="লাইব্রেরিতে সেভ হয়নি; ডাউনলোড দেওয়া হচ্ছে: "+saveError.message;}
+      const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),120000);
+      status.textContent=(librarySaved?"১১ মিনিটের কার্টুন তৈরি ও Cartoon Library-তে সেভ হয়েছে। ":"১১ মিনিটের কার্টুন তৈরি হয়েছে এবং ডাউনলোড দেওয়া হয়েছে; লাইব্রেরিতে সেভ হয়নি। ")+"ফাইল WebM; বাংলা পুরুষ কণ্ঠ ও ব্যাকগ্রাউন্ড সুর যুক্ত আছে।";
+    }finally{
+      cancelAnimationFrame(raf);
+      if(recorder&&recorder.state!=="inactive"){try{recorder.stop();}catch(_){}}
+      music?.stop();stream?.getTracks().forEach(t=>t.stop());
+      if(audio&&audio.state!=="closed")await audio.close().catch(()=>{});
+      if(wake)await wake.release().catch(()=>{});
+      button.disabled=false;
     }
-    status.textContent="১১ মিনিটের কার্টুন তৈরি হচ্ছে—পেজ খোলা রাখুন, স্ক্রিন বন্ধ করবেন না।";
-    const started=performance.now();
-    const draw=now=>{const elapsed=Math.min(TOTAL_SECONDS,(now-started)/1000),idx=Math.min(SCENE_COUNT-1,Math.floor(elapsed/SCENE_SECONDS));drawScene(canvas.getContext("2d"),story,idx,elapsed%SCENE_SECONDS);progress.style.width=(elapsed/TOTAL_SECONDS*100).toFixed(1)+"%";if(elapsed<TOTAL_SECONDS&&!cancelled)raf=requestAnimationFrame(draw);};
-    const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error("ভিডিও রেকর্ডিং ব্যর্থ হয়েছে।"));});
-    recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data);};
-    recorder.start(1000);draw(started);
-    const audioStart=audio.currentTime+0.25;
-    narrationBuffers.forEach((buffer,index)=>{const source=audio.createBufferSource();source.buffer=buffer;source.connect(narrationGain);source.start(audioStart+index*SCENE_SECONDS);});
-    await new Promise((resolve,reject)=>{const tick=()=>{if(cancelled){resolve();return;}if(performance.now()-started>=TOTAL_SECONDS*1000){resolve();return;}setTimeout(tick,500);};tick();});
-    cancelAnimationFrame(raf);recorder.stop();await stopped;
-    const blob=new Blob(chunks,{type:mime});if(blob.size<100000)throw new Error("ভিডিও ফাইল তৈরি হয়নি; আবার চেষ্টা করুন।");
-    const name="MINHAJ-Cartoon-11min-"+Date.now()+".webm";
-    let librarySaved=false;try{if(window.MinhajCartoonLibrary?.save){await window.MinhajCartoonLibrary.save(blob,name,"ফ্রি ১১ মিনিটের কার্টুন");librarySaved=true;}}catch(saveError){status.textContent="লাইব্রেরিতে সেভ হয়নি; ডাউনলোড দেওয়া হচ্ছে: "+saveError.message;}
-    const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),120000);
-    status.textContent=(librarySaved?"১১ মিনিটের কার্টুন তৈরি ও Cartoon Library-তে সেভ হয়েছে। ":"১১ মিনিটের কার্টুন তৈরি হয়েছে এবং ডাউনলোড দেওয়া হয়েছে; লাইব্রেরিতে সেভ হয়নি। ")+"ফাইল WebM; বাংলা পুরুষ কণ্ঠ ও ব্যাকগ্রাউন্ড সুর যুক্ত আছে।";
-    music.stop();await audio.close();stream.getTracks().forEach(t=>t.stop());if(wake)await wake.release().catch(()=>{});
-    button.disabled=false;
   }
   function mount(){
     const page=document.getElementById(PAGE_ID);if(!page||page.hidden||page.querySelector("#cartoonFreeStudio"))return;
