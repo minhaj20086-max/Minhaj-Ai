@@ -9,6 +9,7 @@ const API_KEY = process.env.ELEVENLABS_API_KEY;
 const AZURE_SPEECH_KEY = process.env.AZURE_SPEECH_KEY;
 const AZURE_SPEECH_REGION = process.env.AZURE_SPEECH_REGION;
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
+const RUNWAYML_API_SECRET = process.env.RUNWAYML_API_SECRET;
 const AI_API_KEY = process.env.AI_API_KEY;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
@@ -308,6 +309,7 @@ const server = http.createServer(async (req, res) => {
     return send(res, 200, JSON.stringify({
       ok: true,
       service: "minhaj-ai",
+      cartoonVideoConfigured: Boolean(RUNWAYML_API_SECRET),
       ttsConfigured: Boolean(API_KEY),
       chatConfigured,
       chatProvider: "gemini > cloudflare > legacy",
@@ -318,6 +320,82 @@ const server = http.createServer(async (req, res) => {
       cloudflareModel: CLOUDFLARE_MODEL
     }));
   }
+
+  // Runway image-to-video: API key stays on Railway; never sent to the browser.
+  if (req.method === "POST" && pathname === "/api/cartoon/generate") {
+    if (!RUNWAYML_API_SECRET) return send(res, 503, JSON.stringify({ error: "Runway API Key এখনো Railway Variables-এ যোগ করা হয়নি। RUNWAYML_API_SECRET প্রয়োজন।" }));
+    if (featureRateLimited(req, res, "cartoon-video")) return;
+    try {
+      let raw = "";
+      for await (const chunk of req) {
+        raw += chunk;
+        if (raw.length > 6_500_000) return send(res, 413, JSON.stringify({ error: "ছবিটি ৫ MB-এর মধ্যে রাখুন।" }));
+      }
+      const input = JSON.parse(raw || "{}");
+      const imageUri = String(input.imageUri || "");
+      const promptText = String(input.promptText || "").trim();
+      const duration = Number(input.duration || 5);
+      const ratio = String(input.ratio || "1280:720");
+      const validImage = /^https:\/\//i.test(imageUri) ||
+        /^data:image\/(png|jpeg|webp);base64,/i.test(imageUri);
+      if (!validImage || imageUri.length > 5_300_000) return send(res, 400, JSON.stringify({ error: "একটি HTTPS image URL অথবা ৫ MB-এর কম PNG/JPEG/WEBP ছবি দিন।" }));
+      if (!promptText || promptText.length > 1000) return send(res, 400, JSON.stringify({ error: "চলাফেরার বর্ণনা ১–১০০০ অক্ষরের মধ্যে দিন।" }));
+      if (!Number.isInteger(duration) || duration < 2 || duration > 10) return send(res, 400, JSON.stringify({ error: "ভিডিওর দৈর্ঘ্য ২–১০ সেকেন্ড হতে হবে।" }));
+      if (!["1280:720", "720:1280", "960:960"].includes(ratio)) return send(res, 400, JSON.stringify({ error: "ভিডিও অনুপাত সঠিক নয়।" }));
+      const upstream = await fetch("https://api.dev.runwayml.com/v1/image_to_video", {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + RUNWAYML_API_SECRET,
+          "Content-Type": "application/json",
+          "X-Runway-Version": "2024-11-06"
+        },
+        body: JSON.stringify({
+          model: "gen4_turbo",
+          promptImage: imageUri,
+          promptText,
+          ratio,
+          duration
+        }),
+        signal: AbortSignal.timeout(45000)
+      });
+      const data = await upstream.json().catch(() => ({}));
+      if (!upstream.ok) {
+        console.error("Runway generation rejected:", upstream.status, JSON.stringify(data).slice(0, 700));
+        return send(res, upstream.status === 429 ? 429 : 502, JSON.stringify({ error: "Runway ভিডিও তৈরি শুরু করতে পারেনি (" + upstream.status + ")। API Key, credits ও ছবির format পরীক্ষা করুন।" }));
+      }
+      if (!data.id) return send(res, 502, JSON.stringify({ error: "Runway task ID ফেরত দেয়নি।" }));
+      return send(res, 202, JSON.stringify({ ok: true, taskId: data.id, estimatedCost: data.estimatedCost || null, status: "PENDING" }));
+    } catch (error) {
+      console.error("Runway generation error:", error.message);
+      return send(res, 502, JSON.stringify({ error: "ভিডিও তৈরির অনুরোধ পাঠানো যায়নি: " + error.message }));
+    }
+  }
+  const runwayTaskMatch = req.method === "GET" && pathname.match(/^\/api\/cartoon\/tasks\/([a-f0-9-]{20,64})$/i);
+  if (runwayTaskMatch) {
+    if (!RUNWAYML_API_SECRET) return send(res, 503, JSON.stringify({ error: "Runway API Key এখনো সেট করা হয়নি।" }));
+    try {
+      const upstream = await fetch("https://api.dev.runwayml.com/v1/tasks/" + runwayTaskMatch[1], {
+        headers: {
+          "Authorization": "Bearer " + RUNWAYML_API_SECRET,
+          "X-Runway-Version": "2024-11-06"
+        },
+        signal: AbortSignal.timeout(20000)
+      });
+      const data = await upstream.json().catch(() => ({}));
+      if (!upstream.ok) return send(res, 502, JSON.stringify({ error: "Runway task status পাওয়া যায়নি (" + upstream.status + ")।" }));
+      return send(res, 200, JSON.stringify({
+        ok: true,
+        id: data.id,
+        status: data.status,
+        output: Array.isArray(data.output) ? data.output : [],
+        failure: data.failure || null
+      }));
+    } catch (error) {
+      console.error("Runway task status error:", error.message);
+      return send(res, 502, JSON.stringify({ error: "ভিডিওর অবস্থা দেখা যায়নি।" }));
+    }
+  }
+
   if (req.method === "POST" && pathname === "/api/build/windows") {
     if (!requireBoss(req, res)) return;
     if (featureRateLimited(req, res, "build")) return;
