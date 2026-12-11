@@ -9,6 +9,9 @@ const API_KEY = process.env.ELEVENLABS_API_KEY;
 const AZURE_SPEECH_KEY = process.env.AZURE_SPEECH_KEY;
 const AZURE_SPEECH_REGION = process.env.AZURE_SPEECH_REGION;
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
+const YOUTUBE_CLIENT_ID = process.env.YOUTUBE_CLIENT_ID;
+const YOUTUBE_CLIENT_SECRET = process.env.YOUTUBE_CLIENT_SECRET;
+const YOUTUBE_REFRESH_TOKEN = process.env.YOUTUBE_REFRESH_TOKEN;
 const RUNWAYML_API_SECRET = process.env.RUNWAYML_API_SECRET;
 const AI_API_KEY = process.env.AI_API_KEY;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
@@ -310,6 +313,8 @@ const server = http.createServer(async (req, res) => {
       ok: true,
       service: "minhaj-ai",
       cartoonVideoConfigured: Boolean(RUNWAYML_API_SECRET),
+      youtubeResearchConfigured: Boolean(YOUTUBE_API_KEY),
+      youtubeUploadConfigured: Boolean(YOUTUBE_CLIENT_ID && YOUTUBE_CLIENT_SECRET && YOUTUBE_REFRESH_TOKEN),
       ttsConfigured: Boolean(API_KEY),
       chatConfigured,
       chatProvider: "gemini > cloudflare > legacy",
@@ -523,6 +528,69 @@ const server = http.createServer(async (req, res) => {
       return send(res, status, JSON.stringify({ error: error.message }));
     }
   }
+  // Upload a completed MP4 through the channel owner's OAuth grant.
+  // Publishing is intentionally gated by BOSS authentication and explicit approval.
+  if (req.method === "POST" && pathname === "/api/youtube/upload") {
+    if (!requireBoss(req, res)) return;
+    if (!YOUTUBE_CLIENT_ID || !YOUTUBE_CLIENT_SECRET || !YOUTUBE_REFRESH_TOKEN) {
+      return send(res, 503, JSON.stringify({ error: "YouTube upload OAuth is incomplete. Configure YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET and YOUTUBE_REFRESH_TOKEN on the server." }));
+    }
+    try {
+      let raw = "";
+      for await (const chunk of req) {
+        raw += chunk;
+        if (raw.length > 110_000_000) return send(res, 413, JSON.stringify({ error: "MP4 must be smaller than approximately 80 MB for this upload endpoint." }));
+      }
+      const input = JSON.parse(raw || "{}");
+      if (input.approve !== true) return send(res, 403, JSON.stringify({ error: "Explicit BOSS approval is required before publishing a video." }));
+      const title = String(input.title || "").trim().slice(0, 100);
+      const description = String(input.description || "").trim().slice(0, 5000);
+      const tags = Array.isArray(input.tags) ? input.tags.map(x => String(x).trim().slice(0, 50)).filter(Boolean).slice(0, 20) : [];
+      const videoBase64 = String(input.videoBase64 || "").replace(/^data:video\\/mp4;base64,/i, "");
+      if (!title || !videoBase64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(videoBase64)) {
+        return send(res, 400, JSON.stringify({ error: "A title and base64-encoded MP4 video are required." }));
+      }
+      const video = Buffer.from(videoBase64, "base64");
+      if (!video.length || video.length > 80 * 1024 * 1024) return send(res, 413, JSON.stringify({ error: "MP4 must be non-empty and no larger than 80 MB." }));
+      const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ client_id: YOUTUBE_CLIENT_ID, client_secret: YOUTUBE_CLIENT_SECRET, refresh_token: YOUTUBE_REFRESH_TOKEN, grant_type: "refresh_token" }),
+        signal: AbortSignal.timeout(20000)
+      });
+      const tokenData = await tokenResponse.json().catch(() => ({}));
+      if (!tokenResponse.ok || !tokenData.access_token) return send(res, 502, JSON.stringify({ error: "Google OAuth token refresh failed. Reconnect the YouTube channel and check its upload scope." }));
+      const metadata = {
+        snippet: { title, description, tags, categoryId: String(input.categoryId || "1") },
+        status: { privacyStatus: input.privacyStatus === "public" ? "public" : "private", selfDeclaredMadeForKids: input.madeForKids === true }
+      };
+      const start = await fetch("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + tokenData.access_token, "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": String(video.length) },
+        body: JSON.stringify(metadata),
+        signal: AbortSignal.timeout(30000)
+      });
+      if (!start.ok) {
+        const detail = await start.text();
+        console.error("YouTube upload session error:", start.status, detail.slice(0, 500));
+        return send(res, 502, JSON.stringify({ error: "YouTube upload session could not be created. Check OAuth consent and YouTube Data API access." }));
+      }
+      const uploadUrl = start.headers.get("location");
+      if (!uploadUrl || !uploadUrl.startsWith("https://www.googleapis.com/upload/youtube/")) return send(res, 502, JSON.stringify({ error: "Google did not return a valid resumable upload URL." }));
+      const uploaded = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": "video/mp4", "Content-Length": String(video.length) }, body: video, signal: AbortSignal.timeout(180000) });
+      const uploadedData = await uploaded.json().catch(() => ({}));
+      if (!uploaded.ok || !uploadedData.id) {
+        console.error("YouTube video upload error:", uploaded.status, JSON.stringify(uploadedData).slice(0, 700));
+        return send(res, 502, JSON.stringify({ error: "YouTube did not complete the video upload. Check channel permissions, quota and video format." }));
+      }
+      return send(res, 201, JSON.stringify({ ok: true, videoId: uploadedData.id, url: "https://www.youtube.com/watch?v=" + uploadedData.id, privacyStatus: metadata.status.privacyStatus, message: "Video uploaded successfully." }));
+    } catch (error) {
+      console.error("YouTube upload error:", error.message);
+      const timedOut = error.name === "TimeoutError" || error.name === "AbortError";
+      return send(res, timedOut ? 504 : 500, JSON.stringify({ error: timedOut ? "YouTube upload timed out" : "YouTube upload failed", detail: String(error.message || "Unknown error").slice(0, 250) }));
+    }
+  }
+
   if (req.method === "POST" && pathname === "/api/youtube/research") {
     if (!YOUTUBE_API_KEY) return send(res, 503, JSON.stringify({ error: "YouTube API key not configured. Add YOUTUBE_API_KEY to Railway Variables." }));
     try {
