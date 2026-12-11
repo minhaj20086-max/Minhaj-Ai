@@ -80,13 +80,13 @@
     let step=0;const timer=setInterval(()=>{if(ctx.state==="closed")return;const n=notes[step++%notes.length];oscillators[0].o.frequency.setTargetAtTime(n,ctx.currentTime,.25);oscillators[1].o.frequency.setTargetAtTime(n*1.25,ctx.currentTime,.25);oscillators[2].o.frequency.setTargetAtTime(n*1.5,ctx.currentTime,.25);},1800);
     return {stream:destination.stream,destination,stop(){clearInterval(timer);oscillators.forEach(x=>{try{x.o.stop();}catch(_){}});}};
   }
-  async function createVideo(story,canvas,status,progress,button){
+  async function createVideo(story,canvas,status,progress,button,unlockedAudio){
     if(!canvas.captureStream||!window.MediaRecorder)throw new Error("এই ব্রাউজারে ভিডিও রেকর্ডিং সমর্থিত নয়।");
     const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));
     if(!mime)throw new Error("এই ডিভাইসে WebM ভিডিও কোডেক পাওয়া যায়নি।");
     const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw new Error("এই ব্রাউজারে অডিও রেকর্ডিং সমর্থিত নয়।");
     button.disabled=true;
-    let audio=null,music=null,stream=null,recorder=null,wake=null,raf=0;
+    let audio=unlockedAudio||null,music=null,stream=null,recorder=null,wake=null,raf=0;
     try{
       try{if(navigator.wakeLock?.request)wake=await navigator.wakeLock.request("screen").catch(()=>null);}catch(_){}
       audio=new Audio();await audio.resume();
@@ -119,6 +119,7 @@
       cancelAnimationFrame(raf);recorder.stop();await stopped;
       const blob=new Blob(chunks,{type:mime});if(blob.size<100000)throw new Error("ভিডিও ফাইল তৈরি হয়নি; আবার চেষ্টা করুন।");
       const name="MINHAJ-Cartoon-11min-"+Date.now()+".webm";
+      try{localStorage.setItem("minhaj-cartoon-last-auto-date",new Date().toISOString().slice(0,10));}catch(_){}
       let librarySaved=false;try{if(window.MinhajCartoonLibrary?.save){await window.MinhajCartoonLibrary.save(blob,name,"ফ্রি ১১ মিনিটের কার্টুন");librarySaved=true;}}catch(saveError){status.textContent="লাইব্রেরিতে সেভ হয়নি; ডাউনলোড দেওয়া হচ্ছে: "+saveError.message;}
       const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),120000);
       status.textContent=(librarySaved?"১১ মিনিটের কার্টুন তৈরি ও Cartoon Library-তে সেভ হয়েছে। ":"১১ মিনিটের কার্টুন তৈরি হয়েছে এবং ডাউনলোড দেওয়া হয়েছে; লাইব্রেরিতে সেভ হয়নি। ")+"ফাইল WebM; বাংলা পুরুষ কণ্ঠ ও ব্যাকগ্রাউন্ড সুর যুক্ত আছে।";
@@ -134,10 +135,16 @@
   function mount(){
     const page=document.getElementById(PAGE_ID);if(!page||page.hidden||page.querySelector("#cartoonFreeStudio"))return;
     addStyle();const section=document.createElement("section");section.id="cartoonFreeStudio";
-    section.innerHTML='<h3>🎬 ফ্রি ১১ মিনিটের কার্টুন নির্মাতা</h3><p>গল্পের ধারণা দেওয়া ঐচ্ছিক। খালি রাখলে লেখক টিমের তৈরি ৩টি গল্পের একটি বেছে নিয়ে ৩৩টি দৃশ্য সাজাবে। ভিডিওতে অ্যানিমেশন, বাংলা সাবটাইটেল, বাংলা পুরুষ কণ্ঠ ও নিজস্ব ব্যাকগ্রাউন্ড সুর থাকবে। কণ্ঠের জন্য আলাদা কার্টুন ভয়েস সার্ভিস ব্যবহৃত হবে; MYRA-র কণ্ঠ অপরিবর্তিত।</p><label for="cartoonStoryIdea">গল্পের ধারণা (ঐচ্ছিক)</label><textarea id="cartoonStoryIdea" maxlength="120" placeholder="খালি রাখলেও হবে—গল্প নিজে বেছে নেওয়া হবে।"></textarea><div><button id="cartoonStartFreeVideo" type="button">১১ মিনিটের কার্টুন তৈরি করো</button></div><div id="cartoonFreeProgress"><i></i></div><canvas id="cartoonFreeCanvas" width="960" height="540" aria-label="কার্টুন ভিডিও প্রিভিউ"></canvas><p id="cartoonFreeStory" aria-live="polite">গল্প লেখক প্রস্তুত।</p><p id="cartoonFreeStatus" aria-live="polite">১১ মিনিট পূর্ণ ভিডিও রেকর্ড হতে প্রায় ১১ মিনিট লাগবে।</p>';
+    section.innerHTML='<h3>🎬 ফ্রি ১১ মিনিটের কার্টুন নির্মাতা</h3><p>গল্পের ধারণা দেওয়া ঐচ্ছিক। খালি রাখলে লেখক টিমের তৈরি ৩টি গল্পের একটি বেছে নিয়ে ৩৩টি দৃশ্য সাজাবে। ভিডিওতে অ্যানিমেশন, বাংলা সাবটাইটেল, বাংলা পুরুষ কণ্ঠ ও নিজস্ব ব্যাকগ্রাউন্ড সুর থাকবে। কণ্ঠের জন্য আলাদা কার্টুন ভয়েস সার্ভিস ব্যবহৃত হবে; MYRA-র কণ্ঠ অপরিবর্তিত।</p><label for="cartoonStoryIdea">গল্পের ধারণা (ঐচ্ছিক)</label><textarea id="cartoonStoryIdea" maxlength="120" placeholder="খালি রাখলেও হবে—গল্প নিজে বেছে নেওয়া হবে।"></textarea><div><span id="cartoonAutoStartNote">কার্টুন টিম নিজে থেকেই ভিডিও তৈরি করবে।</span><button id="cartoonStartFreeVideo" type="button" hidden></button></div><div id="cartoonFreeProgress"><i></i></div><canvas id="cartoonFreeCanvas" width="960" height="540" aria-label="কার্টুন ভিডিও প্রিভিউ"></canvas><p id="cartoonFreeStory" aria-live="polite">গল্প লেখক প্রস্তুত।</p><p id="cartoonFreeStatus" aria-live="polite">১১ মিনিট পূর্ণ ভিডিও রেকর্ড হতে প্রায় ১১ মিনিট লাগবে।</p>';
     page.append(section);
     const btn=section.querySelector("#cartoonStartFreeVideo"),status=section.querySelector("#cartoonFreeStatus"),canvas=section.querySelector("#cartoonFreeCanvas"),bar=section.querySelector("#cartoonFreeProgress i");
-    btn.addEventListener("click",async()=>{try{const story=makeStory(section.querySelector("#cartoonStoryIdea").value);section.querySelector("#cartoonFreeStory").textContent="গল্প: "+story.title+" — "+story.beats.slice(0,5).join(" ");drawScene(canvas.getContext("2d"),story,0,0);await createVideo(story,canvas,status,bar,btn);}catch(e){status.textContent="ভিডিও তৈরি হয়নি: "+e.message;btn.disabled=false;}});
+    const Audio=window.AudioContext||window.webkitAudioContext;let unlockedAudio=null;
+    try{if(Audio){unlockedAudio=new Audio();unlockedAudio.resume().catch(()=>{});}}catch(_){}
+    btn.addEventListener("click",async()=>{try{const story=makeStory(section.querySelector("#cartoonStoryIdea").value);section.querySelector("#cartoonFreeStory").textContent="গল্প: "+story.title+" — "+story.beats.slice(0,5).join(" ");drawScene(canvas.getContext("2d"),story,0,0);await createVideo(story,canvas,status,bar,btn,unlockedAudio);}catch(e){status.textContent="ভিডিও তৈরি হয়নি: "+e.message;btn.disabled=false;}});
+    let lastDate="";try{lastDate=localStorage.getItem("minhaj-cartoon-last-auto-date")||"";}catch(_){}
+    const today=new Date().toISOString().slice(0,10);
+    if(lastDate===today){status.textContent="আজকের কার্টুন ইতিমধ্যে তৈরি হয়েছে। উপরের Cartoon Library থেকে ডাউনলোড করুন।";}
+    else{status.textContent="টিম গল্প তৈরি করছে। চাইলে ৮ সেকেন্ডের মধ্যে গল্পের ধারণা লিখুন; না লিখলে টিম নিজে গল্প বেছে নেবে।";setTimeout(()=>{if(!page.hidden&&!btn.disabled)btn.click();},8000);}
   }
   document.addEventListener("click",e=>{if(e.target?.id==="cartoonTeamBtn")setTimeout(mount,80);});
   const page=document.getElementById(PAGE_ID);if(page)new MutationObserver(()=>{if(!page.hidden)mount();}).observe(page,{attributes:true,attributeFilter:["hidden"]});
