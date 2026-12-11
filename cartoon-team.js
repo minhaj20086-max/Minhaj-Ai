@@ -33,7 +33,50 @@
     const page=document.getElementById("cartoonTeamPage"),btn=document.getElementById("cartoonTeamBtn");
     if(!page||!btn||page.dataset.ready)return;
     page.dataset.ready="1";
-    page.innerHTML='<header class="cartoon-team-head"><div><h2>👻 GHOST CARTOON STUDIO</h2><p>ছয় সদস্য • আলাদা কাজের জায়গা</p></div><button type="button" id="cartoonTeamClose">× CLOSE</button></header><p class="cartoon-team-intro">BOSS, যেকোনো সদস্যের কার্ড চাপলে তার প্রোফাইল ও ব্যক্তিগত ওয়ার্কস্পেস খুলবে।</p><div class="cartoon-team-grid" id="cartoonMemberGrid">'+members.map(m=>'<button type="button" class="cartoon-member" data-member="'+m.id+'">'+avatarMarkup(m)+'<b>'+esc(m.name)+'</b><small>'+esc(m.title)+'</small><span class="member-open">ওয়ার্কস্পেস খুলুন →</span></button>').join("")+'</div><section class="cartoon-workspace" id="cartoonWorkspace" aria-live="polite"><div class="workspace-empty">👆 উপরের ছয়জনের যেকোনো একজনকে নির্বাচন করুন।</div></section><div class="cartoon-team-note"><b>অনুমতির নিয়ম:</b> কাজের পরিকল্পনা ও নমুনা এখানে দেখা যাবে। বাস্তব AI-ভিত্তিক গল্প/ছবি/ভিডিও তৈরি করতে সংশ্লিষ্ট AI সংযোগ লাগবে। YouTube-এ প্রকাশের আগে BOSS-এর অনুমতি আবশ্যক।</div>';
+    page.innerHTML='<header class="cartoon-team-head"><div><h2>🎬 CARTOON VIDEO TEAM</h2><p>৬ সদস্য • BOSS-এর সঙ্গে সরাসরি মেসেজ</p></div><button type="button" id="cartoonTeamClose">× CLOSE</button></header><p class="cartoon-team-intro">BOSS, এখানে টিমকে মেসেজ দিন—টিমের উত্তরও এখানে দেখবেন। সদস্যের কার্ডে চাপলে তার দায়িত্ব দেখুন।</p><div class="cartoon-member-strip" id="cartoonMemberGrid">'+members.map(m=>'<button type="button" class="cartoon-member" data-member="'+m.id+'"><b>'+m.emoji+' '+esc(m.name)+'</b><small>'+esc(m.title)+'</small></button>').join("")+'</div><section class="cartoon-channel-box"><b>📺 আপনার YouTube চ্যানেল</b><input id="cartoonChannelUrl" type="url" placeholder="https://www.youtube.com/@YourChannel"><button type="button" id="saveCartoonChannel">চ্যানেল লিংক সেভ</button><button type="button" id="researchCartoonYouTube">YouTube বিশ্লেষণ</button><p id="cartoonResearchStatus" aria-live="polite">চ্যানেল লিংক দিলে টিমের আলোচনায় সেটি ব্যবহার হবে। বিশ্লেষণের জন্য YouTube API সংযোগ প্রয়োজন।</p><div id="cartoonResearchResults"></div></section><section class="cartoon-chat-box"><h3>💬 BOSS ↔ CARTOON TEAM</h3><div id="cartoonChatMessages" class="cartoon-chat-messages" aria-live="polite"></div><form id="cartoonChatForm"><textarea id="cartoonChatInput" rows="2" placeholder="টিমকে মেসেজ লিখুন..."></textarea><button type="submit" id="cartoonChatSend">মেসেজ পাঠান ➤</button></form><p class="cartoon-chat-note">আপনার মেসেজ ও টিমের উত্তর এই ডিভাইসে সংরক্ষিত থাকবে। উত্তর পেতে AI Backend সংযোগ লাগবে।</p></section><section class="cartoon-workspace" id="cartoonWorkspace" aria-live="polite"><div class="workspace-empty">👆 সদস্যের কার্ড নির্বাচন করলে তার দায়িত্ব দেখাবে।</div></section><div class="cartoon-team-note"><b>অনুমতির নিয়ম:</b> টিম পরামর্শ ও বিশ্লেষণ দিতে পারবে। ভিডিও প্রকাশ বা অ্যাকাউন্টে কোনো কাজের আগে BOSS-এর স্পষ্ট অনুমতি লাগবে।</div>';
+    const channelInput=page.querySelector("#cartoonChannelUrl");
+    const channelKey="minhaj-cartoon-youtube-channel";
+    try{channelInput.value=localStorage.getItem(channelKey)||"";}catch(_){}
+    page.querySelector("#saveCartoonChannel").addEventListener("click",()=>{
+      const value=String(channelInput.value||"").trim();
+      if(value&&!/^https?:\\/\\/(www\\.)?(youtube\\.com|youtu\\.be)\\//i.test(value)){page.querySelector("#cartoonResearchStatus").textContent="BOSS, সঠিক YouTube লিংক দিন।";return;}
+      try{localStorage.setItem(channelKey,value);page.querySelector("#cartoonResearchStatus").textContent=value?"চ্যানেল লিংক এই ডিভাইসে সেভ হয়েছে।":"চ্যানেল লিংক মুছে দেওয়া হয়েছে।";}catch(_){}
+    });
+    const chatBox=page.querySelector("#cartoonChatMessages"), chatInput=page.querySelector("#cartoonChatInput");
+    const chatKey="minhaj-cartoon-team-chat";
+    let chatHistory=[];try{chatHistory=JSON.parse(localStorage.getItem(chatKey)||"[]");if(!Array.isArray(chatHistory))chatHistory=[];}catch(_){}
+    const renderChat=()=>{chatBox.replaceChildren();chatHistory.slice(-60).forEach(item=>{const row=document.createElement("div");row.className="cartoon-chat-message "+(item.role==="boss"?"from-boss":"from-team");const who=document.createElement("b");who.textContent=item.role==="boss"?"BOSS":"কার্টুন টিম";const body=document.createElement("p");body.textContent=item.text;row.append(who,body);chatBox.append(row);});chatBox.scrollTop=chatBox.scrollHeight;};
+    const addChat=(role,value)=>{chatHistory.push({role,text:String(value),at:new Date().toISOString()});chatHistory=chatHistory.slice(-60);try{localStorage.setItem(chatKey,JSON.stringify(chatHistory));}catch(_){}renderChat();};
+    renderChat();
+    page.querySelector("#cartoonChatForm").addEventListener("submit",async event=>{
+      event.preventDefault();const message=String(chatInput.value||"").trim();if(!message)return;
+      chatInput.value="";addChat("boss",message);
+      const send=page.querySelector("#cartoonChatSend");send.disabled=true;send.textContent="উত্তর আসছে...";
+      try{
+        const channel=String(channelInput.value||"").trim();
+        const prompt="তুমি MINHAJ AI-এর কার্টুন ভিডিও টিম। টিমের সদস্যরা: "+members.map(m=>m.name+" ("+m.role+")").join("; ")+". BOSS-কে বাংলায় BOSS বলে সম্বোধন করবে। BOSS-এর YouTube চ্যানেল: "+(channel||"এখনো দেওয়া হয়নি")+". চ্যানেলটি সরাসরি দেখা হয়েছে বলে দাবি করবে না, যদি না নিচে দেওয়া গবেষণার ফল থাকে। টিম হিসেবে সমন্বিত উত্তর দাও; প্রয়োজন হলে দায়িত্বশীল সদস্যের নাম উল্লেখ করো। বাস্তবে করা হয়নি এমন কাজ হয়েছে বলবে না। YouTube প্রকাশ বা বাহ্যিক পদক্ষেপের আগে BOSS-এর অনুমতি চাইবে.\n\nBOSS-এর মেসেজ: "+message;
+        const result=await window.MinhajAIChat?.ask?.(prompt);
+        if(!result?.ok)throw new Error(result?.error||"AI Backend সংযুক্ত নেই");
+        addChat("team",result.reply);
+      }catch(error){addChat("team","BOSS, এখন উত্তর দিতে পারলাম না: "+(error.message||"AI Backend সংযোগ নেই।"));}
+      finally{send.disabled=false;send.textContent="মেসেজ পাঠান ➤";}
+    });
+    page.querySelector("#researchCartoonYouTube").addEventListener("click",async()=>{
+      const status=page.querySelector("#cartoonResearchStatus"),results=page.querySelector("#cartoonResearchResults");
+      const channel=String(channelInput.value||"").trim();if(!channel){status.textContent="BOSS, আগে আপনার YouTube চ্যানেলের লিংক দিন।";return;}
+      const endpoint=window.MINHAJ_AI_CHAT_ENDPOINT;
+      if(!endpoint){status.textContent="AI/YouTube সার্ভার সংযুক্ত নেই। YOUTUBE_API_KEY সেট করতে হবে।";return;}
+      status.textContent="YouTube থেকে পাবলিক চ্যানেল ও সাম্প্রতিক কার্টুন ভিডিওর তথ্য আনা হচ্ছে...";results.replaceChildren();
+      try{
+        const api=new URL(endpoint,location.href);api.pathname="/api/youtube-research";api.search="";
+        const response=await fetch(api.toString(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({channelUrl:channel,query:"বাংলাদেশ কার্টুন animation cartoon"})});
+        const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||"YouTube গবেষণা ব্যর্থ");
+        const heading=document.createElement("p");heading.textContent="চ্যানেল: "+(data.channel?.title||"চ্যানেল শনাক্ত হয়নি")+" · সাবস্ক্রাইবার: "+(data.channel?.subscriberCount??"তথ্য নেই")+" · সাম্প্রতিক ভিডিও: "+(data.channel?.videoCount??"তথ্য নেই");results.append(heading);
+        (data.trends||[]).forEach(video=>{const item=document.createElement("p");const a=document.createElement("a");a.href="https://www.youtube.com/watch?v="+encodeURIComponent(video.videoId);a.target="_blank";a.rel="noopener noreferrer";a.textContent=video.title+" — "+video.channel+" · "+(video.viewCount??"") +" views";item.append(a);results.append(item);});
+        status.textContent="YouTube API-র পাওয়া পাবলিক তথ্য দেখানো হয়েছে। এটি পুরো YouTube-এর সব ভিডিও নয়—সাম্প্রতিক জনপ্রিয় সার্চ ফলের নমুনা।";
+        addChat("team","BOSS, YouTube গবেষণার ফল এসেছে। চ্যানেল: "+(data.channel?.title||channel)+". পাওয়া সাম্প্রতিক জনপ্রিয় ভিডিও: "+(data.trends||[]).slice(0,5).map(v=>v.title+" ("+v.channel+")").join("; "));
+      }catch(error){status.textContent="বিশ্লেষণ করা যায়নি: "+(error.message||"YouTube API সংযোগ বা API key পরীক্ষা করুন।");}
+    });
     const workspace=page.querySelector("#cartoonWorkspace");
     function openWorkspace(id){
       const m=members.find(x=>x.id===id); if(!m)return;
