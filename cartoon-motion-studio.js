@@ -67,7 +67,60 @@ function build(page){
    recorder.start(500);running=true;$("#msRecord").disabled=true;$("#msStop").disabled=false;status.textContent="রেকর্ডিং চলছে—শেষ হলে বন্ধ ও সেভ চাপুন।";
   }catch(e){status.textContent="রেকর্ডিং শুরু হয়নি: "+e.message;}
  };
+
  $("#msStop").onclick=()=>{if(recorder&&recorder.state!=="inactive")recorder.stop();$("#msRecord").disabled=false;$("#msStop").disabled=true;};
+ const aiImage=$("#msAiImage"),aiPrompt=$("#msAiPrompt"),aiDuration=$("#msAiDuration"),aiRatio=$("#msAiRatio");
+ const aiGenerate=$("#msAiGenerate"),aiCheck=$("#msAiCheck"),aiStatus=$("#msAiStatus"),aiVideo=$("#msAiVideo"),aiDownload=$("#msAiDownload");
+ const aiBase=String(window.MINHAJ_AI_CARTOON_ENDPOINT||"https://minhaj-ai-voice-production.up.railway.app/api/cartoon").replace(/\/$/,"");
+ let aiTaskId="",pollCount=0,pollTimer=null;
+ const setAiStatus=text=>{aiStatus.textContent=text;};
+ const pollAiTask=async()=>{
+  if(!aiTaskId)return;
+  try{
+   const response=await fetch(aiBase+"/tasks/"+encodeURIComponent(aiTaskId),{cache:"no-store"});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||"ভিডিওর অবস্থা পাওয়া যায়নি");
+   const state=String(data.status||"").toUpperCase();
+   setAiStatus("AI ভিডিও তৈরি হচ্ছে… অবস্থা: "+(state||"PROCESSING"));
+   if(state==="SUCCEEDED"&&Array.isArray(data.output)&&data.output[0]){
+    clearTimeout(pollTimer);aiCheck.disabled=true;aiGenerate.disabled=false;
+    aiVideo.src=data.output[0];aiVideo.style.display="block";aiDownload.href=data.output[0];aiDownload.style.display="inline-block";
+    setAiStatus("ভিডিও তৈরি হয়েছে। প্লে করে দেখে নিন; লিংকটি অস্থায়ী।");return;
+   }
+   if(["FAILED","CANCELLED"].includes(state)){
+    clearTimeout(pollTimer);aiCheck.disabled=true;aiGenerate.disabled=false;
+    setAiStatus("ভিডিও তৈরি হয়নি: "+String(data.failure||state));return;
+   }
+   pollCount++;
+   if(pollCount>=120){aiGenerate.disabled=false;aiCheck.disabled=false;setAiStatus("অপেক্ষার সময় শেষ। 'অবস্থা দেখো' চাপ দিয়ে আবার পরীক্ষা করুন।");return;}
+   pollTimer=setTimeout(pollAiTask,5000);
+  }catch(error){aiGenerate.disabled=false;aiCheck.disabled=false;setAiStatus(error.message||"Status check failed");}
+ };
+ aiCheck.addEventListener("click",()=>{if(aiTaskId){aiCheck.disabled=true;pollCount=0;pollAiTask();}});
+ aiGenerate.addEventListener("click",async()=>{
+  const file=aiImage.files&&aiImage.files[0];
+  if(!file){setAiStatus("আগে চরিত্রের একটি ছবি নির্বাচন করুন।");return;}
+  if(!/^image\/(png|jpeg|webp)$/.test(file.type)){setAiStatus("শুধু PNG, JPG বা WEBP ছবি দিন।");return;}
+  if(file.size>5*1024*1024){setAiStatus("ছবিটি ৫ MB-এর চেয়ে বড়। ছোট ছবি দিন।");return;}
+  const prompt=aiPrompt.value.trim();
+  if(!prompt){setAiStatus("চলাফেরার নির্দেশ লিখুন।");return;}
+  if(!window.confirm("Runway AI ভিডিও তৈরি করলে ক্রেডিট/টাকা খরচ হতে পারে। এখনই Generate করবেন?"))return;
+  aiGenerate.disabled=true;aiCheck.disabled=true;aiVideo.style.display="none";aiDownload.style.display="none";
+  setAiStatus("ছবি প্রস্তুত হচ্ছে…");
+  try{
+   const imageUri=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("ছবি পড়া যায়নি"));reader.readAsDataURL(file);
+   });
+   setAiStatus("Runway AI-তে ভিডিও তৈরির কাজ পাঠানো হচ্ছে…");
+   const response=await fetch(aiBase+"/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageUri,promptText:prompt,duration:Number(aiDuration.value),ratio:aiRatio.value})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||"AI request failed");
+   aiTaskId=String(data.taskId||"");if(!aiTaskId)throw new Error("AI task ID পাওয়া যায়নি");
+   pollCount=0;aiCheck.disabled=false;setAiStatus("অনুরোধ গৃহীত। AI ভিডিও তৈরি করছে…");
+   pollAiTask();
+  }catch(error){aiGenerate.disabled=false;setAiStatus(error.message||"AI video generation failed");}
+ });
+
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
 })();
