@@ -3,12 +3,12 @@ setlocal
 cd /d "%~dp0"
 where py >nul 2>nul
 if errorlevel 1 (
-  echo Python 3 was not found. Install Python 3.10 or 3.11 and enable Add Python to PATH.
+  echo Python 3 was not found. Install Python 3.11 and enable Add Python to PATH.
   pause
   exit /b 1
 )
 if not exist ".venv-myra-voice\Scripts\python.exe" (
-  py -3 -m venv .venv-myra-voice
+  py -3.11 -m venv .venv-myra-voice
   if errorlevel 1 goto failed
 )
 ".venv-myra-voice\Scripts\python.exe" -m pip install --upgrade pip
