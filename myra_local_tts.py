@@ -30,6 +30,8 @@ app.add_middleware(
         "http://127.0.0.1",
         "capacitor://localhost",
         "http://localhost:8100",
+        "https://localhost",
+        "null",
     ],
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
