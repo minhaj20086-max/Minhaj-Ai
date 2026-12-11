@@ -226,7 +226,7 @@ print("মোট যোগফল:", sum(numbers))</textarea>
     });
     content.querySelector("#myraMemoryRefresh").addEventListener("click",renderMemory);
   }
-  function render(){overlay.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));tab==="settings"?renderSettings():tab==="memory"?renderMemory():tab==="python"?renderPython():tab==="repair"?renderSelfRepair():renderUpdate();}
+  function render(){overlay.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));tab==="settings"?renderSettings():tab==="team"?renderTeam():tab==="memory"?renderMemory():tab==="python"?renderPython():tab==="repair"?renderSelfRepair():renderUpdate();}
   function open(){overlay.style.display="flex";tab="settings";render();}
   function close(){overlay.style.display="none";}
   overlay.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;render();}));
