@@ -32,6 +32,18 @@
     try {
     const command = String(text || "").trim().toLowerCase();
     const api = native();
+    if (/(?:ফোনের\s*)?(?:লাইট|টর্চ|ফ্ল্যাশলাইট)\s*(?:অন|চালু)|(?:flashlight|torch)\s*on/i.test(command)) {
+      if (!api?.setFlashlight) { await say("BOSS, এই ডিভাইসে ফ্ল্যাশলাইট নিয়ন্ত্রণ পাওয়া যাচ্ছে না।"); return true; }
+      try { await api.setFlashlight({ enabled: true }); await say("BOSS, ফোনের লাইট চালু করেছি।"); }
+      catch (e) { await say(e.message || "ফোনের লাইট চালু করা যায়নি।"); }
+      return true;
+    }
+    if (/(?:ফোনের\s*)?(?:লাইট|টর্চ|ফ্ল্যাশলাইট)\s*(?:বন্ধ|অফ)|(?:flashlight|torch)\s*off/i.test(command)) {
+      if (!api?.setFlashlight) { await say("BOSS, এই ডিভাইসে ফ্ল্যাশলাইট নিয়ন্ত্রণ পাওয়া যাচ্ছে না।"); return true; }
+      try { await api.setFlashlight({ enabled: false }); await say("BOSS, ফোনের লাইট বন্ধ করেছি।"); }
+      catch (e) { await say(e.message || "ফোনের লাইট বন্ধ করা যায়নি।"); }
+      return true;
+    }
     const desktopApi = desktop();
     const openVerb = /(?:খুলে দাও|খুলে|খোলো|খোল|খুলো|খুল|ওপেন করো|ওপেন|চালু করো|চালু|open|launch|start)/i;
     const cleanAppName = command
@@ -227,6 +239,52 @@
       processingSound?.stopProcessing?.();
     }
   }
+  let clapStream = null, clapContext = null, clapFrame = null;
+  async function stopClapWake() {
+    if (clapFrame) cancelAnimationFrame(clapFrame);
+    clapFrame = null;
+    if (clapStream) clapStream.getTracks().forEach(track => track.stop());
+    clapStream = null;
+    if (clapContext) { try { await clapContext.close(); } catch (_) {} }
+    clapContext = null;
+  }
+  async function startClapWake() {
+    if (!navigator.mediaDevices?.getUserMedia || clapStream || isListening) return;
+    poweredOff = true;
+    try {
+      clapStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      clapContext = new (window.AudioContext || window.webkitAudioContext)();
+      const source = clapContext.createMediaStreamSource(clapStream);
+      const analyser = clapContext.createAnalyser();
+      analyser.fftSize = 1024;
+      source.connect(analyser);
+      const samples = new Uint8Array(analyser.fftSize);
+      let lastClap = 0, firstClap = 0, cooldown = 0;
+      if (status) status.textContent = "দুইবার তালি দিলে MYRA শুনবে…";
+      const detect = () => {
+        if (!clapStream) return;
+        analyser.getByteTimeDomainData(samples);
+        let peak = 0;
+        for (let i = 0; i < samples.length; i++) peak = Math.max(peak, Math.abs(samples[i] - 128) / 128);
+        const now = performance.now();
+        if (peak > 0.42 && now - lastClap > 220 && now > cooldown) {
+          lastClap = now;
+          if (!firstClap || now - firstClap > 1400) firstClap = now;
+          else {
+            cooldown = now + 1800;
+            firstClap = 0;
+            stopClapWake().then(() => { poweredOff = false; if (status) status.textContent = "তালি শনাক্ত হয়েছে — MYRA শুনছে…"; listen(); });
+            return;
+          }
+        }
+        clapFrame = requestAnimationFrame(detect);
+      };
+      clapFrame = requestAnimationFrame(detect);
+    } catch (e) {
+      await stopClapWake();
+      if (status) status.textContent = "তালি শনাক্ত করতে মাইক্রোফোন অনুমতি দিন, অথবা VOICE চাপুন।";
+    }
+  }
   async function listen() {
     if (poweredOff || isListening) return;
     isListening = true;
@@ -269,14 +327,15 @@
       if (!poweredOff) restartTimer = setTimeout(() => { restartTimer = null; listen(); }, 650);
     }
   }
-  button?.addEventListener("click", () => { poweredOff = false; listen(); });
+  button?.addEventListener("click", () => { stopClapWake(); poweredOff = false; listen(); });
   function stop() {
     poweredOff = true;
+    stopClapWake();
     if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
     try { activeRecognition?.abort?.(); } catch (_) {}
     activeRecognition = null;
     try { native()?.stopRecognition?.(); } catch (_) {}
     window.MinhajAIMain?.stopListening?.();
   }
-  window.MyraCommander = Object.freeze({ listen, execute, stop });
+  window.MyraCommander = Object.freeze({ listen, execute, stop, startClapWake, stopClapWake });
 })();
