@@ -64,18 +64,27 @@
     page.querySelector("#researchCartoonYouTube").addEventListener("click",async()=>{
       const status=page.querySelector("#cartoonResearchStatus"),results=page.querySelector("#cartoonResearchResults");
       const channel=String(channelInput.value||"").trim();if(!channel){status.textContent="BOSS, আগে আপনার YouTube চ্যানেলের লিংক দিন।";return;}
-      const endpoint=window.MINHAJ_AI_CHAT_ENDPOINT;
-      if(!endpoint){status.textContent="AI/YouTube সার্ভার সংযুক্ত নেই। YOUTUBE_API_KEY সেট করতে হবে।";return;}
-      status.textContent="YouTube থেকে পাবলিক চ্যানেল ও সাম্প্রতিক কার্টুন ভিডিওর তথ্য আনা হচ্ছে...";results.replaceChildren();
+      const endpoint=String(window.MINHAJ_AI_YOUTUBE_SEARCH_ENDPOINT||"").trim();
+      if(!endpoint){status.textContent="YouTube Search API endpoint সংযুক্ত নেই।";return;}
+      status.textContent="YouTube-এর পাবলিক সার্চ ফল সংগ্রহ করা হচ্ছে...";results.replaceChildren();
       try{
-        const api=new URL(endpoint,location.href);api.pathname="/api/youtube-research";api.search="";
-        const response=await fetch(api.toString(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({channelUrl:channel,query:"বাংলাদেশ কার্টুন animation cartoon"})});
-        const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||"YouTube গবেষণা ব্যর্থ");
-        const heading=document.createElement("p");heading.textContent="চ্যানেল: "+(data.channel?.title||"চ্যানেল শনাক্ত হয়নি")+" · সাবস্ক্রাইবার: "+(data.channel?.subscriberCount??"তথ্য নেই")+" · সাম্প্রতিক ভিডিও: "+(data.channel?.videoCount??"তথ্য নেই");results.append(heading);
-        (data.trends||[]).forEach(video=>{const item=document.createElement("p");const a=document.createElement("a");a.href="https://www.youtube.com/watch?v="+encodeURIComponent(video.videoId);a.target="_blank";a.rel="noopener noreferrer";a.textContent=video.title+" — "+video.channel+" · "+(video.viewCount??"") +" views";item.append(a);results.append(item);});
-        status.textContent="YouTube API-র পাওয়া পাবলিক তথ্য দেখানো হয়েছে। এটি পুরো YouTube-এর সব ভিডিও নয়—সাম্প্রতিক জনপ্রিয় সার্চ ফলের নমুনা।";
-        addChat("team","BOSS, YouTube গবেষণার ফল এসেছে। চ্যানেল: "+(data.channel?.title||channel)+". পাওয়া সাম্প্রতিক জনপ্রিয় ভিডিও: "+(data.trends||[]).slice(0,5).map(v=>v.title+" ("+v.channel+")").join("; "));
-      }catch(error){status.textContent="বিশ্লেষণ করা যায়নি: "+(error.message||"YouTube API সংযোগ বা API key পরীক্ষা করুন।");}
+        const queries=["videos from "+channel,"Bangladesh cartoon animation popular videos"];
+        const batches=await Promise.all(queries.map(async query=>{
+          const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query}),cache:"no-store"});
+          const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||"YouTube search failed");
+          return {query,items:Array.isArray(data.items)?data.items:[]};
+        }));
+        const all=batches.flatMap(batch=>batch.items).filter(item=>item.videoId);
+        if(!all.length)throw new Error("কোনো পাবলিক ভিডিও ফল পাওয়া যায়নি।");
+        const seen=new Set(),unique=all.filter(item=>!seen.has(item.videoId)&&seen.add(item.videoId)).slice(0,14);
+        unique.forEach(video=>{const item=document.createElement("p");const a=document.createElement("a");a.href="https://www.youtube.com/watch?v="+encodeURIComponent(video.videoId);a.target="_blank";a.rel="noopener noreferrer";a.textContent=(video.title||"ভিডিও")+" — "+(video.channel||"");item.append(a);results.append(item);});
+        const summaryInput="BOSS-এর চ্যানেল লিংক: "+channel+"\nYouTube পাবলিক সার্চ ফল (ভিডিও শিরোনাম ও চ্যানেল):\n"+unique.map(v=>"- "+v.title+" — "+v.channel).join("\n")+"\nএই সীমিত সার্চ নমুনা থেকে কার্টুন কনটেন্টের বিষয়, ফরম্যাট ও সম্ভাব্য আইডিয়া বিশ্লেষণ করো। ফলাফলকে পুরো YouTube-এর পূর্ণাঙ্গ ট্রেন্ড বা চ্যানেলের নিশ্চিত অ্যানালিটিক্স বলবে না।";
+        const analysis=await window.MinhajAIChat?.ask?.("তুমি MINHAJ AI কার্টুন ভিডিও টিমের ট্রেন্ড ও চ্যানেল বিশ্লেষক। BOSS-কে বাংলায় উত্তর দাও।\n"+summaryInput);
+        const report=analysis?.ok?analysis.reply:"সার্চ ফল পাওয়া গেছে, তবে AI বিশ্লেষণ সংযোগ পাওয়া যায়নি।";
+        status.textContent="সার্চ নমুনা পাওয়া গেছে। এটি পুরো YouTube বা চ্যানেলের Studio analytics নয়।";
+        addChat("team","BOSS, আপনার দেওয়া চ্যানেল লিংক ও কার্টুন বিষয়ে পাওয়া পাবলিক সার্চ ফলের প্রাথমিক বিশ্লেষণ:\n"+report);
+        window.MyraMemory?.record?.("GHOST CARTOON STUDIO","YouTube public search research",summaryInput+"\nবিশ্লেষণ: "+report,"youtube-research");
+      }catch(error){status.textContent="বিশ্লেষণ করা যায়নি: "+(error.message||"YouTube API সংযোগ পরীক্ষা করুন।");}
     });
     const workspace=page.querySelector("#cartoonWorkspace");
     function openWorkspace(id){
