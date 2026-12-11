@@ -325,7 +325,8 @@ async function run(raw) {
           say("কমান্ডটি সম্পন্ন করা যায়নি। " + (error.message || ""), false);
         }
       } else if (!cognitive) {
-      say("এই কমান্ডের জন্য AI controller এখনো প্রস্তুত নয়। help লিখে সমর্থিত কমান্ড দেখুন।", false);
+        say("এই কমান্ডের জন্য AI controller এখনো প্রস্তুত নয়। help লিখে কমান্ড দেখুন।", false);
+      }
     }
   }
   command = "";
