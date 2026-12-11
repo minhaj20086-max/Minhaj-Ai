@@ -13,6 +13,7 @@ from functools import lru_cache
 import soundfile as sf
 import torch
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from transformers import AutoTokenizer, VitsModel
@@ -52,11 +53,14 @@ def load_model():
 
 @app.get("/health")
 def health():
-    try:
-        tokenizer, model, device = load_model()
-        return {"ready": True, "engine": "MYRA Local Bengali Neural Voice", "model": MODEL_ID, "device": device, "offline_after_first_download": True}
-    except Exception as exc:
-        raise HTTPException(status_code=503, detail=f"মডেল প্রস্তুত হয়নি: {exc.__class__.__name__}")
+    # Health checks must stay fast; model weights load lazily on the first speech request.
+    return {
+        "ready": True,
+        "model_loaded": load_model.cache_info().currsize > 0,
+        "engine": "MYRA Local Bengali Neural Voice",
+        "model": MODEL_ID,
+        "offline_after_first_download": True,
+    }
 
 
 @app.post("/tts")
@@ -73,7 +77,7 @@ def synthesize(request: SpeechRequest):
             sample_rate = int(model.config.sampling_rate)
             output = io.BytesIO()
             sf.write(output, waveform, sample_rate, format="WAV", subtype="PCM_16")
-            return __import__("fastapi").responses.Response(
+            return Response(
                 content=output.getvalue(), media_type="audio/wav",
                 headers={"Cache-Control": "no-store"}
             )
