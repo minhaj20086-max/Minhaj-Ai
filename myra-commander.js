@@ -32,13 +32,13 @@
     try {
     const command = String(text || "").trim().toLowerCase();
     const api = native();
-    if (/(?:ফোনের\s*)?(?:লাইট|টর্চ|ফ্ল্যাশলাইট)\s*(?:অন|চালু)|(?:flashlight|torch)\s*on/i.test(command)) {
+    if (/(?:ফোনের\s*)?(?:লাইট|টর্চ|ফ্ল্যাশলাইট)\s*(?:অন|চালু)(?:\s*(?:করো|করে দাও))?|(?:flashlight|torch)\s*on/i.test(command)) {
       if (!api?.setFlashlight) { await say("BOSS, এই ডিভাইসে ফ্ল্যাশলাইট নিয়ন্ত্রণ পাওয়া যাচ্ছে না।"); return true; }
       try { await api.setFlashlight({ enabled: true }); await say("BOSS, ফোনের লাইট চালু করেছি।"); }
       catch (e) { await say(e.message || "ফোনের লাইট চালু করা যায়নি।"); }
       return true;
     }
-    if (/(?:ফোনের\s*)?(?:লাইট|টর্চ|ফ্ল্যাশলাইট)\s*(?:বন্ধ|অফ)|(?:flashlight|torch)\s*off/i.test(command)) {
+    if (/(?:ফোনের\s*)?(?:লাইট|টর্চ|ফ্ল্যাশলাইট)\s*(?:বন্ধ|অফ)(?:\s*(?:করো|করে দাও))?|(?:flashlight|torch)\s*off/i.test(command)) {
       if (!api?.setFlashlight) { await say("BOSS, এই ডিভাইসে ফ্ল্যাশলাইট নিয়ন্ত্রণ পাওয়া যাচ্ছে না।"); return true; }
       try { await api.setFlashlight({ enabled: false }); await say("BOSS, ফোনের লাইট বন্ধ করেছি।"); }
       catch (e) { await say(e.message || "ফোনের লাইট বন্ধ করা যায়নি।"); }
