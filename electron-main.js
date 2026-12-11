@@ -1,9 +1,19 @@
 /* MINHAJ AI desktop entry — Windows 10 x64 installer */
-const { app, BrowserWindow, shell, dialog, ipcMain, session } = require("electron");
+const { app, BrowserWindow, shell, dialog, ipcMain, session, Notification } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const os = require("os");
 const { spawn } = require("child_process");
+
+ipcMain.handle("myra:task-completed-notification", async (_event, payload = {}) => {
+  if (!Notification.isSupported()) throw new Error("এই Windows ডিভাইসে Desktop Notification সমর্থিত নয়।");
+  const notification = new Notification({
+    title: String(payload.title || "MYRA — কাজ সম্পন্ন").slice(0, 100),
+    body: String(payload.body || "BOSS, তোমার দেওয়া কাজটি শেষ হয়েছে।").slice(0, 220)
+  });
+  notification.show();
+  return { shown: true };
+});
 
 function runBuildCommand(command, args, options = {}) {
   return new Promise((resolve, reject) => {
