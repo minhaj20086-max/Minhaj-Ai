@@ -236,6 +236,36 @@
     });
   }
 
+  async function runTask(agentId, task) {
+    const agent = agents.find(item => item.id === agentId);
+    const work = String(task || "").trim();
+    if (!agent) throw new Error("অজানা টিম সদস্য");
+    if (!work) throw new Error("BOSS, আগে কাজের নির্দেশ লিখুন।");
+    if (!window.MinhajAIChat?.ask) throw new Error("AI Chat Backend সংযুক্ত নেই");
+    const prompt = [
+      "তুমি MINHAJ AI-এর YouTube/Music টিমের সদস্য " + agent.name + "।",
+      "তোমার নির্দিষ্ট দায়িত্ব: " + agent.role,
+      addressRule,
+      "BOSS-এর দেওয়া কাজটি তোমার দায়িত্বের সীমার মধ্যে সম্পন্ন করার মতো খসড়া/বিশ্লেষণ/পরিকল্পনা তৈরি করো।",
+      "যে কাজ বাস্তবে করা সম্ভব নয় (যেমন ভিডিও ফাইল এডিট, YouTube-এ আপলোড, অ্যাকাউন্টে প্রবেশ), সেটি করা হয়েছে বলবে না; প্রয়োজনীয় উপকরণ/অনুমতি/সংযোগ স্পষ্ট করে বলবে।",
+      "কাজের নির্দেশ: " + work.slice(0, 4000)
+    ].join("\n\n");
+    const result = await window.MinhajAIChat.ask(prompt);
+    if (!result?.ok) throw new Error(result?.error || result?.reply || "AI backend থেকে উত্তর পাওয়া যায়নি");
+    const report = String(result.reply || "").trim();
+    saveMeeting({
+      id: Date.now().toString(36),
+      type: "task",
+      agentId: agent.id,
+      title: agent.name + " — কাজের রিপোর্ট",
+      notes: "কাজ: " + work.slice(0, 1500) + "\n\nরিপোর্ট: " + report.slice(0, 3500),
+      createdAt: new Date().toISOString()
+    });
+    window.MyraMemory?.record?.("YOUTUBE TEAM WORK", agent.name, "BOSS-এর কাজ: " + work + "\nরিপোর্ট: " + report, "team-task-result");
+    window.dispatchEvent(new CustomEvent("minhaj-ai-team-task-completed", { detail: { agentId: agent.id, agentName: agent.name, task: work, report } }));
+    return { agentId: agent.id, agentName: agent.name, task: work, report };
+  }
+
   async function consultAdvisor(advisorId, question, context) {
     const advisor = advisors.find(item => item.id === advisorId);
     if (!advisor) throw new Error("অজানা বিশেষ উপদেষ্টা");
@@ -249,6 +279,7 @@
 
   window.MinhajAITeam = Object.freeze({
     consultAdvisor,
+    runTask,
     advisors: advisors.map(advisor => Object.freeze({ ...advisor })),
     agents: agents.map(agent => Object.freeze({ ...agent, addressRule })),
     addressRule,
