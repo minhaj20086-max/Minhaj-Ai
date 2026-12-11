@@ -1,6 +1,10 @@
 package com.minhajahmed.minhajai;
 
 import android.Manifest;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.os.Build;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
@@ -35,13 +39,61 @@ import java.util.ArrayList;
   name = "MyraCommander",
   permissions = {
     @Permission(alias = "microphone", strings = { Manifest.permission.RECORD_AUDIO }),
-    @Permission(alias = "camera", strings = { Manifest.permission.CAMERA })
+    @Permission(alias = "camera", strings = { Manifest.permission.CAMERA }),
+    @Permission(alias = "notifications", strings = { "android.permission.POST_NOTIFICATIONS" })
   }
 )
 public class MyraCommanderPlugin extends Plugin {
   private final Handler mainHandler = new Handler(Looper.getMainLooper());
   private SpeechRecognizer speechRecognizer;
   private PluginCall activeSpeechCall;
+
+  @PluginMethod
+  public void notifyTaskCompleted(PluginCall call) {
+    if (Build.VERSION.SDK_INT >= 33 && getPermissionState("notifications") != PermissionState.GRANTED) {
+      requestPermissionForAlias("notifications", call, "notificationPermissionCallback");
+      return;
+    }
+    showTaskNotification(call);
+  }
+
+  @PermissionCallback
+  private void notificationPermissionCallback(PluginCall call) {
+    if (call == null) return;
+    if (Build.VERSION.SDK_INT < 33 || getPermissionState("notifications") == PermissionState.GRANTED) {
+      showTaskNotification(call);
+    } else {
+      call.reject("নোটিফিকেশন অনুমতি দেওয়া হয়নি। Android Settings থেকে অনুমতি দিন।");
+    }
+  }
+
+  private void showTaskNotification(PluginCall call) {
+    try {
+      String title = call.getString("title", "MYRA — কাজ সম্পন্ন");
+      String body = call.getString("body", "BOSS, তোমার দেওয়া কাজটি শেষ হয়েছে।");
+      String channelId = "myra_task_updates";
+      NotificationManager manager = (NotificationManager) getContext().getSystemService(android.content.Context.NOTIFICATION_SERVICE);
+      if (Build.VERSION.SDK_INT >= 26) {
+        NotificationChannel channel = new NotificationChannel(channelId, "MYRA কাজের নোটিফিকেশন", NotificationManager.IMPORTANCE_DEFAULT);
+        channel.setDescription("MYRA কাজ শেষ হলে জানাবে");
+        manager.createNotificationChannel(channel);
+      }
+      Notification.Builder builder = Build.VERSION.SDK_INT >= 26
+        ? new Notification.Builder(getContext(), channelId)
+        : new Notification.Builder(getContext());
+      builder.setSmallIcon(getContext().getApplicationInfo().icon)
+        .setContentTitle(title)
+        .setContentText(body)
+        .setStyle(new Notification.BigTextStyle().bigText(body))
+        .setAutoCancel(true);
+      manager.notify(6201, builder.build());
+      JSObject result = new JSObject();
+      result.put("shown", true);
+      call.resolve(result);
+    } catch (Exception e) {
+      call.reject("নোটিফিকেশন দেখানো যায়নি: " + e.getMessage());
+    }
+  }
 
   @PluginMethod
   public void recognizeOnce(PluginCall call) {
