@@ -111,11 +111,14 @@
     const wantedLanguage = language === "en" ? "en" : "bn";
     const savedURI = localStorage.getItem(character === "minhaj" ? "minhaj-backup-voice-uri" : "myra-backup-voice-uri") || "";
     const maleHints = /\b(male|man|david|daniel|alex|james|george|mark|tom|aaron|guy|lee)\b/i;
-    const femaleHints = /\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny)\b/i;
+    // SpeechSynthesis has no standard gender property, so identify known
+    // feminine voice names used by Android, Windows and browser voice engines.
+    const femaleHints = /\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny|tanishaa|aditi|riya|nabanita|raveena|veena|heera|kalpana|lekha|pallavi|sangeeta|swara|siri)\b/i;
     const isMale = v => maleHints.test((v.name || "") + " " + (v.voiceURI || ""));
     const isFemale = v => femaleHints.test((v.name || "") + " " + (v.voiceURI || ""));
     const matchesLanguage = v => (v.lang || "").toLowerCase().startsWith(wantedLanguage);
     const matching = voices.filter(matchesLanguage);
+    const feminineCandidates = matching.filter(v => isFemale(v) && !isMale(v));
     if (character === "minhaj") {
       const saved = voices.find(v => v.voiceURI === savedURI && matchesLanguage(v));
       if (saved) return saved;
@@ -124,8 +127,10 @@
     }
     // MYRA is female-voice-only: reject saved or unidentified/male voices.
     if (!matching.length) return null;
-    return matching.find(v => v.voiceURI === savedURI && isFemale(v))
-      || matching.find(isFemale)
+    // Prefer a saved feminine voice, then the first feminine Bengali voice.
+    // Never silently select a voice identified as male.
+    return feminineCandidates.find(v => v.voiceURI === savedURI)
+      || feminineCandidates[0]
       || null;
   }
 
