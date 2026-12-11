@@ -57,7 +57,7 @@
         }
       ],
       "artifactName": "MINHAJ-AI-Setup-${version}-Windows-10-x64.${ext}",
-      "icon": "assets/minhaj-ai-icon.ico"
+      "icon": "assets/minhaj-ai-icon-256.ico"
     },
     "nsis": {
       "oneClick": false,
