@@ -150,8 +150,8 @@ print("মোট যোগফল:", sum(numbers))</textarea>
     const updater = window.MyraSelfUpdate;
     content.innerHTML = `<div class="myra-section">
       <b>⬆ MYRA Self-Update</b>
-      <p class="myra-muted">MYRA অফিসিয়াল GitHub Release পরীক্ষা করবে। Windows EXE-তে electron-updater নতুন Release স্বয়ংক্রিয়ভাবে নামায় এবং অ্যাপ বন্ধ হলে ইনস্টল করে। Android-এ APK নামিয়ে Android-এর ইনস্টল অনুমতি দিতে হবে; MYRA নীরবে অ্যাপ ইনস্টল করবে না।</p>
-      <div class="myra-actions"><button type="button" id="myraUpdateCheck">আপডেট পরীক্ষা করো</button><button type="button" id="myraOpenRelease">অফিসিয়াল Release খুলুন</button></div>
+      <p class="myra-muted">MYRA চালু হলে ১৫ সেকেন্ড পর এবং এরপর প্রতি ৬ ঘণ্টায় অফিসিয়াল আপডেট পরীক্ষা করবে। Windows EXE-তে নতুন সংস্করণ ব্যাকগ্রাউন্ডে নামবে এবং অ্যাপ বন্ধ হলে ইনস্টল হবে। Android-এ APK ডাউনলোডের পর আপনার অনুমতি লাগবে; অ্যাপ নিজে থেকে আনইনস্টল বা ডেটা মুছবে না। Android-এর পুরোনো অ্যাপের signing key না মিললে Android আপডেট আটকাতে পারে।</p>
+      <div class="myra-actions"><button type="button" id="myraUpdateCheck">এখনই আপডেট পরীক্ষা করো</button><button type="button" id="myraOpenRelease">অফিসিয়াল Release খুলুন</button></div>
       <p id="myraUpdateStatus" class="myra-muted" aria-live="polite">সর্বশেষ সংস্করণ পরীক্ষা করা হয়নি।</p>
       <div id="myraUpdateDetails" class="myra-memory-list"></div>
     </div><div class="myra-section"><b>নিরাপত্তা</b><p class="myra-muted">শুধু এই প্রকল্পের অফিসিয়াল GitHub Release দেখানো হবে। MYRA নিজের কণ্ঠ, API Key বা ব্যক্তিগত সেটিংস আপডেটের নামে বদলাবে না। বড় কোড পরিবর্তন পরীক্ষা ও অনুমোদনের পর Release করতে হবে।</p></div>`;
@@ -161,9 +161,13 @@ print("মোট যোগফল:", sum(numbers))</textarea>
       status.textContent="অফিসিয়াল Release পরীক্ষা হচ্ছে...";details.textContent="";
       try{
         const info=await updater.check();
-        status.textContent="✓ অফিসিয়াল Release পাওয়া গেছে: "+info.version;
-        const lines=[info.name,info.publishedAt?"প্রকাশ: "+new Date(info.publishedAt).toLocaleString():"",info.apkUrl?"Android APK পাওয়া গেছে":"Android APK Release-এ নেই",info.exeUrl?"Windows EXE পাওয়া গেছে":"Windows EXE Release-এ নেই",info.notes].filter(Boolean);
+        status.textContent=info.updateAvailable?"⬆ নতুন সংস্করণ পাওয়া গেছে: "+info.version:"✓ সর্বশেষ Release: "+info.version+" · বর্তমান অ্যাপ: "+info.currentVersion;
+        const lines=[info.name,info.publishedAt?"প্রকাশ: "+new Date(info.publishedAt).toLocaleString():"",info.apkUrl?"Android APK পাওয়া গেছে":"Android APK এখনো Release-এ প্রকাশিত হয়নি",info.exeUrl?"Windows EXE পাওয়া গেছে":"Windows EXE পাওয়া যায়নি",info.notes].filter(Boolean);
         details.textContent=lines.join("\\n");
+        if(info.apkUrl){
+          const apk=document.createElement("button");apk.type="button";apk.textContent="Android APK ডাউনলোড";
+          apk.addEventListener("click",()=>updater.openApk());details.appendChild(apk);
+        }
       }catch(error){status.textContent=error.message||"আপডেট পরীক্ষা ব্যর্থ হয়েছে।";}
     });
     content.querySelector("#myraOpenRelease").addEventListener("click",()=>{
