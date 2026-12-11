@@ -29,7 +29,7 @@ assert.doesNotMatch(panel, /MINHAJ_ADMIN_TOKEN\s*[:=]\s*["'][^"']+["']/, "admin 
 const agentsBlock = team.match(/const agents = \[([\s\S]*?)\n  \];/);
 const studioBlock = studio.match(/const members = \[([\s\S]*?)\n  \];/);
 assert.ok(agentsBlock && studioBlock, "team registries must exist");
-assert.equal((agentsBlock[1].match(/\{ id:/g) || []).length, 16, "AI Team must contain exactly 16 agents");
+assert.equal((agentsBlock[1].match(/\{ id:/g) || []).length, 17, "AI Team must contain exactly 17 agents");
 assert.equal((studioBlock[1].match(/\{id:/g) || []).length, 16, "YouTube Studio must display exactly 16 members");
 
-console.log("MINHAJ security and 16-member team tests passed.");
+console.log("MINHAJ security and 17-member AI Team tests passed.");
