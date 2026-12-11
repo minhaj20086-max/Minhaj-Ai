@@ -402,43 +402,6 @@
       return false;
     }
 
-    if (await ensureElevenLabsModule()) {
-        try {
-          if (!myraElevenLabsUnavailableUntil || Date.now() >= myraElevenLabsUnavailableUntil) {
-            setStatus("MYRA-র ElevenLabs নারী কণ্ঠ সংযোগ হচ্ছে…");
-            window.MinhajElevenLabs.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
-            const played = await window.MinhajElevenLabs.speak(message, "myra");
-            if (played) {
-              myraElevenLabsUnavailableUntil = 0;
-              try { localStorage.removeItem(MYRA_ELEVENLABS_LOCK_KEY); } catch (_) {}
-              setStatus("MYRA ElevenLabs নারী কণ্ঠে কথা বলছে");
-              return true;
-            }
-            throw new Error("ElevenLabs থেকে অডিও পাওয়া যায়নি");
-          }
-        } catch (error) {
-          console.warn("MYRA ElevenLabs failed; trying online female backups:", error);
-          myraElevenLabsUnavailableUntil = Date.now() + 5 * 60 * 1000;
-          try { localStorage.setItem(MYRA_ELEVENLABS_LOCK_KEY, String(myraElevenLabsUnavailableUntil)); } catch (_) {}
-        }
-      }
-
-      // The remaining Railway providers are automatic fallbacks. No API key
-      // is exposed in the browser, and Gemini's 429 cooldown is respected.
-      if (!window.MINHAJ_AI_GEMINI_TTS_ENDPOINT) window.MINHAJ_AI_GEMINI_TTS_ENDPOINT = apiRoot + "/api/tts/gemini";
-      if (!window.MINHAJ_AI_AZURE_TTS_ENDPOINT) window.MINHAJ_AI_AZURE_TTS_ENDPOINT = apiRoot + "/api/tts/azure";
-
-      if (!geminiTtsQuotaExceeded && await speakWithGemini(message)) return true;
-      if (await speakWithAzure(message)) return true;
-
-      const backupPlayed = await speakWithBrowser(message, "myra");
-      if (backupPlayed) {
-        setStatus("MYRA-র নারী Backup Voice চালু");
-        return true;
-      }
-      setStatus("MYRA-র নারী কণ্ঠের অনলাইন ও ডিভাইস Backup—সবগুলোতেই সমস্যা হয়েছে");
-      return false;
-    }
 
     if (await ensureElevenLabsModule()) {
       try {
