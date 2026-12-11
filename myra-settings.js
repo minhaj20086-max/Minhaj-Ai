@@ -39,7 +39,7 @@
   overlay.id = "myraSettingsOverlay";
   overlay.innerHTML = `<section id="myraSettingsPanel" role="dialog" aria-modal="true" aria-label="Myra Settings">
     <h2>MYRA SETTINGS</h2><p class="myra-sub">ভয়েস, সিস্টেম ও মেমোরি নিয়ন্ত্রণ</p>
-    <div class="myra-tabs"><button type="button" data-tab="settings" class="active">⚙ সেটিংস</button><button type="button" data-tab="memory">▤ মেমোরি</button></div>
+    <div class="myra-tabs"><button type="button" data-tab="settings" class="active">⚙ সেটিংস</button><button type="button" data-tab="memory">▤ মেমোরি</button><button type="button" data-tab="python">🐍 Python</button></div>
     <div id="myraSettingsContent"></div>
     <div class="myra-actions"><span id="myraSaveState" class="myra-muted" aria-live="polite">সেটিংস এই ডিভাইসে সংরক্ষিত</span><button type="button" id="myraSettingsClose">বন্ধ করুন</button></div>
   </section>`;
@@ -84,6 +84,39 @@
       catch(err){out.textContent="মাইক্রোফোন অনুমতি পাওয়া যায়নি: "+(err.name||"error");}
     });
   }
+  function renderPython() {
+    content.innerHTML = `<div class="myra-section">
+      <b>🐍 MYRA Python Engine</b>
+      <p class="myra-muted">Python কোড এই ডিভাইসের WebAssembly runtime-এ চলে। প্রথমবার চালু হলে স্থানীয় Python engine লোড হবে।</p>
+      <textarea id="myraPythonCode" rows="9" spellcheck="false" style="width:100%;font-family:monospace" aria-label="Python code">print("Hello, BOSS!")
+numbers = [1, 2, 3, 4, 5]
+print("মোট যোগফল:", sum(numbers))</textarea>
+      <div class="myra-row"><label for="myraPythonPackage">লাইব্রেরি</label><select id="myraPythonPackage"><option value="numpy">NumPy</option><option value="pandas">Pandas</option><option value="matplotlib">Matplotlib</option><option value="scipy">SciPy</option><option value="sympy">SymPy</option><option value="scikit-learn">Scikit-learn</option></select></div>
+      <div class="myra-actions"><button type="button" id="myraPythonRun">▶ Python চালাও</button><button type="button" id="myraPythonInstall">লাইব্রেরি ইনস্টল</button><button type="button" id="myraPythonStop" class="myra-danger">থামাও</button></div>
+      <p id="myraPythonStatus" class="myra-muted" aria-live="polite">প্রস্তুত।</p>
+      <pre id="myraPythonOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#010914;border:1px solid #14516c;border-radius:8px;padding:12px;min-height:90px;color:#bffaff"></pre>
+    </div><div class="myra-section"><b>নিরাপত্তা ও অফলাইন ব্যবহার</b><p class="myra-muted">কোড আলাদা Web Worker-এ চলে এবং ১২ সেকেন্ডে সীমাবদ্ধ। Python-এর স্থানীয় standard library অফলাইনে চলে। NumPy/Pandas/Matplotlib-এর মতো অতিরিক্ত প্যাকেজ প্রথমবার নামাতে ইন্টারনেট লাগবে; একবার ডিভাইসে প্রস্তুত হলে ক্যাশ অনুযায়ী পুনরায় ব্যবহার করা যাবে। এটি পূর্ণ ডেস্কটপ Python OS access নয়।</p></div>`;
+    const code=content.querySelector("#myraPythonCode");
+    const status=content.querySelector("#myraPythonStatus");
+    const output=content.querySelector("#myraPythonOutput");
+    const run=async()=>{
+      status.textContent="Python runtime চালু হচ্ছে...";
+      output.textContent="";
+      try{
+        const result=await window.MyraPython.run(code.value);
+        output.textContent=[...(result.stdout||[]),result.output||"",...(result.stderr||[])].filter(Boolean).join("\\n");
+        status.textContent=result.ok?"✓ Python কোড সম্পন্ন":"Python-এ সমস্যা হয়েছে: "+(result.error||"Unknown error");
+      }catch(error){status.textContent=error.message||"Python runtime চালানো যায়নি।";}
+    };
+    content.querySelector("#myraPythonRun").addEventListener("click",run);
+    content.querySelector("#myraPythonInstall").addEventListener("click",async()=>{
+      const name=content.querySelector("#myraPythonPackage").value;
+      status.textContent=name+" প্রস্তুত হচ্ছে; প্রথমবার ইন্টারনেট লাগতে পারে...";
+      try{const result=await window.MyraPython.install(name);status.textContent=result.ok?"✓ "+result.output:"লাইব্রেরি ইনস্টল হয়নি";}
+      catch(error){status.textContent=error.message||"লাইব্রেরি ইনস্টল হয়নি";}
+    });
+    content.querySelector("#myraPythonStop").addEventListener("click",()=>{window.MyraPython.stop();status.textContent="Python execution থামানো হয়েছে।";});
+  }
   function renderMemory() {
     const memory = window.MyraMemory;
     const all = memory?.getAll?.() || {};
@@ -110,7 +143,7 @@
     });
     content.querySelector("#myraMemoryRefresh").addEventListener("click",renderMemory);
   }
-  function render(){overlay.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));tab==="settings"?renderSettings():renderMemory();}
+  function render(){overlay.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));tab==="settings"?renderSettings():tab==="memory"?renderMemory():renderPython();}
   function open(){overlay.style.display="flex";tab="settings";render();}
   function close(){overlay.style.display="none";}
   overlay.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;render();}));
