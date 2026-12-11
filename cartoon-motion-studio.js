@@ -61,13 +61,14 @@ function build(page){
   if(!canvas.captureStream||!window.MediaRecorder){status.textContent="এই ব্রাউজারে ভিডিও রেকর্ডিং সমর্থিত নয়।";return;}
   try{const stream=canvas.captureStream(30),mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(x=>MediaRecorder.isTypeSupported(x));if(!mime){status.textContent="WebM codec পাওয়া যায়নি।";return;}
    chunks=[];recorder=new MediaRecorder(stream,{mimeType:mime});recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
-   recorder.onstop=()=>{const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="minhaj-cartoon-motion.webm";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);stream.getTracks().forEach(x=>x.stop());status.textContent="ভিডিও WebM হিসেবে সেভ হয়েছে; MP4 রূপান্তর এখনো সংযুক্ত নয়।";};
+   recorder.onstop=()=>{const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="minhaj-cartoon-motion.webm";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);stream.getTracks().forEach(x=>x.stop());if(window.MinhajCartoonLibrary?.save){window.MinhajCartoonLibrary.save(blob,"minhaj-cartoon-motion.webm","নিজস্ব রেকর্ডিং").then(()=>status.textContent="ভিডিও কার্টুন পেইজের ফাইল লাইব্রেরিতে সংরক্ষিত হয়েছে।").catch(e=>status.textContent="লাইব্রেরিতে সেভ হয়নি: "+e.message);}else status.textContent="ভিডিও ডাউনলোড হয়েছে; লাইব্রেরি পাওয়া যায়নি।";};
    recorder.start(500);running=true;$("#msRecord").disabled=true;$("#msStop").disabled=false;status.textContent="রেকর্ডিং চলছে—শেষ হলে বন্ধ ও সেভ চাপুন।";
   }catch(e){status.textContent="রেকর্ডিং শুরু হয়নি: "+e.message;}
  };
 
  $("#msStop").onclick=()=>{if(recorder&&recorder.state!=="inactive")recorder.stop();$("#msRecord").disabled=false;$("#msStop").disabled=true;};
  const aiImage=$("#msAiImage"),aiPrompt=$("#msAiPrompt"),aiDuration=$("#msAiDuration"),aiRatio=$("#msAiRatio");
+ aiImage.addEventListener("change",()=>{const file=aiImage.files&&aiImage.files[0];if(file&&window.MinhajCartoonLibrary?.save)window.MinhajCartoonLibrary.save(file,file.name,"চরিত্রের ছবি").catch(e=>setAiStatus("ছবি লাইব্রেরিতে সেভ হয়নি: "+e.message));});
  const aiGenerate=$("#msAiGenerate"),aiCheck=$("#msAiCheck"),aiStatus=$("#msAiStatus"),aiVideo=$("#msAiVideo"),aiDownload=$("#msAiDownload");
  const aiBase=String(window.MINHAJ_AI_CARTOON_ENDPOINT||"https://minhaj-ai-voice-production.up.railway.app/api/cartoon").replace(/\/$/,"");
  let aiTaskId="",pollCount=0,pollTimer=null;
