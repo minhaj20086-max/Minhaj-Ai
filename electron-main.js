@@ -320,6 +320,51 @@ app.whenReady().then(() => {
     return permission === "media" && Array.isArray(details.mediaTypes) && details.mediaTypes.includes("audio");
   });
 });
+let myraLocalVoiceProcess = null;
+function startMyraLocalVoiceEngine() {
+  if (process.platform === "android" || myraLocalVoiceProcess) return;
+  const engineFile = path.join(__dirname, "myra_local_tts.py");
+  if (!fs.existsSync(engineFile)) return;
+  const venvPython = path.join(__dirname, ".venv-myra-voice", "Scripts", "python.exe");
+  const candidates = process.platform === "win32"
+    ? [
+        ...(fs.existsSync(venvPython) ? [{ command: venvPython, args: [engineFile] }] : []),
+        { command: "py", args: ["-3", engineFile] },
+        { command: "python", args: [engineFile] }
+      ]
+    : [{ command: "python3", args: [engineFile] }, { command: "python", args: [engineFile] }];
+  const tryStart = index => {
+    if (index >= candidates.length) {
+      console.warn("[MYRA Local Voice] Python runtime not found; start myra_local_tts.py manually.");
+      return;
+    }
+    const candidate = candidates[index];
+    const child = spawn(candidate.command, candidate.args, {
+      cwd: __dirname, windowsHide: true, stdio: "ignore"
+    });
+    let settled = false;
+    child.once("spawn", () => {
+      settled = true;
+      myraLocalVoiceProcess = child;
+      console.info("[MYRA Local Voice] Local engine process started.");
+    });
+    child.once("error", () => {
+      if (!settled) tryStart(index + 1);
+    });
+    child.once("exit", code => {
+      if (myraLocalVoiceProcess === child) myraLocalVoiceProcess = null;
+      if (code) console.warn("[MYRA Local Voice] Engine exited with code", code);
+    });
+  };
+  tryStart(0);
+}
+function stopMyraLocalVoiceEngine() {
+  if (myraLocalVoiceProcess && !myraLocalVoiceProcess.killed) {
+    try { myraLocalVoiceProcess.kill(); } catch (_) {}
+  }
+  myraLocalVoiceProcess = null;
+}
+
 function createWindow() {
   const indexPath = path.join(__dirname, "index.html");
   const win = new BrowserWindow({
@@ -362,11 +407,14 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  startMyraLocalVoiceEngine();
   createWindow();
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
 });
+
+app.on("before-quit", stopMyraLocalVoiceEngine);
 
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();

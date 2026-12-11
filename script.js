@@ -189,169 +189,7 @@
     });
   }
 
-  async function speakWithGemini(text) {
-    const base = String(window.MINHAJ_AI_GEMINI_TTS_ENDPOINT || "").trim();
-    if (!base) return false;
-    try {
-      window.MinhajElevenLabs?.stop?.();
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
-      setStatus("Gemini বাংলা নারী কণ্ঠ সংযোগ হচ্ছে…");
-      const response = await fetch(base, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: String(text || "").trim() }),
-        cache: "no-store",
-        signal: AbortSignal.timeout(60000)
-      });
-      if (!response.ok) {
-        let failure = {};
-        try { failure = await response.json(); } catch (_) {}
-        const ttsError = new Error("Gemini TTS HTTP " + response.status + (failure.upstreamStatus ? " (Google " + failure.upstreamStatus + ")" : "") + ": " + String(failure.error || failure.detail || response.statusText).slice(0, 180));
-        ttsError.upstreamStatus = Number(failure.upstreamStatus || 0);
-        throw ttsError;
-      }
-      const blob = await response.blob();
-      if (!blob.size || (!blob.type.startsWith("audio/") && blob.type !== "application/octet-stream")) throw new Error("Gemini returned invalid audio");
-      const animation = document.getElementById("voiceAnimation");
-      const player = window.MinhajElevenLabs;
-      if (player?.playBlob) {
-        player.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
-        await player.playBlob(blob);
-        setStatus("MYRA Gemini বাংলা নারী কণ্ঠে কথা বলছে");
-        return true;
-      }
-      // Last-resort media-element playback if the shared audio module is unavailable.
-      const url = URL.createObjectURL(blob);
-      const audio = new Audio(url);
-      audio.preload = "auto";
-      audio.volume = Math.max(0, Math.min(1, Number(window.MyraSettings?.get?.().volume ?? 0.8)));
-      audio.onplay = () => {
-        animation?.classList.add("active");
-        setStatus("MYRA Gemini বাংলা নারী কণ্ঠে কথা বলছে");
-      };
-      const cleanup = () => {
-        animation?.classList.remove("active");
-        URL.revokeObjectURL(url);
-      };
-      audio.onended = cleanup;
-      audio.onerror = cleanup;
-      await audio.play();
-      return true;
-    } catch (error) {
-      console.warn("Gemini TTS backup voice error:", error);
-      if (Number(error?.upstreamStatus) === 429) {
-        geminiTtsQuotaExceeded = true;
-        // Google supplies a retry-after duration in its quota message; keep a safe 20h lock if absent.
-        const retry = String(error?.message || "").match(/retry in\\s+(?:(\\d+)h)?(?:(\\d+)m)?(?:(\\d+)\\.?\\d*s)?/i);
-        const waitMs = retry ? ((Number(retry[1] || 0) * 3600 + Number(retry[2] || 0) * 60 + Number(retry[3] || 0)) * 1000) : 20 * 60 * 60 * 1000;
-        try { localStorage.setItem(MYRA_GEMINI_QUOTA_KEY, String(Date.now() + Math.max(waitMs, 60 * 60 * 1000))); } catch (_) {}
-        setStatus("BOSS, Gemini-র ফ্রি Voice সীমা শেষ। ফোনের বাংলা Backup Voice চেষ্টা করছি…");
-      } else {
-        setStatus("Gemini Backup Voice সমস্যা: " + String(error?.message || "সংযোগ হয়নি"));
-      }
-      return false;
-    }
-  }
-
-  async function speakWithEdge(text) {
-    const endpoint = String(window.MINHAJ_AI_EDGE_TTS_ENDPOINT || "").trim();
-    if (!endpoint) return false;
-    try {
-      window.MinhajElevenLabs?.stop?.();
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
-      setStatus("Microsoft Edge বাংলা নারী কণ্ঠ সংযোগ হচ্ছে…");
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: String(text || "").trim() }),
-        cache: "no-store",
-        signal: AbortSignal.timeout(65000)
-      });
-      if (!response.ok) {
-        let failure = {};
-        try { failure = await response.json(); } catch (_) {}
-        throw new Error("Edge TTS HTTP " + response.status + ": " + String(failure.error || failure.detail || response.statusText).slice(0, 180));
-      }
-      const blob = await response.blob();
-      if (!blob.type.startsWith("audio/") || !blob.size) throw new Error("Microsoft Edge returned invalid audio");
-      const url = URL.createObjectURL(blob);
-      const audio = new Audio(url);
-      audio.preload = "auto";
-      audio.volume = Math.max(0, Math.min(1, Number(window.MyraSettings?.get?.().volume ?? 0.8)));
-      const animation = document.getElementById("voiceAnimation");
-      audio.onplay = () => {
-        animation?.classList.add("active");
-        setStatus("MYRA Microsoft Edge বাংলা নারী কণ্ঠে কথা বলছে");
-      };
-      const cleanup = () => {
-        animation?.classList.remove("active");
-        URL.revokeObjectURL(url);
-      };
-      audio.onended = cleanup;
-      audio.onerror = cleanup;
-      await audio.play();
-      return true;
-    } catch (error) {
-      console.warn("Microsoft Edge female TTS backup error:", error);
-      setStatus("Microsoft Edge নারী কণ্ঠ সমস্যা: " + String(error?.message || "সংযোগ হয়নি"));
-      return false;
-    }
-  }
-
-  async function speakWithAzure(text) {
-    const endpoint = String(window.MINHAJ_AI_AZURE_TTS_ENDPOINT || "").trim();
-    if (!endpoint) return false;
-    try {
-      window.MinhajElevenLabs?.stop?.();
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
-      setStatus("Microsoft বাংলা নারী কণ্ঠ সংযোগ হচ্ছে…");
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: String(text || "").trim() }),
-        cache: "no-store",
-        signal: AbortSignal.timeout(45000)
-      });
-      if (!response.ok) {
-        let failure = {};
-        try { failure = await response.json(); } catch (_) {}
-        throw new Error("Azure Speech HTTP " + response.status + (failure.upstreamStatus ? " (Microsoft " + failure.upstreamStatus + ")" : "") + ": " + String(failure.error || failure.detail || response.statusText).slice(0, 180));
-      }
-      const blob = await response.blob();
-      if (!blob.type.startsWith("audio/") || !blob.size) throw new Error("Microsoft returned invalid audio");
-      const url = URL.createObjectURL(blob);
-      const audio = new Audio(url);
-      audio.preload = "auto";
-      const animation = document.getElementById("voiceAnimation");
-      audio.onplay = () => {
-        animation?.classList.add("active");
-        setStatus("MYRA Microsoft বাংলা নারী কণ্ঠে কথা বলছে");
-      };
-      const cleanup = () => {
-        animation?.classList.remove("active");
-        URL.revokeObjectURL(url);
-      };
-      audio.onended = cleanup;
-      audio.onerror = cleanup;
-      await audio.play();
-      return true;
-    } catch (error) {
-      console.warn("Microsoft Azure backup voice error:", error);
-      setStatus("Microsoft Backup Voice সমস্যা: " + String(error?.message || "সংযোগ হয়নি"));
-      return false;
-    }
-  }
-
   let elevenLabsLoadPromise = null;
-  // Persist provider lockouts so a page refresh cannot repeatedly burn exhausted free quotas.
-  const MYRA_GEMINI_QUOTA_KEY = "myra-gemini-tts-unavailable-until";
-  const MYRA_ELEVENLABS_LOCK_KEY = "myra-elevenlabs-tts-unavailable-until";
-  const readFutureLock = key => {
-    try { const until = Number(localStorage.getItem(key) || 0); if (until > Date.now()) return until; localStorage.removeItem(key); } catch (_) {}
-    return 0;
-  };
-  let geminiTtsQuotaExceeded = !!readFutureLock(MYRA_GEMINI_QUOTA_KEY);
-  let myraElevenLabsUnavailableUntil = readFutureLock(MYRA_ELEVENLABS_LOCK_KEY);
   async function ensureElevenLabsModule() {
     if (window.MinhajElevenLabs && typeof window.MinhajElevenLabs.speak === "function") return true;
     if (!elevenLabsLoadPromise) {
@@ -388,51 +226,24 @@
     const character = nextVoiceCharacter || selectedVoiceCharacter();
     nextVoiceCharacter = null;
     if (character === "myra") {
-      // MYRA stays female-only. Nabanita Bengali Neural TTS is the primary
-      // online voice; existing providers remain available as automatic fallbacks.
-      const apiBase = String(window.MINHAJ_AI_API_BASE || "https://minhaj-ai-voice-production.up.railway.app");
-      const apiRoot = apiBase.endsWith("/") ? apiBase.slice(0, -1) : apiBase;
-      if (!window.MINHAJ_AI_EDGE_TTS_ENDPOINT) window.MINHAJ_AI_EDGE_TTS_ENDPOINT = apiRoot + "/api/tts/edge";
-      if (await speakWithEdge(message)) return true;
-
-      if (await ensureElevenLabsModule()) {
-        try {
-          if (!myraElevenLabsUnavailableUntil || Date.now() >= myraElevenLabsUnavailableUntil) {
-            setStatus("MYRA-র ElevenLabs নারী কণ্ঠ সংযোগ হচ্ছে…");
-            window.MinhajElevenLabs.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
-            const played = await window.MinhajElevenLabs.speak(message, "myra");
-            if (played) {
-              myraElevenLabsUnavailableUntil = 0;
-              try { localStorage.removeItem(MYRA_ELEVENLABS_LOCK_KEY); } catch (_) {}
-              setStatus("MYRA ElevenLabs নারী কণ্ঠে কথা বলছে");
-              return true;
-            }
-            throw new Error("ElevenLabs থেকে অডিও পাওয়া যায়নি");
-          }
-        } catch (error) {
-          console.warn("MYRA ElevenLabs failed; trying online female backups:", error);
-          myraElevenLabsUnavailableUntil = Date.now() + 5 * 60 * 1000;
-          try { localStorage.setItem(MYRA_ELEVENLABS_LOCK_KEY, String(myraElevenLabsUnavailableUntil)); } catch (_) {}
+      // MYRA's new path is local-device inference only. Never fall through to
+      // hosted TTS providers or browser/OS TTS when the local engine is absent.
+      try {
+        const engineStatus = await window.MyraLocalVoice?.status?.();
+        if (!engineStatus?.ready) {
+          setStatus("MYRA Local Voice Engine চালু নেই। ডিভাইসে myra_local_tts.py চালু করো।");
+          return false;
         }
+        const played = await window.MyraLocalVoice.speak(message);
+        if (played) return true;
+        setStatus("MYRA Local Voice Engine অডিও তৈরি করতে পারেনি");
+        return false;
+      } catch (error) {
+        console.error("MYRA local voice engine error:", error);
+        setStatus("MYRA Local Voice Engine সমস্যা: " + String(error?.message || "অজানা সমস্যা"));
+        return false;
       }
-
-      // The remaining Railway providers are automatic fallbacks. No API key
-      // is exposed in the browser, and Gemini's 429 cooldown is respected.
-      if (!window.MINHAJ_AI_GEMINI_TTS_ENDPOINT) window.MINHAJ_AI_GEMINI_TTS_ENDPOINT = apiRoot + "/api/tts/gemini";
-      if (!window.MINHAJ_AI_AZURE_TTS_ENDPOINT) window.MINHAJ_AI_AZURE_TTS_ENDPOINT = apiRoot + "/api/tts/azure";
-
-      if (!geminiTtsQuotaExceeded && await speakWithGemini(message)) return true;
-      if (await speakWithAzure(message)) return true;
-
-      const backupPlayed = await speakWithBrowser(message, "myra");
-      if (backupPlayed) {
-        setStatus("MYRA-র নারী Backup Voice চালু");
-        return true;
-      }
-      setStatus("MYRA-র নারী কণ্ঠের অনলাইন ও ডিভাইস Backup—সবগুলোতেই সমস্যা হয়েছে");
-      return false;
     }
-
     if (await ensureElevenLabsModule()) {
       try {
         setStatus("MINHAJ ElevenLabs বাংলা পুরুষ কণ্ঠ সংযোগ হচ্ছে…");
