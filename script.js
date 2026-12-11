@@ -388,6 +388,25 @@
     const character = nextVoiceCharacter || selectedVoiceCharacter();
     nextVoiceCharacter = null;
     if (character === "myra") {
+      // MYRA's new path is local-device inference only. Never fall through to
+      // hosted TTS providers or browser/OS TTS when the local engine is absent.
+      try {
+        const engineStatus = await window.MyraLocalVoice?.status?.();
+        if (!engineStatus?.ready) {
+          setStatus("MYRA Local Voice Engine চালু নেই। ডিভাইসে myra_local_tts.py চালু করো।");
+          return false;
+        }
+        const played = await window.MyraLocalVoice.speak(message);
+        if (played) return true;
+        setStatus("MYRA Local Voice Engine অডিও তৈরি করতে পারেনি");
+        return false;
+      } catch (error) {
+        console.error("MYRA local voice engine error:", error);
+        setStatus("MYRA Local Voice Engine সমস্যা: " + String(error?.message || "অজানা সমস্যা"));
+        return false;
+      }
+    }
+    if (character === "myra") {
       // MYRA stays female-only. Nabanita Bengali Neural TTS is the primary
       // online voice; existing providers remain available as automatic fallbacks.
       const apiBase = String(window.MINHAJ_AI_API_BASE || "https://minhaj-ai-voice-production.up.railway.app");
