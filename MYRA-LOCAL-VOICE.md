@@ -1,37 +1,27 @@
 # MYRA Local Bengali Voice Engine
 
-MYRA's local voice path uses the Bengali VITS model `facebook/mms-tts-ben` through Transformers. Text-to-audio inference runs on the same device; there is no ElevenLabs, Google/Azure TTS, hosted inference API, API key, or public voice server in this path.
+MYRA uses a local Python voice runtime. Text-to-speech inference runs on the same computer; it does not call ElevenLabs, Google/Azure TTS, hosted inference APIs, or a public voice server.
 
-## Windows desktop setup
+## Windows setup
 
-1. Install Python 3.10 or newer and enable **Add Python to PATH**.
-2. Run `setup-myra-local-voice-windows.bat` once. It creates `.venv-myra-voice` and installs the required packages.
-3. Start MINHAJ AI desktop. Electron automatically starts the local voice process from that virtual environment.
-4. Open MYRA Settings → **Engine পরীক্ষা** → **বাংলা কণ্ঠ পরীক্ষা**.
+1. Install Python 3.10 or 3.11 and enable **Add Python to PATH**.
+2. Accept the model conditions at https://huggingface.co/EMTIAZZ/bangladeshi-bangla-tts-xtts-v2 and sign in locally with Hugging Face CLI (`.venv-myra-voice\\Scripts\\hf.exe auth login`). This is only for downloading model weights; speech generation remains local.
+3. Place the authorized voice reference WAV beside the app as `myra-reference-voice.wav`.
+4. Run `setup-myra-local-voice-windows.bat`. It installs dependencies and downloads the Bangladeshi Bengali XTTS model into `xtts-bangla`.
+5. Start MINHAJ AI desktop. Electron starts the local process. Open MYRA Settings and run the Bengali voice test.
 
-The first speech request downloads the Bengali model weights. After that, the cached model runs locally and speech generation can work offline. Keep the app folder and `.venv-myra-voice` together.
+The XTTS model is about 5.65 GB. The model card recommends around 6 GB GPU memory; CPU inference may be slow. First download needs internet; later inference is local. Keep the app folder and model directory together.
 
-## Manual setup (other desktop systems)
+## Voice reference
 
-1. Install Python 3.10 or newer.
-2. Create a virtual environment and install:
-   ```bash
-   python3 -m venv .venv-myra-voice
-   source .venv-myra-voice/bin/activate
-   pip install -r requirements-myra-local-voice.txt
-   ```
-3. Start `python myra_local_tts.py`.
-4. Open MYRA Settings and check the local engine status.
+The app expects `myra-reference-voice.wav` in the same folder as `myra_local_tts.py`. The supplied reference video must be converted to mono WAV before use. The runtime uses that WAV as the speaker reference. It does not upload the recording.
 
 ## Android and hosted website
 
-The loopback Python runtime is a desktop companion only. It is not yet connected to the Android Capacitor app or a normal hosted website. Android needs a native on-device inference integration and a packaged Bengali model before offline voice can be claimed there.
+This Python companion currently targets Windows desktop only. Android native on-device inference and hosted website connection are not implemented by this runtime. Do not claim offline MYRA speech on Android or a normal hosted website until a native integration is added and tested.
 
-The runtime listens only on `127.0.0.1:8765`. Do not change this to `0.0.0.0`.
+## License and responsible use
 
-## Important limits
+The Bangladeshi XTTS v2 checkpoint is under the Coqui Public Model License and is non-commercial. It is not suitable for commercial/production use without separate rights. Clone only a speaker who has explicitly consented, and label generated speech as synthetic. The checkpoint is a pre-trained model guided by the supplied reference clip; it is not a newly trained unique MYRA model.
 
-- This is an app-integrated local inference engine using an existing Bengali neural model, not a newly trained MYRA voice model. Training a unique MYRA identity requires licensed Bengali voice recordings and a separate training workflow.
-- This first implementation targets desktop environments that can run Python. Android needs a native on-device model/runtime integration; this Python companion does not run inside an ordinary Android WebView.
-- The Facebook MMS-TTS model is distributed under its own model license. Check that license and its non-commercial restrictions before commercial distribution.
-- The pre-existing MYRA voice settings and voice modules are kept separate. Do not delete or overwrite them while testing this local path.
+The previous MYRA voice settings and MINHAJ's separate male voice path remain separate.
