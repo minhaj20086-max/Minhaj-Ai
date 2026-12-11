@@ -130,8 +130,10 @@
   }
 
   async function run(command) {
-    const plan = await getPlan(command);
-    if (!plan) return { handled: false };
+    const offlineStore = window.MyraOfflineCommands;
+    const saved = !navigator.onLine ? offlineStore?.find(command) : null;
+    const plan = saved ? { actions: saved.actions, reply: "" } : await getPlan(command);
+    if (!plan) return { handled: false, offline: !navigator.onLine };
     if (!plan.actions.length) return plan.reply ? { handled: false, reply: plan.reply } : { handled: false };
     const results = [];
     for (const action of plan.actions) {
@@ -140,11 +142,15 @@
       if (!result.ok) break;
     }
     const done = results.filter(item => item.ok).length;
+    const ok = done === plan.actions.length;
+    // Remember only successful, repeatable, non-sensitive plans on this device.
+    if (ok && !saved) offlineStore?.remember(command, plan.actions);
     const summary = results.map(item => item.message).join(" ");
     return {
       handled: true,
-      ok: done === plan.actions.length,
-      message: summary || plan.reply || "কাজটি সম্পন্ন করা যায়নি।"
+      ok,
+      offline: !!saved,
+      message: saved ? "সংরক্ষিত অফলাইন কমান্ড চালিয়েছি। " + summary : summary || plan.reply || "কাজটি সম্পন্ন করা যায়নি।"
     };
   }
 
