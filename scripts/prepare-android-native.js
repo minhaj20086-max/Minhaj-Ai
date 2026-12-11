@@ -24,4 +24,8 @@ if (!manifest.includes("android.permission.CAMERA")) {
   manifest = manifest.replace("<application", '<uses-permission android:name="android.permission.CAMERA" />\n    <application');
   fs.writeFileSync(manifestPath, manifest);
 }
+if (!manifest.includes("android.permission.POST_NOTIFICATIONS")) {
+  manifest = manifest.replace("<application", '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application');
+  fs.writeFileSync(manifestPath, manifest);
+}
 console.log("Installed MYRA Android voice-command bridge.");
