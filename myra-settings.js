@@ -85,11 +85,26 @@
     });
   }
   function renderTeam() {
-    content.innerHTML = '<div class="myra-section"><b>👥 MYRA AI TEAM CONNECTION</b><p class="myra-muted">YouTube টিমের ১৬ জন সদস্য এবং Gemini/ChatGPT উপদেষ্টাদের তালিকা। MYRA এই তালিকা, রিপোর্ট ও মিটিং মেমোরি ব্যবহার করবে।</p><div id="myraTeamStatus" class="myra-muted">টিম মডিউল লোড হচ্ছে...</div><div id="myraTeamRoster" style="display:grid;gap:8px"></div><div id="myraAdvisorRoster" style="display:grid;gap:8px;margin-top:12px"></div><p class="myra-muted">বাস্তব AI-ভিত্তিক আলাদা উত্তর পেতে সংশ্লিষ্ট Gemini/ChatGPT API বা backend provider সংযোগ প্রয়োজন। YouTube আপলোডের আগে BOSS-এর অনুমতি লাগবে।</p></div>';
+    content.innerHTML = '<div class="myra-section"><b>👥 MYRA AI TEAM CONNECTION</b><p class="myra-muted">YouTube টিমের ১৬ জন সদস্য। কাজের নির্দেশ দিলে নির্বাচিত বিশেষজ্ঞ সংযুক্ত AI backend-এর মাধ্যমে খসড়া/পরিকল্পনা তৈরি করবে।</p><div id="myraTeamStatus" class="myra-muted">টিম মডিউল লোড হচ্ছে...</div><label class="myra-muted" for="myraTeamMember">কাজের দায়িত্বপ্রাপ্ত সদস্য</label><select id="myraTeamMember" style="width:100%;padding:10px;background:#081d2b;color:#d9faff;border:1px solid #14516c;border-radius:8px"></select><textarea id="myraTeamTask" rows="4" placeholder="BOSS, টিমকে কী কাজ দিতে হবে লিখুন..." style="box-sizing:border-box;width:100%;margin-top:8px;padding:10px;background:#081d2b;color:#d9faff;border:1px solid #14516c;border-radius:8px"></textarea><button type="button" id="myraTeamAssign" style="margin-top:8px;padding:10px 14px;background:#073348;color:#8df4ff;border:1px solid #1b9bb5;border-radius:8px">নির্বাচিত সদস্যকে কাজ দাও</button><div id="myraTeamTaskStatus" class="myra-muted" aria-live="polite"></div><pre id="myraTeamTaskReport" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#010914;border:1px solid #14516c;border-radius:8px;padding:10px;color:#bffaff"></pre><div id="myraTeamRoster" style="display:grid;gap:8px;margin-top:12px"></div><div id="myraAdvisorRoster" style="display:grid;gap:8px;margin-top:12px"></div><p class="myra-muted">একই সংযুক্ত AI backend নির্বাচিত সদস্যের দায়িত্ব অনুযায়ী উত্তর তৈরি করে; ১৬টি আলাদা AI মডেল নয়। ভিডিও সম্পাদনা বা YouTube প্রকাশনা নিজে থেকে হয় না—প্রয়োজনীয় টুল ও BOSS-এর অনুমতি লাগবে। Gemini/ChatGPT উপদেষ্টা চালাতে আলাদা provider সংযোগ প্রয়োজন।</p></div>';
     const status=content.querySelector("#myraTeamStatus");
     const show=()=>{
       const team=window.MinhajAITeam;
       if(!team){status.textContent="টিম মডিউল পাওয়া যায়নি।";return;}
+      const memberSelect=content.querySelector("#myraTeamMember");
+      team.agents.forEach(agent=>{const option=document.createElement("option");option.value=agent.id;option.textContent=agent.name+" — "+agent.role;memberSelect.append(option);});
+      const taskStatus=content.querySelector("#myraTeamTaskStatus");
+      const taskReport=content.querySelector("#myraTeamTaskReport");
+      content.querySelector("#myraTeamAssign").addEventListener("click",async()=>{
+        const task=content.querySelector("#myraTeamTask").value.trim();
+        if(!task){taskStatus.textContent="BOSS, আগে কাজের নির্দেশ লিখুন।";return;}
+        if(!navigator.onLine){taskStatus.textContent="এই কাজের জন্য ইন্টারনেট ও AI backend প্রয়োজন।";return;}
+        taskStatus.textContent="নির্বাচিত সদস্য AI backend-এ কাজের খসড়া তৈরি করছে...";
+        taskReport.textContent="";
+        const button=content.querySelector("#myraTeamAssign");button.disabled=true;
+        try{const result=await team.runTask(memberSelect.value,task);taskReport.textContent=result.report;taskStatus.textContent="✓ "+result.agentName+"-এর রিপোর্ট তৈরি ও MYRA Memory-তে সেভ হয়েছে।";}
+        catch(error){taskStatus.textContent="কাজটি সম্পন্ন হয়নি: "+(error.message||error);}
+        finally{button.disabled=false;}
+      });
       const roster=content.querySelector("#myraTeamRoster");
       team.agents.forEach((agent,index)=>{
         const card=document.createElement("div"); card.style.cssText="padding:10px;border:1px solid #14516c;border-radius:8px;background:#071a2b";
