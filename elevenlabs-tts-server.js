@@ -546,7 +546,7 @@ const server = http.createServer(async (req, res) => {
       const title = String(input.title || "").trim().slice(0, 100);
       const description = String(input.description || "").trim().slice(0, 5000);
       const tags = Array.isArray(input.tags) ? input.tags.map(x => String(x).trim().slice(0, 50)).filter(Boolean).slice(0, 20) : [];
-      const videoBase64 = String(input.videoBase64 || "").replace(/^data:video\\/mp4;base64,/i, "");
+      const videoBase64 = String(input.videoBase64 || "").replace(/^data:video\/mp4;base64,/i, "");
       if (!title || !videoBase64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(videoBase64)) {
         return send(res, 400, JSON.stringify({ error: "A title and base64-encoded MP4 video are required." }));
       }
