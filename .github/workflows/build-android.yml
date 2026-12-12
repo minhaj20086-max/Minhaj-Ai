@@ -33,6 +33,13 @@ jobs:
         run: npx cap add android
       - name: Install MYRA native voice commander
         run: node scripts/prepare-android-native.js
+      - name: Validate offline MYRA camera vision integration
+        run: |
+          grep -q "com.google.mlkit:image-labeling:17.0.9" android/app/build.gradle
+          grep -q "com.google.mlkit:face-detection:16.1.7" android/app/build.gradle
+          grep -q "analyzeVisionFrames" android/app/src/main/java/com/minhajahmed/minhajai/MyraCommanderPlugin.java
+          grep -q "analyzeVisionFrames" myra-commander.js
+          ! grep -q "/api/myra/vision" myra-commander.js
       - name: Generate MINHAJ AI M launcher icons
         run: python3 scripts/prepare-android-robot-icon.py
       - name: Sync Android platform
