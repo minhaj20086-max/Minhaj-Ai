@@ -15,10 +15,24 @@
       return { ready: true, model: { name: "tiny-swara Bengali Female (BF)", voice: "BF", hosted: true } };
     },
     async speak({ text, volume = 0.85 }) {
+      let voiceSettings = {};
+      try { voiceSettings = JSON.parse(localStorage.getItem("myra_settings_v1") || "{}"); } catch (_) {}
+      const profiles = {
+        soft: { pitch_shift: 0.04, pitch_range: 0.75 },
+        sweet: { pitch_shift: 0.02, pitch_range: 0.85 },
+        clear: { pitch_shift: 0.00, pitch_range: 0.95 }
+      };
+      const profile = profiles[voiceSettings.voicePreset] || profiles.sweet;
+      const speed = Math.max(0.75, Math.min(1.15, Number(voiceSettings.speechSpeed) || 0.93));
       const response = await fetch(endpoint + "/api/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "audio/wav" },
-        body: JSON.stringify({ text: String(text || "").slice(0, 1200) }),
+        body: JSON.stringify({
+          text: String(text || "").slice(0, 1200),
+          speed,
+          pitch_shift: profile.pitch_shift,
+          pitch_range: profile.pitch_range
+        }),
         signal: AbortSignal.timeout(90000)
       });
       if (!response.ok) {
