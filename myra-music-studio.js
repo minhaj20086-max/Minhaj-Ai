@@ -39,6 +39,7 @@
   document.body.appendChild(panel);
   const $ = id => panel.querySelector("#"+id);
   let recorder=null, chunks=[], recordedFile=null, activeUrl=null;
+  function readableMessage(value){if(typeof value==="string")return value;if(value&&typeof value==="object"){for(const key of ["message","detail","error","reason"]){if(value[key])return readableMessage(value[key]);}try{return JSON.stringify(value);}catch(_){}}return "অজানা সমস্যা";}
   launch.addEventListener("click",()=>{panel.hidden=false;});
   panel.querySelector(".myra-music-close").addEventListener("click",()=>{panel.hidden=true;});
   $("myraMusicRecord").addEventListener("click",async()=>{
@@ -60,13 +61,18 @@
     const btn=$("myraMusicProduce");btn.disabled=true;$("myraMusicStatus").textContent="অডিও পাঠানো হচ্ছে… AI ইঞ্জিন গান তৈরি করলে এখানে ফলাফল আসবে।";
     try{
       const response=await fetch(API.replace(/\/$/,"")+"/api/music/produce",{method:"POST",body});
-      if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||"সার্ভার উত্তর দেয়নি ("+response.status+")");}
+      const contentType=response.headers.get("content-type")||"";
+      if(!response.ok || contentType.includes("application/json")){
+        const data=await response.json().catch(()=>({}));
+        if(response.status===202 && data.pending){$("myraMusicStatus").textContent=readableMessage(data.message||"গান তৈরির কাজ চলছে। কিছুক্ষণ পর আবার চেষ্টা করো।");return;}
+        throw new Error(readableMessage(data.error||data.message||data.detail||("সার্ভার উত্তর দেয়নি ("+response.status+")")));
+      }
       const blob=await response.blob();if(!blob.type.startsWith("audio/"))throw new Error("সার্ভার অডিও ফেরত দেয়নি।");
       if(activeUrl)URL.revokeObjectURL(activeUrl);activeUrl=URL.createObjectURL(blob);
       $("myraMusicPlayer").src=activeUrl;$("myraMusicPlayer").hidden=false;
       $("myraMusicDownload").innerHTML='<a download="myra-finished-song.mp3" href="'+activeUrl+'">⬇ সম্পূর্ণ গান ডাউনলোড</a>';
       $("myraMusicStatus").textContent="গান তৈরি হয়েছে। প্লে করে শুনো!";
-    }catch(e){$("myraMusicStatus").textContent="গান তৈরি হয়নি: "+e.message;}
+    }catch(e){$("myraMusicStatus").textContent="গান তৈরি হয়নি: "+readableMessage(e&&e.message||e);}
     finally{btn.disabled=false;}
   });
   $("myraMusicLocalMix").addEventListener("click",async()=>{
