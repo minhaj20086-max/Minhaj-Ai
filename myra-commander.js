@@ -159,7 +159,7 @@
     }
     // Songwriting requests belong to MYRA's AI writer, never the YouTube search/player.
     // Return false so the caller forwards the request to MinhajAIMain.answerUser().
-    const songwritingRequest = /(?:গান|গানের কথা|লিরিক্স|lyrics|song).{0,45}(?:লিখ|রচ|বানাও|তৈরি কর|compose|write)|(?:লিখে দাও|লিখে দিবে|লিখে দেবে|লিখে দিও|রচনা কর|write|compose).{0,45}(?:গান|লিরিক্স|lyrics|song)/i.test(command);
+    const songwritingRequest = /(?:গান|গানের কথা|লিরিক্স|lyrics|song).{0,45}(?:লিখ|লেখ|রচ|বানাও|তৈরি কর|compose|write)|(?:লিখে দাও|লিখে দিবে|লিখে দেবে|লিখে দিও|রচনা কর|write|compose).{0,45}(?:গান|লিরিক্স|lyrics|song)/i.test(command);
     if (songwritingRequest) return false;
 
     // Bengali-first YouTube music intent: supports "মায়রা, ইউটিউবে [গান] চালাও",
