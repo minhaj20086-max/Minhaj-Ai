@@ -261,10 +261,15 @@ print("মোট যোগফল:", sum(numbers))</textarea>
     const status=content.querySelector("#myraRepairStatus");
     const results=content.querySelector("#myraRepairResults");
     const show=(rows)=>{results.innerHTML=rows.map(x=>'<div class="myra-memory-item"><b style="color:'+(x.ok?'#75f0bb':'#ffb0bd')+'">'+(x.ok?'✓ ':'⚠ ')+esc(x.name)+'</b><br>'+esc(x.detail)+'</div>').join("");};
-    content.querySelector("#myraSelfCheck").addEventListener("click",()=>{
+    const runCheck=()=>{
       if(!api){status.textContent="Self-diagnostics module পাওয়া যায়নি।";return;}
-      show(api.diagnose());status.textContent="পরীক্ষা শেষ। লাল চিহ্নিত বিষয়গুলোতে মনোযোগ দিন।";
-    });
+      const rows=api.diagnose();show(rows);
+      const failed=rows.filter(x=>!x.ok).length;
+      status.textContent=failed?"পরীক্ষা শেষ · "+failed+"টি বিষয়ে মনোযোগ দরকার।":"✓ সব পরীক্ষা সফল।";
+    };
+    content.querySelector("#myraSelfCheck").addEventListener("click",runCheck);
+    // Show the latest diagnosis immediately whenever this tab is opened.
+    runCheck();
     content.querySelector("#myraSafeRepair").addEventListener("click",async()=>{
       if(!api){status.textContent="Self-repair module পাওয়া যায়নি।";return;}
       status.textContent="নিরাপদ রিকভারি চলছে...";
@@ -302,6 +307,8 @@ print("মোট যোগফল:", sum(numbers))</textarea>
         }
       }catch(error){status.textContent=error.message||"আপডেট পরীক্ষা ব্যর্থ হয়েছে।";}
     });
+    // Check the official release automatically when the update tab is opened.
+    content.querySelector("#myraUpdateCheck").click();
     content.querySelector("#myraOpenRelease").addEventListener("click",()=>{
       if(updater) updater.openRelease();
       else window.open("https://github.com/minhaj20086-max/Minhaj-Ai/releases/latest","_blank","noopener");
