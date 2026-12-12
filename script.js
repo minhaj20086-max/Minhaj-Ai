@@ -173,9 +173,16 @@
     }
     // MYRA is female-voice-only: reject saved or unidentified/male voices.
     if (!matching.length) return null;
-    // Prefer a saved feminine voice, then the first feminine Bengali voice.
-    // Never silently select a voice identified as male.
-    return feminineCandidates.find(v => v.voiceURI === savedURI)
+    // Prefer a browser-provided network voice (localService === false) when
+    // available. Keep saved/local feminine voices as free fallbacks. The Web
+    // Speech API does not guarantee that a Bengali network voice exists.
+    const savedFemale = feminineCandidates.find(v => v.voiceURI === savedURI);
+    const networkFemales = feminineCandidates.filter(v => v.localService === false);
+    const localFemales = feminineCandidates.filter(v => v.localService !== false);
+    return networkFemales.find(v => v.voiceURI === savedURI)
+      || networkFemales[0]
+      || savedFemale
+      || localFemales[0]
       || feminineCandidates[0]
       || null;
   }
@@ -219,7 +226,7 @@
       utterance.onstart = () => {
         started = true;
         voiceAnimation?.classList.add("active");
-        setStatus(character === "minhaj" ? "MINHAJ backup device voice চালু" : "MYRA backup device voice চালু");
+        setStatus(character === "minhaj" ? "MINHAJ backup device voice চালু" : (voice?.localService === false ? "MYRA ফ্রি অনলাইন বাংলা নারী কণ্ঠে কথা বলছে" : "MYRA ফ্রি ডিভাইস বাংলা নারী কণ্ঠে কথা বলছে"));
         finish(true);
       };
       utterance.onend = () => {
@@ -446,7 +453,8 @@
       window.MinhajElevenLabs?.stop?.();
       const localPlayed = await speakWithBrowser(message, "myra");
       if (localPlayed) {
-        setStatus("MYRA স্থানীয় বাংলা নারী কণ্ঠে কথা বলছে");
+        const selectedVoice = getDeviceVoice("myra", await waitForDeviceVoices(), activeLanguage);
+        setStatus(selectedVoice?.localService === false ? "MYRA ফ্রি অনলাইন বাংলা নারী কণ্ঠে কথা বলছে" : "MYRA ফ্রি বাংলা নারী কণ্ঠে কথা বলছে");
         return true;
       }
       setStatus("এই ডিভাইসে বাংলা নারী ভয়েস ইনস্টল/সক্রিয় নেই। ডিভাইসের Text-to-Speech সেটিংসে বাংলা নারী ভয়েস যোগ করুন।");
