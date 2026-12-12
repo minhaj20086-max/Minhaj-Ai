@@ -249,8 +249,9 @@ async function createPoem(requestText) {
     "ব্যবহারকারীর অনুরোধ: " + requestText
   ].join("\n");
   const result = await window.MinhajAIChat?.ask?.(prompt);
-  const poem = result?.reply || result?.response;
-  if (!poem) throw new Error("কবিতা লেখার AI সার্ভার পাওয়া যায়নি।");
+  if (!result || result.ok === false) throw new Error(result?.error || result?.reply || "কবিতা লেখার AI সার্ভার পাওয়া যায়নি।");
+  const poem = result.reply || result.response;
+  if (!poem) throw new Error("AI সার্ভার থেকে শায়েরি পাওয়া যায়নি।");
   say(poem, false);
 }
 async function createPicture(requestText) {
@@ -258,7 +259,7 @@ async function createPicture(requestText) {
   if (!endpoint) throw new Error("ছবি তৈরির Worker এখনো deploy/configure হয়নি। Worker URL সেট করতে হবে।");
   const prompt = requestText
     .replace(/(?:একটা|একটি|আমার জন্য|দয়া করে|প্লিজ)/gi, " ")
-    .replace(/(?:ছবি|পিকচার|পিক|image|picture|photo)\s*(?:তৈরি|বানাও|আঁকো|generate|create|draw)?/gi, " ")
+    .replace(/(?:ছবি|পিকচার|পিক|image|picture|photo)\s*(?:(?:তৈরি|বানাও|বানিয়ে|আঁকো|generate|create|draw)\s*)?(?:করো|করে দাও)?/gi, " ")
     .replace(/(?:তৈরি করো|তৈরি করে দাও|বানিয়ে দাও|বানাও|আঁকো|generate|create|draw)/gi, " ")
     .replace(/\s+/g, " ").trim();
   if (!prompt) throw new Error("কী ধরনের ছবি চান, সেটি লিখুন।");
