@@ -66,18 +66,37 @@
     window.dispatchEvent(new CustomEvent("myra-self-diagnostic-complete", { detail: lastReport }));
     return results;
   }
-  async function repairSafe() {
+  async function repairSafe(options = {}) {
     const actions = [];
-    if (window.MyraPython) {
-      try { window.MyraPython.stop(); actions.push("Python worker রিসেট করা হয়েছে"); }
-      catch (error) { actions.push("Python রিসেট হয়নি: " + String(error.message || error)); }
-    } else actions.push("Python engine পাওয়া যায়নি; রিসেট করা সম্ভব নয়");
+    const automatic = options.automatic === true;
+    const before = diagnose();
+    const python = before.find(item => item.name === "Python ইঞ্জিন");
+    if (python?.ok && window.MyraPython?.run) {
+      try {
+        await testPython();
+        actions.push("Python self-test সফল; রিসেটের প্রয়োজন হয়নি");
+      } catch (firstError) {
+        try {
+          if (typeof window.MyraPython.stop === "function") window.MyraPython.stop();
+          actions.push("Python worker নিরাপদে রিসেট করা হয়েছে");
+          await testPython();
+          actions.push("Python পুনরায় পরীক্ষা সফল");
+        } catch (retryError) {
+          actions.push("Python সমস্যা রয়ে গেছে: " + String(retryError.message || retryError));
+        }
+      }
+    } else actions.push("Python ইঞ্জিন অনুপস্থিত; স্বয়ংক্রিয়ভাবে ইনস্টল/পরিবর্তন করা হয়নি");
     if (navigator.onLine && window.MinhajConnectionHealth?.check) {
-      try { await window.MinhajConnectionHealth.check(); actions.push("AI সার্ভারের health-check আবার চালানো হয়েছে"); }
-      catch (error) { actions.push("সার্ভার পুনরায় পরীক্ষা ব্যর্থ: " + String(error.message || error)); }
-    } else actions.push("ইন্টারনেট নেই অথবা health-check ব্যবস্থা নেই; সার্ভার পরিবর্তন করা হয়নি");
-    actions.push("কণ্ঠ, API key, ফাইল, অনুমতি ও ব্যক্তিগত সেটিংস অপরিবর্তিত রাখা হয়েছে");
-    return { actions, results: diagnose() };
+      try {
+        await window.MinhajConnectionHealth.check();
+        actions.push("AI সার্ভারের health-check পুনরায় চালানো হয়েছে");
+      } catch (error) {
+        actions.push("সার্ভার পরীক্ষা সম্পন্ন হয়নি: " + String(error.message || error));
+      }
+    } else actions.push("ইন্টারনেট নেই অথবা health-check ব্যবস্থা নেই; পরে আবার চেষ্টা হবে");
+    actions.push("কণ্ঠ, API key, সোর্স ফাইল, অনুমতি ও ব্যক্তিগত সেটিংস অপরিবর্তিত রাখা হয়েছে");
+    const results = diagnose();
+    return { automatic, actions, results, unresolved: results.filter(item => !item.ok).map(item => item.name) };
   }
   async function testPython() {
     if (!window.MyraPython) throw new Error("Python engine পাওয়া যায়নি");
@@ -93,8 +112,27 @@
     const run = () => { try { diagnose(); } catch (error) { rememberError("Diagnostics", error.message || error); } };
     if (document.readyState === "complete") setTimeout(run, 2500);
     else window.addEventListener("load", () => setTimeout(run, 2500), { once: true });
-    setInterval(run, 15 * 60 * 1000);
-    window.addEventListener("online", run);
+    // Periodic checks also attempt only narrowly-scoped, reversible recovery.
+    setInterval(() => {
+      run();
+      if (navigator.onLine && !window.__myraAutoRepairRunning) {
+        window.__myraAutoRepairRunning = true;
+        repairSafe({ automatic: true })
+          .then(report => window.dispatchEvent(new CustomEvent("myra-safe-repair-complete", { detail: report })))
+          .catch(error => rememberError("Safe recovery", error.message || error))
+          .finally(() => { window.__myraAutoRepairRunning = false; });
+      }
+    }, 15 * 60 * 1000);
+    window.addEventListener("online", () => {
+      run();
+      if (!window.__myraAutoRepairRunning) {
+        window.__myraAutoRepairRunning = true;
+        repairSafe({ automatic: true })
+          .then(report => window.dispatchEvent(new CustomEvent("myra-safe-repair-complete", { detail: report })))
+          .catch(error => rememberError("Safe recovery", error.message || error))
+          .finally(() => { window.__myraAutoRepairRunning = false; });
+      }
+    });
     window.addEventListener("offline", run);
   }
   window.MyraSelfRepair = Object.freeze({
