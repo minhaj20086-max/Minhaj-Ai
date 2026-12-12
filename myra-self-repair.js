@@ -1,11 +1,27 @@
-/* MYRA self-diagnostics and safe recovery. Never edits source files or voice settings. */
+/* MYRA self-diagnostics and safe recovery.
+ * Checks loaded modules, browser capabilities, backend and runtime errors.
+ * Never edits source files, API keys, permissions, voice settings or user data.
+ */
 (() => {
   "use strict";
   if (window.MyraSelfRepair) return;
   let lastBackend = null;
-  window.addEventListener("minhaj-backend-health", event => {
-    lastBackend = event.detail || null;
+  let lastReport = null;
+  const runtimeErrors = [];
+  const rememberError = (kind, message) => {
+    runtimeErrors.push({ kind, message: String(message || "Unknown error").slice(0, 500), at: new Date().toISOString() });
+    if (runtimeErrors.length > 20) runtimeErrors.shift();
+    window.dispatchEvent(new CustomEvent("myra-diagnostic-issue", { detail: runtimeErrors[runtimeErrors.length - 1] }));
+  };
+  window.addEventListener("error", event => {
+    if (event?.message) rememberError("JavaScript", event.message);
+    else if (event?.target && (event.target.src || event.target.href)) rememberError("Asset load", event.target.src || event.target.href);
+  }, true);
+  window.addEventListener("unhandledrejection", event => {
+    rememberError("Promise", event.reason?.message || event.reason || "Unhandled promise rejection");
   });
+  window.addEventListener("minhaj-backend-health", event => { lastBackend = event.detail || null; });
+  const scriptLoaded = name => Array.from(document.scripts).some(script => (script.src || "").includes(name));
   const checkStorage = () => {
     const key = "__myra_selfcheck__";
     try {
@@ -19,40 +35,48 @@
     }
   };
   function diagnose() {
-    const voice = window.MinhajElevenLabs;
     const voiceConfigured = !!String(window.MINHAJ_AI_TTS_ENDPOINT || "").trim();
-    return [
+    const results = [
       { name: "ইন্টারনেট", ok: navigator.onLine, detail: navigator.onLine ? "ডিভাইস অনলাইন" : "ডিভাইস অফলাইন" },
       checkStorage(),
-      { name: "Web Worker", ok: typeof Worker === "function", detail: typeof Worker === "function" ? "Python worker চালানো সম্ভব" : "এই পরিবেশে Worker নেই" },
+      { name: "AI Chat Bridge", ok: !!window.MinhajAIChat?.ask, detail: window.MinhajAIChat?.ask ? "AI কথোপকথন মডিউল চালু" : "AI Chat Bridge পাওয়া যায়নি" },
+      { name: "MYRA Memory", ok: !!window.MyraMemory, detail: window.MyraMemory ? "মেমোরি মডিউল চালু" : "মেমোরি মডিউল পাওয়া যায়নি" },
+      { name: "MYRA Settings", ok: !!window.MyraSettings, detail: window.MyraSettings ? "সেটিংস মডিউল চালু" : "সেটিংস মডিউল পাওয়া যায়নি" },
       { name: "Python ইঞ্জিন", ok: !!window.MyraPython, detail: window.MyraPython ? "ইঞ্জিন API পাওয়া গেছে; বাস্তব রান আলাদা করে পরীক্ষা করতে হবে" : "Python engine script পাওয়া যায়নি" },
+      { name: "কার্টুন টিম", ok: !!window.MyraCartoonTeam || !!window.MinhaJCartoonTeam || scriptLoaded("cartoon-team.js"), detail: "কার্টুন টিম স্ক্রিপ্ট/API উপস্থিতি পরীক্ষা" },
       { name: "AI সার্ভার", ok: lastBackend?.ok === true, detail: lastBackend ? (lastBackend.ok ? "সার্ভার স্বাস্থ্য পরীক্ষা সফল" : "সার্ভার সমস্যা: " + (lastBackend.error || "সংযোগ ব্যর্থ")) : "এখনো সার্ভারের স্বাস্থ্য-ফল পাওয়া যায়নি" },
-      { name: "MYRA কণ্ঠ", ok: !!voice && voiceConfigured, detail: voice && voiceConfigured ? "কণ্ঠ API ও সার্ভার ঠিকানা আছে; অডিও পরীক্ষা করা হয়নি" : "কণ্ঠ API বা সার্ভার ঠিকানা পাওয়া যায়নি; কণ্ঠের সেটিংস বদলানো হয়নি" }
+      { name: "MYRA কণ্ঠ", ok: !!window.MinhajElevenLabs && voiceConfigured, detail: window.MinhajElevenLabs && voiceConfigured ? "কণ্ঠ API ও সার্ভার ঠিকানা পাওয়া গেছে; অডিও পরীক্ষা করা হয়নি" : "কণ্ঠ API বা সার্ভার ঠিকানা পাওয়া যায়নি; কণ্ঠের সেটিংস বদলানো হয়নি" },
+      { name: "Web Worker", ok: typeof Worker === "function", detail: typeof Worker === "function" ? "Worker সমর্থিত" : "এই পরিবেশে Worker নেই" },
+      { name: "Voice Recognition", ok: !!(window.SpeechRecognition || window.webkitSpeechRecognition || window.Capacitor?.Plugins?.MyraCommander?.recognizeOnce), detail: "ডিভাইসের voice recognition API পরীক্ষা" },
+      { name: "Voice Output", ok: ("speechSynthesis" in window) || !!window.MinhajElevenLabs, detail: "কণ্ঠ চালানোর API উপস্থিতি পরীক্ষা; কণ্ঠের কনফিগারেশন পরিবর্তন করা হয়নি" }
     ];
+    results.push({
+      name: "সাম্প্রতিক JavaScript সমস্যা",
+      ok: runtimeErrors.length === 0,
+      detail: runtimeErrors.length ? runtimeErrors.slice(-5).map(x => x.kind + ": " + x.message).join(" | ") : "এই সেশনে ধরা পড়া কোনো runtime error নেই"
+    });
+    lastReport = {
+      checkedAt: new Date().toISOString(),
+      ready: results.filter(x => x.ok).length,
+      total: results.length,
+      overall: results.every(x => x.ok) ? "healthy" : "needs_attention",
+      results,
+      recentErrors: runtimeErrors.slice(-10)
+    };
+    window.dispatchEvent(new CustomEvent("myra-self-diagnostic-complete", { detail: lastReport }));
+    return results;
   }
   async function repairSafe() {
     const actions = [];
     if (window.MyraPython) {
-      try {
-        window.MyraPython.stop();
-        actions.push("Python worker রিসেট করা হয়েছে");
-      } catch (error) {
-        actions.push("Python রিসেট হয়নি: " + String(error.message || error));
-      }
-    } else {
-      actions.push("Python engine পাওয়া যায়নি; শুধু রিসেট করে ঠিক করা সম্ভব নয়");
-    }
+      try { window.MyraPython.stop(); actions.push("Python worker রিসেট করা হয়েছে"); }
+      catch (error) { actions.push("Python রিসেট হয়নি: " + String(error.message || error)); }
+    } else actions.push("Python engine পাওয়া যায়নি; রিসেট করা সম্ভব নয়");
     if (navigator.onLine && window.MinhajConnectionHealth?.check) {
-      try {
-        await window.MinhajConnectionHealth.check();
-        actions.push("AI সার্ভারের স্বাস্থ্য পরীক্ষা আবার চালানো হয়েছে");
-      } catch (error) {
-        actions.push("সার্ভার পুনরায় পরীক্ষা ব্যর্থ: " + String(error.message || error));
-      }
-    } else {
-      actions.push("ইন্টারনেট নেই অথবা সার্ভার health-check ব্যবস্থা নেই; সার্ভার পরিবর্তন করা হয়নি");
-    }
-    actions.push("কণ্ঠ, API key, ফাইল ও সিস্টেম সেটিংস অপরিবর্তিত রাখা হয়েছে");
+      try { await window.MinhajConnectionHealth.check(); actions.push("AI সার্ভারের health-check আবার চালানো হয়েছে"); }
+      catch (error) { actions.push("সার্ভার পুনরায় পরীক্ষা ব্যর্থ: " + String(error.message || error)); }
+    } else actions.push("ইন্টারনেট নেই অথবা health-check ব্যবস্থা নেই; সার্ভার পরিবর্তন করা হয়নি");
+    actions.push("কণ্ঠ, API key, ফাইল, অনুমতি ও ব্যক্তিগত সেটিংস অপরিবর্তিত রাখা হয়েছে");
     return { actions, results: diagnose() };
   }
   async function testPython() {
@@ -63,5 +87,22 @@
     }
     return true;
   }
-  window.MyraSelfRepair = Object.freeze({ diagnose, repairSafe, testPython });
+  function startAutoDiagnostics() {
+    if (window.__myraAutoDiagnosticsStarted) return;
+    window.__myraAutoDiagnosticsStarted = true;
+    const run = () => { try { diagnose(); } catch (error) { rememberError("Diagnostics", error.message || error); } };
+    if (document.readyState === "complete") setTimeout(run, 2500);
+    else window.addEventListener("load", () => setTimeout(run, 2500), { once: true });
+    setInterval(run, 15 * 60 * 1000);
+    window.addEventListener("online", run);
+    window.addEventListener("offline", run);
+  }
+  window.MyraSelfRepair = Object.freeze({
+    diagnose, repairSafe, testPython,
+    getLastReport: () => lastReport ? JSON.parse(JSON.stringify(lastReport)) : null,
+    getRecentErrors: () => runtimeErrors.slice(),
+    startAutoDiagnostics
+  });
+  startAutoDiagnostics();
+  console.info("MYRA automatic self-diagnostics ready.");
 })();
