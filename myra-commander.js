@@ -65,7 +65,7 @@
         const descriptions = labels.map(frame => {
           const names = (frame.labels || []).slice(0, 6).map(item => bn[String(item.text || "").toLowerCase()] || item.text).filter(Boolean);
           if (frame.view?.includes("সামনের")) {
-            return frame.faceDetected ? "সামনের ক্যামেরায় তোমার মুখ দেখা যাচ্ছে।" : (names.length ? "সামনের ক্যামেরায় দেখা যাচ্ছে: " + names.join(", ") + "।" : "সামনের ক্যামেরায় তোমার মুখ স্পষ্ট শনাক্ত হয়নি।");
+            return frame.faceDetected ? "সামনের ক্যামেরায় তোমার মুখ " + (frame.facePosition || "দেখা যাচ্ছে") + "।" : (names.length ? "সামনের ক্যামেরায় দেখা যাচ্ছে: " + names.join(", ") + "।" : "সামনের ক্যামেরায় তোমার মুখ স্পষ্ট শনাক্ত হয়নি।");
           }
           return names.length ? "পেছনের ক্যামেরায় দেখা যাচ্ছে: " + names.join(", ") + "।" : "পেছনের ক্যামেরার দৃশ্য স্পষ্টভাবে শনাক্ত করতে পারিনি।";
         });
