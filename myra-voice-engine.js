@@ -1,0 +1,91 @@
+/* MYRA Voice Engine — in-app model runtime interface.
+ * No remote TTS provider, API key, system TTS, or browser voice is called here.
+ * A trained voice package/runtime can be attached later without replacing the
+ * currently active MYRA voice.
+ */
+(() => {
+  "use strict";
+  if (window.MyraVoiceEngine) return;
+
+  let runtime = null;
+  let modelInfo = null;
+  let loading = false;
+  let lastError = "";
+
+  const clamp = value => Math.max(0, Math.min(1, Number(value) || 0));
+
+  async function attachRuntime(adapter) {
+    if (!adapter || typeof adapter.loadModel !== "function" ||
+        typeof adapter.speak !== "function") {
+      throw new TypeError("ভয়েস মডেল রানটাইমে loadModel ও speak ফাংশন থাকতে হবে।");
+    }
+    runtime = adapter;
+    modelInfo = null;
+    lastError = "";
+    return getStatus();
+  }
+
+  async function loadModel(manifest) {
+    if (!runtime) {
+      lastError = "MYRA-র জন্য প্রশিক্ষিত ভয়েস মডেল ও ইন-অ্যাপ রানটাইম এখনো যোগ করা হয়নি।";
+      return { ready: false, reason: lastError };
+    }
+    loading = true;
+    lastError = "";
+    try {
+      const result = await runtime.loadModel(manifest);
+      if (result?.ready !== true) throw new Error(result?.reason || "ভয়েস মডেল প্রস্তুত হয়নি।");
+      modelInfo = result.model || manifest || { name: "MYRA custom voice" };
+      return { ready: true, model: modelInfo };
+    } catch (error) {
+      lastError = error?.message || "ভয়েস মডেল লোড করা যায়নি।";
+      return { ready: false, reason: lastError };
+    } finally {
+      loading = false;
+    }
+  }
+
+  async function speak(text, volume = 0.85) {
+    const phrase = String(text || "").trim();
+    if (!phrase) return { spoken: false, reason: "কথার টেক্সট খালি।" };
+    if (!runtime || !modelInfo) {
+      return { spoken: false, reason: "নতুন কণ্ঠের মডেল এখনো প্রস্তুত নয়; বর্তমান MYRA ভয়েস চালু থাকবে।" };
+    }
+    try {
+      const result = await runtime.speak({ text: phrase, volume: clamp(volume) });
+      return { spoken: result?.spoken === true, reason: result?.reason || "" };
+    } catch (error) {
+      lastError = error?.message || "নতুন ভয়েস চালানো যায়নি।";
+      return { spoken: false, reason: lastError };
+    }
+  }
+
+  async function stop() {
+    if (runtime?.stop) await runtime.stop();
+  }
+
+  async function getStatus() {
+    let runtimeStatus = null;
+    try {
+      if (runtime?.getStatus) runtimeStatus = await runtime.getStatus();
+    } catch (error) {
+      lastError = error?.message || "রানটাইম পরীক্ষা করা যায়নি।";
+    }
+    return {
+      engine: "MYRA In-App Voice Engine",
+      available: true,
+      runtimeAttached: !!runtime,
+      modelLoaded: !!modelInfo,
+      ready: !!runtime && !!modelInfo && runtimeStatus?.ready !== false,
+      loading,
+      model: modelInfo,
+      reason: lastError || (!runtime
+        ? "ইঞ্জিনের সংযোগ তৈরি। তোমার কণ্ঠের নমুনা থেকে প্রস্তুত করা ভয়েস মডেল পরে যোগ করতে হবে।"
+        : !modelInfo ? "ভয়েস মডেল লোড করা বাকি।" : ""),
+      runtime: runtimeStatus
+    };
+  }
+
+  window.MyraVoiceEngine = Object.freeze({ attachRuntime, loadModel, speak, stop, getStatus });
+  window.dispatchEvent(new CustomEvent("myra-voice-engine-ready"));
+})();
