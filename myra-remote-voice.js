@@ -1,0 +1,52 @@
+/* MYRA online Bengali female voice runtime. Existing voice remains the fallback. */
+(() => {
+  "use strict";
+  const endpoint = String(window.MYRA_TTS_ENDPOINT || "").replace(/\/$/, "");
+  if (!endpoint || !window.MyraVoiceEngine || window.__myraRemoteVoiceAttached) return;
+  window.__myraRemoteVoiceAttached = true;
+  let audio = null;
+  let objectUrl = null;
+  const runtime = {
+    async loadModel() {
+      const response = await fetch(endpoint + "/health", { cache: "no-store", signal: AbortSignal.timeout(20000) });
+      if (!response.ok) throw new Error("MYRA voice server HTTP " + response.status);
+      const data = await response.json();
+      if (data.ok !== true || data.voice !== "BF") throw new Error("নারী কণ্ঠের মডেল এখনো প্রস্তুত নয়।");
+      return { ready: true, model: { name: "tiny-swara Bengali Female (BF)", voice: "BF", hosted: true } };
+    },
+    async speak({ text, volume = 0.85 }) {
+      const response = await fetch(endpoint + "/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "audio/wav" },
+        body: JSON.stringify({ text: String(text || "").slice(0, 1200) }),
+        signal: AbortSignal.timeout(90000)
+      });
+      if (!response.ok) {
+        let detail = "HTTP " + response.status;
+        try { const data = await response.json(); detail = data.detail || detail; } catch (_) {}
+        throw new Error(detail);
+      }
+      const blob = await response.blob();
+      if (!blob.size) throw new Error("ভয়েস ইঞ্জিন কোনো অডিও দেয়নি।");
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = URL.createObjectURL(blob);
+      if (audio) { audio.pause(); audio.src = ""; }
+      audio = new Audio(objectUrl);
+      audio.volume = Math.max(0, Math.min(1, Number(volume) || 0));
+      await audio.play();
+      await new Promise((resolve, reject) => {
+        audio.addEventListener("ended", resolve, { once: true });
+        audio.addEventListener("error", () => reject(new Error("অডিও চালানো যায়নি।")), { once: true });
+      });
+      return { spoken: true };
+    },
+    async stop() {
+      if (audio) { audio.pause(); audio.currentTime = 0; }
+      if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+    },
+    async getStatus() { return { ready: true, voice: "BF" }; }
+  };
+  window.MyraVoiceEngine.attachRuntime(runtime).then(() => window.MyraVoiceEngine.loadModel())
+    .then(status => window.dispatchEvent(new CustomEvent("myra-remote-voice-status", { detail: status })))
+    .catch(error => window.dispatchEvent(new CustomEvent("myra-remote-voice-status", { detail: { ready: false, reason: error.message } })));
+})();
