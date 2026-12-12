@@ -384,27 +384,11 @@ async function run(raw) {
       const answer = await window.MinhajAIMain?.answerUser?.(prompt);
       say(answer || "AI উত্তর পাওয়া যায়নি।", false);
     } else {
-      // In the COMMANDER text box, an unrecognized plain title is treated as a song name.
-      // Prefix a normal question with "AI:" to send it to the assistant instead.
-      const music = window.MinhajYouTubeMusic;
-      if (music?.play) {
-        try {
-          const result = await music.play(value);
-          if (result?.ok) {
-            say(result.manualPlayback
-              ? "BOSS, YouTube-এ “" + value + "” খুঁজে খুলেছি। প্রথম ফলাফল থেকে গানটি চালু করুন।"
-              : result.autoOpened
-                ? "BOSS, প্রথম পাওয়া গান “" + (result.title || value) + "” YouTube অ্যাপে খুলতে পাঠিয়েছি।"
-                : "BOSS, প্রথম পাওয়া গান “" + (result.title || value) + "” চালানোর চেষ্টা করছি।", false);
-          } else {
-            say("BOSS, “" + value + "” গানটি খুঁজে পাওয়া যায়নি।", false);
-          }
-        } catch (error) {
-          say("গান সার্চ/প্লে করতে সমস্যা হয়েছে: " + (error?.message || "অজানা সমস্যা"), false);
-        }
-      } else {
-        say("YouTube Music মডিউল লোড হয়নি।", false);
-      }
+      // Ordinary text, Bengali messages, questions and unknown commands go to
+      // MYRA's AI chat. YouTube is opened only by explicit prefixes above:
+      // "গান:", "youtube search:" or "play:".
+      const answer = await window.MinhajAIMain?.answerUser?.(value);
+      say(answer || "BOSS, উত্তর তৈরি করা যায়নি। আবার চেষ্টা করো।", false);
     }
   }
   command = "";
