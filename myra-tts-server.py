@@ -20,7 +20,7 @@ os.environ["TINY_VOCA_FRONTEND"] = "espeak"
 sys.path.insert(0, str(MODEL_DIR))
 from inference import TinySwara
 
-app = FastAPI(title="MYRA Bengali Female Voice", version="1.1.0")
+app = FastAPI(title="MYRA Bengali Female Voice", version="1.2.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -29,12 +29,14 @@ app.add_middleware(
 )
 engine = None
 engine_lock = threading.Lock()
+# Use the full-precision reference model for a cleaner first-pass clarity test.
+MODEL_FILE = os.getenv("TINY_SWARA_MODEL", str(MODEL_DIR / "onnx" / "tiny-swara.onnx"))
 
 
 class SpeechRequest(BaseModel):
     text: str = Field(min_length=1, max_length=1200)
     # Gentle defaults; all controls are passed to tiny-swara's native inference CLI.
-    speed: float = Field(default=0.95, ge=0.75, le=1.25)
+    speed: float = Field(default=0.93, ge=0.75, le=1.25)
     pitch_shift: float = Field(default=0.02, ge=-0.15, le=0.15)
     pitch_range: float = Field(default=0.85, ge=0.5, le=1.5)
 
@@ -54,9 +56,10 @@ def health():
         "voice": "BF",
         "model": "Xeven7/tiny-swara",
         "prosody_defaults": {
-            "speed": 0.95,
+            "speed": 0.93,
             "pitch_shift": 0.02,
             "pitch_range": 0.85,
+            "model": "FP32 reference",
         },
     }
 
@@ -69,6 +72,7 @@ def generate_bf_audio(text: str, output_path: str, request: SpeechRequest | None
         "--text", text,
         "--voice", "BF",
         "--output", output_path,
+        "--model", MODEL_FILE,
     ]
     if request is not None:
         args.extend([
@@ -77,7 +81,7 @@ def generate_bf_audio(text: str, output_path: str, request: SpeechRequest | None
             "--pitch-range", str(request.pitch_range),
         ])
     else:
-        args.extend(["--speed", "0.95", "--pitch-shift", "0.02", "--pitch-range", "0.85"])
+        args.extend(["--speed", "0.93", "--pitch-shift", "0.02", "--pitch-range", "0.85"])
 
     result = subprocess.run(
         args,
@@ -114,7 +118,8 @@ def self_test():
                 "duration_seconds": round(wav.getnframes() / wav.getframerate(), 2),
                 "audio_bytes": len(audio),
                 "message": "আমি মায়রা, আমি বাংলায় কথা বলছি।",
-                "prosody": {"speed": 0.95, "pitch_shift": 0.02, "pitch_range": 0.85},
+                "prosody": {"speed": 0.93, "pitch_shift": 0.02, "pitch_range": 0.85},
+                "model": "FP32 reference",
             }
         if info["sample_rate"] != 24000 or info["audio_bytes"] < 1000:
             raise ValueError("Generated WAV failed audio validation")
