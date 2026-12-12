@@ -55,9 +55,9 @@ if (fs.existsSync(appGradlePath)) {
     "implementation 'com.google.mlkit:face-detection:16.1.7'"
   ];
   for (const dependency of visionDependencies) {
-    const coordinate = dependency.match(/com\\.google\\.mlkit:[^']+/)[0];
+    const coordinate = dependency.match(/com\.google\.mlkit:[^']+/)[0];
     if (!gradle.includes(coordinate)) {
-      gradle = gradle.replace(/dependencies\\s*\\{/, match => match + "\\n    " + dependency);
+      gradle = gradle.replace(/dependencies\s*\{/, match => match + "\n    " + dependency);
     }
   }
   fs.writeFileSync(appGradlePath, gradle);
