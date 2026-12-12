@@ -93,8 +93,25 @@
   <script src="cartoon-team.js"></script>
   <script src="cartoon-video-library.js"></script>
   <script src="cartoon-free-studio.js"></script>
-  <script src="boss-toolkit.js?v=20261212-label-removed-3"></script>
+  <script src="boss-toolkit.js?v=20261212-label-removed-4"></script>
   <script src="script.js?v=20261212-youtube-autoplay-no-button-2"></script>
+  <script>
+    (() => {
+      const removeToolCountLabel = () => {
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        for (const node of nodes) {
+          if (!/20\\s*টি\\s*কাজের\\s*টুল|২০\\s*টি\\s*কাজের\\s*টুল/i.test(node.nodeValue || "")) continue;
+          const cleaned = node.nodeValue.replace(/20\\s*টি\\s*কাজের\\s*টুল|২০\\s*টি\\s*কাজের\\s*টুল/gi, "").trim();
+          if (cleaned) node.nodeValue = cleaned;
+          else if (node.parentElement && !node.parentElement.closest("script,style")) node.parentElement.remove();
+        }
+      };
+      removeToolCountLabel();
+      new MutationObserver(removeToolCountLabel).observe(document.body, {childList:true,subtree:true,characterData:true});
+    })();
+  </script>
   <script>
     (() => {
       const $ = id => document.getElementById(id);
