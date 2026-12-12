@@ -502,6 +502,49 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // Generate a still image through Cloudflare Workers AI; credentials remain in Railway Variables.
+  if (req.method === "POST" && pathname === "/api/image-generation") {
+    if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
+      return send(res, 503, JSON.stringify({ error: "ছবি তৈরির জন্য Cloudflare AI credentials Railway Variables-এ সেট করা নেই।" }));
+    }
+    if (featureRateLimited(req, res, "image-generation")) return;
+    try {
+      let raw = "";
+      for await (const chunk of req) {
+        raw += chunk;
+        if (raw.length > 6000) return send(res, 413, JSON.stringify({ error: "ছবির বর্ণনা অনেক বড়।" }));
+      }
+      const input = JSON.parse(raw || "{}");
+      const prompt = String(input.prompt || "").trim().slice(0, 1200);
+      if (!prompt) return send(res, 400, JSON.stringify({ error: "ছবির বর্ণনা লিখুন।" }));
+      const model = process.env.CLOUDFLARE_IMAGE_MODEL || "@cf/black-forest-labs/flux-1-schnell";
+      const endpoint = "https://api.cloudflare.com/client/v4/accounts/" +
+        encodeURIComponent(CLOUDFLARE_ACCOUNT_ID) + "/ai/run/" + encodeURIComponent(model);
+      const upstream = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + CLOUDFLARE_API_TOKEN,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ prompt: "Create an original, polished image. " + prompt, steps: 4 }),
+        signal: AbortSignal.timeout(90000)
+      });
+      const data = await upstream.json().catch(() => ({}));
+      const encoded = data?.result?.image;
+      if (!upstream.ok || !data.success || typeof encoded !== "string" || !encoded) {
+        const detail = data?.errors?.[0]?.message || data?.messages?.[0]?.message || "Image model unavailable";
+        console.error("Cloudflare image generation failed:", upstream.status, detail);
+        return send(res, upstream.status === 429 ? 429 : 502, JSON.stringify({ error: "ছবি তৈরি করা যায়নি: " + String(detail).slice(0, 240) }));
+      }
+      const imageBytes = Buffer.from(encoded, "base64");
+      if (!imageBytes.length) return send(res, 502, JSON.stringify({ error: "Image model returned empty image data." }));
+      return send(res, 200, imageBytes, "image/jpeg");
+    } catch (error) {
+      console.error("Image generation error:", error.message);
+      return send(res, 502, JSON.stringify({ error: "ছবি তৈরির অনুরোধ ব্যর্থ হয়েছে। " + String(error.message || "").slice(0, 180) }));
+    }
+  }
+
   if (req.method === "POST" && pathname === "/api/chat") {
     const clientIp = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
     if (chatRateLimited(clientIp)) return send(res, 429, JSON.stringify({ error: "Too many chat requests. Try again in one minute." }));
