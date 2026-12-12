@@ -13,4 +13,4 @@ window.MINHAJ_AI_YOUTUBE_RESEARCH_ENDPOINT = "https://minhaj-ai-voice-production
 
 window.MINHAJ_AI_CARTOON_ENDPOINT = "https://minhaj-ai-voice-production.up.railway.app/api/cartoon";
 
-window.MINHAJ_AI_IMAGE_ENDPOINT = "https://minhaj-ai-free-server.<YOUR-WORKER-SUBDOMAIN>.workers.dev/api/image-generation";
+window.MINHAJ_AI_IMAGE_ENDPOINT = ""; // Set to the deployed Cloudflare Worker /api/image-generation URL
