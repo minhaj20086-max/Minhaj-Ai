@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 MODEL_DIR = Path(os.getenv("TINY_SWARA_DIR", "/opt/tiny-swara"))
 os.environ["TINY_VOCA_INVENTORY"] = str(MODEL_DIR / "inventory.json")
 os.environ["TINY_VOCA_LEXICON"] = str(MODEL_DIR / "lexicon.json")
-os.environ["TINY_VOCA_FRONTEND"] = str(MODEL_DIR / "tiny_voca" / "text.py")
+os.environ["TINY_VOCA_FRONTEND"] = "espeak"
 import sys
 sys.path.insert(0, str(MODEL_DIR))
 from inference import TinySwara
