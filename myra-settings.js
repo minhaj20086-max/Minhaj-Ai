@@ -65,9 +65,9 @@
     </div><div class="myra-section">
       <b>🎙 MYRA নিজস্ব Voice Engine</b>
       <p class="myra-muted">MYRA-র কণ্ঠ অ্যাপের ভেতরের ইঞ্জিন থেকে চালানোর ব্যবস্থা। কোনো পুরুষ কণ্ঠ নির্বাচন করা হবে না।</p>
-      <div id="myraBundledVoiceStatus" class="myra-muted" role="status" aria-live="polite">ইঞ্জিনের অবস্থা পরীক্ষা হচ্ছে...</div>
-      <div class="myra-actions"><button type="button" id="myraVoiceRefresh">ইঞ্জিন পরীক্ষা</button><button type="button" id="myraVoiceTest">নারী কণ্ঠ পরীক্ষা</button></div>
-      <p class="myra-muted">মডেল ও অ্যাপের নিজস্ব অডিও রানটাইম প্রস্তুত না হওয়া পর্যন্ত পরীক্ষা বাটন কণ্ঠ চালাবে না। আগের কার্যকর ভয়েস সেটিংস অক্ষত থাকবে।</p>
+      <div id="myraBundledVoiceStatus" class="myra-muted" role="status" aria-live="polite">MYRA Voice Engine সংযোগ পরীক্ষা হচ্ছে...</div>
+      <div class="myra-actions"><button type="button" id="myraVoiceRefresh">ইঞ্জিন পরীক্ষা</button><button type="button" id="myraVoiceTest">ইঞ্জিন টেস্ট</button></div>
+      <p class="myra-muted">ইন-অ্যাপ Voice Engine-এর সংযোগ তৈরি হয়েছে। তোমার দেওয়া কণ্ঠের নমুনা থেকে প্রশিক্ষিত মডেল প্রস্তুত করে পরে এখানে যুক্ত করতে হবে। মডেল না আসা পর্যন্ত নতুন ইঞ্জিন কথা বলবে না এবং MYRA-র বর্তমান কণ্ঠই অপরিবর্তিত থাকবে।</p>
     </div><div class="myra-section">
       <b>🎧 পরীক্ষামূলক বাংলা নারী কণ্ঠ (শুধু নমুনা)</b>
       <p class="myra-muted">ভিডিও বা অডিও নমুনা এখানে চালিয়ে কণ্ঠ শুনে পরীক্ষা করুন। এটি শুধু নমুনা প্লেব্যাক—এখনো কণ্ঠ ক্লোন বা MYRA-র কথার ইঞ্জিনে যুক্ত করে না। MYRA-র বর্তমান প্রধান কণ্ঠ অপরিবর্তিত থাকবে।</p>
@@ -92,6 +92,29 @@
     });
     content.querySelector("#myraLanguage").addEventListener("change",e=>{updateSetting("language",e.target.value);localStorage.setItem("minhaj-ai-language",e.target.value);});
     content.querySelector("#myraAnimation").addEventListener("change",e=>updateSetting("animation",e.target.checked));
+    const voiceStatus = content.querySelector("#myraBundledVoiceStatus");
+    const refreshVoiceEngine = async () => {
+      const engine = window.MyraVoiceEngine;
+      if (!engine) {
+        voiceStatus.textContent = "MYRA Voice Engine স্ক্রিপ্ট লোড হয়নি।";
+        return;
+      }
+      const status = await engine.getStatus();
+      voiceStatus.textContent = status.ready
+        ? "✓ নতুন ভয়েস মডেল প্রস্তুত: " + (status.model?.name || "MYRA custom voice")
+        : "ইঞ্জিন তৈরি ও অ্যাপে সংযুক্ত; কণ্ঠের মডেল এখনো যোগ করা হয়নি। " + (status.reason || "");
+    };
+    content.querySelector("#myraVoiceRefresh").addEventListener("click", refreshVoiceEngine);
+    content.querySelector("#myraVoiceTest").addEventListener("click", async () => {
+      const engine = window.MyraVoiceEngine;
+      if (!engine) { voiceStatus.textContent = "ইঞ্জিন পাওয়া যায়নি।"; return; }
+      const result = await engine.speak("হ্যালো BOSS, আমি MYRA।", settings.volume);
+      voiceStatus.textContent = result.spoken
+        ? "✓ নতুন ভয়েস ইঞ্জিন পরীক্ষামূলকভাবে কথা বলেছে।"
+        : "এখনো নতুন কণ্ঠ চালানো যাচ্ছে না: " + (result.reason || "মডেল প্রস্তুত নয়।");
+    });
+    refreshVoiceEngine();
+
     let sampleUrl = null;
     let sampleMedia = null;
     const sampleInput = content.querySelector("#myraVoiceSampleFile");
