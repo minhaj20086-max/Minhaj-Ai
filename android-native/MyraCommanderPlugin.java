@@ -319,11 +319,13 @@ public class MyraCommanderPlugin extends Plugin {
       if (bitmap == null) throw new IllegalArgumentException("ক্যামেরার ছবি খোলা যায়নি।");
       InputImage input = InputImage.fromBitmap(bitmap, 0);
       Bitmap currentBitmap = bitmap;
-      Tasks.whenAllComplete(labeler.process(input), faceDetector.process(input))
+      com.google.android.gms.tasks.Task<List<ImageLabel>> labelTask = labeler.process(input);
+      com.google.android.gms.tasks.Task<List<Face>> faceTask = faceDetector.process(input);
+      Tasks.whenAllComplete(labelTask, faceTask)
         .addOnCompleteListener(getActivity(), completed -> {
           try {
-            List<ImageLabel> labels = completed.getResult() == null ? null : labeler.process(input).getResult();
-            List<Face> faces = faceDetector.process(input).getResult();
+            List<ImageLabel> labels = labelTask.isSuccessful() ? labelTask.getResult() : null;
+            List<Face> faces = faceTask.isSuccessful() ? faceTask.getResult() : null;
             JSObject item = new JSObject();
             item.put("view", frame.optString("view", "ক্যামেরা"));
             JSArray labelArray = new JSArray();
