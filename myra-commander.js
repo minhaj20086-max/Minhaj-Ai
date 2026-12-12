@@ -173,22 +173,15 @@
     const hasMusicWord = /(?:গান|মিউজিক|song|music|ভিডিও)/i.test(ytCommand);
     if ((hasYouTube && (hasPlayVerb || hasMusicWord)) || (/^(?:গান|মিউজিক|song|music)\s+.+(?:চালাও|বাজাও|শোনাও|play)$/i.test(ytCommand))) {
       let query = ytCommand
-        .replace(/(?:ইউটিউব|ইউটুব|ইউ টিউব|youtube)(?:\s*(?:এ|তে|এর|এতে))?/gi, " ")
-        .replace(/(?:আমাকে|একটু|দয়া করে|প্লিজ|please)/gi, " ")
-        .replace(/(?:গানটি|গানটা|গানখানা|গান|মিউজিক|song|music|ভিডিওটি|ভিডিও|video)/gi, " ")
-        .replace(/(?:চালিয়ে দাও|চালাও|বাজাও|শোনাও|প্লে করো|প্লে|play|শুনতে চাই)/gi, " ")
-        .replace(/^(?:মাইরা|মায়রা|ময়রা|ময়রা|myra)\s*/i, "")
-        .replace(/\s+/g, " ").trim();
-      // Keep a useful search term when the transcript contains only a generic play request.
+        .replace(/(?:ইউটিউব|ইউটুব|ইউ টিউব|youtube)(?:\\s*(?:এ|তে|এর|এতে))?/gi, " ")
+        .replace(/(?:আমাকে|একটু|দয়া করে|প্লিজ|please|গিয়ে|গিয়ে|যেয়ে|যেয়ে|তারপর|প্রথম|এক নম্বর)/gi, " ")
+        .replace(/(?:গানটি|গানটা|গানখানা|গানগুলো|গান|মিউজিক|song|music|ভিডিওটি|ভিডিও|video)/gi, " ")
+        .replace(/(?:সার্চ করে|সার্চ করো|খুঁজে বের করে|খুঁজে|search(?: করে)?|চালিয়ে দাও|চালাও|বাজাও|শোনাও|প্লে করে দাও|প্লে করবে|প্লে করো|প্লে|play(?: it)?|শুনতে চাই)/gi, " ")
+        .replace(/^(?:মাইরা|মায়রা|ময়রা|ময়রা|myra)\\s*/i, "")
+        .replace(/\\s+/g, " ").trim();
+      // A generic "play a song" request searches for a popular Bengali song automatically.
       try {
-        if (!query) {
-          if (api?.openApp) await api.openApp({ packageName: "com.google.android.youtube" });
-          else if (api?.openBrowser) await api.openBrowser({ url: "https://www.youtube.com" });
-          else if (desktopApi?.openBrowser) await desktopApi.openBrowser("https://www.youtube.com");
-          else throw new Error("YouTube খোলা যাচ্ছে না।");
-          await say("BOSS, YouTube খুলেছি। কোন গান চালাব?");
-          return true;
-        }
+        if (!query) query = "বাংলা গান";
         const music = window.MinhajYouTubeMusic;
         if (music?.play) {
           const result = await music.play(query);
