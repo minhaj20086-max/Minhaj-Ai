@@ -450,6 +450,22 @@
       return true;
     }
 
+    // Prefer Sherpa-ONNX local Bengali female TTS when its Android engine is installed.
+    // This path synthesizes on-device, offline, without API keys or network requests.
+    if (window.MyraLocalVoice?.getStatus) {
+      const localStatus = await window.MyraLocalVoice.getStatus();
+      if (localStatus.installed) {
+        try {
+          setStatus("MYRA অফলাইন বাংলা নারী কণ্ঠে কথা বলছে…");
+          const spoken = await window.MyraLocalVoice.speak(message, window.MyraSettings?.get?.().volume ?? 0.85);
+          if (spoken) { setStatus("MYRA অফলাইন বাংলা নারী কণ্ঠে কথা বলা সম্পন্ন"); return true; }
+        } catch (error) {
+          console.error("MYRA offline Bengali female voice failed:", error);
+          setStatus("MYRA অফলাইন নারী কণ্ঠ চালু হয়নি: " + (error?.message || "অজানা সমস্যা"));
+          return false;
+        }
+      }
+    }
     // MYRA is female-voice-only. The server maps "myra" to MYRA's
     // configured female ElevenLabs voice ID; never request the male MINHAJ ID.
     nextVoiceCharacter = null;
