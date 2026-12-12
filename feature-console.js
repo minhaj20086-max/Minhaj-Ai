@@ -284,7 +284,7 @@ async function createPicture(requestText) {
   image.loading = "lazy";
   const download = document.createElement("a");
   download.href = url;
-  download.download = "minhaj-ai-created-image.png";
+  download.download = "minhaj-ai-created-image.jpg";
   download.textContent = "ছবি ডাউনলোড";
   row.append(image, download);
   logs.append(row);
