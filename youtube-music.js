@@ -82,10 +82,36 @@
       list.replaceChildren();
       if (!results.length) { list.textContent = "কোনো Embed করা যায় এমন ভিডিও পাওয়া যায়নি। YouTube লিংক ব্যবহার করো।"; return { ok: false, query: title, url: panel.querySelector("[data-yt-open]").href }; }
       const playVideo = item => {
-        panel.dataset.selectedVideoId = item.videoId;
+        const videoId = String(item.videoId || "").trim();
+        if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+          panel.querySelector(".myra-yt-autostatus").textContent = "YouTube থেকে সঠিক ভিডিও পাওয়া যায়নি।";
+          return false;
+        }
+        panel.dataset.selectedVideoId = videoId;
         panel.querySelector(".myra-yt-title").textContent = item.title;
-        panel.querySelector(".myra-yt-autostatus").textContent = "মায়রা নিজে থেকেই গান চালু করার চেষ্টা করছে। ফোনের ব্রাউজার অটো-প্লে আটকে দিলে শব্দ নাও আসতে পারে।";
-        panel.querySelector("iframe").src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(item.videoId) + "?autoplay=1&playsinline=1&rel=0";
+        const watchUrl = "https://www.youtube.com/watch?v=" + encodeURIComponent(videoId) + "&autoplay=1";
+        const isAndroid = /Android/i.test(navigator.userAgent || "") ||
+          window.Capacitor?.getPlatform?.() === "android";
+        if (isAndroid) {
+          // Mobile browsers commonly block audible iframe autoplay after an async
+          // search request. Hand the selected video to the official YouTube app;
+          // Android falls back to the normal watch page if the app is unavailable.
+          panel.querySelector(".myra-yt-autostatus").textContent = "YouTube অ্যাপে গানটি খুলছি…";
+          panel.querySelector(".myra-yt-results").replaceChildren();
+          panel.querySelector("iframe").src = "about:blank";
+          const fallback = encodeURIComponent(watchUrl);
+          const intentUrl = "intent://www.youtube.com/watch?v=" + encodeURIComponent(videoId) +
+            "#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url=" + fallback + ";end";
+          try {
+            window.location.href = intentUrl;
+            return true;
+          } catch (error) {
+            console.warn("Could not open YouTube app; using embedded player:", error);
+          }
+        }
+        panel.querySelector(".myra-yt-autostatus").textContent = "YouTube প্লেয়ারে গানটি চালানোর চেষ্টা করছি…";
+        panel.querySelector("iframe").src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(videoId) + "?autoplay=1&playsinline=1&rel=0";
+        return true;
       };
       results.forEach((item, index) => {
         const button = document.createElement("button");
@@ -101,7 +127,8 @@
         list.appendChild(button);
         if (index === 0) playVideo(item);
       });
-      return { ok: true, autoplayAttempted: true, query: title, videoId: results[0].videoId, title: results[0].title, url: panel.querySelector("[data-yt-open]").href };
+      const isAndroid = /Android/i.test(navigator.userAgent || "") || window.Capacitor?.getPlatform?.() === "android";
+      return { ok: true, autoplayAttempted: !isAndroid, autoOpened: isAndroid, query: title, videoId: results[0].videoId, title: results[0].title, url: "https://www.youtube.com/watch?v=" + encodeURIComponent(results[0].videoId) };
     } catch (error) {
       panel.querySelector(".myra-yt-results").textContent = "সার্চ চালু হয়নি: " + String(error.message || error);
       return { ok: false, query: title, error: String(error.message || error), url: panel.querySelector("[data-yt-open]").href };
