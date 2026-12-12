@@ -17,6 +17,8 @@
 
   function isPlaybackRequest(message) {
     const value = String(message || "").trim();
+    // Greetings are conversation, never music/search commands.
+    if (/^(?:হাই|হ্যালো|আসসালামু আলাইকুম|সালাম|hi|hey|hello)[!,.?؟\s।]*$/i.test(value)) return false;
     if (!value || writingPattern.test(value)) return false;
     if (explicitMusicPrefix.test(value)) return true;
     return musicTargetPattern.test(value) && musicActionPattern.test(value);
