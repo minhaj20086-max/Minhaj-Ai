@@ -18,6 +18,60 @@
     if (status) status.textContent = text;
     return window.MinhajAIMain?.speak?.(text);
   };
+  async function captureVisionFrame(facingMode) {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error("এই Android WebView-তে ক্যামেরা ব্যবহারের সুবিধা নেই।");
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: { ideal: facingMode }, width: { ideal: 640 }, height: { ideal: 480 } }
+    });
+    const video = document.createElement("video");
+    video.muted = true;
+    video.playsInline = true;
+    video.srcObject = stream;
+    try {
+      await new Promise((resolve, reject) => {
+        video.onloadedmetadata = resolve;
+        video.onerror = () => reject(new Error("ক্যামেরার ছবি পড়া যায়নি।"));
+        if (video.readyState >= 1) resolve();
+      });
+      await video.play();
+      await new Promise(resolve => setTimeout(resolve, 350));
+      const width = Math.min(video.videoWidth || 640, 640);
+    if (/(?:কি|কী)\s*দেখছো|দেখে\s*বলো|আমাকে\s*খুঁজে|চারপাশে\s*দেখ|what\s+are\s+you\s+seeing|look\s+around/i.test(command)) {
+      try {
+        if (api?.requestCameraPermission) await api.requestCameraPermission();
+        await say("BOSS, সামনের ক্যামেরা দিয়ে তোমাকে খুঁজছি।");
+        const frames = [];
+        try { frames.push({ view: "সামনের ক্যামেরা", image: await captureVisionFrame("user") }); } catch (e) { frames.push({ view: "সামনের ক্যামেরা", error: e.message }); }
+        await say("BOSS, এবার পেছনের ক্যামেরায় আশপাশ দেখছি।");
+        try { frames.push({ view: "পেছনের ক্যামেরা", image: await captureVisionFrame("environment") }); } catch (e) { frames.push({ view: "পেছনের ক্যামেরা", error: e.message }); }
+        const usable = frames.filter(frame => frame.image);
+        if (!usable.length) throw new Error("কোনো ক্যামেরা থেকে ছবি পাওয়া যায়নি। Android Settings-এ MYRA-র Camera permission পরীক্ষা করুন।");
+        const response = await fetch("https://minhaj-ai-voice-production.up.railway.app/api/myra/vision", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ frames: usable })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "দৃশ্য বিশ্লেষণ করা যায়নি।");
+        await say(data.description || "BOSS, দৃশ্য বিশ্লেষণ সম্পন্ন হয়েছে।");
+      } catch (e) {
+        await say("BOSS, ক্যামেরা দিয়ে দেখতে পারিনি: " + (e.message || "অজানা সমস্যা"));
+      }
+      return true;
+    }
+      const height = Math.max(1, Math.round(width * (video.videoHeight || 480) / (video.videoWidth || 640)));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext("2d").drawImage(video, 0, 0, width, height);
+      return canvas.toDataURL("image/jpeg", 0.62);
+    } finally {
+      stream.getTracks().forEach(track => track.stop());
+      video.pause();
+      video.srcObject = null;
+    }
+  }
   const packageMap = [
     [/^(হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ|whatsapp)( খুলে দাও| খোলো| খোল| খুল| ওপেন| open)?$/i, "com.whatsapp", "whatsapp"],
     [/^(ইউটিউব|youtube)( খুলে দাও| খোলো| খোল| খুল| ওপেন| open)?$/i, "com.google.android.youtube", "youtube"],
