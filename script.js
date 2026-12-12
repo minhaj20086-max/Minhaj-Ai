@@ -450,18 +450,25 @@
       return true;
     }
 
-    // Prefer Sherpa-ONNX local Bengali female TTS when its Android engine is installed.
-    // This path synthesizes on-device, offline, without API keys or network requests.
+    // On the Android app, Sherpa-ONNX is MYRA's required primary voice.
+    // If the native bridge exists, never silently switch to a cloud/device voice.
+    // Synthesis runs on-device and needs no TTS API key or network connection.
     if (window.MyraLocalVoice?.getStatus) {
       const localStatus = await window.MyraLocalVoice.getStatus();
-      if (localStatus.installed) {
+      if (localStatus.available) {
+        if (!localStatus.installed) {
+          setStatus("MYRA অফলাইন বাংলা নারী ভয়েস ইঞ্জিন ইনস্টল নেই। Sherpa-ONNX TTS Engine ইনস্টল করুন।");
+          return false;
+        }
         try {
-          setStatus("MYRA অফলাইন বাংলা নারী কণ্ঠে কথা বলছে…");
+          setStatus("MYRA Sherpa-ONNX অফলাইন বাংলা নারী কণ্ঠে কথা বলছে…");
           const spoken = await window.MyraLocalVoice.speak(message, window.MyraSettings?.get?.().volume ?? 0.85);
-          if (spoken) { setStatus("MYRA অফলাইন বাংলা নারী কণ্ঠে কথা বলা সম্পন্ন"); return true; }
+          if (spoken) { setStatus("MYRA Sherpa-ONNX অফলাইন কণ্ঠে কথা বলা সম্পন্ন"); return true; }
+          setStatus("MYRA Sherpa-ONNX ভয়েস ইঞ্জিন কথা শুরু করতে পারেনি।");
+          return false;
         } catch (error) {
           console.error("MYRA offline Bengali female voice failed:", error);
-          setStatus("MYRA অফলাইন নারী কণ্ঠ চালু হয়নি: " + (error?.message || "অজানা সমস্যা"));
+          setStatus("MYRA Sherpa-ONNX অফলাইন নারী কণ্ঠ চালু হয়নি: " + (error?.message || "অজানা সমস্যা"));
           return false;
         }
       }
