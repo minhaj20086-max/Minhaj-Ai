@@ -184,7 +184,7 @@
         if (!query) query = "বাংলা গান";
         const music = window.MinhajYouTubeMusic;
         if (music?.play) {
-          const result = await music.play(query);
+          const result = await music.play(query, { explicitIntent: true });
           if (!result?.ok) throw new Error(result?.error || "YouTube-এ গানটি পাওয়া যায়নি।");
           await say(result.autoOpened
             ? "BOSS, " + (result.title || query) + " গানটি YouTube অ্যাপে খুলতে পাঠিয়েছি।"
