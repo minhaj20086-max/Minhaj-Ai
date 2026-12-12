@@ -132,6 +132,33 @@ export default {
         return json({ ok: false, error: "YouTube search service is temporarily unavailable." }, 502);
       }
     }
+    if (request.method === "POST" && url.pathname === "/api/image-generation") {
+      if (rateLimited(request)) return json({ ok: false, error: "Free server rate limit reached. একটু পরে আবার চেষ্টা করুন।" }, 429);
+      let body;
+      try {
+        const raw = await request.text();
+        if (raw.length > 5000) return json({ ok: false, error: "Image prompt too large" }, 413);
+        body = JSON.parse(raw || "{}");
+      } catch { return json({ ok: false, error: "Invalid JSON request" }, 400); }
+      const prompt = String(body.prompt || "").trim().slice(0, 1200);
+      if (!prompt) return json({ ok: false, error: "ছবির বর্ণনা লিখুন।" }, 400);
+      if (!env.AI) return json({ ok: false, error: "Workers AI binding is not configured" }, 503);
+      try {
+        const image = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
+          prompt: "Create an original, polished, visually coherent image. " + prompt,
+          num_steps: 4
+        });
+        return new Response(image, { status: 200, headers: {
+          "content-type": "image/png",
+          "access-control-allow-origin": "*",
+          "cache-control": "no-store",
+          "x-content-type-options": "nosniff"
+        }});
+      } catch (error) {
+        console.error("Image generation failed:", error?.message || error);
+        return json({ ok: false, error: "ছবি তৈরি করা যায়নি। Workers AI free quota বা image model availability পরীক্ষা করুন।" }, 503);
+      }
+    }
     if (request.method === "POST" && url.pathname === "/api/chat") {
       if (rateLimited(request)) return json({ error: "Free server rate limit reached. একটু পরে আবার চেষ্টা করুন।" }, 429);
       let body;
