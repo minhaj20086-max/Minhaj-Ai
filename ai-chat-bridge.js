@@ -23,7 +23,7 @@
       ? coding.getPrompt(text)
       : text;
     // Detect requests to WRITE lyrics, not requests to search/play existing songs.
-    const isSongwriting = !isCoding && /((গান|লিরিক্স|lyrics|song).{0,35}(লিখ|রচ|তৈরি|বানাও|write|compos))|((লিখে|লিখে দাও|লিখে দিবে|রচনা কর|write|compose|create).{0,35}(গান|লিরিক্স|lyrics|song))/i.test(text);
+    const isSongwriting = !isCoding && /((গান|লিরিক্স|lyrics|song).{0,35}(লিখ|লেখ|রচ|তৈরি|বানাও|write|compos))|((লিখে|লিখে দাও|লিখে দিবে|রচনা কর|write|compose|create).{0,35}(গান|লিরিক্স|lyrics|song))/i.test(text);
     const songwritingPrompt = isSongwriting ? [
       "তুমি MYRA, BOSS-এর সৃজনশীল বাংলা গীতিকার। BOSS গান লিখতে বলেছেন—সরাসরি সম্পূর্ণ মৌলিক গানের কথা লিখবে; অকারণে আগে প্রশ্ন করবে না।",
       "BOSS নির্দিষ্ট ভাষা না বললে সাবলীল, স্বাভাবিক বাংলায় লিখবে। অনুরোধে দেওয়া বিষয়, গল্প, অনুভূতি, সম্পর্ক, শব্দ ও পছন্দকে অগ্রাধিকার দেবে।",
