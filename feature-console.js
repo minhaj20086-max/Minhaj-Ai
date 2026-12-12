@@ -366,7 +366,7 @@ async function run(raw) {
     addFeature(value.slice(value.indexOf(":") + 1));
   } else if (low.startsWith("গান:") || low.startsWith("youtube search:") || low.startsWith("play:")) {
     playYouTubeSong(value.slice(value.indexOf(":") + 1));
-  } else if (/^(?:হাই|হ্যালো|আসসালামু আলাইকুম|সালাম|hi|hey|hello)[!,.?؟\\s।]*$/i.test(value.trim())) {
+  } else if (/^(?:হাই|হ্যালো|আসসালামু আলাইকুম|সালাম|hi|hey|hello)[!,.?؟\s।]*$/i.test(value.trim())) {
     say("হ্যালো BOSS! আমি মায়রা। কেমন আছো?");
   } else {
     const openMatch = low.match(/^(?:open|ওপেন)\s+(.+)$/);
