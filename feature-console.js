@@ -314,18 +314,31 @@ async function run(raw) {
       const query = value.slice(value.indexOf(":") + 1).trim();
       if (query) openExternal("https://www.google.com/search?q=" + encodeURIComponent(query), "Google search");
       else say("সার্চ করার বিষয়টি লিখুন।");
+    } else if (/^(?:ai|প্রশ্ন|জিজ্ঞাসা)\s*[:：]/i.test(value)) {
+      const prompt = value.replace(/^(?:ai|প্রশ্ন|জিজ্ঞাসা)\s*[:：]\s*/i, "");
+      const answer = await window.MinhajAIMain?.answerUser?.(prompt);
+      say(answer || "AI উত্তর পাওয়া যায়নি।", false);
     } else {
-      const cognitive = await window.MyraCommander?.execute?.(value);
-      if (!cognitive && window.MinhajAIMain?.answerUser) {
+      // In the COMMANDER text box, an unrecognized plain title is treated as a song name.
+      // Prefix a normal question with "AI:" to send it to the assistant instead.
+      const music = window.MinhajYouTubeMusic;
+      if (music?.play) {
         try {
-          const answer = await window.MinhajAIMain.answerUser(value);
-          if (answer) say(answer, false);
-          else say("কমান্ডটি পাঠানো হয়েছে।", false);
+          const result = await music.play(value);
+          if (result?.ok) {
+            say(result.manualPlayback
+              ? "BOSS, YouTube-এ “" + value + "” খুঁজে খুলেছি। প্রথম ফলাফল থেকে গানটি চালু করুন।"
+              : result.autoOpened
+                ? "BOSS, প্রথম পাওয়া গান “" + (result.title || value) + "” YouTube অ্যাপে খুলতে পাঠিয়েছি।"
+                : "BOSS, প্রথম পাওয়া গান “" + (result.title || value) + "” চালানোর চেষ্টা করছি।", false);
+          } else {
+            say("BOSS, “" + value + "” গানটি খুঁজে পাওয়া যায়নি।", false);
+          }
         } catch (error) {
-          say("কমান্ডটি সম্পন্ন করা যায়নি। " + (error.message || ""), false);
+          say("গান সার্চ/প্লে করতে সমস্যা হয়েছে: " + (error?.message || "অজানা সমস্যা"), false);
         }
-      } else if (!cognitive) {
-        say("এই কমান্ডের জন্য AI controller এখনো প্রস্তুত নয়। help লিখে কমান্ড দেখুন।", false);
+      } else {
+        say("YouTube Music মডিউল লোড হয়নি।", false);
       }
     }
   }
