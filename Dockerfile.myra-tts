@@ -1,0 +1,9 @@
+FROM python:3.11-slim
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 TINY_SWARA_DIR=/opt/tiny-swara
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends espeak-ng libsndfile1 ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir fastapi uvicorn numpy onnxruntime soundfile huggingface_hub
+RUN python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='Xeven7/tiny-swara', local_dir='/opt/tiny-swara', allow_patterns=['inference.py','config.json','inventory.json','lexicon.json','requirements.txt','tiny_voca/**','onnx/tiny-swara-int8.onnx'])"
+COPY myra-tts-server.py /app/myra-tts-server.py
+EXPOSE 8080
+CMD ["sh", "-c", "uvicorn myra-tts-server:app --host 0.0.0.0 --port ${PORT:-8080}"]
