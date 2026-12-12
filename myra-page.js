@@ -82,7 +82,7 @@
         if (!reply) return;
         const prior = box.value;
         if (!prior.endsWith(reply)) {
-          box.value = (prior ? prior.replace(/\\n\\n> [^\\n]*$/, "") + "\\n\\n" : "") + reply + "\\n\\n> ";
+          box.value = (prior ? prior.replace(/\n\n> [^\n]*$/, "") + "\n\n" : "") + reply + "\n\n> ";
           box.scrollTop = box.scrollHeight;
         }
       });
@@ -96,11 +96,11 @@
     async function submit() {
       if (busy) return;
       const raw = box.value;
-      const marker = raw.lastIndexOf("\\n\\n> ");
+      const marker = raw.lastIndexOf("\n\n> ");
       const command = (marker >= 0 ? raw.slice(marker + 4) : raw).trim();
       if (!command) return;
       busy = true;
-      box.value = raw.slice(0, marker >= 0 ? marker : 0) + (marker >= 0 ? "" : "") + "\\n> " + command + "\\n\\nMYRA: ভাবছি…\\n\\n> ";
+      box.value = raw.slice(0, marker >= 0 ? marker : 0) + (marker >= 0 ? "" : "") + "\n> " + command + "\n\nMYRA: ভাবছি…\n\n> ";
       box.scrollTop = box.scrollHeight;
       if (status) status.textContent = "MYRA নির্দেশটি প্রক্রিয়া করছে…";
       try {
@@ -118,7 +118,7 @@
         else box.value = box.value.replace("MYRA: ভাবছি…", "MYRA: " + reply);
       } finally {
         busy = false;
-        if (!box.value.endsWith("> ")) box.value += "\\n\\n> ";
+        if (!box.value.endsWith("> ")) box.value += "\n\n> ";
         box.focus();
         box.scrollTop = box.scrollHeight;
       }
@@ -127,8 +127,9 @@
     box.addEventListener("keydown", event => {
       if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); submit(); }
     });
-    box.value = "MYRA: BOSS, আমি প্রস্তুত। এখানেই কথা বলুন বা কমান্ড দিন।\\n\\n> ";
+    box.value = "MYRA: BOSS, আমি প্রস্তুত। এখানেই কথা বলুন বা কমান্ড দিন।\n\n> ";
   }
   installUnifiedBox();
-\n  window.MyraPage = Object.freeze({ open, close, notifyIssue, powerOff });
+
+  window.MyraPage = Object.freeze({ open, close, notifyIssue, powerOff });
 })();
