@@ -450,6 +450,31 @@
       return true;
     }
 
+    // Prefer the new MYRA Bengali female BF model when its own service is healthy.
+    // Until it is ready, preserve the previously working MYRA voice path unchanged.
+    if (window.MyraVoiceEngine?.getStatus && window.MyraVoiceEngine?.speak) {
+      try {
+        const engineStatus = await window.MyraVoiceEngine.getStatus();
+        if (engineStatus.ready) {
+          window.MinhajElevenLabs?.stop?.();
+          window.speechSynthesis?.cancel?.();
+          setStatus("MYRA-র নিজস্ব বাংলা নারী ভয়েস ইঞ্জিন চালু হচ্ছে…");
+          const engineResult = await window.MyraVoiceEngine.speak(
+            message,
+            window.MyraSettings?.get?.().volume ?? 0.85
+          );
+          if (engineResult?.spoken) {
+            setStatus("MYRA-র নিজস্ব বাংলা নারী BF কণ্ঠে কথা বলা সম্পন্ন");
+            return true;
+          }
+          console.warn("MYRA BF voice engine did not speak:", engineResult?.reason);
+          setStatus("MYRA নতুন ভয়েসে সমস্যা; আগের কণ্ঠ চালু রাখছি…");
+        }
+      } catch (error) {
+        console.warn("MYRA BF voice engine unavailable; keeping existing voice:", error);
+      }
+    }
+
     // Prefer MYRA's own model packaged inside this app when the bundled runtime is ready.
     // If it is not ready, leave the previous voice path untouched.
     if (window.MyraBundledVoice?.getStatus) {
