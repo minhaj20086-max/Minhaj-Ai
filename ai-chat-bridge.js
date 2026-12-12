@@ -23,7 +23,7 @@
       ? coding.getPrompt(text)
       : text;
     // Detect requests to WRITE lyrics, not requests to search/play existing songs.
-    const isSongwriting = !isCoding && /(গান|লিরিক্স|lyrics|song)\\s*.{0,35}(লিখ|রচ|তৈরি|বানাও|write|compos)|((লিখে|লিখে দাও|লিখে দিবে|রচনা কর|write|compose|create).{0,35}(গান|লিরিক্স|lyrics|song))|\\b(write|compose|create)\\s+(me\\s+)?(a\\s+)?(song|lyrics)\\b/i.test(text);
+    const isSongwriting = !isCoding && /((গান|লিরিক্স|lyrics|song).{0,35}(লিখ|রচ|তৈরি|বানাও|write|compos))|((লিখে|লিখে দাও|লিখে দিবে|রচনা কর|write|compose|create).{0,35}(গান|লিরিক্স|lyrics|song))/i.test(text);
     const songwritingPrompt = isSongwriting ? [
       "তুমি MYRA, BOSS-এর সৃজনশীল বাংলা গীতিকার। BOSS গান লিখতে বলেছেন—সরাসরি সম্পূর্ণ মৌলিক গানের কথা লিখবে; অকারণে আগে প্রশ্ন করবে না।",
       "BOSS নির্দিষ্ট ভাষা না বললে সাবলীল, স্বাভাবিক বাংলায় লিখবে। অনুরোধে দেওয়া বিষয়, গল্প, অনুভূতি, সম্পর্ক, শব্দ ও পছন্দকে অগ্রাধিকার দেবে।",
@@ -33,14 +33,15 @@
       "শেষে সংক্ষেপে সুর/মেলোডি, তাল, বাদ্যযন্ত্র ও কণ্ঠের ধরন সম্পর্কে প্রস্তাব দেবে। BOSS শুধু লিরিক্স চাইলে অপ্রয়োজনীয় production plan দেবে না।",
       "শুধু গান লিখে দিলে অডিও তৈরি বা গান গাওয়া হয়েছে বলে দাবি করবে না।",
       "BOSS-এর আসল অনুরোধ: " + text
-    ].join("\\n") : prompt;
+    ].join("\n") : prompt;
 
     // One shared context for every AI module: main chat, both teams, advisors,
     // meeting rooms and ROOM 03. Avoid appending the same memory twice.
     const sharedMemory = global.MyraMemory?.getPrompt?.() || "";
-    const finalPrompt = sharedMemory && !prompt.includes("MYRA-র শেয়ার্ড মেমোরি")
-      ? prompt + "\n\n" + sharedMemory + "\n\nনেটওয়ার্ক নিয়ম: আগের কথোপকথন ও কাজকে সব টিমের যৌথ প্রেক্ষাপট হিসেবে ধরো। BOSS-এর নির্দেশ, সিদ্ধান্ত ও পছন্দ মনে রেখে নিজের নির্দিষ্ট দায়িত্ব অনুযায়ী উত্তর দাও। অন্য সদস্যের কাজ সম্পর্কে তথ্য থাকলে তা ব্যবহার করে সমন্বয় করো; তবে বাস্তবে আলাদা AI-র সঙ্গে সরাসরি যোগাযোগ হয়েছে বলে দাবি করবে না।"
-      : prompt;
+    const activePrompt = songwritingPrompt;
+    const finalPrompt = sharedMemory && !activePrompt.includes("MYRA-র শেয়ার্ড মেমোরি")
+      ? activePrompt + "\n\n" + sharedMemory + "\n\nনেটওয়ার্ক নিয়ম: আগের কথোপকথন ও কাজকে সব টিমের যৌথ প্রেক্ষাপট হিসেবে ধরো। BOSS-এর নির্দেশ, সিদ্ধান্ত ও পছন্দ মনে রেখে নিজের নির্দিষ্ট দায়িত্ব অনুযায়ী উত্তর দাও। অন্য সদস্যের কাজ সম্পর্কে তথ্য থাকলে তা ব্যবহার করে সমন্বয় করো; তবে বাস্তবে আলাদা AI-র সঙ্গে সরাসরি যোগাযোগ হয়েছে বলে দাবি করবে না।"
+      : activePrompt;
 
     // Log the new message once into the shared local memory so other modules
     // can use it on their next request.
