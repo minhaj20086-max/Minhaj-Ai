@@ -110,28 +110,33 @@
     if (window.__myraAutoDiagnosticsStarted) return;
     window.__myraAutoDiagnosticsStarted = true;
     const run = () => { try { diagnose(); } catch (error) { rememberError("Diagnostics", error.message || error); } };
-    if (document.readyState === "complete") setTimeout(run, 2500);
-    else window.addEventListener("load", () => setTimeout(run, 2500), { once: true });
+    const recover = async reason => {
+      if (!navigator.onLine || window.__myraAutoRepairRunning) return;
+      window.__myraAutoRepairRunning = true;
+      try {
+        const report = await repairSafe({ automatic: true, reason });
+        window.dispatchEvent(new CustomEvent("myra-safe-repair-complete", { detail: report }));
+      } catch (error) {
+        rememberError("Safe recovery", error.message || error);
+      } finally {
+        window.__myraAutoRepairRunning = false;
+      }
+    };
+    // Run a first diagnosis and safe recovery automatically after app startup.
+    const startup = () => {
+      run();
+      setTimeout(() => recover("startup"), 5000);
+    };
+    if (document.readyState === "complete") setTimeout(startup, 2500);
+    else window.addEventListener("load", () => setTimeout(startup, 2500), { once: true });
     // Periodic checks also attempt only narrowly-scoped, reversible recovery.
     setInterval(() => {
       run();
-      if (navigator.onLine && !window.__myraAutoRepairRunning) {
-        window.__myraAutoRepairRunning = true;
-        repairSafe({ automatic: true })
-          .then(report => window.dispatchEvent(new CustomEvent("myra-safe-repair-complete", { detail: report })))
-          .catch(error => rememberError("Safe recovery", error.message || error))
-          .finally(() => { window.__myraAutoRepairRunning = false; });
-      }
+      recover("scheduled");
     }, 15 * 60 * 1000);
     window.addEventListener("online", () => {
       run();
-      if (!window.__myraAutoRepairRunning) {
-        window.__myraAutoRepairRunning = true;
-        repairSafe({ automatic: true })
-          .then(report => window.dispatchEvent(new CustomEvent("myra-safe-repair-complete", { detail: report })))
-          .catch(error => rememberError("Safe recovery", error.message || error))
-          .finally(() => { window.__myraAutoRepairRunning = false; });
-      }
+      recover("online");
     });
     window.addEventListener("offline", run);
   }
