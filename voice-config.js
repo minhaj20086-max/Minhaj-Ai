@@ -1,6 +1,7 @@
 /* Public Railway URL for the MINHAJ AI voice and chat service.
    API keys remain on Railway Variables and must never be placed in browser code.
 */
+window.MYRA_TTS_ENDPOINT = "https://myra-bengali-female-voice.onrender.com";
 window.MINHAJ_AI_TTS_ENDPOINT = "https://minhaj-ai-voice-production.up.railway.app/api/tts";
 window.MINHAJ_AI_GEMINI_TTS_ENDPOINT = "https://minhaj-ai-voice-production.up.railway.app/api/tts/gemini";
 window.MINHAJ_AI_AZURE_TTS_ENDPOINT = "https://minhaj-ai-voice-production.up.railway.app/api/tts/azure";
