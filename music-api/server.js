@@ -41,7 +41,7 @@ app.post("/api/music/produce", upload.single("audio"), async (req, res) => {
   if (!UPSTREAM) return sendError(res, 503, "AI মিউজিক GPU ইঞ্জিন এখনো সংযুক্ত হয়নি। Railway gateway প্রস্তুত; ACE_STEP_API_URL সেট করতে হবে।");
   if (!req.file) return sendError(res, 400, "একটি অডিও ফাইল পাঠাও।");
   const mode = String(req.body.mode || "lego");
-  const taskType = mode === "remix" ? "cover" : "lego";
+  const taskType = mode === "remix" ? "cover" : "complete";
   const instruments = String(req.body.instruments || "piano, guitar, drums, bass, flute").slice(0, 500);
   const style = String(req.body.style || "Bengali melodic pop").slice(0, 500);
   const prompt = [
@@ -54,8 +54,10 @@ app.post("/api/music/produce", upload.single("audio"), async (req, res) => {
   try {
     const form = new FormData();
     form.append("task_type", taskType);
+    form.append("vocal_language", "bn");
     form.append("prompt", prompt);
-    form.append("instruction", prompt);
+    form.append("global_caption", prompt);
+    form.append("instruction", "Complete the input track with instrumental accompaniment while keeping the supplied vocal intact as much as possible.");
     form.append("thinking", "true");
     form.append("audio_format", "mp3");
     form.append("src_audio", new Blob([req.file.buffer], { type: req.file.mimetype || "audio/mpeg" }), req.file.originalname || "vocal-audio");
