@@ -238,7 +238,7 @@ async function systemHealth() {
 }
 
 function help() {
-  say('কমান্ড: MYRA MODE, MINHAJ MODE, AUTO MODE, STANDARD MODE, health / সিস্টেম রিপোর্ট, mic on / mic off, open app-name, youtube, github, gmail, whatsapp, chatgpt, গান: নাম, নতুন ফিচার: নাম, search: বিষয়, help।');
+  say('কমান্ড: শায়েরি লিখে দাও, কবিতা লিখো, ছবি তৈরি করো: বর্ণনা, AI: প্রশ্ন, গান: নাম, health, mic on/off, help।');
 }
 
 async function createPoem(requestText) {
