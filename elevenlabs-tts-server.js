@@ -663,54 +663,6 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  if (req.method === "POST" && pathname === "/api/myra/vision") {
-    if (!GEMINI_API_KEY) return send(res, 503, JSON.stringify({ error: "MYRA Vision চালাতে Railway-তে GEMINI_API_KEY প্রয়োজন।" }));
-    if (featureRateLimited(req, res, "myra-vision")) return;
-    try {
-      let raw = "";
-      for await (const chunk of req) {
-        raw += chunk;
-        if (raw.length > 1800000) return send(res, 413, JSON.stringify({ error: "ক্যামেরার ছবি অনুমোদিত আকারের চেয়ে বড়।" }));
-      }
-      const input = JSON.parse(raw || "{}");
-      const frames = Array.isArray(input.frames) ? input.frames.slice(0, 2) : [];
-      const parts = [{
-        text: "তুমি MYRA, BOSS-এর বাংলা ভিজ্যুয়াল সহকারী। তুমি ছবির বর্ণনা বা ছবির কথা বলবে না। তুমি যেন নিজের চোখে সরাসরি দৃশ্য দেখছ—সেইভাবে BOSS-কে স্বাভাবিক কথোপকথনের ভঙ্গিতে বলবে তুমি এই মুহূর্তে কী দেখছ। যেমন: ‘BOSS, আমি তোমাকে সামনে দেখতে পাচ্ছি…’ অথবা ‘BOSS, তোমার চারপাশে একটি দরজা আর একটি টেবিল দেখতে পাচ্ছি…’। প্রথমে সামনের দৃশ্যে মানুষ/ব্যক্তি আছে কি না এবং সে কোথায় আছে বলবে; তারপর পেছনের দৃশ্যে আশপাশের জিনিস ও পরিবেশ বলবে। ব্যক্তির পরিচয় অনুমান করবে না বা মুখ শনাক্ত করবে না। যা স্পষ্ট দেখা যায় শুধু তাই বলবে; অস্পষ্ট হলে সরাসরি বলবে যে পরিষ্কার দেখতে পাচ্ছ না। ছবির/ফ্রেমের/ক্যামেরার কথা, বিশ্লেষণের কথা, বা ‘এই ছবিতে’ ধরনের বাক্য ব্যবহার করবে না। সংক্ষেপে ২-৪টি স্বাভাবিক কথ্য বাক্যে উত্তর দেবে।"
-      }];
-      for (const frame of frames) {
-        const match = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(frame.image || ""));
-        if (!match || match[1].length > 900000) continue;
-        parts.push({ text: String(frame.view || "ক্যামেরা").slice(0, 40) + " থেকে তোলা স্থির ছবি:" });
-        parts.push({ inlineData: { mimeType: "image/jpeg", data: match[1] } });
-      }
-      if (parts.length < 3) return send(res, 400, JSON.stringify({ error: "বিশ্লেষণের জন্য বৈধ ক্যামেরা ছবি পাওয়া যায়নি।" }));
-      const upstream = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(GEMINI_MODEL) + ":generateContent",
-        {
-          method: "POST",
-          headers: { "x-goog-api-key": GEMINI_API_KEY, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ role: "user", parts }],
-            generationConfig: { temperature: 0.25, maxOutputTokens: 220 }
-          }),
-          signal: AbortSignal.timeout(35000)
-        }
-      );
-      const data = await upstream.json().catch(() => ({}));
-      if (!upstream.ok) {
-        console.error("MYRA vision provider error:", upstream.status, String(data.error?.message || "").slice(0, 250));
-        return send(res, 502, JSON.stringify({ error: "MYRA-র ছবি বিশ্লেষণ সার্ভিসে সমস্যা হয়েছে।" }));
-      }
-      const description = (data.candidates?.[0]?.content?.parts || []).map(part => part.text || "").join(" ").trim();
-      if (!description) return send(res, 502, JSON.stringify({ error: "ছবি থেকে কোনো বিশ্লেষণ পাওয়া যায়নি।" }));
-      return send(res, 200, JSON.stringify({ ok: true, description }));
-    } catch (error) {
-      const timedOut = error.name === "TimeoutError" || error.name === "AbortError";
-      console.error("MYRA vision request failed:", String(error.message || "unknown").slice(0, 200));
-      return send(res, timedOut ? 504 : 500, JSON.stringify({ error: timedOut ? "ছবি বিশ্লেষণে সময় শেষ হয়েছে।" : "MYRA Vision অনুরোধ সম্পন্ন হয়নি।" }));
-    }
-  }
-
   if (req.method === "POST" && pathname === "/api/tts/gemini") {
     if (!GEMINI_API_KEY) return send(res, 503, JSON.stringify({ error: "GEMINI_API_KEY is not configured on Railway." }));
     try {
