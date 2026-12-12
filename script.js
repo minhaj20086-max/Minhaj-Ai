@@ -36,9 +36,8 @@
   let elevenLabsCooldownUntil = 0;
 
   function selectedVoiceCharacter() {
-    // MYRA uses her own female voice; team members select their male voice explicitly.
-    const configured = window.MyraSettings?.get?.().voiceCharacter;
-    return nextVoiceCharacter || (configured === "minhaj" ? "minhaj" : "myra");
+    // MYRA is female-voice-only. Never select or request the male MINHAJ voice here.
+    return "myra";
   }
 
   function detectLanguageCommand(text) {
@@ -451,44 +450,17 @@
       return true;
     }
 
-    const character = nextVoiceCharacter || selectedVoiceCharacter();
+    // MYRA output is locked to the female Bengali voice path. No male TTS
+    // provider, male device voice, or male fallback is reachable from MYRA.
     nextVoiceCharacter = null;
-    if (character === "myra") {
-      // MYRA local voice mode: use a Bengali female voice when identifiable.
-      // On Android, Bengali voice names often omit gender, so use an
-      // unclassified Bengali voice as a fallback instead of remaining silent.
-      // Explicitly identified male voices are still excluded.
-      window.MinhajElevenLabs?.stop?.();
-      const localPlayed = await speakWithBrowser(message, "myra");
-      if (localPlayed) {
-        const selectedVoice = getDeviceVoice("myra", await waitForDeviceVoices(), activeLanguage);
-        setStatus(selectedVoice?.localService === false ? "MYRA ফ্রি অনলাইন বাংলা নারী কণ্ঠে কথা বলছে" : "MYRA ফ্রি বাংলা নারী কণ্ঠে কথা বলছে");
-        return true;
-      }
-      setStatus("এই ডিভাইসে বাংলা নারী ভয়েস ইনস্টল/সক্রিয় নেই। ডিভাইসের Text-to-Speech সেটিংসে বাংলা নারী ভয়েস যোগ করুন।");
-      return false;
-    }
-
-
-    if (await ensureElevenLabsModule()) {
-      try {
-        setStatus("MINHAJ ElevenLabs বাংলা পুরুষ কণ্ঠ সংযোগ হচ্ছে…");
-        window.MinhajElevenLabs.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
-        const played = await window.MinhajElevenLabs.speak(message, "minhaj");
-        if (played) {
-          setStatus("MINHAJ ElevenLabs পুরুষ কণ্ঠে কথা বলছে");
-          return true;
-        }
-      } catch (error) {
-        console.warn("MINHAJ ElevenLabs failed; using Bengali device voice:", error);
-      }
-    }
-    const backupPlayed = await speakWithBrowser(message, "minhaj");
-    if (backupPlayed) {
-      setStatus("ফোনের বাংলা পুরুষ Backup Voice চালু");
+    window.MinhajElevenLabs?.stop?.();
+    const localPlayed = await speakWithBrowser(message, "myra");
+    if (localPlayed) {
+      const selectedVoice = getDeviceVoice("myra", await waitForDeviceVoices(), activeLanguage);
+      setStatus(selectedVoice?.localService === false ? "MYRA ফ্রি অনলাইন বাংলা নারী কণ্ঠে কথা বলছে" : "MYRA ফ্রি বাংলা নারী কণ্ঠে কথা বলছে");
       return true;
     }
-    setStatus("কথা বলা যায়নি: ElevenLabs ও ফোনের বাংলা Backup Voice—দুটিই ব্যর্থ");
+    setStatus("এই ডিভাইসে বাংলা নারী ভয়েস পাওয়া যায়নি। ফোনের Text-to-Speech সেটিংসে বাংলা নারী ভয়েস যোগ করুন।");
     return false;
   }
 
