@@ -1,6 +1,8 @@
 """MYRA Bengali female TTS API powered by tiny-swara (BF voice)."""
 import io
 import os
+import subprocess
+import sys
 import tempfile
 import threading
 import wave
@@ -15,11 +17,10 @@ MODEL_DIR = Path(os.getenv("TINY_SWARA_DIR", "/opt/tiny-swara"))
 os.environ["TINY_VOCA_INVENTORY"] = str(MODEL_DIR / "inventory.json")
 os.environ["TINY_VOCA_LEXICON"] = str(MODEL_DIR / "lexicon.json")
 os.environ["TINY_VOCA_FRONTEND"] = "espeak"
-import sys
 sys.path.insert(0, str(MODEL_DIR))
 from inference import TinySwara
 
-app = FastAPI(title="MYRA Bengali Female Voice", version="1.0.0")
+app = FastAPI(title="MYRA Bengali Female Voice", version="1.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -29,26 +30,71 @@ app.add_middleware(
 engine = None
 engine_lock = threading.Lock()
 
+
 class SpeechRequest(BaseModel):
     text: str = Field(min_length=1, max_length=1200)
-    speed: float = Field(default=1.0, ge=0.75, le=1.25)
-    pitch_shift: float = Field(default=0.0, ge=-0.15, le=0.15)
-    pitch_range: float = Field(default=1.0, ge=0.5, le=1.5)
+    # Gentle defaults; all controls are passed to tiny-swara's native inference CLI.
+    speed: float = Field(default=0.95, ge=0.75, le=1.25)
+    pitch_shift: float = Field(default=0.02, ge=-0.15, le=0.15)
+    pitch_range: float = Field(default=0.85, ge=0.5, le=1.5)
+
 
 @app.on_event("startup")
 def load_engine():
     global engine
-    # BF is the model's fixed female voice; male BM is never selected.
+    # Keep the original fixed female identity. Never switch to BM.
     engine = TinySwara(voice="BF")
+
 
 @app.get("/health")
 def health():
-    return {"ok": engine is not None, "service": "myra-bengali-female-tts", "voice": "BF", "model": "Xeven7/tiny-swara"}
+    return {
+        "ok": engine is not None,
+        "service": "myra-bengali-female-tts",
+        "voice": "BF",
+        "model": "Xeven7/tiny-swara",
+        "prosody_defaults": {
+            "speed": 0.95,
+            "pitch_shift": 0.02,
+            "pitch_range": 0.85,
+        },
+    }
+
+
+def generate_bf_audio(text: str, output_path: str, request: SpeechRequest | None = None):
+    """Use tiny-swara's own inference CLI so speed and pitch controls are applied."""
+    args = [
+        sys.executable,
+        str(MODEL_DIR / "inference.py"),
+        "--text", text,
+        "--voice", "BF",
+        "--output", output_path,
+    ]
+    if request is not None:
+        args.extend([
+            "--speed", str(request.speed),
+            "--pitch-shift", str(request.pitch_shift),
+            "--pitch-range", str(request.pitch_range),
+        ])
+    else:
+        args.extend(["--speed", "0.95", "--pitch-shift", "0.02", "--pitch-range", "0.85"])
+
+    result = subprocess.run(
+        args,
+        cwd=str(MODEL_DIR),
+        capture_output=True,
+        text=True,
+        timeout=90,
+        check=False,
+    )
+    if result.returncode != 0 or not Path(output_path).exists():
+        detail = (result.stderr or result.stdout or "tiny-swara inference failed")[-1200:]
+        raise RuntimeError(detail)
 
 
 @app.get("/self-test")
 def self_test():
-    """Generate a short Bengali sample to verify real BF audio synthesis."""
+    """Generate a short Bengali BF sample and validate the actual WAV output."""
     if engine is None:
         raise HTTPException(status_code=503, detail="MYRA voice model is still loading")
     output_path = None
@@ -56,7 +102,7 @@ def self_test():
         with engine_lock:
             with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
                 output_path = tmp.name
-            engine.save("আমি মায়রা, আমি বাংলায় কথা বলছি।", output_path)
+            generate_bf_audio("আমি মায়রা, আমি বাংলায় কথা বলছি।", output_path)
             audio = Path(output_path).read_bytes()
         with wave.open(io.BytesIO(audio), "rb") as wav:
             info = {
@@ -68,15 +114,17 @@ def self_test():
                 "duration_seconds": round(wav.getnframes() / wav.getframerate(), 2),
                 "audio_bytes": len(audio),
                 "message": "আমি মায়রা, আমি বাংলায় কথা বলছি।",
+                "prosody": {"speed": 0.95, "pitch_shift": 0.02, "pitch_range": 0.85},
             }
         if info["sample_rate"] != 24000 or info["audio_bytes"] < 1000:
             raise ValueError("Generated WAV failed audio validation")
         return info
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"BF audio self-test failed: {str(exc)[:240]}") from exc
+        raise HTTPException(status_code=500, detail=f"BF audio self-test failed: {str(exc)[:500]}") from exc
     finally:
         if output_path:
             Path(output_path).unlink(missing_ok=True)
+
 
 @app.post("/api/tts")
 def synthesize(request: SpeechRequest):
@@ -85,15 +133,22 @@ def synthesize(request: SpeechRequest):
     text = request.text.strip()
     if not text:
         raise HTTPException(status_code=400, detail="Text is empty")
+    output_path = None
     try:
         with engine_lock:
             with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
                 output_path = tmp.name
-            try:
-                engine.save(text, output_path)
-                audio = Path(output_path).read_bytes()
-            finally:
-                Path(output_path).unlink(missing_ok=True)
-        return Response(content=audio, media_type="audio/wav", headers={"Cache-Control": "no-store"})
+            generate_bf_audio(text, output_path, request)
+            audio = Path(output_path).read_bytes()
+        return Response(
+            content=audio,
+            media_type="audio/wav",
+            headers={"Cache-Control": "no-store"},
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise HTTPException(status_code=504, detail="BF speech generation timed out") from exc
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Speech generation failed: {str(exc)[:240]}") from exc
+        raise HTTPException(status_code=500, detail=f"Speech generation failed: {str(exc)[:500]}") from exc
+    finally:
+        if output_path:
+            Path(output_path).unlink(missing_ok=True)
