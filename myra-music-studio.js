@@ -51,6 +51,7 @@
     }catch(e){$("myraMusicStatus").textContent="মাইক্রোফোন চালু হয়নি: "+e.message;}
   });
   $("myraMusicStop").addEventListener("click",()=>{if(recorder&&recorder.state==="recording")recorder.stop();});
+  $("myraMusicFile").addEventListener("change",async()=>{const file=$("myraMusicFile").files?.[0];if(!file)return;recordedFile=null;try{if(window.MinhajAIMusicProducer)await window.MinhajAIMusicProducer.addAudioFile(file,{name:"Original Vocal",type:"vocal"});$("myraMusicStatus").textContent="অডিও লোড হয়েছে। চাইলে লোকাল WAV মিক্স বা AI গান তৈরি করো।";}catch(e){$("myraMusicStatus").textContent="অডিও লোড হয়নি: "+e.message;}});
   $("myraMusicProduce").addEventListener("click",async()=>{
     const file=recordedFile||$("myraMusicFile").files?.[0];
     if(!file){$("myraMusicStatus").textContent="আগে অডিও ফাইল নির্বাচন বা রেকর্ড করো।";return;}
