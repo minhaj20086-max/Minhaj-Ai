@@ -68,6 +68,14 @@
       <div id="myraBundledVoiceStatus" class="myra-muted" role="status" aria-live="polite">ইঞ্জিনের অবস্থা পরীক্ষা হচ্ছে...</div>
       <div class="myra-actions"><button type="button" id="myraVoiceRefresh">ইঞ্জিন পরীক্ষা</button><button type="button" id="myraVoiceTest">নারী কণ্ঠ পরীক্ষা</button></div>
       <p class="myra-muted">মডেল ও অ্যাপের নিজস্ব অডিও রানটাইম প্রস্তুত না হওয়া পর্যন্ত পরীক্ষা বাটন কণ্ঠ চালাবে না। আগের কার্যকর ভয়েস সেটিংস অক্ষত থাকবে।</p>
+    </div><div class="myra-section">
+      <b>🎧 পরীক্ষামূলক বাংলা নারী কণ্ঠ (শুধু নমুনা)</b>
+      <p class="myra-muted">ভিডিও বা অডিও নমুনা এখানে চালিয়ে কণ্ঠ শুনে পরীক্ষা করুন। এটি শুধু নমুনা প্লেব্যাক—এখনো কণ্ঠ ক্লোন বা MYRA-র কথার ইঞ্জিনে যুক্ত করে না। MYRA-র বর্তমান প্রধান কণ্ঠ অপরিবর্তিত থাকবে।</p>
+      <input id="myraVoiceSampleFile" type="file" accept="video/*,audio/*" aria-label="ভয়েস নমুনা নির্বাচন">
+      <div id="myraVoiceSampleName" class="myra-muted">কোনো নমুনা নির্বাচন করা হয়নি।</div>
+      <div class="myra-actions"><button type="button" id="myraVoiceSamplePlay" disabled>নমুনা চালাও</button><button type="button" id="myraVoiceSampleStop" disabled>থামাও</button><button type="button" id="myraVoiceSampleClear" disabled>নমুনা সরাও</button></div>
+      <div id="myraVoiceSamplePlayer" style="margin-top:10px"></div>
+      <div id="myraVoiceSampleStatus" class="myra-muted" role="status" aria-live="polite">নমুনা নির্বাচন করলে এখানে অবস্থা দেখাবে।</div>
     </div><div class="myra-section"><b>নিরাপত্তা ও ডেটা</b><p class="myra-muted">সেটিংস ও মেমোরি এই ডিভাইসের ব্রাউজার স্টোরেজে রাখা হয়। ব্রাউজারের ডেটা মুছে ফেললে এগুলো হারাতে পারে। API Key কখনো এখানে সংরক্ষণ করা হয় না।</p><button type="button" id="myraMicCheck">মাইক্রোফোন পারমিশন পরীক্ষা</button><p id="myraMicStatus" class="myra-muted"></p></div>`;
     const volume = content.querySelector("#myraVolume");
     volume.addEventListener("input", () => { const v=Number(volume.value)/100; content.querySelector("#myraVolumeValue").textContent=volume.value+"%"; updateSetting("volume",v); });
@@ -84,6 +92,55 @@
     });
     content.querySelector("#myraLanguage").addEventListener("change",e=>{updateSetting("language",e.target.value);localStorage.setItem("minhaj-ai-language",e.target.value);});
     content.querySelector("#myraAnimation").addEventListener("change",e=>updateSetting("animation",e.target.checked));
+    let sampleUrl = null;
+    let sampleMedia = null;
+    const sampleInput = content.querySelector("#myraVoiceSampleFile");
+    const sampleName = content.querySelector("#myraVoiceSampleName");
+    const samplePlayer = content.querySelector("#myraVoiceSamplePlayer");
+    const sampleStatus = content.querySelector("#myraVoiceSampleStatus");
+    const samplePlay = content.querySelector("#myraVoiceSamplePlay");
+    const sampleStop = content.querySelector("#myraVoiceSampleStop");
+    const sampleClear = content.querySelector("#myraVoiceSampleClear");
+    const clearSample = () => {
+      if (sampleMedia) { sampleMedia.pause(); sampleMedia.removeAttribute("src"); sampleMedia.load(); sampleMedia = null; }
+      if (sampleUrl) { URL.revokeObjectURL(sampleUrl); sampleUrl = null; }
+      samplePlayer.replaceChildren();
+      samplePlay.disabled = sampleStop.disabled = sampleClear.disabled = true;
+      sampleName.textContent = "কোনো নমুনা নির্বাচন করা হয়নি।";
+      sampleStatus.textContent = "নমুনা সরানো হয়েছে। MYRA-র বর্তমান কণ্ঠ অপরিবর্তিত।";
+      sampleInput.value = "";
+    };
+    sampleInput.addEventListener("change", () => {
+      clearSample();
+      const file = sampleInput.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith("audio/") && !file.type.startsWith("video/")) {
+        sampleStatus.textContent = "শুধু অডিও বা ভিডিও ফাইল নির্বাচন করুন।";
+        return;
+      }
+      sampleUrl = URL.createObjectURL(file);
+      sampleMedia = document.createElement(file.type.startsWith("video/") ? "video" : "audio");
+      sampleMedia.controls = true;
+      sampleMedia.preload = "metadata";
+      sampleMedia.playsInline = true;
+      sampleMedia.style.maxWidth = "100%";
+      sampleMedia.style.width = "100%";
+      sampleMedia.src = sampleUrl;
+      samplePlayer.replaceChildren(sampleMedia);
+      sampleName.textContent = file.name + " · " + Math.max(1, Math.round(file.size / 1024)) + " KB";
+      samplePlay.disabled = sampleStop.disabled = sampleClear.disabled = false;
+      sampleStatus.textContent = "নমুনা প্রস্তুত। চালালে শুধু এই ফাইলের অডিও শোনা যাবে; MYRA-র কথার কণ্ঠ বদলাবে না।";
+    });
+    samplePlay.addEventListener("click", async () => {
+      if (!sampleMedia) return;
+      try { await sampleMedia.play(); sampleStatus.textContent = "পরীক্ষামূলক নমুনা চলছে।"; }
+      catch (error) { sampleStatus.textContent = "নমুনা চালানো যায়নি: " + (error.message || "playback error"); }
+    });
+    sampleStop.addEventListener("click", () => {
+      if (sampleMedia) { sampleMedia.pause(); sampleMedia.currentTime = 0; }
+      sampleStatus.textContent = "নমুনা থামানো হয়েছে।";
+    });
+    sampleClear.addEventListener("click", clearSample);
     content.querySelector("#myraMicCheck").addEventListener("click",async()=>{
       const out=content.querySelector("#myraMicStatus");
       if(!navigator.mediaDevices?.getUserMedia){out.textContent="এই ব্রাউজারে মাইক্রোফোন API নেই।";return;}
