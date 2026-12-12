@@ -144,12 +144,15 @@ export default {
       if (!prompt) return json({ ok: false, error: "ছবির বর্ণনা লিখুন।" }, 400);
       if (!env.AI) return json({ ok: false, error: "Workers AI binding is not configured" }, 503);
       try {
-        const image = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
+        const result = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
           prompt: "Create an original, polished, visually coherent image. " + prompt,
-          num_steps: 4
+          steps: 4
         });
-        return new Response(image, { status: 200, headers: {
-          "content-type": "image/png",
+        if (!result?.image) throw new Error("Image model returned no image data");
+        const binary = atob(result.image);
+        const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+        return new Response(bytes, { status: 200, headers: {
+          "content-type": "image/jpeg",
           "access-control-allow-origin": "*",
           "cache-control": "no-store",
           "x-content-type-options": "nosniff"
