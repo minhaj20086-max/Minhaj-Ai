@@ -88,13 +88,50 @@
       catch (e) { await say(e.message || "WhatsApp চ্যাট খোলা যায়নি।"); }
       return true;
     }
-    const youtubeMatch = command.match(/(?:ইউটিউব|youtube)(?:এ|তে)?\s+(.+?)\s+(?:গান|ভিডিও)?\s*(?:চালাও|বাজাও|প্লে করো|play)|(?:ইউটিউব|youtube).{0,16}(?:গান|ভিডিও|চালাও|বাজাও|প্লে|play|শোনাও)/i);
-    if (youtubeMatch) {
-      const query = (youtubeMatch[1] || "").replace(/^(?:গান|ভিডিও|একটা)\s*/,"").replace(/(?:\s+এর)?\s*(?:গান|ভিডিও)$/,"").trim();
+    // Bengali-first YouTube music intent: supports "মায়রা, ইউটিউবে [গান] চালাও",
+    // "[গানের নাম] গানটা ইউটিউবে বাজাও", and common ASR spellings of YouTube.
+    const ytCommand = command
+      .replace(/^(?:মাইরা|মায়রা|ময়রা|ময়রা|myra)[, ]*/i, "")
+      .replace(/^(?:একটু|দয়া করে|প্লিজ|please)\s*/i, "")
+      .replace(/[।!?]+$/g, "").trim();
+    const hasYouTube = /(?:ইউটিউব|ইউটুব|ইউ টিউব|youtube)/i.test(ytCommand);
+    const hasPlayVerb = /(?:চালাও|চালিয়ে দাও|বাজাও|শোনাও|প্লে করো|প্লে|play|শুনতে চাই)/i.test(ytCommand);
+    const hasMusicWord = /(?:গান|মিউজিক|song|music|ভিডিও)/i.test(ytCommand);
+    if ((hasYouTube && (hasPlayVerb || hasMusicWord)) || (/^(?:গান|মিউজিক|song|music)\s+.+(?:চালাও|বাজাও|শোনাও|play)$/i.test(ytCommand))) {
+      let query = ytCommand
+        .replace(/(?:ইউটিউব|ইউটুব|ইউ টিউব|youtube)(?:\s*(?:এ|তে|এর|এতে))?/gi, " ")
+        .replace(/(?:আমাকে|একটু|দয়া করে|প্লিজ|please)/gi, " ")
+        .replace(/(?:গানটি|গানটা|গানখানা|গান|মিউজিক|song|music|ভিডিওটি|ভিডিও|video)/gi, " ")
+        .replace(/(?:চালিয়ে দাও|চালাও|বাজাও|শোনাও|প্লে করো|প্লে|play|শুনতে চাই)/gi, " ")
+        .replace(/^(?:মাইরা|মায়রা|ময়রা|ময়রা|myra)\s*/i, "")
+        .replace(/\s+/g, " ").trim();
+      // Keep a useful search term when the transcript contains only a generic play request.
       try {
-        if (!query) { if (api?.openApp) await api.openApp({ packageName: "com.google.android.youtube" }); else if (api?.openBrowser) await api.openBrowser({ url: "https://www.youtube.com" }); else throw new Error("YouTube খোলা যাচ্ছে না।"); await say("YouTube খুলেছি, BOSS।"); }
-        else { const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(query); if (api?.openBrowser) await api.openBrowser({ url }); else if (desktopApi?.openBrowser) await desktopApi.openBrowser(url); else throw new Error("YouTube সার্চ খোলা যাচ্ছে না।"); await say("BOSS, YouTube-এ " + query + " খুঁজে দিয়েছি। গানটি চালাতে ফলাফলে চাপ দিন।"); }
-      } catch (e) { await say(e.message || "YouTube খোলা যায়নি।"); }
+        if (!query) {
+          if (api?.openApp) await api.openApp({ packageName: "com.google.android.youtube" });
+          else if (api?.openBrowser) await api.openBrowser({ url: "https://www.youtube.com" });
+          else if (desktopApi?.openBrowser) await desktopApi.openBrowser("https://www.youtube.com");
+          else throw new Error("YouTube খোলা যাচ্ছে না।");
+          await say("BOSS, YouTube খুলেছি। কোন গান চালাব?");
+          return true;
+        }
+        const music = window.MinhajYouTubeMusic;
+        if (music?.play) {
+          const result = await music.play(query);
+          if (!result?.ok) throw new Error(result?.error || "YouTube-এ গানটি পাওয়া যায়নি।");
+          await say(result.autoOpened
+            ? "BOSS, " + (result.title || query) + " গানটি YouTube অ্যাপে খুলতে পাঠিয়েছি।"
+            : result.manualPlayback
+              ? "BOSS, YouTube-এ " + query + " খুঁজেছি। প্রথম ফলাফলে চাপ দিয়ে গান চালান।"
+              : "BOSS, " + (result.title || query) + " গানটি চালানোর চেষ্টা করছি।");
+        } else {
+          const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(query);
+          if (api?.openBrowser) await api.openBrowser({ url });
+          else if (desktopApi?.openBrowser) await desktopApi.openBrowser(url);
+          else throw new Error("YouTube সার্চ খোলা যাচ্ছে না।");
+          await say("BOSS, YouTube-এ " + query + " খুঁজে দিয়েছি।");
+        }
+      } catch (e) { await say(e.message || "YouTube-এ গান চালানো যায়নি।"); }
       return true;
     }
     const webSearch = command.match(/^(?:মাইরা[, ]*)?(?:গুগলে|ইন্টারনেটে|ওয়েবে|ওয়েবে|google এ|search)\s*(?:খুঁজে দাও|খুঁজো|সার্চ করো|search|find)?\s*(.+)$/i);
