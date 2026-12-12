@@ -22,6 +22,11 @@ import java.util.Collections;
 import java.util.Comparator;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import java.util.Locale;
+import java.util.HashMap;
+import java.util.Map;
 import android.speech.SpeechRecognizer;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.Plugin;
@@ -47,6 +52,12 @@ public class MyraCommanderPlugin extends Plugin {
   private final Handler mainHandler = new Handler(Looper.getMainLooper());
   private SpeechRecognizer speechRecognizer;
   private PluginCall activeSpeechCall;
+  private TextToSpeech myraLocalTts;
+  private String myraLocalTtsEngine = "";
+  private PluginCall pendingLocalSpeakCall;
+  private String pendingLocalSpeakText = "";
+  private float pendingLocalSpeakVolume = 0.85f;
+  private final Map<String, PluginCall> localSpeechCalls = new HashMap<>();
 
   @PluginMethod
   public void notifyTaskCompleted(PluginCall call) {
@@ -367,5 +378,105 @@ public class MyraCommanderPlugin extends Plugin {
     else if ("sound".equals(panel)) action = Settings.ACTION_SOUND_SETTINGS;
     else if ("display".equals(panel)) action = Settings.ACTION_DISPLAY_SETTINGS;
     getActivity().startActivity(new Intent(action)); call.resolve();
+  }
+
+  // MYRA offline Bengali female TTS through the installed Sherpa-ONNX Android TTS engine.
+  private String findSherpaTtsEngine() {
+    try {
+      Intent query = new Intent("android.intent.action.TTS_SERVICE");
+      java.util.List<ResolveInfo> services = getContext().getPackageManager().queryIntentServices(query, PackageManager.MATCH_ALL);
+      for (ResolveInfo info : services) {
+        if (info.serviceInfo != null) {
+          String packageName = info.serviceInfo.packageName;
+          if (packageName != null && packageName.toLowerCase(Locale.ROOT).contains("sherpa")) return packageName;
+        }
+      }
+    } catch (Exception e) { android.util.Log.w("MYRA-TTS", "Could not find Sherpa TTS engine", e); }
+    return null;
+  }
+
+  @PluginMethod
+  public void getLocalTtsStatus(PluginCall call) {
+    String engine = findSherpaTtsEngine();
+    JSObject result = new JSObject();
+    result.put("installed", engine != null);
+    result.put("enginePackage", engine == null ? "" : engine);
+    result.put("offline", true);
+    result.put("language", "bn-BD");
+    call.resolve(result);
+  }
+
+  @PluginMethod
+  public void speakLocal(PluginCall call) {
+    String text = call.getString("text", "").trim();
+    if (text.isEmpty()) { call.reject("MYRA-র বলার জন্য কোনো লেখা নেই।"); return; }
+    String engine = findSherpaTtsEngine();
+    if (engine == null) { call.reject("Sherpa বাংলা নারী ভয়েস ইঞ্জিন ইনস্টল করা নেই।"); return; }
+    double volumeValue = call.getDouble("volume", 0.85);
+    float volume = (float)Math.max(0.0, Math.min(1.0, volumeValue));
+    if (myraLocalTts != null && !engine.equals(myraLocalTtsEngine)) {
+      try { myraLocalTts.stop(); myraLocalTts.shutdown(); } catch (Exception ignored) {}
+      myraLocalTts = null;
+      myraLocalTtsEngine = "";
+    }
+    if (myraLocalTts != null) { speakWithLocalTts(call, text, volume); return; }
+    try {
+      myraLocalTtsEngine = engine;
+      pendingLocalSpeakCall = call;
+      pendingLocalSpeakText = text;
+      pendingLocalSpeakVolume = volume;
+      myraLocalTts = new TextToSpeech(getContext(), status -> {
+        if (status != TextToSpeech.SUCCESS || myraLocalTts == null) {
+          PluginCall pending = pendingLocalSpeakCall; pendingLocalSpeakCall = null;
+          if (pending != null) pending.reject("Sherpa বাংলা নারী ভয়েস ইঞ্জিন চালু করা যায়নি.");
+          return;
+        }
+        int languageResult = myraLocalTts.setLanguage(new Locale("bn", "BD"));
+        if (languageResult == TextToSpeech.LANG_MISSING_DATA || languageResult == TextToSpeech.LANG_NOT_SUPPORTED) {
+          PluginCall pending = pendingLocalSpeakCall; pendingLocalSpeakCall = null;
+          if (pending != null) pending.reject("ইনস্টল করা ভয়েস ইঞ্জিনে বাংলা (বাংলাদেশ) সমর্থন নেই।");
+          return;
+        }
+        myraLocalTts.setPitch(1.08f);
+        myraLocalTts.setSpeechRate(0.96f);
+        myraLocalTts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+          @Override public void onStart(String utteranceId) {}
+          @Override public void onDone(String utteranceId) {
+            PluginCall pending = localSpeechCalls.remove(utteranceId);
+            if (pending != null) { JSObject result = new JSObject(); result.put("spoken", true); result.put("offline", true); pending.resolve(result); }
+          }
+          @Override public void onError(String utteranceId) {
+            PluginCall pending = localSpeechCalls.remove(utteranceId);
+            if (pending != null) pending.reject("MYRA-র অফলাইন বাংলা কণ্ঠে অডিও তৈরি করা যায়নি।");
+          }
+        });
+        PluginCall pending = pendingLocalSpeakCall;
+        String pendingText = pendingLocalSpeakText;
+        float pendingVolume = pendingLocalSpeakVolume;
+        pendingLocalSpeakCall = null;
+        if (pending != null) speakWithLocalTts(pending, pendingText, pendingVolume);
+      }, engine);
+    } catch (Exception e) { pendingLocalSpeakCall = null; call.reject("MYRA অফলাইন ভয়েস ইঞ্জিন চালু হয়নি: " + e.getMessage()); }
+  }
+
+  private void speakWithLocalTts(PluginCall call, String text, float volume) {
+    if (myraLocalTts == null) { call.reject("MYRA অফলাইন ভয়েস ইঞ্জিন প্রস্তুত নয়।"); return; }
+    try {
+      String utteranceId = "myra-" + System.currentTimeMillis() + "-" + (int)(Math.random() * 100000);
+      Bundle params = new Bundle(); params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume);
+      localSpeechCalls.put(utteranceId, call);
+      int result = myraLocalTts.speak(text, TextToSpeech.QUEUE_FLUSH, params, utteranceId);
+      if (result == TextToSpeech.ERROR) { localSpeechCalls.remove(utteranceId); call.reject("MYRA-র অফলাইন ভয়েসে কথা শুরু করা যায়নি।"); }
+    } catch (Exception e) { call.reject("MYRA-র অফলাইন ভয়েসে সমস্যা: " + e.getMessage()); }
+  }
+
+  @PluginMethod
+  public void stopLocalSpeech(PluginCall call) {
+    try {
+      if (myraLocalTts != null) myraLocalTts.stop();
+      if (pendingLocalSpeakCall != null) { pendingLocalSpeakCall.reject("MYRA-র কথা বলা বন্ধ করা হয়েছে।"); pendingLocalSpeakCall = null; }
+      for (PluginCall pending : localSpeechCalls.values()) pending.reject("MYRA-র কথা বলা বন্ধ করা হয়েছে।");
+      localSpeechCalls.clear(); call.resolve();
+    } catch (Exception e) { call.reject("MYRA-র অফলাইন কণ্ঠ বন্ধ করা যায়নি: " + e.getMessage()); }
   }
 }
