@@ -253,11 +253,11 @@ print("মোট যোগফল:", sum(numbers))</textarea>
     const api = window.MyraSelfRepair;
     content.innerHTML = `<div class="myra-section">
       <b>🛠 MYRA Self-Diagnostics</b>
-      <p class="myra-muted">MYRA নিজের চালু থাকা অংশগুলো পরীক্ষা করবে। নিরাপদ রিকভারি ছাড়া কোনো ফাইল, API key, কণ্ঠ বা সেটিংস পরিবর্তন করবে না।</p>
+      <p class="myra-muted">MYRA অ্যাপ চালুর সময়, প্রতি ১৫ মিনিটে এবং ইন্টারনেট ফিরে এলে নিজে পরীক্ষা ও পরিচিত সমস্যার নিরাপদ সমাধানের চেষ্টা করবে। অমীমাংসিত সমস্যা এখানে দেখাবে। কণ্ঠ, API key, সোর্স ফাইল বা ব্যক্তিগত সেটিংস বদলাবে না।</p>
       <div class="myra-actions"><button type="button" id="myraSelfCheck">সমস্যা পরীক্ষা করো</button><button type="button" id="myraSafeRepair">নিরাপদে ঠিক করার চেষ্টা</button><button type="button" id="myraPythonSelfTest">Python পরীক্ষা</button></div>
-      <p id="myraRepairStatus" class="myra-muted" aria-live="polite">পরীক্ষা চালানোর জন্য বোতাম চাপুন।</p>
+      <p id="myraRepairStatus" class="myra-muted" aria-live="polite">স্বয়ংক্রিয় পরীক্ষা চালু আছে। সর্বশেষ ফলাফল লোড হচ্ছে...</p>
       <div id="myraRepairResults" class="myra-memory-list"></div>
-    </div><div class="myra-section"><b>কী নিজে ঠিক করতে পারবে?</b><p class="myra-muted">Python worker আটকে গেলে রিসেট করতে পারবে এবং অনলাইন থাকলে AI সার্ভারের health-check আবার চালাবে। সার্ভারের কোড, API key, কণ্ঠ, অনুমতি বা ডিভাইসের ফাইল নিজে বদলাবে না। যেসব সমস্যা স্বয়ংক্রিয়ভাবে ঠিক করা সম্ভব নয়, সেগুলোর কারণ দেখাবে।</p></div>`;
+    </div><div class="myra-section"><b>কী নিজে ঠিক করতে পারবে?</b><p class="myra-muted">স্বয়ংক্রিয়ভাবে Python runtime পরীক্ষা ও প্রয়োজন হলে worker রিসেট, এবং AI সার্ভারের health-check পুনরায় করবে। কোডের বাগ, অনুপস্থিত মডিউল, ভুল API key বা সার্ভার কনফিগারেশন নিজে থেকে বদলাতে পারবে না; এসব সমস্যা রিপোর্ট করবে।</p></div>`;
     const status=content.querySelector("#myraRepairStatus");
     const results=content.querySelector("#myraRepairResults");
     const show=(rows)=>{results.innerHTML=rows.map(x=>'<div class="myra-memory-item"><b style="color:'+(x.ok?'#75f0bb':'#ffb0bd')+'">'+(x.ok?'✓ ':'⚠ ')+esc(x.name)+'</b><br>'+esc(x.detail)+'</div>').join("");};
@@ -270,6 +270,14 @@ print("মোট যোগফল:", sum(numbers))</textarea>
     content.querySelector("#myraSelfCheck").addEventListener("click",runCheck);
     // Show the latest diagnosis immediately whenever this tab is opened.
     runCheck();
+    const autoRepairListener = event => {
+      const report = event.detail || {};
+      if (!overlay.contains(content) || tab !== "repair") return;
+      show(report.results || api?.diagnose?.() || []);
+      status.textContent = (report.actions || []).join(" · ") || "স্বয়ংক্রিয় পরীক্ষা ও নিরাপদ সমাধানের চেষ্টা সম্পন্ন।";
+      if (report.unresolved?.length) status.textContent += " · বাকি সমস্যা: " + report.unresolved.join(", ");
+    };
+    window.addEventListener("myra-safe-repair-complete", autoRepairListener);
     content.querySelector("#myraSafeRepair").addEventListener("click",async()=>{
       if(!api){status.textContent="Self-repair module পাওয়া যায়নি।";return;}
       status.textContent="নিরাপদ রিকভারি চলছে...";
