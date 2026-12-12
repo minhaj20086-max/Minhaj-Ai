@@ -412,7 +412,8 @@ public class MyraCommanderPlugin extends Plugin {
     if (text.isEmpty()) { call.reject("MYRA-র বলার জন্য কোনো লেখা নেই।"); return; }
     String engine = findSherpaTtsEngine();
     if (engine == null) { call.reject("Sherpa বাংলা নারী ভয়েস ইঞ্জিন ইনস্টল করা নেই।"); return; }
-    double volumeValue = call.getDouble("volume", 0.85);
+    Double requestedVolume = call.getDouble("volume");
+    double volumeValue = requestedVolume == null ? 0.85 : requestedVolume;
     float volume = (float)Math.max(0.0, Math.min(1.0, volumeValue));
     if (myraLocalTts != null && !engine.equals(myraLocalTtsEngine)) {
       try { myraLocalTts.stop(); myraLocalTts.shutdown(); } catch (Exception ignored) {}
