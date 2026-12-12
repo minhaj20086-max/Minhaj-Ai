@@ -54,7 +54,25 @@
     const title = String(query || "").trim().slice(0, 180);
     if (!title) return { ok: false, needsQuery: true, message: "গানের নাম লিখুন।" };
     const endpoint = String(window.MINHAJ_AI_YOUTUBE_SEARCH_ENDPOINT || "").trim();
-    if (!endpoint) return { ok: false, error: "YouTube search API endpoint is not configured." };
+    if (!endpoint) {
+      // Safe fallback when the optional YouTube Data API backend is not configured:
+      // open the official YouTube results page rather than pretending autoplay worked.
+      const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(title);
+      let opened = false;
+      try {
+        if (window.MyraDesktop?.openBrowser) {
+          await window.MyraDesktop.openBrowser(url);
+          opened = true;
+        } else {
+          const tab = window.open(url, "_blank", "noopener,noreferrer");
+          opened = !!tab;
+        }
+      } catch (_) {}
+      if (!opened) {
+        try { window.location.assign(url); opened = true; } catch (_) {}
+      }
+      return { ok: opened, manualPlayback: true, query: title, url };
+    }
     const panel = ensurePlayer();
     panel.hidden = false;
     panel.querySelector(".myra-yt-title").textContent = "খুঁজছি: " + title;
