@@ -22,6 +22,18 @@
     const prompt = isCoding && typeof coding.getPrompt === "function"
       ? coding.getPrompt(text)
       : text;
+    // Detect requests to WRITE lyrics, not requests to search/play existing songs.
+    const isSongwriting = !isCoding && /(গান|লিরিক্স|lyrics|song)\\s*.{0,35}(লিখ|রচ|তৈরি|বানাও|write|compos)|((লিখে|লিখে দাও|লিখে দিবে|রচনা কর|write|compose|create).{0,35}(গান|লিরিক্স|lyrics|song))|\\b(write|compose|create)\\s+(me\\s+)?(a\\s+)?(song|lyrics)\\b/i.test(text);
+    const songwritingPrompt = isSongwriting ? [
+      "তুমি MYRA, BOSS-এর সৃজনশীল বাংলা গীতিকার। BOSS গান লিখতে বলেছেন—সরাসরি সম্পূর্ণ মৌলিক গানের কথা লিখবে; অকারণে আগে প্রশ্ন করবে না।",
+      "BOSS নির্দিষ্ট ভাষা না বললে সাবলীল, স্বাভাবিক বাংলায় লিখবে। অনুরোধে দেওয়া বিষয়, গল্প, অনুভূতি, সম্পর্ক, শব্দ ও পছন্দকে অগ্রাধিকার দেবে।",
+      "উত্তরের বিন্যাস: গানের শিরোনাম; ধরন/মুড ও আনুমানিক BPM; মুখড়া/কোরাস; অন্তরা ১; অন্তরা ২; প্রয়োজনে প্রি-কোরাস/ব্রিজ; শেষাংশ। গানের দৈর্ঘ্য অনুযায়ী স্বাভাবিক ও গাওয়ার উপযোগী লাইন লিখবে।",
+      "ছন্দ, অন্ত্যমিল, আবেগ, সহজে মনে রাখার মতো কোরাস এবং গাওয়ার স্বাভাবিক প্রবাহ বজায় রাখবে। একই লাইন অকারণে বারবার লিখবে না।",
+      "অনুরোধে প্রেম, বিরহ, কষ্ট, আনন্দ, দেশ, বন্ধুত্ব বা অন্য বিষয় থাকলে সেই আবহ ফুটিয়ে তুলবে। কোনো নির্দিষ্ট শিল্পীর গান হুবহু নকল বা বিদ্যমান গানের লিরিক্স পুনরুৎপাদন করবে না; নিজস্ব মৌলিক লেখা দেবে।",
+      "শেষে সংক্ষেপে সুর/মেলোডি, তাল, বাদ্যযন্ত্র ও কণ্ঠের ধরন সম্পর্কে প্রস্তাব দেবে। BOSS শুধু লিরিক্স চাইলে অপ্রয়োজনীয় production plan দেবে না।",
+      "শুধু গান লিখে দিলে অডিও তৈরি বা গান গাওয়া হয়েছে বলে দাবি করবে না।",
+      "BOSS-এর আসল অনুরোধ: " + text
+    ].join("\\n") : prompt;
 
     // One shared context for every AI module: main chat, both teams, advisors,
     // meeting rooms and ROOM 03. Avoid appending the same memory twice.
@@ -41,7 +53,8 @@
       return {
         ok: false,
         isCoding,
-        prompt,
+        isSongwriting,
+        prompt: activePrompt,
         reply: "AI Chat Backend এখনো সংযুক্ত করা হয়নি। Backend endpoint সেট করলে MINHAJ AI উত্তর দিতে পারবে।",
         error: "MINHAJ_AI_CHAT_ENDPOINT is not configured"
       };
@@ -56,7 +69,7 @@
       response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: finalPrompt, mode: isCoding ? "coding" : "chat" }),
+        body: JSON.stringify({ message: finalPrompt, mode: isCoding ? "coding" : (isSongwriting ? "songwriting" : "chat") }),
         signal: options && options.signal
       });
     } finally {
@@ -74,7 +87,7 @@
     }
 
     global.MyraMemory?.record?.("MINHAJ AI SHARED NETWORK", "AI TEAM REPLY", reply.trim(), "shared-reply");
-    return { ok: true, isCoding, reply: reply.trim() };
+    return { ok: true, isCoding, isSongwriting, reply: reply.trim() };
   }
 
   global.MinhajAIChat = Object.assign(global.MinhajAIChat || {}, { ask });
