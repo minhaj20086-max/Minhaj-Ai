@@ -359,7 +359,8 @@ print("মোট যোগফল:", sum(numbers))</textarea>
   const button=document.getElementById("settingsBtn");
   button?.addEventListener("click",open);
   window.MyraSettings={open,close,get:()=>({...settings}),save,setMicrophoneEnabled:(enabled)=>{updateSetting("microphone",!!enabled);return settings.microphone;}};
-  window.MinhajElevenLabs?.setVolume?.(settings.volume);\n  window.MyraProcessingSound?.setVolume?.(settings.processingVolume ?? 0.28);
+  window.MinhajElevenLabs?.setVolume?.(settings.volume);
+  window.MyraProcessingSound?.setVolume?.(settings.processingVolume ?? 0.28);
   document.documentElement.classList.toggle("myra-motion-off", !settings.animation);
   console.info("MYRA settings and memory panel ready");
 })();
