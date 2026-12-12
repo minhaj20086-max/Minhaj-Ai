@@ -241,6 +241,64 @@ function help() {
   say('কমান্ড: MYRA MODE, MINHAJ MODE, AUTO MODE, STANDARD MODE, health / সিস্টেম রিপোর্ট, mic on / mic off, open app-name, youtube, github, gmail, whatsapp, chatgpt, গান: নাম, নতুন ফিচার: নাম, search: বিষয়, help।');
 }
 
+async function createPoem(requestText) {
+  const prompt = [
+    "BOSS-এর জন্য সম্পূর্ণ মৌলিক বাংলা শায়েরি/কবিতা লেখো।",
+    "অনুরোধের ধরন ও বিষয় অনুসরণ করো; ভাষা হবে সুন্দর, আবেগপূর্ণ ও স্বাভাবিক।",
+    "সাধারণত ৪ থেকে ৮ লাইন লিখবে; শিরোনাম দেবে এবং অপ্রয়োজনীয় ব্যাখ্যা দেবে না।",
+    "ব্যবহারকারীর অনুরোধ: " + requestText
+  ].join("\n");
+  const result = await window.MinhajAIChat?.ask?.(prompt);
+  const poem = result?.reply || result?.response;
+  if (!poem) throw new Error("কবিতা লেখার AI সার্ভার পাওয়া যায়নি।");
+  say(poem, false);
+}
+async function createPicture(requestText) {
+  const endpoint = window.MINHAJ_AI_IMAGE_ENDPOINT;
+  if (!endpoint) throw new Error("ছবি তৈরির Worker এখনো deploy/configure হয়নি। Worker URL সেট করতে হবে।");
+  const prompt = requestText
+    .replace(/(?:একটা|একটি|আমার জন্য|দয়া করে|প্লিজ)/gi, " ")
+    .replace(/(?:ছবি|পিকচার|পিক|image|picture|photo)\s*(?:তৈরি|বানাও|আঁকো|generate|create|draw)?/gi, " ")
+    .replace(/(?:তৈরি করো|তৈরি করে দাও|বানিয়ে দাও|বানাও|আঁকো|generate|create|draw)/gi, " ")
+    .replace(/\s+/g, " ").trim();
+  if (!prompt) throw new Error("কী ধরনের ছবি চান, সেটি লিখুন।");
+  say("BOSS, আপনার ছবিটি তৈরি করছি…", false);
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt })
+  });
+  if (!response.ok) {
+    let message = "ছবি তৈরি করা যায়নি।";
+    try { message = (await response.json()).error || message; } catch (_) {}
+    throw new Error(message);
+  }
+  const blob = await response.blob();
+  if (!blob.type.startsWith("image/")) throw new Error("সার্ভার থেকে ছবির ফাইল পাওয়া যায়নি।");
+  const url = URL.createObjectURL(blob);
+  const row = document.createElement("div");
+  row.className = "creative-image-result";
+  const image = document.createElement("img");
+  image.src = url;
+  image.alt = "MINHAJ AI generated image";
+  image.loading = "lazy";
+  const download = document.createElement("a");
+  download.href = url;
+  download.download = "minhaj-ai-created-image.png";
+  download.textContent = "ছবি ডাউনলোড";
+  row.append(image, download);
+  logs.append(row);
+  box.scrollTop = box.scrollHeight;
+  say("BOSS, ছবি তৈরি হয়েছে। নিচে দেখে ডাউনলোড করতে পারবেন।", false);
+}
+function isPoetryRequest(value) {
+  return /(?:শায়রি|শায়রি|সাইরি|সায়েরি|সায়েরি|কবিতা|ছড়া|ছড়া|poem|poetry)/i.test(value);
+}
+function isImageRequest(value) {
+  return /(?:ছবি|পিকচার|পিক|image|picture|photo)/i.test(value) &&
+    /(?:তৈরি|বানাও|বানিয়ে|আঁকো|generate|create|draw)/i.test(value);
+}
+
 async function run(raw) {
   const value = String(raw || "").trim();
   if (!value) return;
@@ -281,7 +339,13 @@ async function run(raw) {
     return;
   }
 
-  if (low === "help" || low === "সাহায্য" || low === "কমান্ড") help();
+  if (isImageRequest(value)) {
+    try { await createPicture(value); }
+    catch (error) { say("ছবি তৈরি করতে সমস্যা হয়েছে: " + (error?.message || "অজানা সমস্যা"), false); }
+  } else if (isPoetryRequest(value)) {
+    try { await createPoem(value); }
+    catch (error) { say("শায়েরি লিখতে সমস্যা হয়েছে: " + (error?.message || "অজানা সমস্যা"), false); }
+  } else if (low === "help" || low === "সাহায্য" || low === "কমান্ড") help();
   else if (low === "myra mode" || low === "মাইরা মোড") switchAssistant("MYRA");
   else if (low === "minhaj mode" || low === "মিনহাজ মোড") switchAssistant("MINHAJ");
   else if (low === "auto mode" || low === "নিরাপদ অটো মোড") { autonomousMode = true; updateStatus(); say("নিরাপদ অটো মোড চালু। শুধু নিরাপদ কমান্ড স্বয়ংক্রিয়ভাবে চলবে।"); }
