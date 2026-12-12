@@ -65,7 +65,8 @@
     </div><div class="myra-section"><b>নিরাপত্তা ও ডেটা</b><p class="myra-muted">সেটিংস ও মেমোরি এই ডিভাইসের ব্রাউজার স্টোরেজে রাখা হয়। ব্রাউজারের ডেটা মুছে ফেললে এগুলো হারাতে পারে। API Key কখনো এখানে সংরক্ষণ করা হয় না।</p><button type="button" id="myraMicCheck">মাইক্রোফোন পারমিশন পরীক্ষা</button><p id="myraMicStatus" class="myra-muted"></p></div>`;
     const volume = content.querySelector("#myraVolume");
     volume.addEventListener("input", () => { const v=Number(volume.value)/100; content.querySelector("#myraVolumeValue").textContent=volume.value+"%"; updateSetting("volume",v); });
-    content.querySelector("#myraProcessingVolume").addEventListener("input", e => { const v=Number(e.target.value)/100; content.querySelector("#myraProcessingValue").textContent=e.target.value+"%"; updateSetting("processingVolume",v); window.MyraProcessingSound?.setVolume?.(v); });\n    content.querySelector("#myraAutoSpeak").addEventListener("change",e=>updateSetting("autoSpeak",e.target.checked));
+    content.querySelector("#myraProcessingVolume").addEventListener("input", e => { const v=Number(e.target.value)/100; content.querySelector("#myraProcessingValue").textContent=e.target.value+"%"; updateSetting("processingVolume",v); window.MyraProcessingSound?.setVolume?.(v); });
+    content.querySelector("#myraAutoSpeak").addEventListener("change",e=>updateSetting("autoSpeak",e.target.checked));
     content.querySelector("#myraMicEnabled").addEventListener("change",e=>{
       const enabled=e.target.checked;
       updateSetting("microphone",enabled);
