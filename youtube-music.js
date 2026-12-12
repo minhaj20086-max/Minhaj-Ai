@@ -7,10 +7,19 @@
   "use strict";
   if (window.MinhajYouTubeMusic) return;
 
-  const playbackPattern = /(?:youtube|ইউটিউব|গান|মিউজিক|song|music).*(?:সার্চ|খুঁজে|চালাও|বাজাও|শোনাও|play|search)|(?:সার্চ|খুঁজে|search|play|চালাও|বাজাও|শোনাও).*(?:youtube|ইউটিউব|গান|মিউজিক|song|music)/i;
+  // YouTube is an ACTION, not a default destination for ordinary text.
+  // Require an explicit play/search request plus a music/YouTube target.
+  // Writing requests must always remain with the AI writer.
+  const writingPattern = /(?:গান|গানের কথা|লিরিক্স|lyrics|song).{0,50}(?:লিখ|লেখ|রচ|বানাও|তৈরি কর|compose|write)|(?:লিখে দাও|লিখে দিবে|লিখে দেবে|লিখে দিও|রচনা কর|write|compose).{0,50}(?:গান|লিরিক্স|lyrics|song)/i;
+  const musicTargetPattern = /(?:ইউটিউব|ইউটুব|ইউ টিউব|youtube|গান|গানটা|গানটি|মিউজিক|song|music)/i;
+  const musicActionPattern = /(?:সার্চ করো|সার্চ করে|সার্চ|খুঁজে দাও|খুঁজে|চালাও|চালিয়ে দাও|চালিয়ে দাও|বাজাও|শোনাও|শুনাও|প্লে করো|প্লে|শুনতে চাই|শোনাতে চাই|play|search)/i;
+  const explicitMusicPrefix = /^(?:গান|youtube search|play)\s*[:：]/i;
 
   function isPlaybackRequest(message) {
-    return playbackPattern.test(String(message || "").trim());
+    const value = String(message || "").trim();
+    if (!value || writingPattern.test(value)) return false;
+    if (explicitMusicPrefix.test(value)) return true;
+    return musicTargetPattern.test(value) && musicActionPattern.test(value);
   }
 
   function extractQuery(message) {
