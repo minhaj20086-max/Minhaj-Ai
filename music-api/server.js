@@ -5,7 +5,8 @@ const multer = require("multer");
 const app = express();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 40 * 1024 * 1024 } });
 const PORT = Number(process.env.PORT || 8080);
-const UPSTREAM = String(process.env.ACE_STEP_API_URL || "").replace(/\/+$/, "");
+const UPSTREAM = String(process.env.ACE_STEP_API_URL || "https://ace-music-ace-step-v1-5.hf.space").replace(/\/+$/, "");
+const MODEL = process.env.ACE_STEP_MODEL || "acestep-v15-base";
 const API_KEY = process.env.ACE_STEP_API_KEY || "";
 const MAX_WAIT_MS = Math.max(60000, Number(process.env.MUSIC_MAX_WAIT_MS || 600000));
 
@@ -33,7 +34,7 @@ app.get("/health", (_req, res) => res.json({
   ok: true,
   service: "MYRA Music Gateway",
   engineConfigured: Boolean(UPSTREAM),
-  engine: UPSTREAM ? "ACE-Step API" : "not-configured"
+  engine: UPSTREAM ? "ACE-Step public ZeroGPU (quota-limited)" : "not-configured"
 }));
 app.get("/", (_req, res) => res.json({ service: "MYRA Music Gateway", health: "/health", produce: "POST /api/music/produce" }));
 
@@ -54,40 +55,42 @@ app.post("/api/music/produce", upload.single("audio"), async (req, res) => {
   try {
     const form = new FormData();
     form.append("task_type", taskType);
-    form.append("vocal_language", "bn");
+    form.append("caption", prompt);
     form.append("prompt", prompt);
     form.append("global_caption", prompt);
-    form.append("instruction", "Complete the input track with instrumental accompaniment while keeping the supplied vocal intact as much as possible.");
+    form.append("instruction", "Complete the input track with an instrumental accompaniment while keeping the supplied vocal intact as much as possible.");
     form.append("thinking", "true");
     form.append("audio_format", "mp3");
+    form.append("vocal_language", "bn");
+    form.append("model", MODEL);
     form.append("src_audio", new Blob([req.file.buffer], { type: req.file.mimetype || "audio/mpeg" }), req.file.originalname || "vocal-audio");
-    const created = await fetch(UPSTREAM + "/release_task", {
+    const created = await fetch(UPSTREAM + "/v1/music/generate", {
       method: "POST", headers: upstreamHeaders(), body: form
     });
     const createdJson = await created.json().catch(() => ({}));
-    if (!created.ok) return sendError(res, created.status, createdJson.detail || createdJson.error || "AI ইঞ্জিন কাজ শুরু করতে পারেনি।");
-    const taskId = createdJson?.data?.task_id || createdJson?.task_id;
+    if (!created.ok) return sendError(res, created.status, createdJson.detail || createdJson.error || "ফ্রি AI মিউজিক সার্ভার এখন ব্যস্ত বা সীমায় পৌঁছেছে।");
+    const taskId = createdJson?.job_id || createdJson?.data?.job_id || createdJson?.data?.task_id || createdJson?.task_id;
     if (!taskId) return sendError(res, 502, "AI ইঞ্জিন task ID দেয়নি।");
     const startedAt = Date.now();
     let completed = null;
     while (Date.now() - startedAt < MAX_WAIT_MS) {
       await new Promise(resolve => setTimeout(resolve, 4000));
-      const poll = await fetch(UPSTREAM + "/query_result", {
-        method: "POST",
-        headers: upstreamHeaders({ "Content-Type": "application/json" }),
-        body: JSON.stringify({ task_id_list: [taskId] })
+      const poll = await fetch(UPSTREAM + "/v1/jobs/" + encodeURIComponent(taskId), {
+        method: "GET", headers: upstreamHeaders()
       });
       const pollJson = await poll.json().catch(() => ({}));
-      const task = Array.isArray(pollJson.data) ? pollJson.data[0] : pollJson.data;
       if (!poll.ok) throw new Error(pollJson.detail || "AI task status পাওয়া যায়নি।");
-      if (Number(task?.status) === 2) throw new Error("AI মিউজিক তৈরি ব্যর্থ হয়েছে।");
-      if (Number(task?.status) === 1) { completed = task; break; }
+      if (pollJson.status === "failed" || Number(pollJson?.data?.status) === 2) {
+        throw new Error(pollJson.error || pollJson.detail || "AI মিউজিক তৈরি ব্যর্থ হয়েছে।");
+      }
+      if (pollJson.status === "succeeded" || Number(pollJson?.data?.status) === 1) {
+        completed = pollJson;
+        break;
+      }
     }
     if (!completed) return res.status(202).json({ ok: false, pending: true, taskId, message: "গান তৈরির কাজ চলছে। পরে আবার ফলাফল দেখুন।" });
-    let result = completed.result;
-    if (typeof result === "string") { try { result = JSON.parse(result); } catch (_) { result = []; } }
-    const first = Array.isArray(result) ? result[0] : result;
-    const audioPath = first?.file || first?.audio_url || first?.audio_path;
+    const result = completed.result || completed.data?.result || {};
+    const audioPath = result.first_audio_path || result.audio_paths?.[0] || result.file || result.audio_url || result.audio_path;
     if (!audioPath) return sendError(res, 502, "AI গান তৈরি করেছে, কিন্তু অডিও ফাইলের ঠিকানা পাওয়া যায়নি।");
     const audioUrl = new URL(audioPath, UPSTREAM);
     if (audioUrl.origin !== new URL(UPSTREAM).origin) return sendError(res, 502, "AI ইঞ্জিনের অডিও ঠিকানা নিরাপদ নয়।");
