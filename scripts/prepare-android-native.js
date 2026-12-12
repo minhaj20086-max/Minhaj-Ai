@@ -19,7 +19,7 @@ if (!manifest.includes("android.intent.action.TTS_SERVICE")) {
   if (manifest.includes("</queries>")) {
     manifest = manifest.replace("</queries>", '<intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>');
   } else {
-    manifest = manifest.replace("<application", '<queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>\\n    <application');
+    manifest = manifest.replace("<application", '<queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>\n    <application');
   }
   fs.writeFileSync(manifestPath, manifest);
 }
