@@ -11,6 +11,25 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Rect;
+import android.util.Base64;
+import com.getcapacitor.JSArray;
+import com.google.android.gms.tasks.Tasks;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.label.ImageLabel;
+import com.google.mlkit.vision.label.ImageLabeling;
+import com.google.mlkit.vision.label.ImageLabeler;
+import com.google.mlkit.vision.label.defaults.ImageLabelerOptions;
+import com.google.mlkit.vision.face.Face;
+import com.google.mlkit.vision.face.FaceDetection;
+import com.google.mlkit.vision.face.FaceDetector;
+import com.google.mlkit.vision.face.FaceDetectorOptions;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.util.List;
+
 import android.provider.AlarmClock;
 import android.provider.Settings;
 import android.hardware.camera2.CameraCharacteristics;
@@ -249,6 +268,95 @@ public class MyraCommanderPlugin extends Plugin {
       call.resolve(result);
     } else {
       call.reject("MYRA-কে দেখার জন্য Android Camera permission দিতে হবে।");
+    }
+  }
+
+  // Analyze captured JPEG frames entirely on-device with bundled ML Kit models.
+  @PluginMethod
+  public void analyzeVisionFrames(PluginCall call) {
+    if (getPermissionState("camera") != PermissionState.GRANTED) {
+      call.reject("ক্যামেরা অনুমতি ছাড়া MYRA দেখতে পারবে না।");
+      return;
+    }
+    JSArray frames = call.getArray("frames");
+    if (frames == null || frames.length() == 0 || frames.length() > 2) {
+      call.reject("এক বা দুইটি ক্যামেরার ছবি প্রয়োজন।");
+      return;
+    }
+    ImageLabeler labeler = ImageLabeling.getClient(ImageLabelerOptions.DEFAULT_OPTIONS);
+    FaceDetectorOptions faceOptions = new FaceDetectorOptions.Builder()
+      .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+      .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_NONE)
+      .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_NONE)
+      .build();
+    FaceDetector faceDetector = FaceDetection.getClient(faceOptions);
+    processVisionFrame(frames, 0, new JSArray(), call, labeler, faceDetector);
+  }
+
+  private void processVisionFrame(
+    JSONArray frames, int index, JSArray results, PluginCall call,
+    ImageLabeler labeler, FaceDetector faceDetector
+  ) {
+    if (index >= frames.length()) {
+      labeler.close();
+      faceDetector.close();
+      JSObject output = new JSObject();
+      output.put("frames", results);
+      output.put("onDevice", true);
+      call.resolve(output);
+      return;
+    }
+    Bitmap bitmap = null;
+    try {
+      JSONObject frame = frames.getJSONObject(index);
+      String dataUrl = frame.optString("image", "");
+      int comma = dataUrl.indexOf(',');
+      if (comma < 0 || !dataUrl.substring(0, comma).startsWith("data:image/jpeg;base64")) {
+        throw new IllegalArgumentException("ক্যামেরার ছবির ফরম্যাট সঠিক নয়।");
+      }
+      byte[] bytes = Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT);
+      bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+      if (bitmap == null) throw new IllegalArgumentException("ক্যামেরার ছবি খোলা যায়নি।");
+      InputImage input = InputImage.fromBitmap(bitmap, 0);
+      Bitmap currentBitmap = bitmap;
+      Tasks.whenAllComplete(labeler.process(input), faceDetector.process(input))
+        .addOnCompleteListener(getActivity(), completed -> {
+          try {
+            List<ImageLabel> labels = completed.getResult() == null ? null : labeler.process(input).getResult();
+            List<Face> faces = faceDetector.process(input).getResult();
+            JSObject item = new JSObject();
+            item.put("view", frame.optString("view", "ক্যামেরা"));
+            JSArray labelArray = new JSArray();
+            if (labels != null) {
+              for (ImageLabel label : labels) {
+                JSObject labelItem = new JSObject();
+                labelItem.put("text", label.getText());
+                labelItem.put("confidence", label.getConfidence());
+                labelArray.put(labelItem);
+              }
+            }
+            item.put("labels", labelArray);
+            item.put("faceDetected", faces != null && !faces.isEmpty());
+            if (faces != null && !faces.isEmpty()) {
+              Rect box = faces.get(0).getBoundingBox();
+              float center = box.centerX() / (float) currentBitmap.getWidth();
+              item.put("facePosition", center < 0.36f ? "বাম দিকে" : (center > 0.64f ? "ডান দিকে" : "মাঝখানে"));
+            }
+            results.put(item);
+            currentBitmap.recycle();
+            processVisionFrame(frames, index + 1, results, call, labeler, faceDetector);
+          } catch (Exception e) {
+            currentBitmap.recycle();
+            labeler.close();
+            faceDetector.close();
+            call.reject("ফোনের ভেতরে দৃশ্য বিশ্লেষণ করা যায়নি: " + e.getMessage());
+          }
+        });
+    } catch (Exception e) {
+      if (bitmap != null && !bitmap.isRecycled()) bitmap.recycle();
+      labeler.close();
+      faceDetector.close();
+      call.reject("ফোনের ভেতরে ক্যামেরার ছবি পড়া যায়নি: " + e.getMessage());
     }
   }
 
