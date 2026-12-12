@@ -173,12 +173,12 @@
     const hasMusicWord = /(?:গান|মিউজিক|song|music|ভিডিও)/i.test(ytCommand);
     if ((hasYouTube && (hasPlayVerb || hasMusicWord)) || (/^(?:গান|মিউজিক|song|music)\s+.+(?:চালাও|বাজাও|শোনাও|play)$/i.test(ytCommand))) {
       let query = ytCommand
-        .replace(/(?:ইউটিউব|ইউটুব|ইউ টিউব|youtube)(?:\\s*(?:এ|তে|এর|এতে))?/gi, " ")
+        .replace(/(?:ইউটিউব|ইউটুব|ইউ টিউব|youtube)(?:\s*(?:এ|তে|এর|এতে))?/gi, " ")
         .replace(/(?:আমাকে|একটু|দয়া করে|প্লিজ|please|গিয়ে|গিয়ে|যেয়ে|যেয়ে|তারপর|প্রথম|এক নম্বর)/gi, " ")
         .replace(/(?:গানটি|গানটা|গানখানা|গানগুলো|গান|মিউজিক|song|music|ভিডিওটি|ভিডিও|video)/gi, " ")
         .replace(/(?:সার্চ করে|সার্চ করো|খুঁজে বের করে|খুঁজে|search(?: করে)?|চালিয়ে দাও|চালাও|বাজাও|শোনাও|প্লে করে দাও|প্লে করবে|প্লে করো|প্লে|play(?: it)?|শুনতে চাই)/gi, " ")
-        .replace(/^(?:মাইরা|মায়রা|ময়রা|ময়রা|myra)\\s*/i, "")
-        .replace(/\\s+/g, " ").trim();
+        .replace(/^(?:মাইরা|মায়রা|ময়রা|ময়রা|myra)\s*/i, "")
+        .replace(/\s+/g, " ").trim();
       // A generic "play a song" request searches for a popular Bengali song automatically.
       try {
         if (!query) query = "বাংলা গান";
