@@ -77,3 +77,8 @@
 #cartoonChatSend{align-self:stretch;white-space:nowrap}
 .cartoon-team-note{padding:12px;border-left:3px solid #1bbddd;background:#071b2b;color:#9fc8d6;font-size:12px}
 @media(max-width:520px){.cartoon-team-head h2{font-size:16px}.cartoon-member-strip{grid-template-columns:repeat(2,minmax(0,1fr))}#cartoonChatForm{flex-direction:column}#cartoonChatSend{padding:12px}}
+
+/* MINHAJ AI creative results */
+.creative-image-result{display:flex;flex-direction:column;gap:9px;margin:12px 0;padding:10px;border:1px solid #17617a;border-radius:10px;background:rgba(3,19,35,.96)}
+.creative-image-result img{display:block;width:100%;max-width:560px;max-height:70vh;object-fit:contain;border-radius:7px;background:#020b16}
+.creative-image-result a{align-self:flex-start;padding:8px 13px;border:1px solid #20b9d7;border-radius:7px;color:#8ef2ff;text-decoration:none;font-weight:700}
