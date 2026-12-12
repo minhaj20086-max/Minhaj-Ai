@@ -179,11 +179,19 @@
     const savedFemale = feminineCandidates.find(v => v.voiceURI === savedURI);
     const networkFemales = feminineCandidates.filter(v => v.localService === false);
     const localFemales = feminineCandidates.filter(v => v.localService !== false);
+    // Many Android Bengali voices have no gender label in their voice name.
+    // Use an unclassified Bengali voice rather than returning silence; raise
+    // pitch for MYRA, while still excluding voices explicitly identified male.
+    const unclassifiedBengali = matching.filter(v => !isFemale(v) && !isMale(v));
+    const networkUnclassified = unclassifiedBengali.filter(v => v.localService === false);
+    const localUnclassified = unclassifiedBengali.filter(v => v.localService !== false);
     return networkFemales.find(v => v.voiceURI === savedURI)
       || networkFemales[0]
       || savedFemale
       || localFemales[0]
       || feminineCandidates[0]
+      || networkUnclassified[0]
+      || localUnclassified[0]
       || null;
   }
 
@@ -446,10 +454,10 @@
     const character = nextVoiceCharacter || selectedVoiceCharacter();
     nextVoiceCharacter = null;
     if (character === "myra") {
-      // MYRA local voice mode: use the device's installed Bengali female
-      // SpeechSynthesis voice only. Do not contact Edge, ElevenLabs, Gemini,
-      // Azure, or any remote TTS endpoint. Existing settings/providers remain
-      // in the source as an untouched rollback path, but are not called here.
+      // MYRA local voice mode: use a Bengali female voice when identifiable.
+      // On Android, Bengali voice names often omit gender, so use an
+      // unclassified Bengali voice as a fallback instead of remaining silent.
+      // Explicitly identified male voices are still excluded.
       window.MinhajElevenLabs?.stop?.();
       const localPlayed = await speakWithBrowser(message, "myra");
       if (localPlayed) {
