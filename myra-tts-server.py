@@ -45,6 +45,39 @@ def load_engine():
 def health():
     return {"ok": engine is not None, "service": "myra-bengali-female-tts", "voice": "BF", "model": "Xeven7/tiny-swara"}
 
+
+@app.get("/self-test")
+def self_test():
+    """Generate a short Bengali sample to verify real BF audio synthesis."""
+    if engine is None:
+        raise HTTPException(status_code=503, detail="MYRA voice model is still loading")
+    output_path = None
+    try:
+        with engine_lock:
+            with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+                output_path = tmp.name
+            engine.save("আমি মায়রা, আমি বাংলায় কথা বলছি।", output_path)
+            audio = Path(output_path).read_bytes()
+        with wave.open(io.BytesIO(audio), "rb") as wav:
+            info = {
+                "ok": True,
+                "voice": "BF",
+                "sample_rate": wav.getframerate(),
+                "channels": wav.getnchannels(),
+                "sample_width_bytes": wav.getsampwidth(),
+                "duration_seconds": round(wav.getnframes() / wav.getframerate(), 2),
+                "audio_bytes": len(audio),
+                "message": "আমি মায়রা, আমি বাংলায় কথা বলছি।",
+            }
+        if info["sample_rate"] != 24000 or info["audio_bytes"] < 1000:
+            raise ValueError("Generated WAV failed audio validation")
+        return info
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"BF audio self-test failed: {str(exc)[:240]}") from exc
+    finally:
+        if output_path:
+            Path(output_path).unlink(missing_ok=True)
+
 @app.post("/api/tts")
 def synthesize(request: SpeechRequest):
     if engine is None:
@@ -57,7 +90,7 @@ def synthesize(request: SpeechRequest):
             with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
                 output_path = tmp.name
             try:
-                engine.save(text, output_path, speed=request.speed, pitch_shift=request.pitch_shift, pitch_range=request.pitch_range)
+                engine.save(text, output_path)
                 audio = Path(output_path).read_bytes()
             finally:
                 Path(output_path).unlink(missing_ok=True)
