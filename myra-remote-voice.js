@@ -28,16 +28,24 @@
       }
       const blob = await response.blob();
       if (!blob.size) throw new Error("ভয়েস ইঞ্জিন কোনো অডিও দেয়নি।");
+      // Reuse the app's already-unlocked audio player on Android/WebView.
+      // This avoids autoplay rejection after the TTS network request finishes.
+      if (window.MinhajElevenLabs?.playBlob) {
+        window.MinhajElevenLabs.setVolume?.(volume);
+        await window.MinhajElevenLabs.playBlob(blob);
+        return { spoken: true };
+      }
       if (objectUrl) URL.revokeObjectURL(objectUrl);
       objectUrl = URL.createObjectURL(blob);
       if (audio) { audio.pause(); audio.src = ""; }
       audio = new Audio(objectUrl);
       audio.volume = Math.max(0, Math.min(1, Number(volume) || 0));
-      await audio.play();
-      await new Promise((resolve, reject) => {
+      const finished = new Promise((resolve, reject) => {
         audio.addEventListener("ended", resolve, { once: true });
         audio.addEventListener("error", () => reject(new Error("অডিও চালানো যায়নি।")), { once: true });
       });
+      await audio.play();
+      await finished;
       return { spoken: true };
     },
     async stop() {
