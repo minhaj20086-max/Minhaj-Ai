@@ -525,8 +525,10 @@
         const opened = await window.MinhajYouTubeMusic.play(query);
         const response = opened?.ok
           ? (opened.manualPlayback
-            ? "BOSS, YouTube-এ “" + query + "” খুঁজে খুলেছি। ফলাফলে যে গানটি শুনতে চাও সেটিতে একবার চাপো, তাহলেই বাজবে।"
-            : "BOSS, YouTube-এ “" + query + "” খুঁজে প্লেয়ারে চালু করার চেষ্টা করেছি। কিছু ভিডিওতে YouTube-এর embed সীমাবদ্ধতা থাকতে পারে।")
+            ? "BOSS, YouTube-এ “" + query + "” খুঁজে খুলেছি। ফলাফলে যে গানটি শুনতে চাও সেটি চালু করো।"
+            : opened.autoOpened
+              ? "BOSS, “" + (opened.title || query) + "” গানটি YouTube অ্যাপে খুলতে পাঠিয়েছি।"
+              : "BOSS, YouTube-এ “" + query + "” গানটি প্লেয়ারে চালু করার চেষ্টা করেছি। কিছু ভিডিওতে YouTube-এর embed সীমাবদ্ধতা থাকতে পারে।")
           : "BOSS, গানটি খুঁজতে পারিনি। আবার গানের নাম বলো।";
         addChatMessage(text, "user");
         addChatMessage(response, "assistant");
