@@ -31,7 +31,7 @@
       <div class="myra-music-actions"><button id="myraMusicRecord" type="button">🎙️ রেকর্ড শুরু</button><button id="myraMusicStop" type="button" disabled>রেকর্ড শেষ</button></div>
       <label>গানের ধরন</label><select id="myraMusicStyle"><option>বাংলা মেলোডি / সফট পপ</option><option>রোমান্টিক অ্যাকুস্টিক</option><option>ব্যান্ড / রক</option><option>ফোক / বাউল</option><option>সিনেমাটিক / অর্কেস্ট্রাল</option><option>লো-ফাই / স্লো</option></select>
       <label>যে বাদ্যযন্ত্র চাই</label><textarea id="myraMusicInstruments" rows="2">পিয়ানো, গিটার, ড্রাম, বেস, বাঁশি</textarea>
-      <label>এডিটের ধরন</label><select id="myraMusicMode"><option value="lego">আমার কণ্ঠ রেখে মিউজিক যোগ করার চেষ্টা</option><option value="remix">সম্পূর্ণ রিমিক্স</option></select>
+      <label>এডিটের ধরন</label><select id="myraMusicMode"><option value="complete">আমার কণ্ঠ রেখে মিউজিক যোগ করার চেষ্টা</option><option value="remix">সম্পূর্ণ রিমিক্স</option></select>
       <div class="myra-music-actions"><button id="myraMusicProduce" type="button">✨ গান তৈরি করো</button><button id="myraMusicLocalMix" type="button">লোকাল WAV মিক্স ডাউনলোড</button></div>
       <div id="myraMusicStatus" class="myra-music-status">অডিও নির্বাচন বা রেকর্ড করো।</div>
       <audio id="myraMusicPlayer" controls hidden></audio><div id="myraMusicDownload"></div>
@@ -46,7 +46,7 @@
       const stream=await navigator.mediaDevices.getUserMedia({audio:true});
       recorder=new MediaRecorder(stream); chunks=[];
       recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
-      recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});recordedFile=new File([blob],"myra-vocal.webm",{type:blob.type});$("myraMusicStatus").textContent="রেকর্ড সম্পন্ন। এখন গান তৈরি করতে পারো।";stream.getTracks().forEach(t=>t.stop());$("myraMusicStop").disabled=true;$("myraMusicRecord").disabled=false;};
+      recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});recordedFile=new File([blob],"myra-vocal.webm",{type:blob.type});if(window.MinhajAIMusicProducer)window.MinhajAIMusicProducer.addAudioFile(recordedFile,{name:"Recorded Vocal",type:"vocal"}).catch(()=>{});$("myraMusicStatus").textContent="রেকর্ড সম্পন্ন। এখন গান তৈরি করতে পারো।";stream.getTracks().forEach(t=>t.stop());$("myraMusicStop").disabled=true;$("myraMusicRecord").disabled=false;};
       recorder.start();$("myraMusicStop").disabled=false;$("myraMusicRecord").disabled=true;$("myraMusicStatus").textContent="রেকর্ড চলছে…";
     }catch(e){$("myraMusicStatus").textContent="মাইক্রোফোন চালু হয়নি: "+e.message;}
   });
