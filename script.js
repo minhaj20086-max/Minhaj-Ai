@@ -450,6 +450,28 @@
       return true;
     }
 
+    // Prefer MYRA's own model packaged inside this app when the bundled runtime is ready.
+    // If it is not ready, leave the previous voice path untouched.
+    if (window.MyraBundledVoice?.getStatus) {
+      const bundledStatus = await window.MyraBundledVoice.getStatus();
+      if (bundledStatus.ready) {
+        try {
+          setStatus("MYRA-র নিজস্ব অ্যাপ-ভিত্তিক বাংলা নারী কণ্ঠে কথা বলছে…");
+          const bundledSpoken = await window.MyraBundledVoice.speak(
+            message,
+            window.MyraSettings?.get?.().volume ?? 0.85
+          );
+          if (bundledSpoken) {
+            setStatus("MYRA-র নিজস্ব অ্যাপ-ভিত্তিক কণ্ঠে কথা বলা সম্পন্ন");
+            return true;
+          }
+        } catch (error) {
+          console.error("MYRA bundled voice failed:", error);
+          setStatus("MYRA-র নিজস্ব ভয়েস ইঞ্জিনে সমস্যা: " + (error?.message || "অজানা সমস্যা"));
+        }
+      }
+    }
+
     // On the Android app, Sherpa-ONNX is MYRA's required primary voice.
     // If the native bridge exists, never silently switch to a cloud/device voice.
     // Synthesis runs on-device and needs no TTS API key or network connection.
