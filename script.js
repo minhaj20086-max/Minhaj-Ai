@@ -588,7 +588,7 @@
         return prompt;
       }
       try {
-        const opened = await window.MinhajYouTubeMusic.play(query);
+        const opened = await window.MinhajYouTubeMusic.play(query, { explicitIntent: true });
         const response = opened?.ok
           ? (opened.manualPlayback
             ? "BOSS, YouTube-এ “" + query + "” খুঁজে খুলেছি। ফলাফলে যে গানটি শুনতে চাও সেটি চালু করো।"
