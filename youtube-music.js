@@ -48,25 +48,12 @@
     const title = String(query || "").trim().slice(0, 180);
     if (!title) return { ok: false, needsQuery: true, message: "গানের নাম লিখুন।" };
     const endpoint = String(window.MINHAJ_AI_YOUTUBE_SEARCH_ENDPOINT || "").trim();
-    if (!endpoint) {
-      // Safe fallback when the optional YouTube Data API backend is not configured:
-      // open the official YouTube results page rather than pretending autoplay worked.
-      const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(title);
-      let opened = false;
-      try {
-        if (window.MyraDesktop?.openBrowser) {
-          await window.MyraDesktop.openBrowser(url);
-          opened = true;
-        } else {
-          const tab = window.open(url, "_blank", "noopener,noreferrer");
-          opened = !!tab;
-        }
-      } catch (_) {}
-      if (!opened) {
-        try { window.location.assign(url); opened = true; } catch (_) {}
-      }
-      return { ok: opened, manualPlayback: true, query: title, url };
-    }
+    const publicSearchInstances = [
+      "https://inv.nadeko.net",
+      "https://invidious.nerdvpn.de",
+      "https://yt.chocolatemoo53.com",
+      "https://invidious.tiekoetter.com"
+    ];
     const panel = ensurePlayer();
     panel.hidden = false;
     panel.querySelector(".myra-yt-title").textContent = "খুঁজছি: " + title;
@@ -74,10 +61,46 @@
     panel.querySelector("[data-yt-open]").href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(title);
     panel.querySelector("iframe").src = "about:blank";
     try {
-      const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: title }), cache: "no-store" });
-      const data = await response.json();
-      if (!response.ok || !data.ok) throw new Error(data.error || "YouTube search failed");
-      const results = Array.isArray(data.items) ? data.items : [];
+      let results = [];
+      let lastSearchError = null;
+      if (endpoint) {
+        try {
+          const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: title }), cache: "no-store" });
+          const data = await response.json();
+          if (!response.ok || !data.ok) throw new Error(data.error || "YouTube search failed");
+          results = Array.isArray(data.items) ? data.items : [];
+        } catch (error) { lastSearchError = error; }
+      } else {
+        // Free, keyless search through currently listed public Invidious instances.
+        for (const base of publicSearchInstances) {
+          try {
+            const url = base + "/api/v1/search?q=" + encodeURIComponent(title) + "&type=video&region=BD";
+            const response = await fetch(url, { method: "GET", cache: "no-store", headers: { "Accept": "application/json" } });
+            if (!response.ok) throw new Error("Search server returned " + response.status);
+            const data = await response.json();
+            const videos = Array.isArray(data) ? data.filter(item => item && item.type === "video" && item.videoId) : [];
+            if (!videos.length) throw new Error("No video results");
+            results = videos.slice(0, 8).map(item => ({
+              videoId: item.videoId,
+              title: item.title || "YouTube গান",
+              channel: item.author || "",
+              thumbnail: (item.videoThumbnails || []).slice().sort((a,b) => (b.width || 0) - (a.width || 0))[0]?.url || ""
+            }));
+            break;
+          } catch (error) { lastSearchError = error; }
+        }
+      }
+      if (!results.length && !endpoint) {
+        // If public search servers are unavailable, open the official YouTube search page.
+        const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(title);
+        try {
+          if (window.MyraDesktop?.openBrowser) await window.MyraDesktop.openBrowser(url);
+          else window.location.assign(url);
+          return { ok: true, manualPlayback: true, query: title, url, error: String(lastSearchError?.message || "") };
+        } catch (_) {
+          return { ok: false, query: title, error: "YouTube search is temporarily unavailable." };
+        }
+      }
       const list = panel.querySelector(".myra-yt-results");
       list.replaceChildren();
       if (!results.length) { list.textContent = "কোনো Embed করা যায় এমন ভিডিও পাওয়া যায়নি। YouTube লিংক ব্যবহার করো।"; return { ok: false, query: title, url: panel.querySelector("[data-yt-open]").href }; }
