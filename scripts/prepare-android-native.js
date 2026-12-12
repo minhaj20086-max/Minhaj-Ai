@@ -46,4 +46,20 @@ if (fs.existsSync(iconSource) && fs.existsSync(resDir)) {
     fs.copyFileSync(iconSource, path.join(targetDir, "ic_launcher_round.png"));
   }
 }
+// Bundle ML Kit vision models in the APK; image analysis runs on-device (no camera upload).
+const appGradlePath = path.join(android, "app/build.gradle");
+if (fs.existsSync(appGradlePath)) {
+  let gradle = fs.readFileSync(appGradlePath, "utf8");
+  const visionDependencies = [
+    "implementation 'com.google.mlkit:image-labeling:17.0.9'",
+    "implementation 'com.google.mlkit:face-detection:16.1.7'"
+  ];
+  for (const dependency of visionDependencies) {
+    const coordinate = dependency.match(/com\\.google\\.mlkit:[^']+/)[0];
+    if (!gradle.includes(coordinate)) {
+      gradle = gradle.replace(/dependencies\\s*\\{/, match => match + "\\n    " + dependency);
+    }
+  }
+  fs.writeFileSync(appGradlePath, gradle);
+}
 console.log("Installed MYRA Android voice-command bridge.");
