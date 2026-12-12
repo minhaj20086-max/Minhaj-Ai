@@ -90,8 +90,12 @@
       const playVideo = item => {
         panel.dataset.selectedVideoId = item.videoId;
         panel.querySelector(".myra-yt-title").textContent = item.title;
-        panel.querySelector(".myra-yt-autostatus").textContent = "মায়রা গানটি নিজে থেকেই চালু করার চেষ্টা করছে…";
-        panel.querySelector("[data-yt-play]").hidden = true;
+        panel.querySelector(".myra-yt-autostatus").textContent = "মায়রা গানটি চালু করার চেষ্টা করছে। অটো-প্লে বন্ধ থাকলে নিচের Play বোতাম চাপুন।";
+        // Keep a visible user-gesture fallback: mobile browsers may block autoplay
+        // after the asynchronous YouTube search request completes.
+        const manualPlay = panel.querySelector("[data-yt-play]");
+        manualPlay.hidden = false;
+        manualPlay.textContent = "▶ গান চালু করুন";
         panel.querySelector("iframe").src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(item.videoId) + "?autoplay=1&playsinline=1&rel=0";
       };
       results.forEach((item, index) => {
