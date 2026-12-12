@@ -450,17 +450,41 @@
       return true;
     }
 
-    // MYRA output is locked to the female Bengali voice path. No male TTS
-    // provider, male device voice, or male fallback is reachable from MYRA.
+    // MYRA is female-voice-only. The server maps "myra" to MYRA's
+    // configured female ElevenLabs voice ID; never request the male MINHAJ ID.
     nextVoiceCharacter = null;
-    window.MinhajElevenLabs?.stop?.();
+    window.speechSynthesis?.cancel?.();
+
+    if (Date.now() >= myraElevenLabsUnavailableUntil && await ensureElevenLabsModule()) {
+      try {
+        setStatus("MYRA-র বাংলা নারী Neural Voice সংযোগ হচ্ছে…");
+        window.MinhajElevenLabs.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
+        const played = await window.MinhajElevenLabs.speak(message, "myra");
+        if (played) {
+          setStatus("MYRA-র বাংলা নারী Neural Voice চালু");
+          return true;
+        }
+      } catch (error) {
+        console.warn("MYRA female ElevenLabs voice failed:", error);
+        const unavailable = Number(error?.upstreamStatus) === 402 || /HTTP 402|payment|required|quota|credit/i.test(String(error?.message || ""));
+        if (unavailable) {
+          myraElevenLabsUnavailableUntil = Date.now() + 6 * 60 * 60 * 1000;
+          try { localStorage.setItem(MYRA_ELEVENLABS_LOCK_KEY, String(myraElevenLabsUnavailableUntil)); } catch (_) {}
+        }
+        setStatus("MYRA Neural Voice সাময়িকভাবে পাওয়া যাচ্ছে না; নারী Backup Voice চেষ্টা করছি…");
+      }
+    }
+
+    if (!geminiTtsQuotaExceeded && await speakWithGemini(message)) return true;
+    if (await speakWithAzure(message)) return true;
+
     const localPlayed = await speakWithBrowser(message, "myra");
     if (localPlayed) {
       const selectedVoice = getDeviceVoice("myra", await waitForDeviceVoices(), activeLanguage);
-      setStatus(selectedVoice?.localService === false ? "MYRA ফ্রি অনলাইন বাংলা নারী কণ্ঠে কথা বলছে" : "MYRA ফ্রি বাংলা নারী কণ্ঠে কথা বলছে");
+      setStatus(selectedVoice?.localService === false ? "MYRA ফ্রি অনলাইন বাংলা নারী কণ্ঠে কথা বলছে" : "MYRA ফ্রি ডিভাইস বাংলা নারী কণ্ঠে কথা বলছে");
       return true;
     }
-    setStatus("এই ডিভাইসে বাংলা নারী ভয়েস পাওয়া যায়নি। ফোনের Text-to-Speech সেটিংসে বাংলা নারী ভয়েস যোগ করুন।");
+    setStatus("MYRA-র নারী কণ্ঠ পাওয়া যায়নি। ফোনে বাংলা নারী Text-to-Speech ভয়েস যোগ করুন।");
     return false;
   }
 
