@@ -231,6 +231,8 @@
       await say("মেসেজের খসড়া খুলেছি। পাঠানোর আগে নিজে যাচাই করে নিন, BOSS।");
       return true;
     }
+    const gameCoach = await window.MyraGameCoach?.execute?.(text);
+    if (gameCoach?.handled) { await say(gameCoach.message); return true; }
     const cognitive = await window.MyraCognitiveEngine?.run?.(text);
     if (cognitive?.handled) { await say(cognitive.message); return true; }
     if (cognitive?.reply) { await say(cognitive.reply); return true; }
