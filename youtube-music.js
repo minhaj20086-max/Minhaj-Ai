@@ -55,7 +55,12 @@
     return panel;
   }
 
-  async function play(query) {
+  async function play(query, options = {}) {
+    // Final safety gate: no caller (including an AI-generated action) can
+    // open YouTube unless the original user message passed explicit intent routing.
+    if (options?.explicitIntent !== true) {
+      return { ok: false, blocked: true, error: "YouTube চালাতে হলে BOSS-কে স্পষ্টভাবে গান সার্চ বা চালাতে বলতে হবে।" };
+    }
     const title = String(query || "").trim().slice(0, 180);
     if (!title) return { ok: false, needsQuery: true, message: "গানের নাম লিখুন।" };
     const endpoint = String(window.MINHAJ_AI_YOUTUBE_SEARCH_ENDPOINT || "").trim();
