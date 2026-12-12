@@ -1,4 +1,4 @@
-/* MYRA consent-based voice commander for Android and desktop. */
+/* MYRA voice commander with on-device camera vision; camera frames stay on the phone. */
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -47,14 +47,29 @@
         try { frames.push({ view: "পেছনের ক্যামেরা", image: await captureVisionFrame("environment") }); } catch (e) { frames.push({ view: "পেছনের ক্যামেরা", error: e.message }); }
         const usable = frames.filter(frame => frame.image);
         if (!usable.length) throw new Error("কোনো ক্যামেরা থেকে ছবি পাওয়া যায়নি। Android Settings-এ MYRA-র Camera permission পরীক্ষা করুন।");
-        const response = await fetch("https://minhaj-ai-voice-production.up.railway.app/api/myra/vision", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ frames: usable })
+        if (!api?.analyzeVisionFrames) throw new Error("এই MYRA APK-তে ফোনের ভেতরের Vision Engine এখনো ইনস্টল হয়নি। নতুন APK ইনস্টল করুন।");
+        const result = await api.analyzeVisionFrames({ frames: usable });
+        const labels = result?.frames || [];
+        const bn = {
+          person: "মানুষ", human: "মানুষ", face: "মুখ", person: "মানুষ",
+          chair: "চেয়ার", table: "টেবিল", desk: "ডেস্ক", bed: "বিছানা",
+          couch: "সোফা", sofa: "সোফা", television: "টেলিভিশন", tv: "টিভি",
+          laptop: "ল্যাপটপ", computer: "কম্পিউটার", phone: "ফোন", cellphone: "মোবাইল",
+          bottle: "বোতল", cup: "কাপ", glass: "গ্লাস", book: "বই",
+          car: "গাড়ি", vehicle: "যানবাহন", bicycle: "সাইকেল", motorcycle: "মোটরসাইকেল",
+          dog: "কুকুর", cat: "বিড়াল", bird: "পাখি", plant: "গাছ",
+          flower: "ফুল", tree: "গাছ", food: "খাবার", window: "জানালা",
+          door: "দরজা", sky: "আকাশ", building: "ভবন", house: "বাড়ি",
+          clothing: "পোশাক", shoe: "জুতা", bag: "ব্যাগ", water: "পানি"
+        };
+        const descriptions = labels.map(frame => {
+          const names = (frame.labels || []).slice(0, 6).map(item => bn[String(item.text || "").toLowerCase()] || item.text).filter(Boolean);
+          if (frame.view?.includes("সামনের")) {
+            return frame.faceDetected ? "সামনের ক্যামেরায় তোমার মুখ দেখা যাচ্ছে।" : (names.length ? "সামনের ক্যামেরায় দেখা যাচ্ছে: " + names.join(", ") + "।" : "সামনের ক্যামেরায় তোমার মুখ স্পষ্ট শনাক্ত হয়নি।");
+          }
+          return names.length ? "পেছনের ক্যামেরায় দেখা যাচ্ছে: " + names.join(", ") + "।" : "পেছনের ক্যামেরার দৃশ্য স্পষ্টভাবে শনাক্ত করতে পারিনি।";
         });
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || "দৃশ্য বিশ্লেষণ করা যায়নি।");
-        await say(data.description || "BOSS, দৃশ্য বিশ্লেষণ সম্পন্ন হয়েছে।");
+        await say(descriptions.join(" "));
       } catch (e) {
         await say("BOSS, ক্যামেরা দিয়ে দেখতে পারিনি: " + (e.message || "অজানা সমস্যা"));
       }
