@@ -28,7 +28,20 @@ function upstreamHeaders(extra = {}) {
   return headers;
 }
 function sendError(res, status, message) {
-  return res.status(status).json({ ok: false, error: message });
+  return res.status(status).json({ ok: false, error: String(message || "অজানা সমস্যা") });
+}
+function readableError(value, fallback = "অজানা সমস্যা") {
+  if (typeof value === "string" && value.trim()) return value;
+  if (value && typeof value === "object") {
+    for (const key of ["message", "detail", "error", "reason"]) {
+      if (value[key] && value[key] !== value) {
+        const message = readableError(value[key], "");
+        if (message) return message;
+      }
+    }
+    try { return JSON.stringify(value); } catch (_) {}
+  }
+  return fallback;
 }
 app.get("/health", (_req, res) => res.json({
   ok: true,
@@ -67,8 +80,14 @@ app.post("/api/music/produce", upload.single("audio"), async (req, res) => {
     const created = await fetch(UPSTREAM + "/v1/music/generate", {
       method: "POST", headers: upstreamHeaders(), body: form
     });
-    const createdJson = await created.json().catch(() => ({}));
-    if (!created.ok) return sendError(res, created.status, createdJson.detail || createdJson.error || "ফ্রি AI মিউজিক সার্ভার এখন ব্যস্ত বা সীমায় পৌঁছেছে।");
+    const createdText = await created.text();
+    let createdJson = {};
+    try { createdJson = createdText ? JSON.parse(createdText) : {}; } catch (_) { createdJson = { detail: createdText }; }
+    if (!created.ok) {
+      const detail = readableError(createdJson.detail || createdJson.error || createdJson.message, createdText || "ফ্রি AI মিউজিক সার্ভার এখন ব্যস্ত বা সীমায় পৌঁছেছে।");
+      console.error("ACE-Step create rejected", created.status, detail);
+      return sendError(res, 502, "মিউজিক ইঞ্জিন HTTP " + created.status + " দিয়েছে: " + detail);
+    }
     const taskId = createdJson?.job_id || createdJson?.data?.job_id || createdJson?.data?.task_id || createdJson?.task_id;
     if (!taskId) return sendError(res, 502, "AI ইঞ্জিন task ID দেয়নি।");
     const startedAt = Date.now();
@@ -81,7 +100,7 @@ app.post("/api/music/produce", upload.single("audio"), async (req, res) => {
       const pollJson = await poll.json().catch(() => ({}));
       if (!poll.ok) throw new Error(pollJson.detail || "AI task status পাওয়া যায়নি।");
       if (pollJson.status === "failed" || Number(pollJson?.data?.status) === 2) {
-        throw new Error(pollJson.error || pollJson.detail || "AI মিউজিক তৈরি ব্যর্থ হয়েছে।");
+        throw new Error(readableError(pollJson.error || pollJson.detail, "AI মিউজিক তৈরি ব্যর্থ হয়েছে।"));
       }
       if (pollJson.status === "succeeded" || Number(pollJson?.data?.status) === 1) {
         completed = pollJson;
@@ -103,7 +122,7 @@ app.post("/api/music/produce", upload.single("audio"), async (req, res) => {
     return res.send(bytes);
   } catch (error) {
     console.error("music-production-error", error);
-    return sendError(res, 502, error.message || "গান তৈরি করতে সমস্যা হয়েছে।");
+    return sendError(res, 502, readableError(error && error.message, "গান তৈরি করতে সমস্যা হয়েছে।"));
   }
 });
 
