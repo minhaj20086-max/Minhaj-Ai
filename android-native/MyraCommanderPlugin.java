@@ -230,6 +230,29 @@ public class MyraCommanderPlugin extends Plugin {
   }
 
   @PluginMethod
+  public void requestCameraPermission(PluginCall call) {
+    if (getPermissionState("camera") == PermissionState.GRANTED) {
+      JSObject result = new JSObject();
+      result.put("granted", true);
+      call.resolve(result);
+      return;
+    }
+    requestPermissionForAlias("camera", call, "cameraAccessPermissionCallback");
+  }
+
+  @PermissionCallback
+  private void cameraAccessPermissionCallback(PluginCall call) {
+    if (call == null) return;
+    if (getPermissionState("camera") == PermissionState.GRANTED) {
+      JSObject result = new JSObject();
+      result.put("granted", true);
+      call.resolve(result);
+    } else {
+      call.reject("MYRA-কে দেখার জন্য Android Camera permission দিতে হবে।");
+    }
+  }
+
+  @PluginMethod
   public void setFlashlight(PluginCall call) {
     if (getPermissionState("camera") != PermissionState.GRANTED) {
       requestPermissionForAlias("camera", call, "cameraPermissionCallback");
