@@ -34,7 +34,7 @@
       };
     } catch (_) { return {...defaults,voiceAssignments:{},savedVoices:[]}; }
   };
-  const femaleVoiceURI = value => /\\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny|tanishaa|aditi|riya|nabanita|raveena|veena|heera|kalpana|lekha|pallavi|sangeeta|swara|siri)\\b/i.test(String(value||""));
+  const femaleVoiceURI = value => /\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny|tanishaa|aditi|riya|nabanita|raveena|veena|heera|kalpana|lekha|pallavi|sangeeta|swara|siri)\b/i.test(String(value||""));
   let settings=read();
   settings.presetId = profiles.some(p=>p.id===settings.presetId) ? settings.presetId : defaults.presetId;
   settings.voiceURI = femaleVoiceURI(settings.voiceURI) ? settings.voiceURI : "";
