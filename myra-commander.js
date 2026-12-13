@@ -120,7 +120,7 @@
           : hour >= 15 && hour < 18 ? "বিকেল"
           : hour >= 18 && hour < 20 ? "সন্ধ্যা" : "রাত";
         const dayOrNight = hour >= 6 && hour < 18 ? "দিন" : "রাত";
-        await say("BOSS, বাংলাদেশ সময় এখন " + time + "। আজ " + date + "। এখন " + phase + "—""অর্থাৎ " + dayOrNight + "।");
+        await say("BOSS, বাংলাদেশ সময় এখন " + time + "। আজ " + date + "। এখন " + phase + "—অর্থাৎ " + dayOrNight + "।");
       } catch (error) {
         await say("BOSS, সময় ও তারিখ বলতে সমস্যা হচ্ছে: " + (error.message || "অজানা সমস্যা"));
       }
