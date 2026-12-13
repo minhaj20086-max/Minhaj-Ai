@@ -92,9 +92,16 @@
       <div id="myraVoiceSampleStatus" class="myra-muted" role="status" aria-live="polite">নমুনা নির্বাচন করলে এখানে অবস্থা দেখাবে।</div>
     </div><div class="myra-section"><b>নিরাপত্তা ও ডেটা</b><p class="myra-muted">সেটিংস ও মেমোরি এই ডিভাইসের ব্রাউজার স্টোরেজে রাখা হয়। ব্রাউজারের ডেটা মুছে ফেললে এগুলো হারাতে পারে। API Key কখনো এখানে সংরক্ষণ করা হয় না।</p><button type="button" id="myraMicCheck">মাইক্রোফোন পারমিশন পরীক্ষা</button><p id="myraMicStatus" class="myra-muted"></p></div>`;
     const presetProfiles = {
-      soft: { speed: 0.90, pitch_shift: 0.04, pitch_range: 0.75 },
-      sweet: { speed: 0.93, pitch_shift: 0.02, pitch_range: 0.85 },
-      clear: { speed: 0.98, pitch_shift: 0.00, pitch_range: 0.95 }
+      soft:    { speed: 0.88, pitch_shift: 0.055, pitch_range: 0.70 },
+      sweet:   { speed: 0.93, pitch_shift: 0.020, pitch_range: 0.85 },
+      clear:   { speed: 0.99, pitch_shift: 0.000, pitch_range: 1.00 },
+      bright:  { speed: 1.02, pitch_shift: 0.085, pitch_range: 1.15 },
+      warm:    { speed: 0.90, pitch_shift: -0.055, pitch_range: 0.78 },
+      gentle:  { speed: 0.86, pitch_shift: 0.035, pitch_range: 0.62 },
+      lively:  { speed: 1.08, pitch_shift: 0.105, pitch_range: 1.25 },
+      mature:  { speed: 0.94, pitch_shift: -0.085, pitch_range: 0.92 },
+      airy:    { speed: 0.91, pitch_shift: 0.065, pitch_range: 0.58 },
+      bold:    { speed: 1.04, pitch_shift: -0.025, pitch_range: 1.18 }
     };
     const presetControl = content.querySelector("#myraVoicePreset");
     const speedControl = content.querySelector("#myraSpeechSpeed");
