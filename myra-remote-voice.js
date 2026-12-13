@@ -18,12 +18,19 @@
       let voiceSettings = {};
       try { voiceSettings = JSON.parse(localStorage.getItem("myra_settings_v1") || "{}"); } catch (_) {}
       const profiles = {
-        soft: { pitch_shift: 0.04, pitch_range: 0.75 },
-        sweet: { pitch_shift: 0.02, pitch_range: 0.85 },
-        clear: { pitch_shift: 0.00, pitch_range: 0.95 }
+        soft:    { pitch_shift: 0.055, pitch_range: 0.70, speed: 0.88 },
+        sweet:   { pitch_shift: 0.020, pitch_range: 0.85, speed: 0.93 },
+        clear:   { pitch_shift: 0.000, pitch_range: 1.00, speed: 0.99 },
+        bright:  { pitch_shift: 0.085, pitch_range: 1.15, speed: 1.02 },
+        warm:    { pitch_shift: -0.055, pitch_range: 0.78, speed: 0.90 },
+        gentle:  { pitch_shift: 0.035, pitch_range: 0.62, speed: 0.86 },
+        lively:  { pitch_shift: 0.105, pitch_range: 1.25, speed: 1.08 },
+        mature:  { pitch_shift: -0.085, pitch_range: 0.92, speed: 0.94 },
+        airy:    { pitch_shift: 0.065, pitch_range: 0.58, speed: 0.91 },
+        bold:    { pitch_shift: -0.025, pitch_range: 1.18, speed: 1.04 }
       };
       const profile = profiles[voiceSettings.voicePreset] || profiles.sweet;
-      const speed = Math.max(0.75, Math.min(1.15, Number(voiceSettings.speechSpeed) || 0.93));
+      const speed = Math.max(0.75, Math.min(1.15, Number(voiceSettings.speechSpeed) || profile.speed || 0.93));
       const response = await fetch(endpoint + "/api/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "audio/wav" },
