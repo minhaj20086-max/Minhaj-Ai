@@ -30,24 +30,31 @@
         bold:    { pitch_shift: -0.025, pitch_range: 1.18, speed: 1.04 }
       };
       const voiceProfiles = {
-        soft16:  { pitch_shift: 0.12, pitch_range: 1.12, speed: 1.02 },
+        soft16:  { pitch_shift: 0.02, pitch_range: 0.85, speed: 0.93 },
         young18: { pitch_shift: 0.075, pitch_range: 1.02, speed: 0.98 },
         bright20:{ pitch_shift: 0.035, pitch_range: 1.18, speed: 1.04 },
         calm24:  { pitch_shift: -0.025, pitch_range: 0.78, speed: 0.92 }
       };
       const profile = voiceProfiles[voiceSettings.voiceProfile] || profiles[voiceSettings.voicePreset] || profiles.sweet;
       const speed = Math.max(0.75, Math.min(1.15, Number(voiceSettings.speechSpeed) || profile.speed || 0.93));
-      const response = await fetch(endpoint + "/api/tts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "audio/wav" },
-        body: JSON.stringify({
-          text: String(text || "").slice(0, 1200),
-          speed,
-          pitch_shift: profile.pitch_shift,
-          pitch_range: profile.pitch_range
-        }),
-        signal: AbortSignal.timeout(90000)
+      const requestBody = JSON.stringify({
+        text: String(text || "").slice(0, 1200),
+        speed,
+        pitch_shift: profile.pitch_shift,
+        pitch_range: profile.pitch_range
       });
+      let response;
+      // One short retry for transient server/model failures; never change voice.
+      for (let attempt = 0; attempt < 2; attempt++) {
+        response = await fetch(endpoint + "/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "audio/wav" },
+          body: requestBody,
+          signal: AbortSignal.timeout(90000)
+        });
+        if (response.ok || ![500, 502, 503, 504].includes(response.status) || attempt === 1) break;
+        await new Promise(resolve => setTimeout(resolve, 350));
+      }
       if (!response.ok) {
         let detail = "HTTP " + response.status;
         try { const data = await response.json(); detail = data.detail || detail; } catch (_) {}
