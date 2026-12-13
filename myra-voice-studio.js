@@ -82,7 +82,7 @@
       const item=settings.savedVoices.find(v=>v.id===id);
       if(!item)throw new Error("Saved voice not found");
       settings.presetId=profiles.some(p=>p.id===item.presetId)?item.presetId:defaults.presetId;
-      settings.voiceURI=item.voiceURI||"";settings.lang=item.lang||"bn-BD";
+      settings.voiceURI=femaleVoiceURI(item.voiceURI)?item.voiceURI:"";settings.lang=item.lang||"bn-BD";
       settings.pitch=clamp(item.pitch,.9,2,defaults.pitch);settings.rate=clamp(item.rate,.5,2,1);
       settings.volume=clamp(item.volume,0,1,1);persist();return api.getSettings();
     },
@@ -99,7 +99,7 @@
     applyToUtterance(u){
       if(!u||typeof u!=="object")throw new Error("A SpeechSynthesisUtterance is required");
       const native=("speechSynthesis"in window)?window.speechSynthesis.getVoices():[];
-      const voice=native.find(v=>v.voiceURI===settings.voiceURI);if(voice)u.voice=voice;
+      const voice=native.find(v=>v.voiceURI===settings.voiceURI&&femaleVoiceURI(v.name+" "+v.voiceURI));if(voice)u.voice=voice;
       u.lang=settings.lang||"bn-BD";u.pitch=settings.pitch;u.rate=settings.rate;u.volume=settings.volume;return u;
     },
     speak(text){
