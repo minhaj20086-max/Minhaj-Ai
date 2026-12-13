@@ -1,5 +1,7 @@
 """MYRA Bengali female TTS API powered by tiny-swara (BF voice)."""
 import io
+import re
+from functools import lru_cache
 from array import array
 import os
 import subprocess
@@ -63,6 +65,90 @@ def health():
             "model": "FP32 reference",
         },
     }
+
+
+
+# English words are respelled into Bengali phonetic text before the BF model.
+# This keeps MYRA's original Bengali female voice/model; it does not switch TTS engines.
+_ENGLISH_BN = {
+    "hello": "হ্যালো", "hi": "হাই", "hey": "হেই", "how": "হাউ",
+    "are": "আর", "you": "ইউ", "myra": "মাইরা", "minhaj": "মিনহাজ",
+    "my": "মাই", "name": "নেম", "is": "ইজ", "i": "আই", "am": "অ্যাম",
+    "can": "ক্যান", "help": "হেল্প", "with": "উইথ", "your": "ইয়োর",
+    "phone": "ফোন", "computer": "কম্পিউটার", "assistant": "অ্যাসিস্ট্যান্ট",
+    "english": "ইংলিশ", "pronunciation": "প্রোনান্সিয়েশন",
+    "please": "প্লিজ", "thank": "থ্যাঙ্ক", "thanks": "থ্যাঙ্কস",
+    "good": "গুড", "morning": "মর্নিং", "night": "নাইট", "day": "ডে",
+    "time": "টাইম", "date": "ডেট", "today": "টুডে", "tomorrow": "টুমরো",
+    "internet": "ইন্টারনেট", "website": "ওয়েবসাইট", "youtube": "ইউটিউব",
+    "google": "গুগল", "chatgpt": "চ্যাটজিপিটি", "openai": "ওপেনএআই",
+    "ai": "এআই", "api": "এপিআই", "wifi": "ওয়াইফাই",
+    "settings": "সেটিংস", "save": "সেভ", "start": "স্টার্ট",
+    "stop": "স্টপ", "play": "প্লে", "music": "মিউজিক",
+    "video": "ভিডিও", "voice": "ভয়েস", "female": "ফিমেল",
+    "male": "মেল", "speaker": "স্পিকার", "volume": "ভলিউম",
+    "clear": "ক্লিয়ার", "sound": "সাউন্ড", "beautiful": "বিউটিফুল",
+    "world": "ওয়ার্ল্ড", "welcome": "ওয়েলকাম", "sorry": "সরি",
+    "okay": "ওকে", "ok": "ওকে", "yes": "ইয়েস", "no": "নো",
+    "boss": "বস", "goodbye": "গুডবাই", "what": "ওয়াট",
+    "why": "ওয়াই", "where": "ওয়্যার", "when": "হোয়েন",
+    "who": "হু", "which": "উইচ", "this": "দিস", "that": "দ্যাট",
+    "open": "ওপেন", "close": "ক্লোজ", "morning": "মর্নিং",
+}
+
+# Approximate IPA-to-Bengali sound mapping for English words not in the lexicon.
+_IPA_TO_BN = {
+    "tʃ": "চ", "dʒ": "জ", "aɪ": "আই", "eɪ": "এই", "oʊ": "ও",
+    "aʊ": "আউ", "ɔɪ": "অই", "ju": "ইউ", "i": "ই", "u": "উ",
+    "ɑ": "আ", "ɜ": "আর", "ɚ": "আর", "ɝ": "আর", "ɹ": "র",
+    "ɾ": "র", "θ": "থ", "ð": "দ", "ʃ": "শ", "ʒ": "ঝ",
+    "ŋ": "ং", "æ": "অ্যা", "ɛ": "এ", "ɪ": "ই", "ʊ": "উ",
+    "ʌ": "আ", "ə": "অ", "ɐ": "অ্যা", "ɒ": "অ", "ɔ": "অ",
+    "ɡ": "গ", "p": "প", "b": "ব", "t": "ট", "d": "ড",
+    "k": "ক", "g": "গ", "f": "ফ", "v": "ভ", "s": "স",
+    "z": "জ", "h": "হ", "m": "ম", "n": "ন", "l": "ল",
+    "w": "ওয়", "j": "য়", "r": "র", "e": "এ", "o": "ও",
+    "a": "আ", "ʔ": "",
+}
+
+@lru_cache(maxsize=1024)
+def _english_word_to_bengali(word: str) -> str:
+    known = _ENGLISH_BN.get(word.casefold())
+    if known:
+        return known
+    try:
+        result = subprocess.run(
+            ["espeak-ng", "-q", "--ipa=3", "-v", "en-us", word],
+            capture_output=True, text=True, timeout=3, check=False,
+        )
+        ipa = (result.stdout or "").strip()
+        ipa = re.sub(r"[ˈˌː]", "", ipa).replace("\u200d", "").replace("\u0361", "")
+        if result.returncode != 0 or not ipa:
+            return word
+        keys = sorted(_IPA_TO_BN, key=len, reverse=True)
+        output, index = [], 0
+        while index < len(ipa):
+            match = next((key for key in keys if ipa.startswith(key, index)), None)
+            if match:
+                output.append(_IPA_TO_BN[match])
+                index += len(match)
+            elif ipa[index].isspace():
+                output.append(" ")
+                index += 1
+            else:
+                index += 1
+        converted = "".join(output).strip()
+        return converted or word
+    except (OSError, subprocess.SubprocessError):
+        return word
+
+def prepare_text_for_bf(text: str) -> str:
+    """Convert Latin-script words to Bengali phonetic spellings for the Bengali-only BF model."""
+    return re.sub(
+        r"(?<![A-Za-z])([A-Za-z][A-Za-z'-]*)(?![A-Za-z])",
+        lambda match: _english_word_to_bengali(match.group(1)),
+        text,
+    )
 
 
 def clarify_wav(audio: bytes) -> bytes:
@@ -183,6 +269,7 @@ def synthesize(request: SpeechRequest):
     text = request.text.strip()
     if not text:
         raise HTTPException(status_code=400, detail="Text is empty")
+    text = prepare_text_for_bf(text)
     output_path = None
     try:
         with engine_lock:
