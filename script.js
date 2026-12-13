@@ -191,7 +191,7 @@
       utterance.onstart = () => {
         started = true;
         voiceAnimation?.classList.add("active");
-        setStatus(character === "minhaj" ? "MINHAJ backup device voice চালু" : (voice?.localService === false ? "MYRA ফ্রি অনলাইন বাংলা নারী কণ্ঠে কথা বলছে" : "MYRA ফ্রি ডিভাইস বাংলা নারী কণ্ঠে কথা বলছে"));
+        setStatus(voice?.localService === false ? "MYRA ফ্রি অনলাইন বাংলা নারী কণ্ঠে কথা বলছে" : "MYRA ফ্রি ডিভাইস বাংলা নারী কণ্ঠে কথা বলছে");
         finish(true);
       };
       utterance.onend = () => {
@@ -480,7 +480,6 @@
     }
     // MYRA is female-voice-only. The server maps "myra" to MYRA's
     // configured female ElevenLabs voice ID; never request the male MINHAJ ID.
-    nextVoiceCharacter = null;
     window.speechSynthesis?.cancel?.();
 
     if (Date.now() >= myraElevenLabsUnavailableUntil && await ensureElevenLabsModule()) {
