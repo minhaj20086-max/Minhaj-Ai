@@ -163,7 +163,7 @@ def self_test():
                 "duration_seconds": round(wav.getnframes() / wav.getframerate(), 2),
                 "audio_bytes": len(audio),
                 "message": "আমি মায়রা, আমি বাংলায় কথা বলছি।",
-                "prosody": {"speed": 0.93, "pitch_shift": 0.02, "pitch_range": 0.85},
+                "prosody": {"speed": 0.90, "pitch_shift": 0.02, "pitch_range": 0.95},
                 "model": "FP32 reference",
             }
         if info["sample_rate"] != 24000 or info["audio_bytes"] < 1000:
@@ -189,7 +189,8 @@ def synthesize(request: SpeechRequest):
             with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
                 output_path = tmp.name
             generate_bf_audio(text, output_path, request)
-            audio = Path(output_path).read_bytes()
+            # Apply the same clarity processing to the actual speech returned to MYRA.
+            audio = clarify_wav(Path(output_path).read_bytes())
         return Response(
             content=audio,
             media_type="audio/wav",
