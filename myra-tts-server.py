@@ -204,7 +204,7 @@ def prepare_text_for_bf(text: str) -> str:
 
 
 def clarify_wav(audio: bytes) -> bytes:
-    """Voice-safe speech cleanup: high-pass rumble removal, mild presence lift and peak leveling."""
+    """Gentle speech cleanup, dynamic leveling and safe peak control."""
     try:
         with wave.open(io.BytesIO(audio), "rb") as src:
             params = src.getparams()
@@ -219,31 +219,50 @@ def clarify_wav(audio: bytes) -> bytes:
         if not samples or len(samples) % channels:
             return audio
 
-        # Keep processing in floating point until final quantization to prevent
-        # intermediate clipping from making consonants harsh or distorted.
-        alpha_hp = pow(2.718281828, -2.0 * 3.141592653589793 * 75.0 / params.framerate)
-        alpha_presence = 1.0 - pow(2.718281828, -2.0 * 3.141592653589793 * 220.0 / params.framerate)
+        # Remove only sub-75 Hz rumble, then add a very small speech-presence lift.
+        pi = 3.141592653589793
+        alpha_hp = pow(2.718281828, -2.0 * pi * 75.0 / params.framerate)
+        alpha_presence = 1.0 - pow(2.718281828, -2.0 * pi * 220.0 / params.framerate)
         previous_x = [0.0] * channels
         previous_hp = [0.0] * channels
         previous_low = [0.0] * channels
-        processed = []
+        filtered = []
         for index, raw in enumerate(samples):
-            channel = index % channels
+            ch = index % channels
             x = float(raw)
-            hp = alpha_hp * (previous_hp[channel] + x - previous_x[channel])
-            previous_x[channel] = x
-            previous_hp[channel] = hp
-            low = previous_low[channel] + alpha_presence * (hp - previous_low[channel])
-            previous_low[channel] = low
-            # A restrained consonant-presence lift; avoid sharp treble boosts.
-            y = hp + 0.10 * (hp - low)
-            processed.append(y)
+            hp = alpha_hp * (previous_hp[ch] + x - previous_x[ch])
+            previous_x[ch] = x
+            previous_hp[ch] = hp
+            low = previous_low[ch] + alpha_presence * (hp - previous_low[ch])
+            previous_low[ch] = low
+            filtered.append(hp + 0.06 * (hp - low))
 
-        peak = max((abs(v) for v in processed), default=0.0)
+        # Smooth peak compressor: reduces loud syllables without crushing quiet consonants.
+        attack = pow(2.718281828, -1.0 / (0.008 * params.framerate))
+        release = pow(2.718281828, -1.0 / (0.090 * params.framerate))
+        envelope = [0.0] * channels
+        compressed = []
+        threshold = 9000.0
+        ratio = 2.2
+        for index, value in enumerate(filtered):
+            ch = index % channels
+            magnitude = abs(value)
+            coeff = attack if magnitude > envelope[ch] else release
+            envelope[ch] = coeff * envelope[ch] + (1.0 - coeff) * magnitude
+            level = max(envelope[ch], 1.0)
+            if level > threshold:
+                target = threshold + (level - threshold) / ratio
+                gain = target / level
+            else:
+                gain = 1.0
+            compressed.append(value * gain)
+
+        peak = max((abs(v) for v in compressed), default=0.0)
         if peak > 0:
-            gain = min(28500.0 / peak, 2.0)
-            processed = [v * gain for v in processed]
-        output_samples = array("h", (max(-32768, min(32767, int(v))) for v in processed))
+            # Keep a little headroom; cap makeup gain to avoid lifting noise excessively.
+            gain = min(30000.0 / peak, 1.6)
+            compressed = [v * gain for v in compressed]
+        output_samples = array("h", (max(-32768, min(32767, int(v))) for v in compressed))
         if sys.byteorder != "little":
             output_samples.byteswap()
         output = io.BytesIO()
@@ -254,7 +273,6 @@ def clarify_wav(audio: bytes) -> bytes:
     except Exception:
         # Never block speech if a model release changes its WAV encoding.
         return audio
-
 
 def generate_bf_audio(text: str, output_path: str, request: SpeechRequest | None = None):
     """Use tiny-swara's own inference CLI so speed and pitch controls are applied."""
