@@ -19,8 +19,7 @@ const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const CLOUDFLARE_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const CLOUDFLARE_MODEL = process.env.CLOUDFLARE_MODEL || "@cf/zai-org/glm-4.7-flash";
 const VOICES = {
-  myra: process.env.MYRA_ELEVENLABS_VOICE_ID || "uyfkySFC5J00qZ6iLAdh",
-  minhaj: process.env.MINHAJ_ELEVENLABS_VOICE_ID || "3OUAuH7CeDSQhCCijs1Y"
+  myra: process.env.MYRA_ELEVENLABS_VOICE_ID || "uyfkySFC5J00qZ6iLAdh"
 };
 // Restrict browser access by default to Electron file:// pages (Origin: null).
 // Set ALLOWED_ORIGIN to an exact trusted web origin when hosting the frontend.
@@ -894,7 +893,8 @@ const server = http.createServer(async (req, res) => {
     }
     const input = JSON.parse(raw || "{}");
     const text = String(input.text || "").trim();
-    const character = input.character === "minhaj" ? "minhaj" : "myra";
+    if (input.character === "minhaj") return send(res, 410, JSON.stringify({ error: "MINHAJ-এর পুরুষ TTS কণ্ঠ সরিয়ে দেওয়া হয়েছে।" }));
+    const character = "myra";
     if (!text) return send(res, 400, JSON.stringify({ error: "Text is required" }));
     if (text.length > 4500) return send(res, 413, JSON.stringify({ error: "Text exceeds 4500 characters" }));
     const voiceId = VOICES[character];
