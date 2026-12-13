@@ -12,7 +12,6 @@
     { id:"gfGirl2", name:"প্রেমিকা কণ্ঠ ২ — কোমল", lang:"bn-BD", pitch:1.12, rate:.92, volume:1, group:"প্রেমিকা চরিত্রের ৪টি মেয়ের কণ্ঠ" },
     { id:"gfGirl3", name:"প্রেমিকা কণ্ঠ ৩ — প্রাণবন্ত", lang:"bn-BD", pitch:1.32, rate:1.08, volume:1, group:"প্রেমিকা চরিত্রের ৪টি মেয়ের কণ্ঠ" },
     { id:"gfGirl4", name:"প্রেমিকা কণ্ঠ ৪ — শান্ত", lang:"bn-BD", pitch:1.05, rate:.86, volume:1, group:"প্রেমিকা চরিত্রের ৪টি মেয়ের কণ্ঠ" },
-    { id:"ghost", name:"ভূতের গল্প", lang:"bn-BD", pitch:.62, rate:.78, volume:1, group:"বিশেষ কণ্ঠ" },
     { id:"normal", name:"স্বাভাবিক কণ্ঠ", lang:"bn-BD", pitch:1.05, rate:1, volume:1, group:"বিশেষ কণ্ঠ" },
     { id:"funny", name:"হাসির কণ্ঠ", lang:"bn-BD", pitch:1.35, rate:1.12, volume:1, group:"বিশেষ কণ্ঠ" },
     { id:"englishTeacher", name:"English Teacher", lang:"en-US", pitch:1, rate:.88, volume:1, group:"বিশেষ কণ্ঠ" }
@@ -27,7 +26,7 @@
         presetId:profiles.some(p=>p.id===v.presetId)?v.presetId:defaults.presetId,
         voiceURI:typeof v.voiceURI==="string"?v.voiceURI:"",
         lang:typeof v.lang==="string"?v.lang:"bn-BD",
-        pitch:clamp(v.pitch,.5,2,defaults.pitch), rate:clamp(v.rate,.5,2,defaults.rate),
+        pitch:clamp(v.pitch,.9,2,defaults.pitch), rate:clamp(v.rate,.5,2,defaults.rate),
         volume:clamp(v.volume,0,1,defaults.volume),
         voiceAssignments:v.voiceAssignments&&typeof v.voiceAssignments==="object"?v.voiceAssignments:{},
         savedVoices:Array.isArray(v.savedVoices)?v.savedVoices:[]
@@ -61,9 +60,9 @@
       persist();return api.getProfiles();
     },
     setSettings(next={}){
-      settings={...settings,voiceURI:typeof next.voiceURI==="string"?next.voiceURI:settings.voiceURI,
+      settings={...settings,voiceURI:typeof next.voiceURI==="string"?(femaleVoiceURI(next.voiceURI)?next.voiceURI:""):settings.voiceURI,
         lang:typeof next.lang==="string"?next.lang:settings.lang,
-        pitch:clamp(next.pitch??settings.pitch,.5,2,settings.pitch),
+        pitch:clamp(next.pitch??settings.pitch,.9,2,settings.pitch),
         rate:clamp(next.rate??settings.rate,.5,2,settings.rate),
         volume:clamp(next.volume??settings.volume,0,1,settings.volume)};
       persist();return api.getSettings();
@@ -82,9 +81,9 @@
     loadSavedVoice(id){
       const item=settings.savedVoices.find(v=>v.id===id);
       if(!item)throw new Error("Saved voice not found");
-      settings.presetId=profiles.some(p=>p.id===item.presetId)?item.presetId:"normal";
+      settings.presetId=profiles.some(p=>p.id===item.presetId)?item.presetId:defaults.presetId;
       settings.voiceURI=item.voiceURI||"";settings.lang=item.lang||"bn-BD";
-      settings.pitch=clamp(item.pitch,.5,2,1);settings.rate=clamp(item.rate,.5,2,1);
+      settings.pitch=clamp(item.pitch,.9,2,defaults.pitch);settings.rate=clamp(item.rate,.5,2,1);
       settings.volume=clamp(item.volume,0,1,1);persist();return api.getSettings();
     },
     deleteSavedVoice(id){
