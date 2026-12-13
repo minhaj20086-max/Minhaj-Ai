@@ -1,5 +1,6 @@
 """MYRA Bengali female TTS API powered by tiny-swara (BF voice)."""
 import io
+from array import array
 import os
 import subprocess
 import sys
@@ -36,9 +37,9 @@ MODEL_FILE = os.getenv("TINY_SWARA_MODEL", str(MODEL_DIR / "onnx" / "tiny-swara.
 class SpeechRequest(BaseModel):
     text: str = Field(min_length=1, max_length=1200)
     # Gentle defaults; all controls are passed to tiny-swara's native inference CLI.
-    speed: float = Field(default=0.93, ge=0.75, le=1.25)
+    speed: float = Field(default=0.90, ge=0.75, le=1.25)
     pitch_shift: float = Field(default=0.02, ge=-0.15, le=0.15)
-    pitch_range: float = Field(default=0.85, ge=0.5, le=1.5)
+    pitch_range: float = Field(default=0.95, ge=0.5, le=1.5)
 
 
 @app.on_event("startup")
@@ -56,12 +57,49 @@ def health():
         "voice": "BF",
         "model": "Xeven7/tiny-swara",
         "prosody_defaults": {
-            "speed": 0.93,
+            "speed": 0.90,
             "pitch_shift": 0.02,
-            "pitch_range": 0.85,
+            "pitch_range": 0.95,
             "model": "FP32 reference",
         },
     }
+
+
+def clarify_wav(audio: bytes) -> bytes:
+    """Apply safe, identity-preserving loudness and DC correction to 16-bit PCM WAV."""
+    try:
+        with wave.open(io.BytesIO(audio), "rb") as src:
+            params = src.getparams()
+            frames = src.readframes(src.getnframes())
+        if params.sampwidth != 2 or not frames:
+            return audio
+        samples = array("h")
+        samples.frombytes(frames)
+        if sys.byteorder != "little":
+            samples.byteswap()
+        if not samples:
+            return audio
+        # Remove a small DC offset, then normalize peaks to -1.1 dBFS.
+        offset = int(sum(samples) / len(samples))
+        if offset:
+            for i, value in enumerate(samples):
+                samples[i] = max(-32768, min(32767, value - offset))
+        peak = max(abs(value) for value in samples)
+        target = 28900
+        if peak > 0:
+            gain = min(target / peak, 4.0)
+            for i, value in enumerate(samples):
+                samples[i] = max(-32768, min(32767, int(value * gain)))
+        if sys.byteorder != "little":
+            samples.byteswap()
+        output = io.BytesIO()
+        with wave.open(output, "wb") as dst:
+            dst.setparams(params)
+            dst.writeframes(samples.tobytes())
+        return output.getvalue()
+    except Exception:
+        # Never block speech if a model release changes its WAV encoding.
+        return audio
 
 
 def generate_bf_audio(text: str, output_path: str, request: SpeechRequest | None = None):
@@ -81,7 +119,7 @@ def generate_bf_audio(text: str, output_path: str, request: SpeechRequest | None
             "--pitch-range", str(request.pitch_range),
         ])
     else:
-        args.extend(["--speed", "0.93", "--pitch-shift", "0.02", "--pitch-range", "0.85"])
+        args.extend(["--speed", "0.90", "--pitch-shift", "0.02", "--pitch-range", "0.95"])
 
     # Retry one failed inference: the model CLI can occasionally fail transiently
     # under constrained CPU/RAM. Keep the same BF model and request settings.
@@ -114,7 +152,7 @@ def self_test():
             with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
                 output_path = tmp.name
             generate_bf_audio("আমি মায়রা, আমি বাংলায় কথা বলছি।", output_path)
-            audio = Path(output_path).read_bytes()
+            audio = clarify_wav(Path(output_path).read_bytes())
         with wave.open(io.BytesIO(audio), "rb") as wav:
             info = {
                 "ok": True,
