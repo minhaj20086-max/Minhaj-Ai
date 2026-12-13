@@ -189,11 +189,11 @@ def _english_word_to_bengali(word: str) -> str:
 def prepare_text_for_bf(text: str) -> str:
     """Normalize spacing and convert English words to readable Bengali phonetics for BF."""
     # Keep the original Bengali wording intact; only normalize whitespace and punctuation.
-    text = text.replace("\\r\\n", "\\n").replace("\\r", "\\n")
-    text = re.sub(r"[ \\t]+", " ", text)
-    text = re.sub(r"\\s+([,।!?;:])", r"\\1", text)
-    text = re.sub(r"([,;:])(?=\\S)", r"\\1 ", text)
-    text = re.sub(r"([.!?])(?=\\S)", r"\\1 ", text)
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"\s+([,।!?;:])", r"\1", text)
+    text = re.sub(r"([,;:])(?=\S)", r"\1 ", text)
+    text = re.sub(r"([.!?])(?=\S)", r"\1 ", text)
     text = re.sub(
         r"(?<![A-Za-z])([A-Za-z][A-Za-z'-]*)(?![A-Za-z])",
         lambda match: _english_word_to_bengali(match.group(1)),
