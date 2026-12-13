@@ -29,6 +29,14 @@
         <div class="core-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </section>
 
+      
+    </section>
+
+    
+
+    
+    <details id="settingsPanel" class="settings-drawer">
+      <summary>⚙ SETTINGS / সব ফিচার</summary>
       <aside class="side-stack">
         <section class="reply-panel panel">
           <div class="panel-heading"><div><span class="panel-index">01</span><h2>AI REPLY</h2></div><span class="live-tag">LIVE FEED</span></div>
@@ -47,16 +55,15 @@
           <div id="fileInfo" class="file-info">NO FILE SELECTED</div>
         </section>
       </aside>
-    </section>
-
-    <section class="system-panel panel">
+      <section class="system-panel panel">
       <div class="panel-heading"><div><span class="panel-index">03</span><h2>SYSTEM ACTIVITY</h2></div><span class="live-tag">REAL-TIME</span></div>
       <div class="activity-track"><div id="activityProgress"></div></div>
       <div id="systemLog" class="system-log"><span class="log-time">[BOOT]</span> MINHAJ AI interface ready · Waiting for command</div>
       <div class="system-metrics"><span><i class="metric-dot"></i> VOICE ENGINE <b id="voiceState">STANDBY</b></span><span><i class="metric-dot"></i> COMMAND ENGINE <b id="commandState">READY</b></span><span><i class="metric-dot"></i> FILE ACCESS <b id="fileState">WAITING</b></span></div>
     </section>
+      <nav class="bottom-team-nav" aria-label="সহকারী টিম"><button id="cartoonTeamBtn" type="button">🎬 কার্টুন টিম</button></nav>
+    </details>
 
-    <nav class="bottom-team-nav" aria-label="সহকারী টিম"><button id="cartoonTeamBtn" type="button">🎬 কার্টুন টিম</button></nav>
     <footer class="footerbar"><span>MINHAJ AI <b>V6.5</b></span><span>SECURE LOCAL INTERFACE</span><span id="clock">--:--:--</span></footer>
   </main>
 
@@ -216,6 +223,10 @@
         if (event.detail?.role === "assistant" && event.detail?.text) $("reply-stream").textContent = event.detail.text;
       });
     })();
+  </script>
+
+  <script>
+    (() => { const button=document.getElementById("settingsBtn"); const panel=document.getElementById("settingsPanel"); button?.addEventListener("click",()=>{ if(!panel)return; panel.open=!panel.open; if(panel.open) panel.scrollIntoView({behavior:"smooth",block:"start"}); }); })();
   </script>
 </body>
 </html>
