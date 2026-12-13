@@ -29,7 +29,13 @@
         airy:    { pitch_shift: 0.065, pitch_range: 0.58, speed: 0.91 },
         bold:    { pitch_shift: -0.025, pitch_range: 1.18, speed: 1.04 }
       };
-      const profile = profiles[voiceSettings.voicePreset] || profiles.sweet;
+      const voiceProfiles = {
+        soft16:  { pitch_shift: 0.12, pitch_range: 1.12, speed: 1.02 },
+        young18: { pitch_shift: 0.075, pitch_range: 1.02, speed: 0.98 },
+        bright20:{ pitch_shift: 0.035, pitch_range: 1.18, speed: 1.04 },
+        calm24:  { pitch_shift: -0.025, pitch_range: 0.78, speed: 0.92 }
+      };
+      const profile = voiceProfiles[voiceSettings.voiceProfile] || profiles[voiceSettings.voicePreset] || profiles.sweet;
       const speed = Math.max(0.75, Math.min(1.15, Number(voiceSettings.speechSpeed) || profile.speed || 0.93));
       const response = await fetch(endpoint + "/api/tts", {
         method: "POST",
