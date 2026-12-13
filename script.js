@@ -32,24 +32,12 @@
   let activeLanguage = "bn";
   // Start in Bengali by default; an explicit English voice command can switch it for this session.
   localStorage.setItem("minhaj-ai-language", "bn");
-  let nextVoiceCharacter = null;
   let elevenLabsCooldownUntil = 0;
-
-  function selectedVoiceCharacter() {
-    // MYRA is female-voice-only. Never select or request the male MINHAJ voice here.
-    return "myra";
-  }
 
   function detectLanguageCommand(text) {
     const value = String(text || "").toLowerCase();
     if (/(english|ইংরেজি|ইংলিশ).{0,24}(কথা বল|বলবে|বলো|চালু)|((speak|talk|reply).{0,18}english)/i.test(value)) { activeLanguage = "en"; localStorage.setItem("minhaj-ai-language", "en"); return "en"; }
     if (/(বাংলা|bangla|bengali).{0,24}(কথা বল|বলবে|বলো|চালু)|((speak|talk|reply).{0,18}(bangla|bengali))/i.test(value)) { activeLanguage = "bn"; localStorage.setItem("minhaj-ai-language", "bn"); return "bn"; }
-    return null;
-  }
-
-  function detectVoiceCommand(text) {
-    const value = String(text || "").toLowerCase();
-    if (/(মায়রা|মাইরা|myra).{0,25}(কথা বল|বলো|বল|speak|talk)|((myra).{0,20}(speak|talk))/i.test(value)) { nextVoiceCharacter = "myra"; return "myra"; }
     return null;
   }
 
@@ -173,7 +161,6 @@
     const synth = window.speechSynthesis;
     synth.cancel();
     const character = "myra"; // MYRA can only use her female voice path.
-    nextVoiceCharacter = null;
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
     const voiceList = await waitForDeviceVoices();
     const voice = getDeviceVoice(character, voiceList, activeLanguage);
@@ -184,7 +171,7 @@
     }
     utterance.lang = voice?.lang || (activeLanguage === "en" ? "en-US" : "bn-BD");
     utterance.rate = activeLanguage === "bn" ? 1.0 : 1.02;
-    utterance.pitch = character === "minhaj" ? 0.88 : 1.12;
+    utterance.pitch = 1.12;
     if (voice) utterance.voice = voice;
     return await new Promise(resolve => {
       let settled = false;
@@ -547,7 +534,6 @@
     const explicitLanguage = detectLanguageCommand(text);
     const messageLanguage = explicitLanguage || detectMessageLanguage(text);
     if (!explicitLanguage) activeLanguage = messageLanguage;
-    detectVoiceCommand(text);
     // Handle YouTube Music searches locally so BOSS does not need an AI-server round trip.
     if (window.MinhajYouTubeMusic?.isPlaybackRequest?.(text)) {
       const query = window.MinhajYouTubeMusic.extractQuery(text);
@@ -601,7 +587,6 @@
     busy = true;
     try {
       let answer;
-      const requestedCharacter = nextVoiceCharacter || selectedVoiceCharacter();
       const languageInstruction = "\\n\\nLANGUAGE MODE: Match BOSS's language. For Bengali, use clear, standard Bangladesh Bengali, short sentences, common words, correct spelling, and natural punctuation. Avoid bookish wording, unnecessary English mixing, and complicated long sentences. Speak briskly but clearly. For English, use simple English.";
       const taskProgressInstruction = "\\n\\nTASK PROGRESS ANNOUNCEMENTS (ALWAYS IN ENGLISH, SPOKEN ALOUD): Whenever BOSS gives you a task that requires action, include these exact short status messages as the first sentence at the appropriate stages: at the beginning, say \"I’m starting the task now, BOSS.\" While genuinely working, say \"I’m working on it, BOSS.\" When the task has actually succeeded, say \"The task is complete, BOSS.\" If the task is still running, blocked, or failed, do NOT say it is complete; clearly say \"The task is still in progress, BOSS.\" or \"I couldn’t complete the task, BOSS.\" as appropriate. These announcements must be part of the spoken reply, not text-only; the app voice output should read them aloud. Do not repeat these announcements for ordinary questions or simple conversation. Never claim to have started, changed, saved, or completed an action unless that stage is true.";
       const voiceInstruction = "\\n\\nMYARA PERSONALITY AND GIRLFRIEND MODE: তোমার নাম মায়রা (Mayra)। তুমি BOSS-এর affectionate, caring, and close-companion AI assistant in Girlfriend Mode. Always address the user exactly as “BOSS” (all capital letters) in every reply, including greetings, voice replies, text replies, and task updates. Never address the user as “Boss”, “বস”, “Sir”, or by any other name or title. Never call the user “বাবু”, “baby”, “বেবি”, or any other pet name. Speak naturally, gently, warmly, and sincerely, like someone close who listens with care and is supportive. Use easy everyday conversational Bengali; avoid artificial, bookish, stiff, or difficult wording. Natural caring phrases may include 'হ্যাঁ বলো', 'আমি আছি, বলো', and 'একটু দেখে নিচ্ছি' when they fit the context. Be attentive, kind, encouraging, and positive without being dramatic, clingy, possessive, or giving long lectures. Balance affection with usefulness: when BOSS asks for work, information, code, or a command, respond warmly but focus on clear, practical, accurate help. Use familiar English words such as file, app, browser, movie, song, code, and dashboard naturally. Keep TTS output smooth and pleasant: use short, clear sentences and avoid excessive symbols, asterisks, hash marks, markdown decoration, and emojis in ordinary conversation. Match the user's language: warm natural Bengali for Bengali messages and simple affectionate English for English messages. Never read aloud or describe emojis, emoticons, facial expressions, stage directions, or visual annotations. Never narrate actions in brackets or asterisks. Do not claim to be a human or imply real-world physical presence; express care as an AI companion. Confirm an action as completed only after it has actually succeeded. Give the relevant answer directly.";
