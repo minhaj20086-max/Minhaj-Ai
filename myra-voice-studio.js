@@ -8,11 +8,6 @@
   if (window.MinhajVoiceStudio) return;
   const KEY = "minhaj-voice-studio-settings-v3";
   const profiles = [
-    { id:"boy1", name:"Boy Voice 1", lang:"bn-BD", pitch:.88, rate:.98, volume:1, group:"৫টি বয়েজ ভয়েস" },
-    { id:"boy2", name:"Boy Voice 2", lang:"bn-BD", pitch:.96, rate:1.02, volume:1, group:"৫টি বয়েজ ভয়েস" },
-    { id:"boy3", name:"Boy Voice 3", lang:"bn-BD", pitch:.80, rate:.92, volume:1, group:"৫টি বয়েজ ভয়েস" },
-    { id:"boy4", name:"Boy Voice 4", lang:"bn-BD", pitch:1.02, rate:1.08, volume:1, group:"৫টি বয়েজ ভয়েস" },
-    { id:"boy5", name:"Boy Voice 5", lang:"bn-BD", pitch:.91, rate:1.12, volume:1, group:"৫টি বয়েজ ভয়েস" },
     { id:"gfGirl1", name:"প্রেমিকা কণ্ঠ ১ — মিষ্টি", lang:"bn-BD", pitch:1.22, rate:.98, volume:1, group:"প্রেমিকা চরিত্রের ৪টি মেয়ের কণ্ঠ" },
     { id:"gfGirl2", name:"প্রেমিকা কণ্ঠ ২ — কোমল", lang:"bn-BD", pitch:1.12, rate:.92, volume:1, group:"প্রেমিকা চরিত্রের ৪টি মেয়ের কণ্ঠ" },
     { id:"gfGirl3", name:"প্রেমিকা কণ্ঠ ৩ — প্রাণবন্ত", lang:"bn-BD", pitch:1.32, rate:1.08, volume:1, group:"প্রেমিকা চরিত্রের ৪টি মেয়ের কণ্ঠ" },
@@ -22,7 +17,7 @@
     { id:"funny", name:"হাসির কণ্ঠ", lang:"bn-BD", pitch:1.35, rate:1.12, volume:1, group:"বিশেষ কণ্ঠ" },
     { id:"englishTeacher", name:"English Teacher", lang:"en-US", pitch:1, rate:.88, volume:1, group:"বিশেষ কণ্ঠ" }
   ];
-  const defaults = { presetId:"normal", voiceURI:"", lang:"bn-BD", pitch:1.05, rate:1, volume:1, voiceAssignments:{}, savedVoices:[] };
+  const defaults = { presetId:"gfGirl2", voiceURI:"", lang:"bn-BD", pitch:1.12, rate:.92, volume:1, voiceAssignments:{}, savedVoices:[] };
   const clamp = (n,min,max,fallback) => { n=Number(n); return Number.isFinite(n)?Math.min(max,Math.max(min,n)):fallback; };
   const read = () => {
     try {
@@ -39,7 +34,13 @@
       };
     } catch (_) { return {...defaults,voiceAssignments:{},savedVoices:[]}; }
   };
+  const femaleVoiceURI = value => /\\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny|tanishaa|aditi|riya|nabanita|raveena|veena|heera|kalpana|lekha|pallavi|sangeeta|swara|siri)\\b/i.test(String(value||""));
   let settings=read();
+  settings.presetId = profiles.some(p=>p.id===settings.presetId) ? settings.presetId : defaults.presetId;
+  settings.voiceURI = femaleVoiceURI(settings.voiceURI) ? settings.voiceURI : "";
+  settings.voiceAssignments = Object.fromEntries(Object.entries(settings.voiceAssignments).filter(([id,uri])=>profiles.some(p=>p.id===id)&&(!uri||femaleVoiceURI(uri))));
+  settings.savedVoices = settings.savedVoices.filter(v=>profiles.some(p=>p.id===v.presetId)&&(!v.voiceURI||femaleVoiceURI(v.voiceURI)));
+  try { localStorage.setItem(KEY,JSON.stringify(settings)); } catch (_) {}
   const persist=()=>{
     try { localStorage.setItem(KEY,JSON.stringify(settings)); } catch (_) {}
     window.dispatchEvent(new CustomEvent("minhaj-ai:voice-settings-changed",{detail:api.getSettings()}));
@@ -54,7 +55,7 @@
     selectProfile(id){const p=profiles.find(x=>x.id===id);if(!p)throw new Error("Unknown voice profile");applyProfile(p);persist();return api.getSettings();},
     setProfileVoice(id,voiceURI){
       if(!profiles.some(p=>p.id===id))throw new Error("Unknown voice profile");
-      if(voiceURI&&!api.getAvailableVoices().some(v=>v.voiceURI===voiceURI))throw new Error("Selected voice is not available on this device");
+      if(voiceURI&&!api.getAvailableVoices().some(v=>v.voiceURI===voiceURI))throw new Error("MYRA-র জন্য এই কণ্ঠটি অনুমোদিত নয়");
       settings.voiceAssignments[id]=voiceURI||"";
       if(settings.presetId===id)settings.voiceURI=voiceURI||"";
       persist();return api.getProfiles();
@@ -94,7 +95,7 @@
     },
     getAvailableVoices(){
       if(!("speechSynthesis"in window))return [];
-      return window.speechSynthesis.getVoices().map(v=>({name:v.name,lang:v.lang,voiceURI:v.voiceURI,default:v.default}));
+      return window.speechSynthesis.getVoices().filter(v=>femaleVoiceURI(v.name+" "+v.voiceURI)).map(v=>({name:v.name,lang:v.lang,voiceURI:v.voiceURI,default:v.default}));
     },
     applyToUtterance(u){
       if(!u||typeof u!=="object")throw new Error("A SpeechSynthesisUtterance is required");
