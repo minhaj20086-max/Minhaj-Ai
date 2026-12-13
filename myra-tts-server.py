@@ -71,13 +71,13 @@ def health():
 # English words are respelled into Bengali phonetic text before the BF model.
 # This keeps MYRA's original Bengali female voice/model; it does not switch TTS engines.
 _ENGLISH_BN = {
-    "hello": "হ্যালো", "hi": "হাই", "hey": "হেই", "how": "হাউ",
-    "are": "আর", "you": "ইউ", "myra": "মাইরা", "minhaj": "মিনহাজ",
+    "hello": "হ্যালো", "hi": "হাই", "hey": "হেই", "how": "হাউ",\n    "goodmorning": "গুড মর্নিং", "goodnight": "গুড নাইট", "howareyou": "হাউ আর ইউ",
+    "are": "আর", "you": "ইউ", "myra": "মায়রা", "minhaj": "মিনহাজ",
     "my": "মাই", "name": "নেম", "is": "ইজ", "i": "আই", "am": "অ্যাম",
     "can": "ক্যান", "help": "হেল্প", "with": "উইথ", "your": "ইয়োর",
-    "phone": "ফোন", "computer": "কম্পিউটার", "assistant": "অ্যাসিস্ট্যান্ট",
+    "phone": "ফোন", "computer": "কম্পিউটার", "assistant": "অ্যাসিস্ট্যান্ট", "clear": "ক্লিয়ার", "clearly": "ক্লিয়ারলি", "clarity": "ক্ল্যারিটি", "pronounce": "প্রোনাউন্স", "pronounced": "প্রোনাউন্সড",
     "english": "ইংলিশ", "pronunciation": "প্রোনান্সিয়েশন",
-    "please": "প্লিজ", "thank": "থ্যাঙ্ক", "thanks": "থ্যাঙ্কস",
+    "please": "প্লিজ", "thank": "থ্যাঙ্ক", "thanks": "থ্যাঙ্কস", "speech": "স্পিচ", "speak": "স্পিক", "voice": "ভয়েস",
     "good": "গুড", "morning": "মর্নিং", "night": "নাইট", "day": "ডে",
     "time": "টাইম", "date": "ডেট", "today": "টুডে", "tomorrow": "টুমরো",
     "internet": "ইন্টারনেট", "website": "ওয়েবসাইট", "youtube": "ইউটিউব",
@@ -187,12 +187,19 @@ def _english_word_to_bengali(word: str) -> str:
         return word
 
 def prepare_text_for_bf(text: str) -> str:
-    """Convert Latin-script words to Bengali phonetic spellings for the Bengali-only BF model."""
-    return re.sub(
+    """Normalize spacing and convert English words to readable Bengali phonetics for BF."""
+    # Keep the original Bengali wording intact; only normalize whitespace and punctuation.
+    text = text.replace("\\r\\n", "\\n").replace("\\r", "\\n")
+    text = re.sub(r"[ \\t]+", " ", text)
+    text = re.sub(r"\\s+([,।!?;:])", r"\\1", text)
+    text = re.sub(r"([,;:])(?=\\S)", r"\\1 ", text)
+    text = re.sub(r"([.!?])(?=\\S)", r"\\1 ", text)
+    text = re.sub(
         r"(?<![A-Za-z])([A-Za-z][A-Za-z'-]*)(?![A-Za-z])",
         lambda match: _english_word_to_bengali(match.group(1)),
         text,
     )
+    return text.strip()
 
 
 def clarify_wav(audio: bytes) -> bytes:
