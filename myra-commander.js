@@ -101,6 +101,33 @@
     try {
     const command = String(text || "").trim().toLowerCase();
     const api = native();
+
+    // Date/time answers use Bangladesh local time and do not touch the voice engine.
+    const dateTimeIntent = /(?:কয়টা বাজে|কয়টা বাজে|সময় কত|সময় কত|এখন সময়|এখন সময়|টাইম কত|time now|what time|current time|আজ কী বার|আজ কি বার|কোন বার|আজকের বার|বার কত|তারিখ কত|আজকের তারিখ|আজ কত তারিখ|date today|what date|দিন না রাত|এখন দিন|এখন রাত|দিন নাকি রাত|day or night|is it day|is it night|সময়-তারিখ|সময়-তারিখ)/i.test(command);
+    if (dateTimeIntent) {
+      try {
+        const now = new Date();
+        const time = new Intl.DateTimeFormat("bn-BD", {
+          timeZone: "Asia/Dhaka", hour: "numeric", minute: "2-digit", hour12: true
+        }).format(now);
+        const date = new Intl.DateTimeFormat("bn-BD", {
+          timeZone: "Asia/Dhaka", weekday: "long", day: "numeric", month: "long", year: "numeric"
+        }).format(now);
+        const hourParts = new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Dhaka", hour: "2-digit", hourCycle: "h23"
+        }).formatToParts(now);
+        const hour = Number(hourParts.find(part => part.type === "hour")?.value ?? 0);
+        const phase = hour >= 5 && hour < 12 ? "সকাল"
+          : hour >= 12 && hour < 15 ? "দুপুর"
+          : hour >= 15 && hour < 18 ? "বিকেল"
+          : hour >= 18 && hour < 20 ? "সন্ধ্যা" : "রাত";
+        const dayOrNight = hour >= 6 && hour < 18 ? "দিন" : "রাত";
+        await say("BOSS, বাংলাদেশ সময় এখন " + time + "। আজ " + date + "। এখন " + phase + "—অর্থাৎ " + dayOrNight + "।");
+      } catch (error) {
+        await say("BOSS, সময় ও তারিখের তথ্য আনতে সমস্যা হয়েছে: " + (error.message || "অজানা সমস্যা"));
+      }
+      return true;
+    }
     if (/(?:ফোনের\s*)?(?:লাইট|টর্চ|ফ্ল্যাশলাইট)\s*(?:অন|চালু)(?:\s*(?:করো|করে দাও))?|(?:flashlight|torch)\s*on/i.test(command)) {
       if (!api?.setFlashlight) { await say("BOSS, এই ডিভাইসে ফ্ল্যাশলাইট নিয়ন্ত্রণ পাওয়া যাচ্ছে না।"); return true; }
       try { await api.setFlashlight({ enabled: true }); await say("BOSS, ফোনের লাইট চালু করেছি।"); }
