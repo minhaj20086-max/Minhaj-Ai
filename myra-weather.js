@@ -5,7 +5,7 @@
     "সিলেট":"Sylhet","ঢাকা":"Dhaka","চট্টগ্রাম":"Chattogram","চট্টগ্রাম":"Chattogram",
     "কুমিল্লা":"Cumilla","রাজশাহী":"Rajshahi","খুলনা":"Khulna","বরিশাল":"Barishal",
     "রংপুর":"Rangpur","ময়মনসিংহ":"Mymensingh","ময়মনসিংহ":"Mymensingh","গাজীপুর":"Gazipur",
-    "নারায়ণগঞ্জ":"Narayanganj","নারায়ণগঞ্জ":"Narayanganj","ফেনী":"Feni","নোয়াখালী":"Noakhali",
+    "নারায়ণগঞ্জ":"Narayanganj","নারায়ণগঞ্জ":"Narayanganj","নরসিংদী":"Narsingdi","ফেনী":"Feni","নোয়াখালী":"Noakhali",
     "নোয়াখালী":"Noakhali","কক্সবাজার":"Cox's Bazar","বান্দরবান":"Bandarban","রাঙামাটি":"Rangamati",
     "খাগড়াছড়ি":"Khagrachhari","খাগড়াছড়ি":"Khagrachhari","মৌলভীবাজার":"Moulvibazar",
     "হবিগঞ্জ":"Habiganj","সুনামগঞ্জ":"Sunamganj","ব্রাহ্মণবাড়িয়া":"Brahmanbaria",
