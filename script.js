@@ -149,51 +149,19 @@
     });
   }
 
-  function getDeviceVoice(character, availableVoices, language = activeLanguage) {
+  function getDeviceVoice(_character, availableVoices, language = activeLanguage) {
     if (!("speechSynthesis" in window)) return null;
     const voices = availableVoices || window.speechSynthesis.getVoices() || [];
-    if (!voices.length) return null;
     const wantedLanguage = language === "en" ? "en" : "bn";
-    const savedURI = localStorage.getItem(character === "minhaj" ? "minhaj-backup-voice-uri" : "myra-backup-voice-uri") || "";
-    const maleHints = /\b(male|man|david|daniel|alex|james|george|mark|tom|aaron|guy|lee)\b/i;
-    // SpeechSynthesis has no standard gender property, so identify known
-    // feminine voice names used by Android, Windows and browser voice engines.
-    const femaleHints = /\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny|tanishaa|aditi|riya|nabanita|raveena|veena|heera|kalpana|lekha|pallavi|sangeeta|swara|siri)\b/i;
-    const isMale = v => maleHints.test((v.name || "") + " " + (v.voiceURI || ""));
-    const isFemale = v => femaleHints.test((v.name || "") + " " + (v.voiceURI || ""));
-    const matchesLanguage = v => (v.lang || "").toLowerCase().startsWith(wantedLanguage);
-    const matching = voices.filter(matchesLanguage);
-    const feminineCandidates = matching.filter(v => isFemale(v) && !isMale(v));
-    if (character === "minhaj") {
-      const saved = voices.find(v => v.voiceURI === savedURI && matchesLanguage(v));
-      if (saved) return saved;
-      const candidates = matching.length ? matching : voices;
-      return candidates.find(isMale) || candidates.find(v => !isFemale(v)) || candidates[0] || null;
-    }
-    // MYRA is female-voice-only: reject saved or unidentified/male voices.
-    if (!matching.length) return null;
-    // Prefer a browser-provided network voice (localService === false) when
-    // available. Keep saved/local feminine voices as free fallbacks. The Web
-    // Speech API does not guarantee that a Bengali network voice exists.
-    const savedFemale = feminineCandidates.find(v => v.voiceURI === savedURI);
-    const networkFemales = feminineCandidates.filter(v => v.localService === false);
-    const localFemales = feminineCandidates.filter(v => v.localService !== false);
-    // Many Android Bengali voices have no gender label in their voice name.
-    // Use an unclassified Bengali voice rather than returning silence; raise
-    // pitch for MYRA, while still excluding voices explicitly identified male.
-    const unclassifiedBengali = matching.filter(v => !isFemale(v) && !isMale(v));
-    const networkUnclassified = unclassifiedBengali.filter(v => v.localService === false);
-    const localUnclassified = unclassifiedBengali.filter(v => v.localService !== false);
-    return networkFemales.find(v => v.voiceURI === savedURI)
-      || networkFemales[0]
-      || savedFemale
-      || localFemales[0]
-      || feminineCandidates[0]
-      || networkUnclassified[0]
-      || localUnclassified[0]
+    const savedURI = localStorage.getItem("myra-backup-voice-uri") || "";
+    const femaleHints = /\\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny|tanishaa|aditi|riya|nabanita|raveena|veena|heera|kalpana|lekha|pallavi|sangeeta|swara|siri)\\b/i;
+    const matching = voices.filter(v => (v.lang || "").toLowerCase().startsWith(wantedLanguage));
+    const females = matching.filter(v => femaleHints.test((v.name || "") + " " + (v.voiceURI || "")));
+    return females.find(v => v.voiceURI === savedURI)
+      || females.find(v => v.localService === false)
+      || females[0]
       || null;
   }
-
   async function speakWithBrowser(text, characterOverride) {
     if (!("speechSynthesis" in window)) {
       setStatus("এই ডিভাইসে Voice Output নেই");
@@ -201,7 +169,7 @@
     }
     const synth = window.speechSynthesis;
     synth.cancel();
-    const character = characterOverride || nextVoiceCharacter || selectedVoiceCharacter();
+    const character = "myra"; // MYRA can only use her female voice path.
     nextVoiceCharacter = null;
     const utterance = new SpeechSynthesisUtterance(String(text || ""));
     const voiceList = await waitForDeviceVoices();
