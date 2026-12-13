@@ -157,6 +157,28 @@
       catch (e) { await say(e.message || "WhatsApp চ্যাট খোলা যায়নি।"); }
       return true;
     }
+    // Strict weather intent: ordinary Bengali chat/greetings must never trigger this.
+    const weatherIntent = /(?:আবহাওয়া|আবহাওয়া|weather|তাপমাত্রা|বৃষ্টি হবে|বৃষ্টির সম্ভাবনা|আজ বৃষ্টি|কাল বৃষ্টি)/i.test(command);
+    if (weatherIntent) {
+      let district = command
+        .replace(/^(?:মাইরা|মায়রা|ময়রা|ময়রা|myra)[, ]*/i, "")
+        .replace(/(?:আজকের|আজ|আগামীকাল|কালকের|কাল|বর্তমান|এখনকার|এর|জেলার|জেলা|আবহাওয়া|আবহাওয়া|weather|forecast|তাপমাত্রা|কত|কেমন|বৃষ্টি হবে|বৃষ্টির সম্ভাবনা|বলবে|বলো|বলে দাও|জানাও|দেখাও|কী|কি|হবে|হয়েছে|হয়েছে|হচ্ছে|আছে|please|tell me|what is|what's|in|of)/gi, " ")
+        .replace(/[?।,!.]/g, " ").replace(/\s+/g, " ").trim();
+      if (!district) {
+        await say("BOSS, কোন জেলার আবহাওয়া জানতে চাও? যেমন সিলেট, ঢাকা, চট্টগ্রাম বা কক্সবাজার বলো।");
+        return true;
+      }
+      try {
+        if (!window.MyraWeather?.getWeather) throw new Error("Weather module এখনো লোড হয়নি।");
+        await say("BOSS, " + district + " জেলার লাইভ আবহাওয়ার তথ্য খুঁজছি।");
+        const report = await window.MyraWeather.getWeather(district);
+        await say(report);
+      } catch (error) {
+        await say("BOSS, আবহাওয়ার তথ্য আনতে পারিনি: " + (error.message || "নেটওয়ার্ক সমস্যা"));
+      }
+      return true;
+    }
+
     // Songwriting requests belong to MYRA's AI writer, never the YouTube search/player.
     // Return false so the caller forwards the request to MinhajAIMain.answerUser().
     const songwritingRequest = /(?:গান|গানের কথা|লিরিক্স|lyrics|song).{0,45}(?:লিখ|লেখ|রচ|বানাও|তৈরি কর|compose|write)|(?:লিখে দাও|লিখে দিবে|লিখে দেবে|লিখে দিও|রচনা কর|write|compose).{0,45}(?:গান|লিরিক্স|lyrics|song)/i.test(command);
