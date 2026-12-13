@@ -102,29 +102,27 @@
     const command = String(text || "").trim().toLowerCase();
     const api = native();
 
-    // Date/time answers use Bangladesh local time and do not touch the voice engine.
-    const dateTimeIntent = /(?:কয়টা বাজে|কয়টা বাজে|সময় কত|সময় কত|এখন সময়|এখন সময়|টাইম কত|time now|what time|current time|আজ কী বার|আজ কি বার|কোন বার|আজকের বার|বার কত|তারিখ কত|আজকের তারিখ|আজ কত তারিখ|date today|what date|দিন না রাত|এখন দিন|এখন রাত|দিন নাকি রাত|day or night|is it day|is it night|সময়-তারিখ|সময়-তারিখ)/i.test(command);
+    // Bangladesh date/time: calculate from UTC +06:00 to avoid Android WebView timezone/Intl inconsistencies.
+    const dateTimeIntent = /(?:কয়টা|কয়টা|কটা|সময়|সময়|টাইম|তারিখ|ক্যালেন্ডার|কী বার|কি বার|কোন বার|দিন না রাত|দিন নাকি রাত|সকাল না রাত|time now|what time|current time|date today|what date|day or night)/i.test(command);
     if (dateTimeIntent) {
       try {
-        const now = new Date();
-        const time = new Intl.DateTimeFormat("bn-BD", {
-          timeZone: "Asia/Dhaka", hour: "numeric", minute: "2-digit", hour12: true
-        }).format(now);
-        const date = new Intl.DateTimeFormat("bn-BD", {
-          timeZone: "Asia/Dhaka", weekday: "long", day: "numeric", month: "long", year: "numeric"
-        }).format(now);
-        const hourParts = new Intl.DateTimeFormat("en-US", {
-          timeZone: "Asia/Dhaka", hour: "2-digit", hourCycle: "h23"
-        }).formatToParts(now);
-        const hour = Number(hourParts.find(part => part.type === "hour")?.value ?? 0);
+        const now = new Date(Date.now() + 6 * 60 * 60 * 1000);
+        const weekdays = ["রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"];
+        const months = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+        const bnDigits = value => String(value).replace(/[0-9]/g, digit => "০১২৩৪৫৬৭৮৯"[Number(digit)]);
+        const hour = now.getUTCHours();
+        const minute = now.getUTCMinutes();
+        const hour12 = hour % 12 || 12;
+        const time = bnDigits(hour12) + ":" + bnDigits(String(minute).padStart(2, "0")) + (hour < 12 ? " AM" : " PM");
+        const date = weekdays[now.getUTCDay()] + ", " + bnDigits(now.getUTCDate()) + " " + months[now.getUTCMonth()] + " " + bnDigits(now.getUTCFullYear());
         const phase = hour >= 5 && hour < 12 ? "সকাল"
           : hour >= 12 && hour < 15 ? "দুপুর"
           : hour >= 15 && hour < 18 ? "বিকেল"
           : hour >= 18 && hour < 20 ? "সন্ধ্যা" : "রাত";
         const dayOrNight = hour >= 6 && hour < 18 ? "দিন" : "রাত";
-        await say("BOSS, বাংলাদেশ সময় এখন " + time + "। আজ " + date + "। এখন " + phase + "—অর্থাৎ " + dayOrNight + "।");
+        await say("BOSS, বাংলাদেশ সময় এখন " + time + "। আজ " + date + "। এখন " + phase + "—""অর্থাৎ " + dayOrNight + "।");
       } catch (error) {
-        await say("BOSS, সময় ও তারিখের তথ্য আনতে সমস্যা হয়েছে: " + (error.message || "অজানা সমস্যা"));
+        await say("BOSS, সময় ও তারিখ বলতে সমস্যা হচ্ছে: " + (error.message || "অজানা সমস্যা"));
       }
       return true;
     }
