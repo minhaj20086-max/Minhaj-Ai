@@ -71,7 +71,8 @@ def health():
 # English words are respelled into Bengali phonetic text before the BF model.
 # This keeps MYRA's original Bengali female voice/model; it does not switch TTS engines.
 _ENGLISH_BN = {
-    "hello": "হ্যালো", "hi": "হাই", "hey": "হেই", "how": "হাউ",\n    "goodmorning": "গুড মর্নিং", "goodnight": "গুড নাইট", "howareyou": "হাউ আর ইউ",
+    "hello": "হ্যালো", "hi": "হাই", "hey": "হেই", "how": "হাউ",
+    "goodmorning": "গুড মর্নিং", "goodnight": "গুড নাইট", "howareyou": "হাউ আর ইউ",
     "are": "আর", "you": "ইউ", "myra": "মায়রা", "minhaj": "মিনহাজ",
     "my": "মাই", "name": "নেম", "is": "ইজ", "i": "আই", "am": "অ্যাম",
     "can": "ক্যান", "help": "হেল্প", "with": "উইথ", "your": "ইয়োর",
