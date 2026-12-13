@@ -83,17 +83,24 @@ def generate_bf_audio(text: str, output_path: str, request: SpeechRequest | None
     else:
         args.extend(["--speed", "0.93", "--pitch-shift", "0.02", "--pitch-range", "0.85"])
 
-    result = subprocess.run(
-        args,
-        cwd=str(MODEL_DIR),
-        capture_output=True,
-        text=True,
-        timeout=90,
-        check=False,
-    )
-    if result.returncode != 0 or not Path(output_path).exists():
-        detail = (result.stderr or result.stdout or "tiny-swara inference failed")[-1200:]
-        raise RuntimeError(detail)
+    # Retry one failed inference: the model CLI can occasionally fail transiently
+    # under constrained CPU/RAM. Keep the same BF model and request settings.
+    last_detail = "tiny-swara inference failed"
+    for attempt in range(2):
+        result = subprocess.run(
+            args,
+            cwd=str(MODEL_DIR),
+            capture_output=True,
+            text=True,
+            timeout=90,
+            check=False,
+        )
+        output = Path(output_path)
+        if result.returncode == 0 and output.exists() and output.stat().st_size > 44:
+            return
+        last_detail = (result.stderr or result.stdout or last_detail)[-1200:]
+        output.unlink(missing_ok=True)
+    raise RuntimeError(last_detail)
 
 
 @app.get("/self-test")
