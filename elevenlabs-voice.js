@@ -80,7 +80,7 @@
     source.start(0);
   }
 
-  async function speak(text, character = "myra") {
+  async function speak(text) {
     const endpoint = String(window.MINHAJ_AI_TTS_ENDPOINT || "").trim();
     if (!endpoint) throw new Error("MYRA voice endpoint is not configured");
     const phrase = String(text || "").trim();
@@ -90,7 +90,7 @@
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: phrase, character }),
+      body: JSON.stringify({ text: phrase }),
       cache: "no-store",
       signal: AbortSignal.timeout(45000)
     });
