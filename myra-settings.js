@@ -58,13 +58,20 @@
       <div class="myra-row"><label for="myraVolume">🔊 Myra-র কথা বলার সাউন্ড</label><strong id="myraVolumeValue">${Math.round(settings.volume*100)}%</strong></div>
       <div class="myra-row"><span class="myra-muted">কম</span><input id="myraVolume" type="range" min="0" max="100" value="${Math.round(settings.volume*100)}" aria-label="ভয়েস ভলিউম"><span class="myra-muted">বেশি</span></div>
       <div class="myra-row"><label>AI চরিত্র ও কথা বলার কণ্ঠ</label><strong style="color:#56eaff">MYRA · BF বাংলা নারী কণ্ঠ</strong></div>
-      <div class="myra-row"><label for="myraVoicePreset">🎙 নারী কণ্ঠের সুর</label><select id="myraVoicePreset">
-        <option value="soft" ${settings.voicePreset==="soft"?"selected":""}>নরম ও কোমল</option>
-        <option value="sweet" ${settings.voicePreset==="sweet"?"selected":""}>মিষ্টি ও স্বাভাবিক</option>
-        <option value="clear" ${settings.voicePreset==="clear"?"selected":""}>পরিষ্কার ও স্পষ্ট</option>
+      <div class="myra-row"><label for="myraVoicePreset">🎙 বাংলা নারী কণ্ঠের ধরন (১০টি)</label><select id="myraVoicePreset" style="width:100%">
+        <option value="soft" ${settings.voicePreset==="soft"?"selected":""}>১ · কোমল ও শান্ত</option>
+        <option value="sweet" ${settings.voicePreset==="sweet"?"selected":""}>২ · মিষ্টি ও স্বাভাবিক</option>
+        <option value="clear" ${settings.voicePreset==="clear"?"selected":""}>৩ · পরিষ্কার ও স্পষ্ট</option>
+        <option value="bright" ${settings.voicePreset==="bright"?"selected":""}>৪ · উজ্জ্বল ও প্রাণবন্ত</option>
+        <option value="warm" ${settings.voicePreset==="warm"?"selected":""}>৫ · উষ্ণ ও গভীর</option>
+        <option value="gentle" ${settings.voicePreset==="gentle"?"selected":""}>৬ · মৃদু ও স্নিগ্ধ</option>
+        <option value="lively" ${settings.voicePreset==="lively"?"selected":""}>৭ · চঞ্চল ও প্রাণবন্ত</option>
+        <option value="mature" ${settings.voicePreset==="mature"?"selected":""}>৮ · পরিণত ও স্থির</option>
+        <option value="airy" ${settings.voicePreset==="airy"?"selected":""}>৯ · হালকা ও নরম</option>
+        <option value="bold" ${settings.voicePreset==="bold"?"selected":""}>১০ · দৃঢ় ও আত্মবিশ্বাসী</option>
       </select></div>
       <div class="myra-row"><label for="myraSpeechSpeed">কথার Speed <strong id="myraSpeechSpeedValue">${Number(settings.speechSpeed ?? 0.93).toFixed(2)}x</strong></label><input id="myraSpeechSpeed" type="range" min="75" max="115" step="1" value="${Math.round((settings.speechSpeed ?? 0.93)*100)}"></div>
-      <p class="myra-muted">একই BF মেয়েলি কণ্ঠ থাকবে। এই প্রিসেটগুলো শুধু সুর ও বলার গতি বদলাবে; আলাদা কণ্ঠের মডেল এখনো যোগ করা হয়নি।</p>
+      <p class="myra-muted">প্রতিটি অপশনে BF বাংলা নারী কণ্ঠের আলাদা সুর, পিচ ও বলার গতি প্রয়োগ হবে। এগুলো একই BF মডেলের ১০টি সাউন্ড-স্টাইল; ১০টি আলাদা প্রশিক্ষিত ভয়েস মডেল নয়।</p>
       <div class="myra-row"><label for="myraProcessingVolume">⚙ প্রসেসিং সাউন্ডের ভলিউম</label><strong id="myraProcessingValue">${Math.round((settings.processingVolume ?? 0.28)*100)}%</strong></div>\n      <div class="myra-row"><span class="myra-muted">কম</span><input id="myraProcessingVolume" type="range" min="0" max="100" value="${Math.round((settings.processingVolume ?? 0.28)*100)}" aria-label="প্রসেসিং সাউন্ড ভলিউম"><span class="myra-muted">বেশি</span></div>\n      <div class="myra-row"><label for="myraAutoSpeak">উত্তরের পর Myra স্বয়ংক্রিয়ভাবে কথা বলবে</label><input id="myraAutoSpeak" type="checkbox" ${settings.autoSpeak?"checked":""}></div>
       <div class="myra-row"><label for="myraMicEnabled">মাইক্রোফোন ব্যবহার অনুমোদন</label><input id="myraMicEnabled" type="checkbox" ${settings.microphone?"checked":""}></div>
       <div class="myra-row"><label for="myraLanguage">কথোপকথনের ভাষা</label><select id="myraLanguage"><option value="bn" ${settings.language==="bn"?"selected":""}>বাংলা</option><option value="en" ${settings.language==="en"?"selected":""}>English</option></select></div>
