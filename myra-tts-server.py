@@ -221,7 +221,7 @@ def clarify_wav(audio: bytes) -> bytes:
 
         # Keep processing in floating point until final quantization to prevent
         # intermediate clipping from making consonants harsh or distorted.
-        alpha_hp = 1.0 - pow(2.718281828, -2.0 * 3.141592653589793 * 75.0 / params.framerate)
+        alpha_hp = pow(2.718281828, -2.0 * 3.141592653589793 * 75.0 / params.framerate)
         alpha_presence = 1.0 - pow(2.718281828, -2.0 * 3.141592653589793 * 220.0 / params.framerate)
         previous_x = [0.0] * channels
         previous_hp = [0.0] * channels
@@ -230,7 +230,7 @@ def clarify_wav(audio: bytes) -> bytes:
         for index, raw in enumerate(samples):
             channel = index % channels
             x = float(raw)
-            hp = (1.0 - alpha_hp) * previous_hp[channel] + (1.0 - alpha_hp) * (x - previous_x[channel]) + alpha_hp * previous_hp[channel]
+            hp = alpha_hp * (previous_hp[channel] + x - previous_x[channel])
             previous_x[channel] = x
             previous_hp[channel] = hp
             low = previous_low[channel] + alpha_presence * (hp - previous_low[channel])
