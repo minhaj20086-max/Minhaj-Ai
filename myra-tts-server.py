@@ -196,36 +196,54 @@ def prepare_text_for_bf(text: str) -> str:
 
 
 def clarify_wav(audio: bytes) -> bytes:
-    """Apply safe, identity-preserving loudness and DC correction to 16-bit PCM WAV."""
+    """Gentle speech-band cleanup, presence lift and loudness leveling for 16-bit PCM WAV."""
     try:
         with wave.open(io.BytesIO(audio), "rb") as src:
             params = src.getparams()
             frames = src.readframes(src.getnframes())
-        if params.sampwidth != 2 or not frames:
+        if params.sampwidth != 2 or not frames or params.framerate <= 0:
             return audio
         samples = array("h")
         samples.frombytes(frames)
         if sys.byteorder != "little":
             samples.byteswap()
-        if not samples:
+        channels = max(1, params.nchannels)
+        if not samples or len(samples) % channels:
             return audio
-        # Remove a small DC offset, then normalize peaks to -1.1 dBFS.
-        offset = int(sum(samples) / len(samples))
-        if offset:
-            for i, value in enumerate(samples):
-                samples[i] = max(-32768, min(32767, value - offset))
-        peak = max(abs(value) for value in samples)
-        target = 28900
+
+        # Remove DC and very-low-frequency rumble independently per channel.
+        # A gentle 250 Hz presence shelf lifts consonants without changing pitch.
+        alpha_hp = 0.985
+        alpha_presence = 1.0 - pow(2.718281828, -2.0 * 3.141592653589793 * 250.0 / params.framerate)
+        previous_x = [0.0] * channels
+        previous_hp = [0.0] * channels
+        previous_low = [0.0] * channels
+        processed = array("h")
+        for index, raw in enumerate(samples):
+            channel = index % channels
+            x = float(raw)
+            hp = alpha_hp * (previous_hp[channel] + x - previous_x[channel])
+            previous_x[channel] = x
+            previous_hp[channel] = hp
+            low = previous_low[channel] + alpha_presence * (hp - previous_low[channel])
+            previous_low[channel] = low
+            presence = hp - low
+            y = hp + 0.16 * presence
+            processed.append(max(-32768, min(32767, int(y))))
+
+        # Level the speech gently; keep headroom to avoid harsh clipping.
+        peak = max(abs(value) for value in processed)
+        target = 27500  # about -1.5 dBFS
         if peak > 0:
-            gain = min(target / peak, 4.0)
-            for i, value in enumerate(samples):
-                samples[i] = max(-32768, min(32767, int(value * gain)))
+            gain = min(target / peak, 3.0)
+            for i, value in enumerate(processed):
+                processed[i] = max(-32768, min(32767, int(value * gain)))
         if sys.byteorder != "little":
-            samples.byteswap()
+            processed.byteswap()
         output = io.BytesIO()
         with wave.open(output, "wb") as dst:
             dst.setparams(params)
-            dst.writeframes(samples.tobytes())
+            dst.writeframes(processed.tobytes())
         return output.getvalue()
     except Exception:
         # Never block speech if a model release changes its WAV encoding.
