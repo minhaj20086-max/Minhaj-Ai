@@ -3,7 +3,7 @@
   "use strict";
   if (window.MyraSettings) return;
   const KEY = "myra_settings_v1";
-  const defaults = { volume: 0.8, processingVolume: 0.28, autoSpeak: true, microphone: true, language: "bn", animation: true, voiceCharacter: "myra", voicePreset: "sweet", speechSpeed: 0.93 };
+  const defaults = { volume: 0.8, processingVolume: 0.28, autoSpeak: true, microphone: true, language: "bn", animation: true, voiceCharacter: "myra", voicePreset: "sweet", voiceProfile: "soft16", speechSpeed: 0.93 };
   const read = () => { try { return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || "{}")) }; } catch { return { ...defaults }; } };
   let settings = read();
   // MYRA keeps her own female voice selection.
@@ -70,8 +70,14 @@
         <option value="airy" ${settings.voicePreset==="airy"?"selected":""}>৯ · হালকা ও নরম</option>
         <option value="bold" ${settings.voicePreset==="bold"?"selected":""}>১০ · দৃঢ় ও আত্মবিশ্বাসী</option>
       </select></div>
+      <div class="myra-row"><label for="myraVoiceProfile">🎤 MYRA-র ৪টি আলাদা কণ্ঠ-প্রোফাইল</label><select id="myraVoiceProfile" style="width:100%">
+        <option value="soft16" ${settings.voiceProfile==="soft16"?"selected":""}>১ · ১৬-সুলভ — উঁচু, কোমল ও মিষ্টি টোন</option>
+        <option value="young18" ${settings.voiceProfile==="young18"?"selected":""}>২ · ১৮-সুলভ — স্বাভাবিক, পরিষ্কার ও প্রাণবন্ত</option>
+        <option value="bright20" ${settings.voiceProfile==="bright20"?"selected":""}>৩ · ২০-সুলভ — উজ্জ্বল, দ্রুত ও আত্মবিশ্বাসী</option>
+        <option value="calm24" ${settings.voiceProfile==="calm24"?"selected":""}>৪ · ২৪-সুলভ — নরম, স্থির ও পরিণত টোন</option>
+      </select></div>
       <div class="myra-row"><label for="myraSpeechSpeed">কথার Speed <strong id="myraSpeechSpeedValue">${Number(settings.speechSpeed ?? 0.93).toFixed(2)}x</strong></label><input id="myraSpeechSpeed" type="range" min="75" max="115" step="1" value="${Math.round((settings.speechSpeed ?? 0.93)*100)}"></div>
-      <p class="myra-muted">প্রতিটি অপশনে BF বাংলা নারী কণ্ঠের আলাদা সুর, পিচ ও বলার গতি প্রয়োগ হবে। এগুলো একই BF মডেলের ১০টি সাউন্ড-স্টাইল; ১০টি আলাদা প্রশিক্ষিত ভয়েস মডেল নয়।</p>
+      <p class="myra-muted">এই ৪টি প্রোফাইল একই BF নারী ভয়েস মডেলের পিচ, গতি ও সুরের ভিন্ন সেটিং। তাই কথার ধরন আলাদা হবে, তবে এগুলো এখনো ৪টি আলাদা প্রশিক্ষিত মানুষের কণ্ঠ নয়।</p>
       <div class="myra-row"><label for="myraProcessingVolume">⚙ প্রসেসিং সাউন্ডের ভলিউম</label><strong id="myraProcessingValue">${Math.round((settings.processingVolume ?? 0.28)*100)}%</strong></div>\n      <div class="myra-row"><span class="myra-muted">কম</span><input id="myraProcessingVolume" type="range" min="0" max="100" value="${Math.round((settings.processingVolume ?? 0.28)*100)}" aria-label="প্রসেসিং সাউন্ড ভলিউম"><span class="myra-muted">বেশি</span></div>\n      <div class="myra-row"><label for="myraAutoSpeak">উত্তরের পর Myra স্বয়ংক্রিয়ভাবে কথা বলবে</label><input id="myraAutoSpeak" type="checkbox" ${settings.autoSpeak?"checked":""}></div>
       <div class="myra-row"><label for="myraMicEnabled">মাইক্রোফোন ব্যবহার অনুমোদন</label><input id="myraMicEnabled" type="checkbox" ${settings.microphone?"checked":""}></div>
       <div class="myra-row"><label for="myraLanguage">কথোপকথনের ভাষা</label><select id="myraLanguage"><option value="bn" ${settings.language==="bn"?"selected":""}>বাংলা</option><option value="en" ${settings.language==="en"?"selected":""}>English</option></select></div>
@@ -103,6 +109,19 @@
       airy:    { speed: 0.91, pitch_shift: 0.065, pitch_range: 0.58 },
       bold:    { speed: 1.04, pitch_shift: -0.025, pitch_range: 1.18 }
     };
+    const voiceProfileControl = content.querySelector("#myraVoiceProfile");
+    voiceProfileControl.addEventListener("change", () => {
+      updateSetting("voiceProfile", voiceProfileControl.value);
+      const profile = {
+        soft16: { speed: 1.02 },
+        young18: { speed: 0.98 },
+        bright20: { speed: 1.04 },
+        calm24: { speed: 0.92 }
+      }[voiceProfileControl.value] || { speed: 0.93 };
+      updateSetting("speechSpeed", profile.speed);
+      speedControl.value = String(Math.round(profile.speed * 100));
+      speedValue.textContent = profile.speed.toFixed(2) + "x";
+    });
     const presetControl = content.querySelector("#myraVoicePreset");
     const speedControl = content.querySelector("#myraSpeechSpeed");
     const speedValue = content.querySelector("#myraSpeechSpeedValue");
