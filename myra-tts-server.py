@@ -39,9 +39,9 @@ MODEL_FILE = os.getenv("TINY_SWARA_MODEL", str(MODEL_DIR / "onnx" / "tiny-swara.
 class SpeechRequest(BaseModel):
     text: str = Field(min_length=1, max_length=1200)
     # Gentle defaults; all controls are passed to tiny-swara's native inference CLI.
-    speed: float = Field(default=0.90, ge=0.75, le=1.25)
-    pitch_shift: float = Field(default=0.02, ge=-0.15, le=0.15)
-    pitch_range: float = Field(default=0.95, ge=0.5, le=1.5)
+    speed: float = Field(default=0.95, ge=0.75, le=1.25)
+    pitch_shift: float = Field(default=0.00, ge=-0.15, le=0.15)
+    pitch_range: float = Field(default=0.90, ge=0.5, le=1.5)
 
 
 @app.on_event("startup")
@@ -59,9 +59,9 @@ def health():
         "voice": "BF",
         "model": "Xeven7/tiny-swara",
         "prosody_defaults": {
-            "speed": 0.90,
-            "pitch_shift": 0.02,
-            "pitch_range": 0.95,
+            "speed": 0.95,
+            "pitch_shift": 0.00,
+            "pitch_range": 0.90,
             "model": "FP32 reference",
         },
     }
@@ -204,7 +204,7 @@ def prepare_text_for_bf(text: str) -> str:
 
 
 def clarify_wav(audio: bytes) -> bytes:
-    """Gentle speech-band cleanup, presence lift and loudness leveling for 16-bit PCM WAV."""
+    """Voice-safe speech cleanup: high-pass rumble removal, mild presence lift and peak leveling."""
     try:
         with wave.open(io.BytesIO(audio), "rb") as src:
             params = src.getparams()
@@ -219,39 +219,37 @@ def clarify_wav(audio: bytes) -> bytes:
         if not samples or len(samples) % channels:
             return audio
 
-        # Remove DC and very-low-frequency rumble independently per channel.
-        # A gentle 250 Hz presence shelf lifts consonants without changing pitch.
-        alpha_hp = 0.985
-        alpha_presence = 1.0 - pow(2.718281828, -2.0 * 3.141592653589793 * 250.0 / params.framerate)
+        # Keep processing in floating point until final quantization to prevent
+        # intermediate clipping from making consonants harsh or distorted.
+        alpha_hp = 1.0 - pow(2.718281828, -2.0 * 3.141592653589793 * 75.0 / params.framerate)
+        alpha_presence = 1.0 - pow(2.718281828, -2.0 * 3.141592653589793 * 220.0 / params.framerate)
         previous_x = [0.0] * channels
         previous_hp = [0.0] * channels
         previous_low = [0.0] * channels
-        processed = array("h")
+        processed = []
         for index, raw in enumerate(samples):
             channel = index % channels
             x = float(raw)
-            hp = alpha_hp * (previous_hp[channel] + x - previous_x[channel])
+            hp = (1.0 - alpha_hp) * previous_hp[channel] + (1.0 - alpha_hp) * (x - previous_x[channel]) + alpha_hp * previous_hp[channel]
             previous_x[channel] = x
             previous_hp[channel] = hp
             low = previous_low[channel] + alpha_presence * (hp - previous_low[channel])
             previous_low[channel] = low
-            presence = hp - low
-            y = hp + 0.16 * presence
-            processed.append(max(-32768, min(32767, int(y))))
+            # A restrained consonant-presence lift; avoid sharp treble boosts.
+            y = hp + 0.10 * (hp - low)
+            processed.append(y)
 
-        # Level the speech gently; keep headroom to avoid harsh clipping.
-        peak = max(abs(value) for value in processed)
-        target = 27500  # about -1.5 dBFS
+        peak = max((abs(v) for v in processed), default=0.0)
         if peak > 0:
-            gain = min(target / peak, 3.0)
-            for i, value in enumerate(processed):
-                processed[i] = max(-32768, min(32767, int(value * gain)))
+            gain = min(28500.0 / peak, 2.0)
+            processed = [v * gain for v in processed]
+        output_samples = array("h", (max(-32768, min(32767, int(v))) for v in processed))
         if sys.byteorder != "little":
-            processed.byteswap()
+            output_samples.byteswap()
         output = io.BytesIO()
         with wave.open(output, "wb") as dst:
             dst.setparams(params)
-            dst.writeframes(processed.tobytes())
+            dst.writeframes(output_samples.tobytes())
         return output.getvalue()
     except Exception:
         # Never block speech if a model release changes its WAV encoding.
@@ -275,7 +273,7 @@ def generate_bf_audio(text: str, output_path: str, request: SpeechRequest | None
             "--pitch-range", str(request.pitch_range),
         ])
     else:
-        args.extend(["--speed", "0.90", "--pitch-shift", "0.02", "--pitch-range", "0.95"])
+        args.extend(["--speed", "0.95", "--pitch-shift", "0.00", "--pitch-range", "0.90"])
 
     # Retry one failed inference: the model CLI can occasionally fail transiently
     # under constrained CPU/RAM. Keep the same BF model and request settings.
@@ -319,7 +317,7 @@ def self_test():
                 "duration_seconds": round(wav.getnframes() / wav.getframerate(), 2),
                 "audio_bytes": len(audio),
                 "message": "আমি মায়রা, আমি বাংলায় কথা বলছি।",
-                "prosody": {"speed": 0.90, "pitch_shift": 0.02, "pitch_range": 0.95},
+                "prosody": {"speed": 0.95, "pitch_shift": 0.00, "pitch_range": 0.90},
                 "model": "FP32 reference",
             }
         if info["sample_rate"] != 24000 or info["audio_bytes"] < 1000:
