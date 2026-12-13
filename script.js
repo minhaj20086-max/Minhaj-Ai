@@ -154,7 +154,7 @@
     const voices = availableVoices || window.speechSynthesis.getVoices() || [];
     const wantedLanguage = language === "en" ? "en" : "bn";
     const savedURI = localStorage.getItem("myra-backup-voice-uri") || "";
-    const femaleHints = /\\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny|tanishaa|aditi|riya|nabanita|raveena|veena|heera|kalpana|lekha|pallavi|sangeeta|swara|siri)\\b/i;
+    const femaleHints = /\b(female|woman|zira|samantha|victoria|karen|susan|hazel|aria|jenny|tanishaa|aditi|riya|nabanita|raveena|veena|heera|kalpana|lekha|pallavi|sangeeta|swara|siri)\b/i;
     const matching = voices.filter(v => (v.lang || "").toLowerCase().startsWith(wantedLanguage));
     const females = matching.filter(v => femaleHints.test((v.name || "") + " " + (v.voiceURI || "")));
     return females.find(v => v.voiceURI === savedURI)
