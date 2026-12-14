@@ -3,33 +3,9 @@
   "use strict";
   if (window.MyraSettings) return;
   const KEY = "myra_settings_v1";
-  const defaults = { volume: 0.8, processingVolume: 0.28, autoSpeak: true, microphone: true, language: "bn", animation: true, voiceCharacter: "myra", voicePreset: "cute", voiceProfile: "soft16", speechSpeed: 0.88 };
+  const defaults = { volume: 0.8, processingVolume: 0.28, autoSpeak: true, microphone: true, language: "bn", animation: true, voiceCharacter: "myra", voiceProfile: "soft16", speechSpeed: 0.90 };
   const read = () => { try { return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || "{}")) }; } catch { return { ...defaults }; } };
   let settings = read();
-  // One-time clarity tuning: keep the same BF voice, use clearer articulation and slower delivery.
-  if (Number(settings.clarityTuneVersion || 0) < 1) {
-    settings.voicePreset = "clear";
-    settings.speechSpeed = Math.min(Number(settings.speechSpeed) || 0.93, 0.88);
-    settings.clarityTuneVersion = 1;
-  }
-  // One-time feminine-delivery tune: preserve BF engine and slow, clear delivery.
-  if (Number(settings.feminineTuneVersion || 0) < 1) {
-    settings.voicePreset = "feminine";
-    settings.speechSpeed = Math.min(Number(settings.speechSpeed) || 0.88, 0.88);
-    settings.feminineTuneVersion = 1;
-  }
-  // One-time cute voice selection: same BF model, playful feminine delivery profile.
-  if (Number(settings.cuteVoiceTuneVersion || 0) < 1) {
-    settings.voicePreset = "cute";
-    settings.speechSpeed = 0.91;
-    settings.cuteVoiceTuneVersion = 1;
-  }
-  // Latest one-time clarity tune: same BF voice, clear articulation and measured pace.
-  if (Number(settings.clarityTuneVersion || 0) < 2) {
-    settings.voicePreset = "clear";
-    settings.speechSpeed = 0.90;
-    settings.clarityTuneVersion = 2;
-  }
   // MYRA keeps her own female voice selection.
   settings.voiceCharacter = "myra";
   try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (_) {}
@@ -81,20 +57,6 @@
     content.innerHTML = `<div class="myra-section">
       <div class="myra-row"><label for="myraVolume">🔊 Myra-র কথা বলার সাউন্ড</label><strong id="myraVolumeValue">${Math.round(settings.volume*100)}%</strong></div>
       <div class="myra-row"><span class="myra-muted">কম</span><input id="myraVolume" type="range" min="0" max="100" value="${Math.round(settings.volume*100)}" aria-label="ভয়েস ভলিউম"><span class="myra-muted">বেশি</span></div>
-      <div class="myra-row"><label>AI চরিত্র ও কথা বলার কণ্ঠ</label><strong style="color:#56eaff">MYRA · BF বাংলা নারী কণ্ঠ</strong></div>
-      <div class="myra-row"><label for="myraVoicePreset">🎙 বাংলা নারী কণ্ঠের ধরন</label><select id="myraVoicePreset" style="width:100%">
-        <option value="feminine" ${settings.voicePreset==="feminine"?"selected":""}>প্রাকৃতিক মেয়েলি স্বর — নরম, স্পষ্ট ও ধীর</option>
-        <option value="cute" ${settings.voicePreset==="cute"?"selected":""}>১ · কিউট ও মিষ্টি</option>
-        <option value="soft" ${settings.voicePreset==="soft"?"selected":""}>২ · নরম ও কোমল</option>
-        <option value="sweet" ${settings.voicePreset==="sweet"?"selected":""}>৩ · মিষ্টি ও স্বাভাবিক</option>
-        <option value="shy" ${settings.voicePreset==="shy"?"selected":""}>৪ · লাজুক ও আদুরে</option>
-        <option value="bright" ${settings.voicePreset==="bright"?"selected":""}>৫ · হাসিখুশি ও প্রাণবন্ত</option>
-        <option value="calm" ${settings.voicePreset==="calm"?"selected":""}>৬ · শান্ত ও স্নিগ্ধ</option>
-        <option value="clear" ${settings.voicePreset==="clear"?"selected":""}>৭ · পরিষ্কার ও স্পষ্ট</option>
-        <option value="warm" ${settings.voicePreset==="warm"?"selected":""}>৮ · স্নেহময় ও উষ্ণ</option>
-        <option value="lively" ${settings.voicePreset==="lively"?"selected":""}>৯ · দুষ্টুমি-মাখা কিউট</option>
-        <option value="mature" ${settings.voicePreset==="mature"?"selected":""}>১০ · কোমল ও পরিণত</option>
-      </select></div>
       <div class="myra-row"><label for="myraDistinctVoice">🎙 ১১টি বাংলা নারী কণ্ঠের প্রোফাইল</label><select id="myraDistinctVoice" style="width:100%">
         <option value="maya">১ · মায়া — মিষ্টি ও নরম</option>
         <option value="mimi">২ · মিমি — কিউট ও হাসিখুশি</option>
@@ -116,7 +78,7 @@
         <option value="calm24" ${settings.voiceProfile==="calm24"?"selected":""}>৪ · ২৪-সুলভ — নরম, স্থির ও পরিণত টোন</option>
       </select></div>
       <div class="myra-row"><label for="myraSpeechSpeed">কথার Speed <strong id="myraSpeechSpeedValue">${Number(settings.speechSpeed ?? 0.93).toFixed(2)}x</strong></label><input id="myraSpeechSpeed" type="range" min="75" max="115" step="1" value="${Math.round((settings.speechSpeed ?? 0.93)*100)}"></div>
-      <p class="myra-muted">এই ৪টি প্রোফাইল একই BF নারী ভয়েস মডেলের পিচ, গতি ও সুরের ভিন্ন সেটিং। তাই কথার ধরন আলাদা হবে, তবে এগুলো এখনো ৪টি আলাদা প্রশিক্ষিত মানুষের কণ্ঠ নয়।</p>
+      <p class="myra-muted">এই প্রোফাইলগুলো ভবিষ্যতের নারী কণ্ঠ মডেলের পছন্দ; মডেল সংযুক্ত না হওয়া পর্যন্ত এগুলো আলাদা বাস্তব কণ্ঠ তৈরি করে না।</p>
       <div class="myra-row"><label for="myraProcessingVolume">⚙ প্রসেসিং সাউন্ডের ভলিউম</label><strong id="myraProcessingValue">${Math.round((settings.processingVolume ?? 0.28)*100)}%</strong></div>
       <div class="myra-row"><span class="myra-muted">কম</span><input id="myraProcessingVolume" type="range" min="0" max="100" value="${Math.round((settings.processingVolume ?? 0.28)*100)}" aria-label="প্রসেসিং সাউন্ড ভলিউম"><span class="myra-muted">বেশি</span></div>
       <div class="myra-row"><label for="myraAutoSpeak">উত্তরের পর Myra স্বয়ংক্রিয়ভাবে কথা বলবে</label><input id="myraAutoSpeak" type="checkbox" ${settings.autoSpeak?"checked":""}></div>
@@ -138,20 +100,6 @@
       <div id="myraVoiceSamplePlayer" style="margin-top:10px"></div>
       <div id="myraVoiceSampleStatus" class="myra-muted" role="status" aria-live="polite">নমুনা নির্বাচন করলে এখানে অবস্থা দেখাবে।</div>
     </div><div class="myra-section"><b>নিরাপত্তা ও ডেটা</b><p class="myra-muted">সেটিংস ও মেমোরি এই ডিভাইসের ব্রাউজার স্টোরেজে রাখা হয়। ব্রাউজারের ডেটা মুছে ফেললে এগুলো হারাতে পারে। API Key কখনো এখানে সংরক্ষণ করা হয় না।</p><button type="button" id="myraMicCheck">মাইক্রোফোন পারমিশন পরীক্ষা</button><p id="myraMicStatus" class="myra-muted"></p></div>`;
-    const presetProfiles = {
-      cute:    { speed: 0.91, pitch_shift: 0.075, pitch_range: 1.08 },
-      feminine:{ speed: 0.88, pitch_shift: 0.035, pitch_range: 0.96 },
-      soft:    { speed: 0.88, pitch_shift: 0.055, pitch_range: 0.70 },
-      sweet:   { speed: 0.93, pitch_shift: 0.020, pitch_range: 0.85 },
-      clear:   { speed: 0.99, pitch_shift: 0.000, pitch_range: 1.00 },
-      bright:  { speed: 1.02, pitch_shift: 0.085, pitch_range: 1.15 },
-      warm:    { speed: 0.90, pitch_shift: -0.055, pitch_range: 0.78 },
-      gentle:  { speed: 0.86, pitch_shift: 0.035, pitch_range: 0.62 },
-      lively:  { speed: 1.08, pitch_shift: 0.105, pitch_range: 1.25 },
-      mature:  { speed: 0.94, pitch_shift: -0.085, pitch_range: 0.92 },
-      airy:    { speed: 0.91, pitch_shift: 0.065, pitch_range: 0.58 },
-      bold:    { speed: 1.04, pitch_shift: -0.025, pitch_range: 1.18 }
-    };
     const distinctVoiceControl = content.querySelector("#myraDistinctVoice");
     const distinctVoiceStatus = content.querySelector("#myraDistinctVoiceStatus");
     if (distinctVoiceControl && window.MyraVoiceEngine) {
@@ -172,7 +120,7 @@
         distinctVoiceStatus.textContent = selected.label + " কণ্ঠের মডেল লোড হয়েছে।";
       });
       updateDistinctVoiceStatus();
-      // Restore the saved female voice selection. Never fall back to a removed BF voice.
+      // Restore the saved female voice selection. No legacy voice fallback is allowed.
       window.MyraVoiceEngine.loadVoice(savedVoice).then(result => {
         distinctVoiceStatus.textContent = result.ready
           ? result.voice.label + " মডেল প্রস্তুত ও নির্বাচিত।"
@@ -194,18 +142,8 @@
       speedControl.value = String(Math.round(profile.speed * 100));
       speedValue.textContent = profile.speed.toFixed(2) + "x";
     });
-    const presetControl = content.querySelector("#myraVoicePreset");
-    window.MyraVoiceEngine?.selectVoiceStyle?.(settings.voicePreset || "cute");
     const speedControl = content.querySelector("#myraSpeechSpeed");
     const speedValue = content.querySelector("#myraSpeechSpeedValue");
-    presetControl.addEventListener("change", () => {
-      const profile = presetProfiles[presetControl.value] || presetProfiles.sweet;
-      updateSetting("voicePreset", presetControl.value);
-      window.MyraVoiceEngine?.selectVoiceStyle?.(presetControl.value);
-      updateSetting("speechSpeed", profile.speed);
-      speedControl.value = String(Math.round(profile.speed * 100));
-      speedValue.textContent = profile.speed.toFixed(2) + "x";
-    });
     speedControl.addEventListener("input", () => {
       const speed = Number(speedControl.value) / 100;
       speedValue.textContent = speed.toFixed(2) + "x";
@@ -463,9 +401,9 @@
         <p class="myra-muted">লোকাল মডেল · Android ফোন RAM / Windows PC RAM · Offline inference লক্ষ্য</p>
         <div id="myraMayaAppStatus" role="status" aria-live="polite" style="white-space:pre-wrap;line-height:1.6;color:#c8f5ff">MAYA runtime পরীক্ষা হচ্ছে...</div>
         <div class="myra-actions"><button type="button" id="myraMayaCheck">সংযোগ পরীক্ষা</button><button type="button" id="myraMayaLoad">লোকাল মডেল লোড</button><button type="button" id="myraMayaStop">থামাও</button></div>
-        <p class="myra-muted">বড় মডেল ব্যবহার করতে ডিভাইসের স্টোরেজ ও RAM লাগবে। মডেল ডাউনলোড/লোড কেবল যাচাইকৃত native runtime থাকলে হবে। Android command bridge আলাদা; এটি MAYA model নয়। MAYA-র native model loader এখনো এই build-এ নেই। তাই BF/TinySwara-ই বর্তমান সক্রিয় ভয়েস থাকবে।</p>
+        <p class="myra-muted">বড় মডেল ব্যবহার করতে ডিভাইসের স্টোরেজ ও RAM লাগবে। মডেল ডাউনলোড/লোড কেবল যাচাইকৃত native runtime থাকলে হবে। Android command bridge আলাদা; এটি MAYA model নয়। MAYA-র native model loader এখনো এই build-এ নেই। নতুন নারী voice runtime যুক্ত না হওয়া পর্যন্ত কোনো পুরোনো TTS engine চালু হবে না।</p>
       </div>
-      <div class="myra-row"><label>বর্তমান সক্রিয় ভয়েস</label><strong style="color:#56eaff">BF · অপরিবর্তিত</strong></div>
+      <div class="myra-row"><label>বর্তমান সক্রিয় ভয়েস</label><strong style="color:#56eaff">কোনো পুরোনো TTS ইঞ্জিন সক্রিয় নয়</strong></div>
       <div class="myra-row"><label>Cloud TTS fallback</label><strong style="color:#ffb0bd">বন্ধ</strong></div>
     </div>`;
     const status=content.querySelector("#myraMayaAppStatus");
