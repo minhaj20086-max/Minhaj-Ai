@@ -73,6 +73,18 @@ def health():
 # This keeps MYRA's original Bengali female voice/model; it does not switch TTS engines.
 _ENGLISH_BN = {
     "hello": "হ্যালো", "hi": "হাই", "hey": "হেই", "how": "হাউ",
+    "the": "দ্য", "and": "অ্যান্ড", "this": "দিস", "that": "দ্যাট",
+    "these": "দিজ", "those": "দোজ", "they": "দেই", "them": "দেম",
+    "then": "দেন", "than": "দ্যান", "to": "টু", "too": "টু",
+    "of": "অভ", "for": "ফর", "from": "ফ্রম", "without": "উইদাউট",
+    "in": "ইন", "on": "অন", "at": "অ্যাট", "as": "অ্যাজ", "but": "বাট",
+    "have": "হ্যাভ", "has": "হ্যাজ", "had": "হ্যাড",
+    "do": "ডু", "does": "ডাজ", "did": "ডিড",
+    "will": "উইল", "would": "উড", "could": "কুড", "should": "শুড",
+    "not": "নট", "don't": "ডোন্ট", "doesn't": "ডাজেন্ট",
+    "can't": "ক্যান্ট", "cannot": "ক্যানট", "won't": "ওন্ট",
+    "it's": "ইটস", "i'm": "আইম", "you're": "ইউর", "we're": "উইয়ার",
+    "they're": "দেয়ার", "i've": "আইভ", "we've": "উইভ",
     "goodmorning": "গুড মর্নিং", "goodnight": "গুড নাইট", "howareyou": "হাউ আর ইউ",
     "are": "আর", "you": "ইউ", "myra": "মায়রা", "minhaj": "মিনহাজ",
     "my": "মাই", "name": "নেম", "is": "ইজ", "i": "আই", "am": "অ্যাম",
@@ -239,9 +251,9 @@ def clarify_wav(audio: bytes) -> bytes:
             previous_hp[ch] = hp
             smooth = previous_soft[ch] + alpha_soft * (hp - previous_soft[ch])
             previous_soft[ch] = smooth
-            # Retain 38% of the high-frequency residual. The stronger, still-gentle
-            # de-harshing attenuates scratchy hiss while preserving speech attacks.
-            filtered.append(smooth + 0.38 * (hp - smooth))
+            # Retain 22% of the high-frequency residual: soften scratchiness while
+            # keeping enough consonant detail for intelligible Bengali speech.
+            filtered.append(smooth + 0.22 * (hp - smooth))
 
         # Smooth peak compressor: reduces loud syllables without crushing quiet consonants.
         attack = pow(2.718281828, -1.0 / (0.008 * params.framerate))
