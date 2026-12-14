@@ -71,7 +71,8 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: finalPrompt, mode: isCoding ? "coding" : (isSongwriting ? "songwriting" : "chat") }),
-        signal: options && options.signal
+        // Prevent a stalled upstream provider from leaving MYRA waiting forever.
+        signal: (options && options.signal) || AbortSignal.timeout(35000)
       });
     } finally {
       processingSound?.stopProcessing?.();
