@@ -1,0 +1,13 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchaudio
+numpy
+soundfile
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+transformers
+accelerate
+safetensors
+librosa
