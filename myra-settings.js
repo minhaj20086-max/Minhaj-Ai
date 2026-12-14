@@ -59,16 +59,16 @@
       <div class="myra-row"><span class="myra-muted">কম</span><input id="myraVolume" type="range" min="0" max="100" value="${Math.round(settings.volume*100)}" aria-label="ভয়েস ভলিউম"><span class="myra-muted">বেশি</span></div>
       <div class="myra-row"><label>AI চরিত্র ও কথা বলার কণ্ঠ</label><strong style="color:#56eaff">MYRA · BF বাংলা নারী কণ্ঠ</strong></div>
       <div class="myra-row"><label for="myraVoicePreset">🎙 বাংলা নারী কণ্ঠের ধরন (১০টি)</label><select id="myraVoicePreset" style="width:100%">
-        <option value="cute" ${settings.voicePreset==="cute"?"selected":""}>১ · কিউট ও মিষ্টি</option>\n        <option value="soft" ${settings.voicePreset==="soft"?"selected":""}>২ · নরম ও কোমল</option>
+        <option value="cute" ${settings.voicePreset==="cute"?"selected":""}>১ · কিউট ও মিষ্টি</option>
+        <option value="soft" ${settings.voicePreset==="soft"?"selected":""}>২ · নরম ও কোমল</option>
         <option value="sweet" ${settings.voicePreset==="sweet"?"selected":""}>৩ · মিষ্টি ও স্বাভাবিক</option>
-        <option value="clear" ${settings.voicePreset==="clear"?"selected":""}>৩ · পরিষ্কার ও স্পষ্ট</option>
-        <option value="bright" ${settings.voicePreset==="bright"?"selected":""}>৪ · উজ্জ্বল ও প্রাণবন্ত</option>
-        <option value="warm" ${settings.voicePreset==="warm"?"selected":""}>৫ · উষ্ণ ও গভীর</option>
-        <option value="gentle" ${settings.voicePreset==="gentle"?"selected":""}>৬ · মৃদু ও স্নিগ্ধ</option>
-        <option value="lively" ${settings.voicePreset==="lively"?"selected":""}>৭ · চঞ্চল ও প্রাণবন্ত</option>
-        <option value="mature" ${settings.voicePreset==="mature"?"selected":""}>৮ · পরিণত ও স্থির</option>
-        <option value="airy" ${settings.voicePreset==="airy"?"selected":""}>৯ · হালকা ও নরম</option>\n        <option value="shy" ${settings.voicePreset==="shy"?"selected":""}>লাজুক ও আদুরে</option>\n        <option value="warm" ${settings.voicePreset==="warm"?"selected":""}>স্নেহময় ও উষ্ণ</option>\n        <option value="lively" ${settings.voicePreset==="lively"?"selected":""}>দুষ্টুমি-মাখা কিউট</option>\n        <option value="calm" ${settings.voicePreset==="calm"?"selected":""}>শান্ত ও স্নিগ্ধ</option>
-        <option value="bold" ${settings.voicePreset==="bold"?"selected":""}>১০ · দৃঢ় ও আত্মবিশ্বাসী</option>
+        <option value="shy" ${settings.voicePreset==="shy"?"selected":""}>৪ · লাজুক ও আদুরে</option>
+        <option value="bright" ${settings.voicePreset==="bright"?"selected":""}>৫ · হাসিখুশি ও প্রাণবন্ত</option>
+        <option value="calm" ${settings.voicePreset==="calm"?"selected":""}>৬ · শান্ত ও স্নিগ্ধ</option>
+        <option value="clear" ${settings.voicePreset==="clear"?"selected":""}>৭ · পরিষ্কার ও স্পষ্ট</option>
+        <option value="warm" ${settings.voicePreset==="warm"?"selected":""}>৮ · স্নেহময় ও উষ্ণ</option>
+        <option value="lively" ${settings.voicePreset==="lively"?"selected":""}>৯ · দুষ্টুমি-মাখা কিউট</option>
+        <option value="mature" ${settings.voicePreset==="mature"?"selected":""}>১০ · কোমল ও পরিণত</option>
       </select></div>
       <div class="myra-row"><label for="myraVoiceProfile">🎤 MYRA-র ৪টি আলাদা কণ্ঠ-প্রোফাইল</label><select id="myraVoiceProfile" style="width:100%">
         <option value="soft16" ${settings.voiceProfile==="soft16"?"selected":""}>১ · ১৬-সুলভ — উঁচু, কোমল ও মিষ্টি টোন</option>
