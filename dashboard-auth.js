@@ -30,6 +30,7 @@
     return;
   }
 
+  Promise.resolve(window.minhajAuthReady).then(() => {
   auth.onAuthStateChanged(user => {
     if (!user) {
       goToLogin();
@@ -61,4 +62,5 @@
   }, () => {
     goToLogin();
   });
+  }).catch(() => goToLogin());
 })();
