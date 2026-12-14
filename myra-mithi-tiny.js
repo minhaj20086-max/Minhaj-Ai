@@ -21,18 +21,21 @@
       return { ready: false, reason: error?.message || "Mithi Tiny health check failed." };
     }
   }
+  let activeController = null;
   async function speak(text, lang = "bn", volume = 0.8) {
     const phrase = String(text || "").trim();
     if (!phrase) return { spoken: false, reason: "Text is empty." };
     if (phrase.length > 700) return { spoken: false, reason: "Mithi Tiny supports up to 700 characters per request." };
     if (!["bn", "en"].includes(lang)) return { spoken: false, reason: "Only Bengali and English tests are enabled." };
     try {
+      activeController?.abort();
+      activeController = new AbortController();
       const response = await fetch(ttsUrl(), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: phrase, lang, voice: "charvi" }),
         cache: "no-store",
-        signal: AbortSignal.timeout(95000)
+        signal: AbortSignal.any([activeController.signal, AbortSignal.timeout(95000)])
       });
       if (!response.ok) {
         const failure = await response.json().catch(() => ({}));
@@ -45,9 +48,15 @@
       await window.MyraAudioPlayer.playBlob(blob);
       return { spoken: true, language: lang, voice: "Charvi", model: "Oomni/mithi-tiny" };
     } catch (error) {
-      return { spoken: false, reason: error?.message || "Mithi Tiny synthesis failed." };
+      return { spoken: false, reason: error?.name === "AbortError" ? "আগের ভয়েস অনুরোধ বাতিল হয়েছে।" : (error?.message || "Mithi Tiny synthesis failed.") };
+    } finally {
+      activeController = null;
     }
   }
-  function stop() { window.MyraAudioPlayer?.stop?.(); }
+  function stop() {
+    activeController?.abort();
+    activeController = null;
+    window.MyraAudioPlayer?.stop?.();
+  }
   window.MyraMithiTiny = Object.freeze({ getStatus, speak, stop });
 })();
