@@ -67,7 +67,7 @@
       // This avoids autoplay rejection after the TTS network request finishes.
       if (window.MyraAudioPlayer?.playBlob) {
         window.MyraAudioPlayer.setVolume?.(volume);
-        await window.MinhajElevenLabs.playBlob(blob);
+        await window.MyraAudioPlayer.playBlob(blob);
         return { spoken: true };
       }
       if (objectUrl) URL.revokeObjectURL(objectUrl);
