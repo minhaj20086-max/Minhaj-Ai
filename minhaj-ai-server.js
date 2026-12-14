@@ -675,7 +675,7 @@ const server = http.createServer(async (req, res) => {
   }
 
 
-  // Experimental Mithi Tiny proxy. The model API key stays on Railway only.
+  // Primary MYRA voice: Mithi Tiny. The model API key stays on Railway only.
   if (req.method === "GET" && pathname === "/api/tts/mithi/health") {
     try {
       const upstream = await fetch(MITHI_HEALTH_URL, { signal: AbortSignal.timeout(15000) });
@@ -687,7 +687,7 @@ const server = http.createServer(async (req, res) => {
         model_loaded: health.model_loaded === true,
         model_error: health.model_error || null,
         female_voice: "charvi",
-        production_cutover: false
+        production_cutover: true
       }));
     } catch (error) {
       return send(res, 502, JSON.stringify({ ok: false, error: "Mithi Tiny health check failed", detail: String(error.message || error).slice(0, 180) }));
