@@ -36,8 +36,9 @@
         bright20:{ pitch_shift: 0.035, pitch_range: 1.18, speed: 1.04 },
         calm24:  { pitch_shift: -0.025, pitch_range: 0.78, speed: 0.92 }
       };
-      const profile = voiceProfiles[voiceSettings.voiceProfile] || profiles[voiceSettings.voicePreset] || profiles.sweet;
-      const speed = Math.max(0.75, Math.min(1.15, Number(voiceSettings.speechSpeed) || profile.speed || 0.93));
+      // The clarity preset must take priority over legacy character profiles.
+      const profile = profiles[voiceSettings.voicePreset] || voiceProfiles[voiceSettings.voiceProfile] || profiles.sweet;
+      const speed = Math.max(0.75, Math.min(1.15, Number(voiceSettings.speechSpeed) || profile.speed || 0.88));
       const requestBody = JSON.stringify({
         text: String(text || "").slice(0, 1200),
         speed,
