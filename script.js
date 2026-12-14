@@ -653,7 +653,87 @@
   };
   $("attachImageButton")?.addEventListener("click", () => imagePicker?.click());
   $("attachAudioButton")?.addEventListener("click", () => audioPicker?.click());
-  imagePicker?.addEventListener("change", () => { const f=imagePicker.files?.[0]; if(f) showAttachment(f,"image"); });
+  async function generateDashboardFromImage(file) {
+    if (!file || !/^image\/(png|jpeg|webp)$/i.test(file.type)) {
+      if (attachStatus) attachStatus.textContent = "JPG, PNG বা WebP ছবি নির্বাচন করো।";
+      return;
+    }
+    const endpoint = String(window.MINHAJ_AI_CHAT_ENDPOINT || "").trim();
+    if (!endpoint) {
+      if (attachStatus) attachStatus.textContent = "Dashboard AI server এখনো সংযুক্ত নেই।";
+      return;
+    }
+    if (attachStatus) attachStatus.textContent = "ছবির ডিজাইন বিশ্লেষণ করে ড্যাশবোর্ড তৈরি হচ্ছে…";
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("ছবি পড়া যায়নি"));
+        reader.readAsDataURL(file);
+      });
+      const image = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", 0.82));
+        };
+        img.onerror = () => reject(new Error("ছবিটি খোলা যায়নি"));
+        img.src = dataUrl;
+      });
+      const api = new URL(endpoint, window.location.href);
+      api.pathname = api.pathname.replace(/\/api\/chat\/?$/, "/api/dashboard-from-image");
+      if (!api.pathname.endsWith("/api/dashboard-from-image")) api.pathname = api.pathname.replace(/\/$/, "") + "/api/dashboard-from-image";
+      api.search = "";
+      const response = await fetch(api.toString(), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image, instruction: "Create a mobile-first MYRA dashboard matching this screenshot. Keep existing app and voice settings unchanged." })
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok || !result.html) throw new Error(result.error || "ড্যাশবোর্ড তৈরি করা যায়নি");
+      let html = String(result.html);
+      html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, "")
+        .replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe\s*>/gi, "")
+        .replace(/<object\b[^>]*>[\s\S]*?<\/object\s*>/gi, "")
+        .replace(/<embed\b[^>]*>/gi, "");
+      const preview = document.createElement("section");
+      preview.className = "myra-dashboard-image-preview";
+      preview.style.cssText = "margin:16px auto;padding:12px;max-width:760px;background:#101827;color:#fff;border:1px solid #345;border-radius:16px;position:relative;z-index:5";
+      const heading = document.createElement("div");
+      heading.textContent = "MYRA dashboard preview";
+      heading.style.cssText = "font-weight:700;margin-bottom:10px";
+      const frame = document.createElement("iframe");
+      frame.title = "Generated MYRA dashboard preview";
+      frame.setAttribute("sandbox", "");
+      frame.referrerPolicy = "no-referrer";
+      frame.style.cssText = "display:block;width:100%;height:620px;border:0;border-radius:10px;background:#fff";
+      frame.srcdoc = html;
+      const close = document.createElement("button");
+      close.type = "button";
+      close.textContent = "প্রিভিউ বন্ধ";
+      close.style.cssText = "margin-top:10px;padding:9px 14px;border-radius:9px";
+      close.addEventListener("click", () => preview.remove());
+      preview.append(heading, frame, close);
+      (replyEl?.parentElement || document.body).append(preview);
+      if (attachStatus) attachStatus.textContent = "ড্যাশবোর্ড তৈরি হয়েছে। এটি শুধু preview; বর্তমান dashboard বদলায়নি।";
+      window.MyraMemory?.record?.("MYRA DASHBOARD DESIGN", "BOSS", "স্ক্রিনশট থেকে নতুন dashboard preview তৈরি হয়েছে।", "dashboard-preview");
+    } catch (error) {
+      if (attachStatus) attachStatus.textContent = String(error?.message || "ছবি থেকে ড্যাশবোর্ড তৈরি হয়নি।");
+    }
+  }
+  const dashboardImageButton = document.createElement("button");
+  dashboardImageButton.type = "button";
+  dashboardImageButton.textContent = "📷 ড্যাশবোর্ডের ছবি";
+  dashboardImageButton.className = "secondary-btn";
+  dashboardImageButton.style.cssText = "margin:6px;padding:9px 12px;border-radius:10px";
+  dashboardImageButton.addEventListener("click", () => imagePicker?.click());
+  input?.parentElement?.append(dashboardImageButton);
+  imagePicker?.addEventListener("change", () => { const f=imagePicker.files?.[0]; if(f) { showAttachment(f,"image"); generateDashboardFromImage(f); } });
+
   audioPicker?.addEventListener("change", () => { const f=audioPicker.files?.[0]; if(f) showAttachment(f,"audio"); });
   const recordButton = $("recordVoiceButton");
   recordButton?.addEventListener("click", async () => {
