@@ -28,14 +28,17 @@
     if (phrase.length > 700) return { spoken: false, reason: "Mithi Tiny supports up to 700 characters per request." };
     if (!["bn", "en"].includes(lang)) return { spoken: false, reason: "Only Bengali and English tests are enabled." };
     try {
+      // Keep ownership of this request's controller. An older request's finally
+      // block must never clear a newer request's controller.
       activeController?.abort();
-      activeController = new AbortController();
+      const controller = new AbortController();
+      activeController = controller;
       const response = await fetch(ttsUrl(), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: phrase, lang, voice: "charvi" }),
         cache: "no-store",
-        signal: AbortSignal.any([activeController.signal, AbortSignal.timeout(95000)])
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(180000)])
       });
       if (!response.ok) {
         const failure = await response.json().catch(() => ({}));
@@ -50,7 +53,7 @@
     } catch (error) {
       return { spoken: false, reason: error?.name === "AbortError" ? "আগের ভয়েস অনুরোধ বাতিল হয়েছে।" : (error?.message || "Mithi Tiny synthesis failed.") };
     } finally {
-      activeController = null;
+      if (activeController === controller) activeController = null;
     }
   }
   function stop() {
