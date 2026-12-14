@@ -141,6 +141,15 @@
         distinctVoiceStatus.textContent = result.ready ? selected.label + " কণ্ঠের মডেল লোড হয়েছে।" : selected.label + " নির্বাচিত, কিন্তু আলাদা প্রশিক্ষিত মডেল এখনো ইনস্টল নেই। " + result.reason;
       });
       updateDistinctVoiceStatus();
+      // Restore the saved voice selection and attempt to load its own model on app startup.
+      // If its trained package/native loader is absent, the current BF voice remains untouched.
+      window.MyraVoiceEngine.loadVoice(savedVoice).then(result => {
+        distinctVoiceStatus.textContent = result.ready
+          ? result.voice.label + " মডেল প্রস্তুত ও নির্বাচিত।"
+          : result.voice.label + " নির্বাচিত আছে; আলাদা প্রশিক্ষিত মডেল এখনো ইনস্টল হয়নি। " + result.reason;
+      }).catch(error => {
+        distinctVoiceStatus.textContent = "নতুন কণ্ঠ লোড হয়নি; BF কণ্ঠ অপরিবর্তিত। " + (error?.message || "");
+      });
     }
     const voiceProfileControl = content.querySelector("#myraVoiceProfile");
     voiceProfileControl.addEventListener("change", () => {
