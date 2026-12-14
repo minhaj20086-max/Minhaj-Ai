@@ -27,7 +27,7 @@ LOCK = threading.Lock()
 app = FastAPI(title="MYRA MAYA Experimental Bengali Voice", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[x.strip() for x in os.getenv("MAYA_ALLOWED_ORIGINS", "").split(",") if x.strip()],
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
@@ -35,7 +35,6 @@ app.add_middleware(
 
 class SpeechRequest(BaseModel):
     text: str = Field(min_length=1, max_length=700)
-    speed: float = Field(default=0.96, ge=0.80, le=1.15)
 
 
 def require_key(value: str | None):
@@ -48,7 +47,7 @@ def require_key(value: str | None):
 @app.on_event("startup")
 def load_model():
     global MODEL
-    # IndicF5 is a 0.4B-parameter model; this is a separate experimental process.
+    # IndicF5 is a 0.4B-parameter model; load only in an isolated, adequately sized test service.
     MODEL = AutoModel.from_pretrained(MODEL_ID, trust_remote_code=True)
 
 
@@ -72,7 +71,7 @@ async def set_reference(
 ):
     """Store a consented speaker reference clip and its exact spoken transcript."""
     require_key(x_maya_api_key)
-    if audio.content_type not in {"audio/wav", "audio/x-wav", "audio/wave"}:
+    if audio.content_type not in {"audio/wav", "audio/x-wav", "audio/wave", "application/octet-stream"}:
         raise HTTPException(status_code=415, detail="Upload a WAV file (16/24 kHz mono recommended)")
     payload = await audio.read()
     if len(payload) < 2048 or len(payload) > 15_000_000:
@@ -118,7 +117,7 @@ def synthesize(request: SpeechRequest, x_maya_api_key: str | None = Header(defau
         audio = np.squeeze(audio).astype(np.float32)
         if audio.ndim != 1 or audio.size < 1000 or not np.isfinite(audio).all():
             raise RuntimeError("Model returned invalid audio")
-        # Preserve natural timing; speed control is reserved for a later quality-tested stage.
+        # Preserve natural timing; no untested time-stretching or pitch manipulation.
         with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
             sf.write(tmp.name, audio, 24000, subtype="PCM_16")
             tmp.seek(0)
