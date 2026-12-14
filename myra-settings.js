@@ -71,7 +71,7 @@
       <div class="myra-row"><label for="myraAnimation">ভয়েস অ্যানিমেশন</label><input id="myraAnimation" type="checkbox" ${settings.animation?"checked":""}></div>
     </div><div class="myra-section">
       <b>🎧 পরীক্ষামূলক বাংলা নারী কণ্ঠ (শুধু নমুনা)</b>
-      <p class="myra-muted">ভিডিও বা অডিও নমুনা এখানে চালিয়ে কণ্ঠ শুনে পরীক্ষা করুন। এটি শুধু নমুনা প্লেব্যাক—এখনো কণ্ঠ ক্লোন বা MYRA-র কথার ইঞ্জিনে যুক্ত করে না। MYRA-র বর্তমান প্রধান কণ্ঠ অপরিবর্তিত থাকবে।</p>
+      <p class="myra-muted">ভিডিও বা অডিও নমুনা এখানে চালিয়ে কণ্ঠ শুনে পরীক্ষা করুন। এটি শুধু নমুনা প্লেব্যাক—কণ্ঠ ক্লোন করে না এবং Mithi Tiny ইঞ্জিনে যোগ করে না।</p>
       <input id="myraVoiceSampleFile" type="file" accept="video/*,audio/*" aria-label="ভয়েস নমুনা নির্বাচন">
       <div id="myraVoiceSampleName" class="myra-muted">কোনো নমুনা নির্বাচন করা হয়নি।</div>
       <div class="myra-actions"><button type="button" id="myraVoiceSamplePlay" disabled>নমুনা চালাও</button><button type="button" id="myraVoiceSampleStop" disabled>থামাও</button><button type="button" id="myraVoiceSampleClear" disabled>নমুনা সরাও</button></div>
