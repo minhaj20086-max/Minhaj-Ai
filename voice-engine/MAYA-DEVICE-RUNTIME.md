@@ -37,5 +37,8 @@ If export or phone memory is not viable, choose a smaller Bengali-capable model 
 - MAYA is a separate experimental voice until both device targets pass audio tests.
 - No production voice switch, Railway deployment, or BF modification is authorized by this document.
 
+## Model compatibility assessment
+See [MAYA-MODEL-COMPATIBILITY.md](./MAYA-MODEL-COMPATIBILITY.md). A community ONNX export was found, but its 1.3 GB FP32 DiT component and lack of demonstrated Bengali/Android parity make it unsuitable for direct production integration at this stage.
+
 ## Current implementation status
-Architecture requirement documented. Device-native MAYA inference is **not yet implemented or tested**. The existing JS voice-engine file is only an adapter contract; no Android or Windows MAYA model runtime has been attached yet.
+Architecture requirement documented and model compatibility risks assessed. Device-native MAYA inference is **not yet implemented or tested**. The existing JS voice-engine file is only an adapter contract; no Android or Windows MAYA model runtime has been attached yet. No model was downloaded into the app, no remote TTS was configured, and BF/TinySwara remains unchanged.
