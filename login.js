@@ -1,5 +1,6 @@
 (() => {
  const auth=window.minhajFirebaseAuth;
+ const authReady=window.minhajAuthReady||Promise.resolve();
  const $=id=>document.getElementById(id);
  if(!auth){$('message').textContent='Firebase সংযোগ পাওয়া যায়নি। পেজটি রিফ্রেশ করুন।';return;}
  let mode='login';
@@ -17,12 +18,13 @@
  };
  $('loginTab').addEventListener('click',()=>setMode('login'));
  $('signupTab').addEventListener('click',()=>setMode('signup'));
- auth.onAuthStateChanged(user=>{if(user) location.replace('index.html');});
+ authReady.then(()=>auth.onAuthStateChanged(user=>{if(user) location.replace('index.html');})).catch(()=>message('নিরাপদ Login সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।'));
  $('authForm').addEventListener('submit',async event=>{
   event.preventDefault();
   const email=$('email').value.trim(),password=$('password').value;
   $('submitBtn').disabled=true;message('একটু অপেক্ষা করুন…');
   try{
+   await authReady;
    if(mode==='signup'){
     if(password!==$('confirmPassword').value) throw new Error('দুটি পাসওয়ার্ড এক নয়।');
     await auth.createUserWithEmailAndPassword(email,password);
@@ -46,7 +48,7 @@
  $('forgotBtn').addEventListener('click',async()=>{
   const email=$('email').value.trim();
   if(!email){message('আগে ইমেইল লিখুন, তারপর Forgot Password চাপুন।');$('email').focus();return;}
-  try{await auth.sendPasswordResetEmail(email);message('পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে।',true);}
+  try{await authReady;await auth.sendPasswordResetEmail(email);message('পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে।',true);}
   catch(error){message(error.code==='auth/user-not-found'?'এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি.':error.message);}
  });
 })();
