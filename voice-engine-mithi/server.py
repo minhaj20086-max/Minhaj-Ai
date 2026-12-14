@@ -1,5 +1,14 @@
 """Isolated Mithi Tiny TTS test API. Does not touch BF/TinySwara or MAYA."""
-import os, threading, tempfile
+import os
+# Keep CPU math libraries from creating many worker threads on the 1 GB instance.
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("NUMEXPR_NUM_THREADS", "1")
+os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+os.environ.setdefault("MALLOC_ARENA_MAX", "2")
+
+import gc, io, threading
 from pathlib import Path
 import numpy as np
 import soundfile as sf
@@ -38,8 +47,14 @@ def load_model():
         sys.path.insert(0, str(MODEL_DIR))
         from run import Mithi
         import torch
-        torch.set_num_threads(max(1, min(4, os.cpu_count() or 1)))
+        torch.set_num_threads(1)
+        try:
+            torch.set_num_interop_threads(1)
+        except RuntimeError:
+            pass
         MODEL = Mithi(device="cpu")
+        if hasattr(MODEL, "eval"):
+            MODEL.eval()
         MODEL_ERROR = None
     except Exception as exc:
         MODEL = None
@@ -58,15 +73,17 @@ def synthesize(req: SpeechRequest, x_mithi_api_key: str | None = Header(default=
     if MODEL is None:
         raise HTTPException(status_code=503, detail=f"Mithi Tiny unavailable: {MODEL_ERROR or 'model not loaded'}")
     try:
-        with LOCK:
+        import torch
+        with LOCK, torch.inference_mode():
             audio = MODEL.synthesize(req.text.strip(), lang=req.lang, voice=req.voice)
         audio = np.asarray(audio, dtype=np.float32).squeeze()
         if audio.ndim != 1 or audio.size < 500 or not np.isfinite(audio).all():
             raise RuntimeError("Model returned invalid audio")
-        with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
-            sf.write(tmp.name, audio, 24000, subtype="PCM_16")
-            tmp.seek(0)
-            result = tmp.read()
+        buffer = io.BytesIO()
+        sf.write(buffer, audio, 24000, format="WAV", subtype="PCM_16")
+        result = buffer.getvalue()
+        del audio, buffer
+        gc.collect()
         return Response(result, media_type="audio/wav", headers={"Cache-Control":"no-store"})
     except HTTPException:
         raise
