@@ -98,7 +98,7 @@ def synthesize(req: SpeechRequest, x_mithi_api_key: str | None = Header(default=
     try:
         import torch
         model = load_model()
-        with torch.inference_mode():
+        with LOCK, torch.inference_mode():
             audio = model.synthesize(req.text.strip(), lang=req.lang, voice=req.voice)
         audio = np.asarray(audio, dtype=np.float32).squeeze()
         if audio.ndim != 1 or audio.size < 500 or not np.isfinite(audio).all():
