@@ -24,6 +24,12 @@
     settings.speechSpeed = 0.91;
     settings.cuteVoiceTuneVersion = 1;
   }
+  // Latest one-time clarity tune: same BF voice, clear articulation and measured pace.
+  if (Number(settings.clarityTuneVersion || 0) < 2) {
+    settings.voicePreset = "clear";
+    settings.speechSpeed = 0.90;
+    settings.clarityTuneVersion = 2;
+  }
   // MYRA keeps her own female voice selection.
   settings.voiceCharacter = "myra";
   try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (_) {}
