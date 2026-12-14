@@ -404,9 +404,9 @@
       // Mithi Tiny runs on CPU: speak a short complete opening first so
       // BOSS hears MYRA quickly instead of waiting for a long synthesis.
       const sentenceEnd = message.search(/[।.!?\n]/);
-      const firstSentence = sentenceEnd >= 0 && sentenceEnd < 115
+      const firstSentence = sentenceEnd >= 0 && sentenceEnd < 55
         ? message.slice(0, sentenceEnd + 1)
-        : message.slice(0, 105).replace(/[\\s,;:—-]+$/, "") + (message.length > 105 ? "…" : "");
+        : message.slice(0, 48).replace(/[\\s,;:—-]+$/, "") + (message.length > 48 ? "…" : "");
       const spokenText = firstSentence;
       setStatus("MYRA Charvi নারী কণ্ঠে কথা বলার প্রস্তুতি নিচ্ছে…");
       const result = await engine.speak(spokenText, language, window.MyraSettings?.get?.().volume ?? 0.85);
