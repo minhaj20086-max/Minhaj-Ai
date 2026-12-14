@@ -33,6 +33,7 @@
   // Start in Bengali by default; an explicit English voice command can switch it for this session.
   localStorage.setItem("minhaj-ai-language", "bn");
   let voiceEngineCooldownUntil = 0;
+  let voiceOutputBusy = false;
 
   function detectLanguageCommand(text) {
     const value = String(text || "").toLowerCase();
@@ -397,12 +398,11 @@
         return false;
       }
       const language = detectMessageLanguage(message);
-      if (message.length > 700) {
-        setStatus("MYRA-র ভয়েসে একবারে ৭০০ অক্ষরের বেশি পাঠানো যাচ্ছে না।");
-        return false;
-      }
-      setStatus("MYRA Charvi নারী কণ্ঠে কথা বলছে…");
-      const result = await engine.speak(message, language, window.MyraSettings?.get?.().volume ?? 0.85);
+      // The chat answer is never blocked by slow voice synthesis. Keep spoken
+      // output concise, while the full answer remains visible in the chat.
+      const spokenText = message.length > 700 ? message.slice(0, 690).replace(/[\\s,;:—-]+$/, "") + "…" : message;
+      setStatus("MYRA Charvi নারী কণ্ঠে কথা বলার প্রস্তুতি নিচ্ছে…");
+      const result = await engine.speak(spokenText, language, window.MyraSettings?.get?.().volume ?? 0.85);
       if (result?.spoken) {
         setStatus("MYRA Charvi নারী কণ্ঠে কথা বলছে");
         return true;
@@ -504,10 +504,16 @@
       }
       window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "MYRA / MINHAJ AI", answer, "assistant-reply");
       if (options.speak !== false) {
-        // Keep the microphone paused until MYRA finishes speaking. This prevents
-        // the recognizer from hearing MYRA's own voice and avoids overlapping audio.
+        // Start TTS in the background: never hold the chat lock while a voice
+        // model takes several seconds to synthesize audio.
         setStatus("উত্তর তৈরি হয়েছে — BOSS-কে বলছি…");
-        await speak(answer);
+        voiceOutputBusy = true;
+        Promise.resolve(speak(answer)).catch(error => {
+          console.warn("MYRA background voice failed:", error);
+        }).finally(() => {
+          voiceOutputBusy = false;
+          if (listeningEnabled) scheduleRecognitionRestart();
+        });
       } else {
         setStatus("প্রস্তুত");
       }
@@ -535,7 +541,7 @@
     restartTimer = setTimeout(() => {
       restartTimer = null;
       if (!listeningEnabled) return;
-      if (busy) { scheduleRecognitionRestart(); return; }
+      if (busy || voiceOutputBusy) { scheduleRecognitionRestart(); return; }
       startRecognitionSession();
     }, 900);
   }
