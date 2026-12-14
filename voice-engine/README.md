@@ -1,43 +1,58 @@
-# MYRA Built-in Bengali Female Voice Engine
+# MYRA MAYA — isolated Bengali female voice experiment
 
-## Goal
+## Safety and production boundary
 
-Ship MYRA's Bengali female text-to-speech model inside MINHAJ AI for Android and Windows. Speech synthesis must run locally after installation. No separate TTS application, hosted TTS endpoint, API key, or per-request network connection is part of the target design.
+- This is an **experimental branch only**. It is not connected to the live MYRA app.
+- The current BF/TinySwara engine is preserved as the working backup and is not modified by this service.
+- Do not connect this service to production or switch MYRA's voice until Bengali and English samples have been listened to and approved.
+- Use only the user's own voice or a voice for which explicit cloning permission exists. Keep reference audio private; never commit it to Git.
 
-## Non-breaking rule
+## Model
 
-Do not change the current voice provider order or remove the existing Android bridge until the replacement model has been trained, exported, packaged, and playback-tested on both Android and Windows. MINHAJ's male voice must remain unchanged.
+This prototype uses [AI4Bharat IndicF5](https://huggingface.co/ai4bharat/IndicF5), which lists Bengali support and requires three inputs: synthesis text, reference audio, and the exact transcript of that reference audio. The model card lists a 0.4B parameter model and MIT license. It also requires explicit permission for voice cloning.
 
-## Target architecture
+## Local setup
 
-- Train/export a Bengali voice as ONNX.
-- Bundle the ONNX model, its model configuration, and required runtime assets inside the app's own package.
-- Android: load the bundled model through an in-process native ONNX TTS runtime; do not query Android for a separate Sherpa TTS provider.
-- Windows: load the same bundled model through an in-process ONNX runtime.
-- Expose one MYRA-only JavaScript bridge with `getStatus`, `speak(text, volume)`, and `stop()`.
-- Keep model files under `voice-engine/models/myra-bn-female/`; do not commit large model binaries to Git. Publish signed/versioned model assets with the app release and package them into the Android/Windows installers.
+Use Python 3.10. The model is large and CPU inference can be slow.
 
-## Training data and licensing
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r voice-engine/requirements.txt
+uvicorn voice-engine.maya_server:app --host 0.0.0.0 --port 8000
+```
 
-Candidate starter corpus: OpenSLR SLR37 Bangladesh Bengali (bn-BD), 586 MB, CC BY-SA 4.0. It is a multi-speaker corpus; its landing page does not identify which speakers are women. Therefore it must NOT be treated as a female-only corpus until the archive metadata and speaker recordings have been inspected. Do not train a single-speaker MYRA identity by mixing unknown speakers.
+Set these environment variables before starting:
+- `MYRA_MAYA_API_KEY`: a long random secret; required for reference upload and synthesis.
+- `MAYA_DATA_DIR`: private persistent storage directory for the reference WAV and transcript (default `/data`).
+- `MAYA_ALLOWED_ORIGINS`: comma-separated trusted web origins; leave empty if testing with a same-origin proxy.
 
-Before training:
-1. Download and inspect the official archive and its license.
-2. Read speaker metadata and identify a suitably licensed female speaker or a consented/licensed female-only set.
-3. Verify that the selected speaker has enough clean, correctly transcribed recordings.
-4. Keep attribution and share-alike obligations with the model release.
-5. Do not imitate a named real person or use a voice without suitable rights.
+The model downloads from Hugging Face at first start. No ElevenLabs or other paid TTS provider is used.
 
-## Training and release gates
+## Configure the voice reference
 
-1. **Data audit:** document speaker ID, gender evidence, hours, transcript quality, and license.
-2. **Training:** run the reproducible Piper/VITS training recipe in a temporary GPU notebook. A free GPU runtime is best-effort only; quotas and availability are not guaranteed.
-3. **Evaluation:** test Bengali pronunciation, punctuation, long text, latency, memory use, and voice consistency. Listen to generated samples before accepting the model.
-4. **Export:** produce ONNX model + matching JSON config + phoneme/token assets; record checksums and licenses.
-5. **Android integration:** add the ONNX runtime and model as app assets, implement in-process synthesis, and remove the external-provider lookup only after device tests pass.
-6. **Windows integration:** package the same model/runtime with the Electron desktop app and test offline playback.
-7. **Cutover:** route MYRA to the bundled engine only after both platform tests pass. Preserve MINHAJ's male voice path.
+1. Convert the consented reference segment to a clean mono WAV (24 kHz recommended).
+2. Prepare an exact transcript of only the words actually spoken in that clip. Do not guess or paraphrase it.
+3. POST the WAV and transcript as multipart fields `audio` and `transcript` to `/voice/reference`, with header `X-Maya-Api-Key`.
+4. Test Bengali and English separately through `/api/tts`.
+
+The reference clip should be a clean 3–30 second segment. The service stores the WAV and transcript in `MAYA_DATA_DIR`, not in the repository.
+
+## API
+
+- `GET /health` — model and reference readiness.
+- `POST /voice/reference` — protected upload of reference WAV + exact transcript.
+- `POST /api/tts` — protected JSON request `{"text":"..." }`, returns 24 kHz PCM WAV.
+- `GET /self-test` — reports whether model and reference are ready.
+
+## Hardware warning
+
+**Do not deploy this model to the existing 1 GB Railway instance.** The model is 0.4B parameters in FP32; weights alone can exceed the available memory once loaded, before Python, PyTorch, Transformers, and audio processing overhead. This scaffold is not a successful deployment or a verified voice sample. First test on a machine with substantially more RAM or a suitable GPU, then measure peak memory and latency.
+
+## Transcript status
+
+The uploaded source file is not automatically transcribed by this server. A human-checked exact transcript is still required before voice conditioning can be tested. Never insert an invented transcript.
 
 ## Current status
 
-Planning/scaffold only. No new MYRA model has been trained or exported yet. The current Android implementation still looks for a separately installed Sherpa TTS provider. No claim of in-app offline integration or successful device playback should be made until the release gates above pass.
+Scaffold only: API code and dependency list are prepared. No model weights have been downloaded, no reference transcript has been validated, and no generated audio has been approved. BF/TinySwara remains untouched.
