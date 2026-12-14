@@ -382,46 +382,44 @@
       return true;
     }
 
-    // Mithi Tiny (Charvi) is MYRA's primary female voice.
-    // If it fails, only a device voice positively identified as female may be used as backup.
+    // Online-only voice: Mithi Tiny (Charvi) is the sole MYRA speech engine.
+    // Do not fall back to Android/browser offline TTS or any other voice engine.
     window.MyraMithiTiny?.stop?.();
     window.MyraAudioPlayer?.stop?.();
     window.speechSynthesis?.cancel?.();
-    const language = detectMessageLanguage(message);
-    const deviceFemaleBackup = async reason => {
-      setStatus("Mithi Tiny-তে সমস্যা হচ্ছে; ফোনের নারী Backup Voice চেষ্টা করছি…");
-      const played = await speakWithBrowser(message);
-      if (played) {
-        setStatus("MYRA ফোনের নারী Backup Voice-এ কথা বলছে");
-        return true;
-      }
-      setStatus("MYRA-র শব্দ চালু হয়নি: " + String(reason || "Mithi Tiny ব্যর্থ এবং ফোনে নারী Backup Voice পাওয়া যায়নি"));
+    if (!navigator.onLine) {
+      setStatus("BOSS, MYRA-র Mithi Tiny কণ্ঠের জন্য ইন্টারনেট সংযোগ প্রয়োজন।");
       return false;
-    };
+    }
+    const language = detectMessageLanguage(message);
     const engine = window.MyraMithiTiny;
     if (!engine?.getStatus || !engine?.speak) {
-      return await deviceFemaleBackup("Mithi Tiny মডিউল পাওয়া যায়নি");
+      setStatus("MYRA Mithi Tiny অনলাইন ভয়েস মডিউল পাওয়া যায়নি।");
+      return false;
     }
     try {
-      const engineStatus = await engine.getStatus();
+      const engineStatus = await engine.getStatus(true);
       if (!engineStatus.ready) {
-        return await deviceFemaleBackup(engineStatus.reason || "Mithi Tiny প্রস্তুত নয়");
+        setStatus("Mithi Tiny সার্ভার প্রস্তুত নয়: " + String(engineStatus.reason || "অনুগ্রহ করে পরে চেষ্টা করুন"));
+        return false;
       }
       // Keep the full answer in chat, but synthesize a short opening first.
       const sentenceEnd = message.search(/[।.!?\\n]/);
       const firstSentence = sentenceEnd >= 0 && sentenceEnd < 55
         ? message.slice(0, sentenceEnd + 1)
         : message.slice(0, 48).replace(/[\\s,;:—-]+$/, "") + (message.length > 48 ? "…" : "");
-      setStatus("MYRA Charvi নারী কণ্ঠে কথা বলার প্রস্তুতি নিচ্ছে…");
+      setStatus("MYRA অনলাইনে Mithi Tiny Charvi কণ্ঠ তৈরি করছে…");
       const result = await engine.speak(firstSentence, language, window.MyraSettings?.get?.().volume ?? 0.85);
       if (result?.spoken) {
-        setStatus("MYRA Charvi নারী কণ্ঠে কথা বলছে");
+        setStatus("MYRA Mithi Tiny Charvi নারী কণ্ঠে কথা বলছে");
         return true;
       }
-      return await deviceFemaleBackup(result?.reason || "Mithi Tiny অডিও দেয়নি");
+      setStatus("MYRA-র অনলাইন কণ্ঠ তৈরি হয়নি: " + String(result?.reason || "Mithi Tiny অডিও দেয়নি"));
+      return false;
     } catch (error) {
       console.error("MYRA Mithi Tiny voice failed:", error);
-      return await deviceFemaleBackup(error?.message || "Mithi Tiny-তে অজানা সমস্যা");
+      setStatus("Mithi Tiny অনলাইন ভয়েস সমস্যা: " + String(error?.message || "অজানা সমস্যা"));
+      return false;
     }
   }
 
