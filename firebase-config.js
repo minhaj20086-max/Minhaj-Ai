@@ -12,4 +12,6 @@
   };
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   window.minhajFirebaseAuth = firebase.auth();
+  // Keep the user signed in across app/browser restarts until they log out.
+  window.minhajAuthReady = window.minhajFirebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 })();
