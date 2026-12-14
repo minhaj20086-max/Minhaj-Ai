@@ -12,3 +12,7 @@ window.MINHAJ_AI_YOUTUBE_RESEARCH_ENDPOINT = "https://minhaj-ai-voice-production
 window.MINHAJ_AI_CARTOON_ENDPOINT = "https://minhaj-ai-voice-production.up.railway.app/api/cartoon";
 
 window.MINHAJ_AI_IMAGE_ENDPOINT = "https://minhaj-ai-voice-production.up.railway.app/api/image-generation";
+
+// Mithi Tiny experimental female Bengali/English TTS through the secure main-service proxy.
+window.MINHAJ_AI_MITHI_TTS_ENDPOINT = "https://minhaj-ai-voice-production.up.railway.app/api/tts/mithi";
+window.MINHAJ_AI_MITHI_HEALTH_ENDPOINT = "https://minhaj-ai-voice-production.up.railway.app/api/tts/mithi/health";
