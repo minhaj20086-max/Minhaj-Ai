@@ -1,5 +1,6 @@
-/* MYRA Mithi Tiny primary voice adapter.
- * Separate from the primary MYRA voice path; no automatic voice cutover.
+/* MYRA Mithi Tiny — sole primary online voice adapter (Charvi female).
+ * Bengali and English speech are routed through the protected Railway proxy.
+ * No TinySwara, BF, browser TTS, or offline voice fallback is used here.
  */
 (() => {
   "use strict";
