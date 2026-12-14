@@ -381,32 +381,37 @@
       return true;
     }
 
-    // The existing Mayabi Bengali female voice profile is MYRA's only primary voice.
-    // No ElevenLabs, Gemini, Azure, Edge, browser or device-TTS fallback is used.
+    // Mithi Tiny (Charvi) is MYRA's approved primary female voice for Bengali and English.
+    // Keep the legacy BF/Mayabi engine files and settings untouched.
     window.MyraAudioPlayer?.stop?.();
     window.speechSynthesis?.cancel?.();
-    const engine = window.MyraVoiceEngine;
+    const engine = window.MyraMithiTiny;
     if (!engine?.getStatus || !engine?.speak) {
-      setStatus("MYRA-র প্রধান মায়াবী কণ্ঠ ইঞ্জিন পাওয়া যায়নি।");
+      setStatus("MYRA Mithi Tiny নারী কণ্ঠ মডিউল পাওয়া যায়নি। পেজটি রিফ্রেশ করো।");
       return false;
     }
     try {
       const engineStatus = await engine.getStatus();
       if (!engineStatus.ready) {
-        setStatus("MYRA-র প্রধান মায়াবী কণ্ঠ ইঞ্জিন প্রস্তুত নয়: " + String(engineStatus.reason || "ইঞ্জিন সংযোগ পরীক্ষা করুন।"));
+        setStatus("MYRA Mithi Tiny প্রস্তুত নয়: " + String(engineStatus.reason || "Railway সংযোগ পরীক্ষা করো।"));
         return false;
       }
-      setStatus("MYRA-র প্রধান মায়াবী বাংলা নারী কণ্ঠ ইঞ্জিন চালু হচ্ছে…");
-      const result = await engine.speak(message, window.MyraSettings?.get?.().volume ?? 0.85);
+      const language = detectMessageLanguage(message);
+      if (message.length > 700) {
+        setStatus("MYRA-র ভয়েসে একবারে ৭০০ অক্ষরের বেশি পাঠানো যাচ্ছে না।");
+        return false;
+      }
+      setStatus("MYRA Charvi নারী কণ্ঠে কথা বলছে…");
+      const result = await engine.speak(message, language, window.MyraSettings?.get?.().volume ?? 0.85);
       if (result?.spoken) {
-        setStatus("MYRA-র প্রধান মায়াবী বাংলা নারী কণ্ঠে কথা বলা সম্পন্ন");
+        setStatus("MYRA Charvi নারী কণ্ঠে কথা বলছে");
         return true;
       }
-      setStatus("MYRA-র প্রধান মায়াবী কণ্ঠ ইঞ্জিন কথা বলতে পারেনি: " + String(result?.reason || "অজানা সমস্যা"));
+      setStatus("MYRA-র শব্দ চালু হয়নি: " + String(result?.reason || "অডিও পাওয়া যায়নি"));
       return false;
     } catch (error) {
-      console.error("MYRA Mayabi voice engine failed:", error);
-      setStatus("MYRA-র প্রধান মায়াবী কণ্ঠ ইঞ্জিনে সমস্যা: " + String(error?.message || "অজানা সমস্যা"));
+      console.error("MYRA Mithi Tiny voice failed:", error);
+      setStatus("MYRA-র শব্দ চালু হয়নি: " + String(error?.message || "অজানা সমস্যা"));
       return false;
     }
   }
