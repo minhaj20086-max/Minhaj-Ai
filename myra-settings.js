@@ -57,28 +57,12 @@
     content.innerHTML = `<div class="myra-section">
       <div class="myra-row"><label for="myraVolume">🔊 Myra-র কথা বলার সাউন্ড</label><strong id="myraVolumeValue">${Math.round(settings.volume*100)}%</strong></div>
       <div class="myra-row"><span class="myra-muted">কম</span><input id="myraVolume" type="range" min="0" max="100" value="${Math.round(settings.volume*100)}" aria-label="ভয়েস ভলিউম"><span class="myra-muted">বেশি</span></div>
-      <div class="myra-row"><label for="myraDistinctVoice">🎙 ১১টি বাংলা নারী কণ্ঠের প্রোফাইল</label><select id="myraDistinctVoice" style="width:100%">
-        <option value="maya">১ · মায়া — মিষ্টি ও নরম</option>
-        <option value="mimi">২ · মিমি — কিউট ও হাসিখুশি</option>
-        <option value="tuli">৩ · তুলি — শান্ত ও কোমল</option>
-        <option value="nira">৪ · নীরা — পরিষ্কার ও স্বাভাবিক</option>
-        <option value="riya">৫ · রিয়া — প্রাণবন্ত ও বন্ধুসুলভ</option>
-        <option value="meghla">৬ · মেঘলা — স্নিগ্ধ ও ধীর</option>
-        <option value="jui">৭ · জুঁই — আদুরে ও মোলায়েম</option>
-        <option value="isha">৮ · ইশা — আত্মবিশ্বাসী ও স্পষ্ট</option>
-        <option value="sneha">৯ · স্নেহা — উষ্ণ ও আন্তরিক</option>
-        <option value="tara">১০ · তারা — মিষ্টি ও প্রাণবন্ত</option>
-        <option value="mayabi">১১ · মায়াবী — আবেগময় ও মায়াময়</option>
-      </select></div>
-      <p id="myraDistinctVoiceStatus" class="myra-muted">আলাদা কণ্ঠের মডেল প্যাকেজের অবস্থা পরীক্ষা করা হয়নি।</p>
-      <div class="myra-row"><label for="myraVoiceProfile">🎤 MYRA-র ৪টি আলাদা কণ্ঠ-প্রোফাইল</label><select id="myraVoiceProfile" style="width:100%">
-        <option value="soft16" ${settings.voiceProfile==="soft16"?"selected":""}>১ · ১৬-সুলভ — উঁচু, কোমল ও মিষ্টি টোন</option>
-        <option value="young18" ${settings.voiceProfile==="young18"?"selected":""}>২ · ১৮-সুলভ — স্বাভাবিক, পরিষ্কার ও প্রাণবন্ত</option>
-        <option value="bright20" ${settings.voiceProfile==="bright20"?"selected":""}>৩ · ২০-সুলভ — উজ্জ্বল, দ্রুত ও আত্মবিশ্বাসী</option>
-        <option value="calm24" ${settings.voiceProfile==="calm24"?"selected":""}>৪ · ২৪-সুলভ — নরম, স্থির ও পরিণত টোন</option>
-      </select></div>
-      <div class="myra-row"><label for="myraSpeechSpeed">কথার Speed <strong id="myraSpeechSpeedValue">${Number(settings.speechSpeed ?? 0.93).toFixed(2)}x</strong></label><input id="myraSpeechSpeed" type="range" min="75" max="115" step="1" value="${Math.round((settings.speechSpeed ?? 0.93)*100)}"></div>
-      <p class="myra-muted">এই প্রোফাইলগুলো ভবিষ্যতের নারী কণ্ঠ মডেলের পছন্দ; মডেল সংযুক্ত না হওয়া পর্যন্ত এগুলো আলাদা বাস্তব কণ্ঠ তৈরি করে না।</p>
+      <div class="myra-section">
+      <b>🎙 Mithi Tiny — পরীক্ষামূলক নারী কণ্ঠ</b>
+      <p class="myra-muted">Charvi নারী কণ্ঠে বাংলা ও English পরীক্ষা করুন। এটি পরীক্ষামূলক; দুই ভাষার অডিও যাচাই না হওয়া পর্যন্ত MYRA-র প্রধান কণ্ঠ পরিবর্তন হবে না। BF Engine-এর সেটিংস অপরিবর্তিত থাকবে। API Key অ্যাপে রাখা হয় না।</p>
+      <div class="myra-actions"><button type="button" id="myraVoiceRefresh">মডেল অবস্থা</button><button type="button" id="myraVoiceTest">বাংলা কণ্ঠ পরীক্ষা</button><button type="button" id="myraVoiceEnglishTest">English test</button><button type="button" id="myraMithiStop">থামাও</button></div>
+      <div id="myraBundledVoiceStatus" class="myra-muted" role="status" aria-live="polite">Mithi Tiny-এর অবস্থা পরীক্ষা করা হয়নি।</div>
+    </div>
       <div class="myra-row"><label for="myraProcessingVolume">⚙ প্রসেসিং সাউন্ডের ভলিউম</label><strong id="myraProcessingValue">${Math.round((settings.processingVolume ?? 0.28)*100)}%</strong></div>
       <div class="myra-row"><span class="myra-muted">কম</span><input id="myraProcessingVolume" type="range" min="0" max="100" value="${Math.round((settings.processingVolume ?? 0.28)*100)}" aria-label="প্রসেসিং সাউন্ড ভলিউম"><span class="myra-muted">বেশি</span></div>
       <div class="myra-row"><label for="myraAutoSpeak">উত্তরের পর Myra স্বয়ংক্রিয়ভাবে কথা বলবে</label><input id="myraAutoSpeak" type="checkbox" ${settings.autoSpeak?"checked":""}></div>
@@ -100,48 +84,6 @@
       <div id="myraVoiceSamplePlayer" style="margin-top:10px"></div>
       <div id="myraVoiceSampleStatus" class="myra-muted" role="status" aria-live="polite">নমুনা নির্বাচন করলে এখানে অবস্থা দেখাবে।</div>
     </div><div class="myra-section"><b>নিরাপত্তা ও ডেটা</b><p class="myra-muted">সেটিংস ও মেমোরি এই ডিভাইসের ব্রাউজার স্টোরেজে রাখা হয়। ব্রাউজারের ডেটা মুছে ফেললে এগুলো হারাতে পারে। API Key কখনো এখানে সংরক্ষণ করা হয় না।</p><button type="button" id="myraMicCheck">মাইক্রোফোন পারমিশন পরীক্ষা</button><p id="myraMicStatus" class="myra-muted"></p></div>`;
-    const distinctVoiceControl = content.querySelector("#myraDistinctVoice");
-    const distinctVoiceStatus = content.querySelector("#myraDistinctVoiceStatus");
-    if (distinctVoiceControl && window.MyraVoiceEngine) {
-      const savedVoice = "mayabi";
-      settings.distinctVoice = savedVoice;
-      save();
-      distinctVoiceControl.value = savedVoice;
-      window.MyraVoiceEngine.selectVoice(savedVoice);
-      const updateDistinctVoiceStatus = async () => {
-        const status = await window.MyraVoiceEngine.getStatus();
-        distinctVoiceStatus.textContent = status.installedVoiceCount + "/11 আলাদা কণ্ঠের মডেল ইনস্টল। নির্বাচিত: " + status.selectedVoice.label + "। " + status.reason;
-      };
-      distinctVoiceControl.addEventListener("change", async () => {
-        const selected = window.MyraVoiceEngine.selectVoice(distinctVoiceControl.value);
-        updateSetting("distinctVoice", selected.id);
-        const result = await window.MyraVoiceEngine.loadVoice(selected.id);
-        if (!result.ready) { distinctVoiceStatus.textContent = selected.label + " নির্বাচিত আছে, কিন্তু প্রশিক্ষিত ভয়েস মডেল এখনো যুক্ত হয়নি। " + result.reason; return; }
-        distinctVoiceStatus.textContent = selected.label + " কণ্ঠের মডেল লোড হয়েছে।";
-      });
-      updateDistinctVoiceStatus();
-      // Restore the saved female voice selection. No legacy voice fallback is allowed.
-      window.MyraVoiceEngine.loadVoice(savedVoice).then(result => {
-        distinctVoiceStatus.textContent = result.ready
-          ? result.voice.label + " মডেল প্রস্তুত ও নির্বাচিত।"
-          : result.voice.label + " নির্বাচিত আছে; Mithi Tiny/Mithi v2-এর অন-ডিভাইস রানটাইম এখনো যুক্ত হয়নি। " + result.reason;
-      }).catch(error => {
-        distinctVoiceStatus.textContent = "নির্বাচিত কণ্ঠের মডেল লোড হয়নি। " + (error?.message || "");
-      });
-    }
-    const voiceProfileControl = content.querySelector("#myraVoiceProfile");
-    voiceProfileControl.addEventListener("change", () => {
-      updateSetting("voiceProfile", voiceProfileControl.value);
-      const profile = {
-        soft16: { speed: 1.02 },
-        young18: { speed: 0.98 },
-        bright20: { speed: 1.04 },
-        calm24: { speed: 0.92 }
-      }[voiceProfileControl.value] || { speed: 0.93 };
-      updateSetting("speechSpeed", profile.speed);
-      speedControl.value = String(Math.round(profile.speed * 100));
-      speedValue.textContent = profile.speed.toFixed(2) + "x";
-    });
     const speedControl = content.querySelector("#myraSpeechSpeed");
     const speedValue = content.querySelector("#myraSpeechSpeedValue");
     speedControl.addEventListener("input", () => {
@@ -165,25 +107,34 @@
     content.querySelector("#myraLanguage").addEventListener("change",e=>{updateSetting("language",e.target.value);localStorage.setItem("minhaj-ai-language",e.target.value);});
     content.querySelector("#myraAnimation").addEventListener("change",e=>updateSetting("animation",e.target.checked));
     const voiceStatus = content.querySelector("#myraBundledVoiceStatus");
+    const mithi = window.MyraMithiTiny;
     const refreshVoiceEngine = async () => {
-      const engine = window.MyraVoiceEngine;
-      if (!engine) {
-        voiceStatus.textContent = "MYRA Voice Engine স্ক্রিপ্ট লোড হয়নি।";
-        return;
-      }
-      const status = await engine.getStatus();
+      if (!mithi) { voiceStatus.textContent = "Mithi Tiny test module লোড হয়নি।"; return; }
+      const status = await mithi.getStatus();
       voiceStatus.textContent = status.ready
-        ? "✓ নতুন ভয়েস মডেল প্রস্তুত: " + (status.model?.name || "MYRA custom voice")
-        : "ইঞ্জিন তৈরি ও অ্যাপে সংযুক্ত; কণ্ঠের মডেল এখনো যোগ করা হয়নি। " + (status.reason || "");
+        ? "✓ Mithi Tiny model loaded — Charvi নারী কণ্ঠ বাংলা ও English-এর জন্য প্রস্তুত।"
+        : "Mithi Tiny এখনো প্রস্তুত নয়: " + (status.reason || "মডেল লোড হয়নি।");
     };
     content.querySelector("#myraVoiceRefresh").addEventListener("click", refreshVoiceEngine);
     content.querySelector("#myraVoiceTest").addEventListener("click", async () => {
-      const engine = window.MyraVoiceEngine;
-      if (!engine) { voiceStatus.textContent = "ইঞ্জিন পাওয়া যায়নি।"; return; }
-      const result = await engine.speak("হ্যালো BOSS, আমি MYRA।", settings.volume);
+      if (!mithi) { voiceStatus.textContent = "Mithi Tiny test module পাওয়া যায়নি।"; return; }
+      voiceStatus.textContent = "বাংলা নারী কণ্ঠ তৈরি হচ্ছে...";
+      const result = await mithi.speak("হ্যালো BOSS, আমি MYRA। আমি বাংলায় কথা বলছি।", "bn", settings.volume);
       voiceStatus.textContent = result.spoken
-        ? "✓ নতুন ভয়েস ইঞ্জিন পরীক্ষামূলকভাবে কথা বলেছে।"
-        : "এখনো নতুন কণ্ঠ চালানো যাচ্ছে না: " + (result.reason || "মডেল প্রস্তুত নয়।");
+        ? "✓ বাংলা WAV অডিও তৈরি ও প্লেব্যাক সফল।"
+        : "বাংলা কণ্ঠ পরীক্ষা ব্যর্থ: " + (result.reason || "অজানা সমস্যা");
+    });
+    content.querySelector("#myraVoiceEnglishTest").addEventListener("click", async () => {
+      if (!mithi) { voiceStatus.textContent = "Mithi Tiny test module পাওয়া যায়নি।"; return; }
+      voiceStatus.textContent = "English female voice test চলছে...";
+      const result = await mithi.speak("Hello BOSS, I am MYRA. This is a clear English pronunciation test.", "en", settings.volume);
+      voiceStatus.textContent = result.spoken
+        ? "✓ English WAV audio generated and played successfully."
+        : "English voice test failed: " + (result.reason || "Unknown error");
+    });
+    content.querySelector("#myraMithiStop").addEventListener("click", () => {
+      mithi?.stop?.();
+      voiceStatus.textContent = "Mithi Tiny test audio stopped.";
     });
     refreshVoiceEngine();
 
