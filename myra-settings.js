@@ -39,7 +39,7 @@
   overlay.id = "myraSettingsOverlay";
   overlay.innerHTML = `<section id="myraSettingsPanel" role="dialog" aria-modal="true" aria-label="Myra Settings">
     <h2>MYRA SETTINGS</h2><p class="myra-sub">ভয়েস, সিস্টেম ও মেমোরি নিয়ন্ত্রণ</p>
-    <div class="myra-tabs"><button type="button" data-tab="settings" class="active">⚙ সেটিংস</button><button type="button" data-tab="team">👥 AI Team</button><button type="button" data-tab="memory">▤ মেমোরি</button><button type="button" data-tab="python">🐍 Python</button><button type="button" data-tab="repair">🛠 নিজে ঠিক করো</button><button type="button" data-tab="update">⬆ আপডেট</button></div>
+    <div class="myra-tabs"><button type="button" data-tab="settings" class="active">⚙ সেটিংস</button><button type="button" data-tab="apps">📱 Apps</button><button type="button" data-tab="team">👥 AI Team</button><button type="button" data-tab="memory">▤ মেমোরি</button><button type="button" data-tab="python">🐍 Python</button><button type="button" data-tab="repair">🛠 নিজে ঠিক করো</button><button type="button" data-tab="update">⬆ আপডেট</button></div>
     <div id="myraSettingsContent"></div>
     <div class="myra-actions"><span id="myraSaveState" class="myra-muted" aria-live="polite">সেটিংস এই ডিভাইসে সংরক্ষিত</span><button type="button" id="myraSettingsClose">বন্ধ করুন</button></div>
   </section>`;
@@ -363,6 +363,54 @@
     if(window.MinhajAITeam){show();return;}
     const script=document.createElement("script");script.src="ai-team.js";script.onload=show;script.onerror=()=>{status.textContent="ai-team.js লোড করা যায়নি।";};document.head.append(script);
   }
+  function renderApps() {
+    content.innerHTML = `<div class="myra-section">
+      <b>📱 MINHAJ AI Apps</b>
+      <p class="myra-muted">অ্যাপ মডিউল ও ডিভাইস-লোকাল ইঞ্জিনের সংযোগ। MAYA-র ভয়েস মডেল ফোন/কম্পিউটারের নিজস্ব RAM-এ চলবে; কোনো ক্লাউড TTS fallback ব্যবহার হবে না।</p>
+      <div style="padding:14px;border:1px solid #1b7996;border-radius:10px;background:linear-gradient(135deg,#071f35,#041326)">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:18px;color:#72efff">MAYA · Bengali Female Voice</b><span id="myraMayaAppBadge" class="myra-muted">পরীক্ষা হচ্ছে...</span></div>
+        <p class="myra-muted">লোকাল মডেল · Android ফোন RAM / Windows PC RAM · Offline inference লক্ষ্য</p>
+        <div id="myraMayaAppStatus" role="status" aria-live="polite" style="white-space:pre-wrap;line-height:1.6;color:#c8f5ff">MAYA runtime পরীক্ষা হচ্ছে...</div>
+        <div class="myra-actions"><button type="button" id="myraMayaCheck">সংযোগ পরীক্ষা</button><button type="button" id="myraMayaLoad">লোকাল মডেল লোড</button><button type="button" id="myraMayaStop">থামাও</button></div>
+        <p class="myra-muted">বড় মডেল ব্যবহার করতে ডিভাইসের স্টোরেজ ও RAM লাগবে। মডেল ডাউনলোড/লোড কেবল যাচাইকৃত native runtime থাকলে হবে। এই মুহূর্তে UI ও bridge সংযুক্ত; native model loader এখনো এই build-এ নেই। তাই BF/TinySwara-ই বর্তমান সক্রিয় ভয়েস থাকবে।</p>
+      </div>
+      <div class="myra-row"><label>বর্তমান সক্রিয় ভয়েস</label><strong style="color:#56eaff">BF · অপরিবর্তিত</strong></div>
+      <div class="myra-row"><label>Cloud TTS fallback</label><strong style="color:#ffb0bd">বন্ধ</strong></div>
+    </div>`;
+    const status=content.querySelector("#myraMayaAppStatus");
+    const badge=content.querySelector("#myraMayaAppBadge");
+    const api=window.MyraMayaApp;
+    const refresh=async()=>{
+      status.textContent="ডিভাইসের MAYA runtime পরীক্ষা হচ্ছে...";
+      try{
+        const info=await api?.getStatus?.();
+        if(!info){badge.textContent="Bridge unavailable";status.textContent="MAYA app bridge পাওয়া যায়নি। অ্যাপের JavaScript bundle পরীক্ষা করুন।";return;}
+        const ready=info.ready===true;
+        badge.textContent=ready?"READY":(info.connected?"BRIDGE CONNECTED":"RUNTIME NOT INSTALLED");
+        status.textContent=[
+          ready?"✓ MAYA local model প্রস্তুত।":"MAYA local model এখনো প্রস্তুত নয়।",
+          "Execution: "+(info.location||"device-local"),
+          "Native bridge: "+(info.connected?"সংযুক্ত":"এই build-এ নেই"),
+          "Cloud fallback: "+(info.cloudFallback===false?"বন্ধ":"অনুমোদিত নয়"),
+          info.reason||""
+        ].filter(Boolean).join("\\n");
+      }catch(error){badge.textContent="CHECK FAILED";status.textContent=error.message||"MAYA runtime পরীক্ষা ব্যর্থ।";}
+    };
+    content.querySelector("#myraMayaCheck").addEventListener("click",refresh);
+    content.querySelector("#myraMayaLoad").addEventListener("click",async()=>{
+      status.textContent="লোকাল model loader খোঁজা হচ্ছে...";
+      try{
+        const result=await api?.loadModel?.({name:"MAYA Bengali local model"});
+        status.textContent=result?.ready?"✓ MAYA model loaded.":(result?.reason||"এই build-এ native model loader পাওয়া যায়নি।");
+        badge.textContent=result?.ready?"READY":"NOT INSTALLED";
+      }catch(error){status.textContent=error.message||"লোকাল মডেল লোড করা যায়নি।";}
+    });
+    content.querySelector("#myraMayaStop").addEventListener("click",async()=>{
+      try{await api?.stop?.();status.textContent="MAYA speech stop command পাঠানো হয়েছে।";}
+      catch(error){status.textContent=error.message||"MAYA থামানো যায়নি।";}
+    });
+    refresh();
+  }
   function renderPython() {
     content.innerHTML = `<div class="myra-section">
       <b>🐍 MYRA Python Engine</b>
@@ -495,7 +543,7 @@ print("মোট যোগফল:", sum(numbers))</textarea>
     });
     content.querySelector("#myraMemoryRefresh").addEventListener("click",renderMemory);
   }
-  function render(){overlay.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));tab==="settings"?renderSettings():tab==="team"?renderTeam():tab==="memory"?renderMemory():tab==="python"?renderPython():tab==="repair"?renderSelfRepair():renderUpdate();}
+  function render(){overlay.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));tab==="settings"?renderSettings():tab==="apps"?renderApps():tab==="team"?renderTeam():tab==="memory"?renderMemory():tab==="python"?renderPython():tab==="repair"?renderSelfRepair():renderUpdate();}
   function open(){overlay.style.display="flex";tab="settings";render();}
   function close(){overlay.style.display="none";}
   overlay.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;render();}));
