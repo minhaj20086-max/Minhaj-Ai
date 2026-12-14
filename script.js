@@ -382,9 +382,8 @@
       return true;
     }
 
-    // Mithi Tiny (Charvi) remains MYRA's primary female voice.
-    // If its CPU request fails, try only a device voice positively identified as female.
-    // BF engine/settings are never called or modified here.
+    // Mithi Tiny (Charvi) is MYRA's primary female voice.
+    // If it fails, only a device voice positively identified as female may be used as backup.
     window.MyraMithiTiny?.stop?.();
     window.MyraAudioPlayer?.stop?.();
     window.speechSynthesis?.cancel?.();
@@ -496,8 +495,6 @@
     if (emotionEl && window.MyraEmotion) {
       const detectedEmotion = window.MyraEmotion.detectEmotion(text);
       emotionEl.textContent = detectedEmotion;
-      // Pass BOSS's conversational emotion to the existing BF voice runtime.
-      window.MyraCurrentEmotion = detectedEmotion;
     }
     setStatus("শুনছি, BOSS…");
     window.MinhajUISounds?.startProcessing?.();
