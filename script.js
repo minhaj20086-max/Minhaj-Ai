@@ -383,7 +383,8 @@
     }
 
     // Mithi Tiny (Charvi) is MYRA's approved primary female voice for Bengali and English.
-    // Keep the legacy BF/Mayabi engine files and settings untouched.
+    // Cancel only an older pending MYRA synthesis; BF/Mayabi settings remain untouched.
+    window.MyraMithiTiny?.stop?.();
     window.MyraAudioPlayer?.stop?.();
     window.speechSynthesis?.cancel?.();
     const engine = window.MyraMithiTiny;
@@ -398,9 +399,11 @@
         return false;
       }
       const language = detectMessageLanguage(message);
-      // The chat answer is never blocked by slow voice synthesis. Keep spoken
-      // output concise, while the full answer remains visible in the chat.
-      const spokenText = message.length > 700 ? message.slice(0, 690).replace(/[\\s,;:—-]+$/, "") + "…" : message;
+      // Keep the full answer in chat, but speak a short first segment so the
+      // CPU-only Tiny model can start audio much sooner on a low-memory Railway instance.
+      const spokenText = message.length > 180
+        ? message.slice(0, 175).replace(/[\\s,;:—-]+$/, "") + "…"
+        : message;
       setStatus("MYRA Charvi নারী কণ্ঠে কথা বলার প্রস্তুতি নিচ্ছে…");
       const result = await engine.speak(spokenText, language, window.MyraSettings?.get?.().volume ?? 0.85);
       if (result?.spoken) {
