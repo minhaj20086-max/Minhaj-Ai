@@ -48,7 +48,7 @@
       { name: "MYRA কণ্ঠ", ok: !!window.MyraMithiTiny?.speak && voiceConfigured, detail: window.MyraMithiTiny?.speak && voiceConfigured ? "Mithi Tiny API ও সার্ভার ঠিকানা পাওয়া গেছে; অডিও পরীক্ষা আলাদা করে করতে হবে" : "Mithi Tiny API বা সার্ভার ঠিকানা পাওয়া যায়নি; কণ্ঠের সেটিংস বদলানো হয়নি" },
       { name: "Web Worker", ok: typeof Worker === "function", detail: typeof Worker === "function" ? "Worker সমর্থিত" : "এই পরিবেশে Worker নেই" },
       { name: "Voice Recognition", ok: !!(window.SpeechRecognition || window.webkitSpeechRecognition || window.Capacitor?.Plugins?.MyraCommander?.recognizeOnce), detail: "ডিভাইসের voice recognition API পরীক্ষা" },
-      { name: "Voice Output", ok: ("speechSynthesis" in window) || !!window.MinhajElevenLabs, detail: "কণ্ঠ চালানোর API উপস্থিতি পরীক্ষা; কণ্ঠের কনফিগারেশন পরিবর্তন করা হয়নি" }
+      { name: "Voice Output", ok: !!window.MyraMithiTiny?.speak || ("speechSynthesis" in window), detail: "Mithi Tiny বা ডিভাইসের কণ্ঠ চালানোর API উপস্থিতি পরীক্ষা" }
     ];
     results.push({
       name: "সাম্প্রতিক JavaScript সমস্যা",
