@@ -1,4 +1,4 @@
-/* MYRA online Bengali female voice runtime. Existing voice remains the fallback. */
+/* MYRA primary BF/TinySwara Bengali female voice runtime. */
 (() => {
   "use strict";
   const endpoint = String(window.MYRA_TTS_ENDPOINT || "").replace(/\/$/, "");
@@ -7,7 +7,8 @@
   let audio = null;
   let objectUrl = null;
   const runtime = {
-    async loadModel() {
+    async loadVoiceModel({ id }) {
+      if (id !== "maya") return { ready: false, reason: "এই BF ইঞ্জিনে আপাতত Maya-ই প্রধান ইনস্টল করা কণ্ঠ; অন্য কণ্ঠের আলাদা model package নেই।" };
       const response = await fetch(endpoint + "/health", { cache: "no-store", signal: AbortSignal.timeout(20000) });
       if (!response.ok) throw new Error("MYRA voice server HTTP " + response.status);
       const data = await response.json();
@@ -64,8 +65,8 @@
       if (!blob.size) throw new Error("ভয়েস ইঞ্জিন কোনো অডিও দেয়নি।");
       // Reuse the app's already-unlocked audio player on Android/WebView.
       // This avoids autoplay rejection after the TTS network request finishes.
-      if (window.MinhajElevenLabs?.playBlob) {
-        window.MinhajElevenLabs.setVolume?.(volume);
+      if (window.MyraAudioPlayer?.playBlob) {
+        window.MyraAudioPlayer.setVolume?.(volume);
         await window.MinhajElevenLabs.playBlob(blob);
         return { spoken: true };
       }
@@ -88,7 +89,7 @@
     },
     async getStatus() { return { ready: true, voice: "BF" }; }
   };
-  window.MyraVoiceEngine.attachRuntime(runtime).then(() => window.MyraVoiceEngine.loadModel())
+  window.MyraVoiceEngine.attachRuntime(runtime).then(() => window.MyraVoiceEngine.loadVoice("maya"))
     .then(status => window.dispatchEvent(new CustomEvent("myra-remote-voice-status", { detail: status })))
     .catch(error => window.dispatchEvent(new CustomEvent("myra-remote-voice-status", { detail: { ready: false, reason: error.message } })));
 })();
