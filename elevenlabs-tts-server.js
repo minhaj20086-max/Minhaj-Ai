@@ -33,6 +33,9 @@ const GITHUB_BUILD_TOKEN = process.env.GITHUB_BUILD_TOKEN;
 const GITHUB_BUILD_REPO = process.env.GITHUB_BUILD_REPO || "minhaj20086-max/Minhaj-Ai";
 const GITHUB_BUILD_WORKFLOW = process.env.GITHUB_BUILD_WORKFLOW || "build-windows.yml";
 const MINHAJ_ADMIN_TOKEN = process.env.MINHAJ_ADMIN_TOKEN;
+const MITHI_API_KEY = process.env.MITHI_API_KEY || "";
+const MITHI_TTS_URL = process.env.MITHI_TTS_URL || "http://myra-mithi-tiny-experimental.railway.internal:8080/api/tts";
+const MITHI_HEALTH_URL = process.env.MITHI_HEALTH_URL || "http://myra-mithi-tiny-experimental.railway.internal:8080/health";
 const GITHUB_API = "https://api.github.com";
 const upgradeProposals = new Map();
 let lastBuildDispatchAt = 0;
@@ -654,6 +657,72 @@ const server = http.createServer(async (req, res) => {
     } catch (error) {
       console.error("YouTube search error:", error.message);
       return send(res, 502, JSON.stringify({ error: "YouTube search service error" }));
+    }
+  }
+
+
+  // Experimental Mithi Tiny proxy. The model API key stays on Railway only.
+  if (req.method === "GET" && pathname === "/api/tts/mithi/health") {
+    try {
+      const upstream = await fetch(MITHI_HEALTH_URL, { signal: AbortSignal.timeout(15000) });
+      const health = await upstream.json().catch(() => ({}));
+      return send(res, upstream.ok ? 200 : 502, JSON.stringify({
+        ok: upstream.ok && health.ok === true,
+        service: health.service || "myra-mithi-tiny-experimental",
+        model: health.model || "Oomni/mithi-tiny",
+        model_loaded: health.model_loaded === true,
+        model_error: health.model_error || null,
+        female_voice: "charvi",
+        production_cutover: false
+      }));
+    } catch (error) {
+      return send(res, 502, JSON.stringify({ ok: false, error: "Mithi Tiny health check failed", detail: String(error.message || error).slice(0, 180) }));
+    }
+  }
+
+  if (req.method === "POST" && pathname === "/api/tts/mithi") {
+    if (!MITHI_API_KEY) return send(res, 503, JSON.stringify({ error: "MITHI_API_KEY is not configured on the main Railway service." }));
+    try {
+      let raw = "";
+      for await (const chunk of req) {
+        raw += chunk;
+        if (raw.length > 12000) return send(res, 413, JSON.stringify({ error: "Request is too large" }));
+      }
+      const input = JSON.parse(raw || "{}");
+      const text = String(input.text || "").trim();
+      const lang = String(input.lang || "bn");
+      if (!text) return send(res, 400, JSON.stringify({ error: "Text is required" }));
+      if (text.length > 700) return send(res, 413, JSON.stringify({ error: "Text exceeds the Mithi Tiny 700-character limit" }));
+      if (!["bn", "en"].includes(lang)) return send(res, 400, JSON.stringify({ error: "Only Bengali and English are enabled for MYRA." }));
+      const upstream = await fetch(MITHI_TTS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Mithi-API-Key": MITHI_API_KEY },
+        body: JSON.stringify({ text, lang, voice: "charvi" }),
+        signal: AbortSignal.timeout(90000)
+      });
+      if (!upstream.ok) {
+        const detail = await upstream.text().catch(() => "");
+        return send(res, upstream.status === 503 ? 503 : 502, JSON.stringify({
+          error: "Mithi Tiny could not synthesize speech",
+          upstreamStatus: upstream.status,
+          detail: detail.replace(/\\s+/g, " ").slice(0, 240)
+        }));
+      }
+      const audio = Buffer.from(await upstream.arrayBuffer());
+      if (audio.length < 100 || audio.length > 12 * 1024 * 1024) return send(res, 502, JSON.stringify({ error: "Mithi Tiny returned invalid audio" }));
+      res.writeHead(200, {
+        "Content-Type": "audio/wav",
+        "Content-Length": audio.length,
+        "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(String(req.headers.origin || "null")) ? String(req.headers.origin || "null") : "null",
+        "Vary": "Origin",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff"
+      });
+      return res.end(audio);
+    } catch (error) {
+      const timedOut = error.name === "TimeoutError" || error.name === "AbortError";
+      console.error("Mithi Tiny proxy error:", String(error.message || error).slice(0, 180));
+      return send(res, timedOut ? 504 : 502, JSON.stringify({ error: timedOut ? "Mithi Tiny timed out" : "Mithi Tiny proxy failed" }));
     }
   }
 
