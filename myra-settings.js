@@ -58,10 +58,10 @@
       <div class="myra-row"><label for="myraVolume">🔊 Myra-র কথা বলার সাউন্ড</label><strong id="myraVolumeValue">${Math.round(settings.volume*100)}%</strong></div>
       <div class="myra-row"><span class="myra-muted">কম</span><input id="myraVolume" type="range" min="0" max="100" value="${Math.round(settings.volume*100)}" aria-label="ভয়েস ভলিউম"><span class="myra-muted">বেশি</span></div>
       <div class="myra-section">
-      <b>🎙 Mithi Tiny — পরীক্ষামূলক নারী কণ্ঠ</b>
-      <p class="myra-muted">Charvi নারী কণ্ঠে বাংলা ও English পরীক্ষা করুন। এটি পরীক্ষামূলক; দুই ভাষার অডিও যাচাই না হওয়া পর্যন্ত MYRA-র প্রধান কণ্ঠ পরিবর্তন হবে না। BF Engine-এর সেটিংস অপরিবর্তিত থাকবে। API Key অ্যাপে রাখা হয় না।</p>
+      <b>🎙 Mithi Tiny — MYRA-র প্রধান নারী কণ্ঠ</b>
+      <p class="myra-muted">Charvi নারী কণ্ঠে MYRA বাংলা ও English-এ কথা বলে। এটিই MYRA-র প্রধান কণ্ঠ। API Key অ্যাপে রাখা হয় না।</p>
       <div class="myra-actions"><button type="button" id="myraVoiceRefresh">মডেল অবস্থা</button><button type="button" id="myraVoiceTest">বাংলা কণ্ঠ পরীক্ষা</button><button type="button" id="myraVoiceEnglishTest">English test</button><button type="button" id="myraMithiStop">থামাও</button></div>
-      <div id="myraBundledVoiceStatus" class="myra-muted" role="status" aria-live="polite">Mithi Tiny-এর অবস্থা পরীক্ষা করা হয়নি।</div>
+      <div id="myraBundledVoiceStatus" class="myra-muted" role="status" aria-live="polite">Mithi Tiny প্রধান কণ্ঠের অবস্থা পরীক্ষা করা হয়নি।</div>
     </div>
       <div class="myra-row"><label for="myraProcessingVolume">⚙ প্রসেসিং সাউন্ডের ভলিউম</label><strong id="myraProcessingValue">${Math.round((settings.processingVolume ?? 0.28)*100)}%</strong></div>
       <div class="myra-row"><span class="myra-muted">কম</span><input id="myraProcessingVolume" type="range" min="0" max="100" value="${Math.round((settings.processingVolume ?? 0.28)*100)}" aria-label="প্রসেসিং সাউন্ড ভলিউম"><span class="myra-muted">বেশি</span></div>
