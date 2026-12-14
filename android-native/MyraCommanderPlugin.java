@@ -2,6 +2,7 @@ package com.minhajahmed.minhajai;
 
 import android.Manifest;
 import android.app.Notification;
+import android.app.ActivityManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.os.Build;
@@ -511,6 +512,29 @@ public class MyraCommanderPlugin extends Plugin {
     else if ("sound".equals(panel)) action = Settings.ACTION_SOUND_SETTINGS;
     else if ("display".equals(panel)) action = Settings.ACTION_DISPLAY_SETTINGS;
     getActivity().startActivity(new Intent(action)); call.resolve();
+  }
+
+  // Read this Android device's memory budget so MAYA can size an on-device model safely.
+  // This reports OS-managed memory; it does not reserve or consume the phone's RAM.
+  @PluginMethod
+  public void getMayaDeviceInfo(PluginCall call) {
+    try {
+      ActivityManager manager = (ActivityManager) getContext().getSystemService(android.content.Context.ACTIVITY_SERVICE);
+      ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
+      manager.getMemoryInfo(memory);
+      JSObject result = new JSObject();
+      result.put("totalRamMb", Math.round(memory.totalMem / (1024.0 * 1024.0)));
+      result.put("availableRamMb", Math.round(memory.availMem / (1024.0 * 1024.0)));
+      result.put("lowMemory", memory.lowMemory);
+      result.put("lowRamDevice", manager.isLowRamDevice());
+      result.put("appMemoryClassMb", manager.getMemoryClass());
+      result.put("appLargeMemoryClassMb", manager.getLargeMemoryClass());
+      result.put("inferenceLocation", "same-android-device");
+      result.put("ramReserved", false);
+      call.resolve(result);
+    } catch (Exception e) {
+      call.reject("ফোনের মেমোরি তথ্য পাওয়া যায়নি: " + e.getMessage());
+    }
   }
 
   // MYRA offline Bengali female TTS through the installed Sherpa-ONNX Android TTS engine.
