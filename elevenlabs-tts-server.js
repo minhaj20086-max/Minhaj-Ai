@@ -175,27 +175,41 @@ async function requestLegacyAI(message, systemPrompt) {
   return reply.trim();
 }
 
+const chatProviderCooldowns = new Map();
+
 async function requestAI(message) {
   const systemPrompt = "তুমি MINHAJ AI। BOSS-কে বাংলায় সহজ, সম্মানজনক ও বাস্তবসম্মতভাবে সাহায্য করবে। দেওয়া শেয়ার্ড মেমোরি ও টিমের ভূমিকা প্রাসঙ্গিক হলে ব্যবহার করবে। নিজেকে আলাদা বাহ্যিক AI সিস্টেম বলে দাবি করবে না।";
+  const now = Date.now();
   const providers = [
-    // Gemini is the primary chat provider; Cloudflare and legacy are fallbacks.
-    { name: "Gemini", enabled: Boolean(GEMINI_API_KEY), run: () => requestGemini(message, systemPrompt) },
-    { name: "Cloudflare Workers AI", enabled: Boolean(CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN), run: () => requestCloudflare(message, systemPrompt) },
-    { name: "Legacy AI", enabled: Boolean(AI_API_KEY), run: () => requestLegacyAI(message, systemPrompt) }
+    // Keep Gemini first, but temporarily bypass providers that just returned
+    // overload/rate-limit/timeout errors so the next message is faster.
+    { name: "Gemini", key: "gemini", enabled: Boolean(GEMINI_API_KEY), run: () => requestGemini(message, systemPrompt) },
+    { name: "Cloudflare Workers AI", key: "cloudflare", enabled: Boolean(CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN), run: () => requestCloudflare(message, systemPrompt) },
+    { name: "Legacy AI", key: "legacy", enabled: Boolean(AI_API_KEY), run: () => requestLegacyAI(message, systemPrompt) }
   ];
   const errors = [];
   for (const provider of providers) {
     if (!provider.enabled) continue;
+    const coolingUntil = chatProviderCooldowns.get(provider.key) || 0;
+    if (coolingUntil > now) {
+      errors.push(provider.name + ": সাময়িক বিরতিতে");
+      continue;
+    }
     try {
       const reply = await provider.run();
+      chatProviderCooldowns.delete(provider.key);
       console.log("MINHAJ AI chat provider:", provider.name);
       return reply;
     } catch (error) {
-      errors.push(provider.name + ": " + error.message);
-      console.error(provider.name + " failed; trying next provider:", error.message);
+      const detail = String(error?.message || error);
+      errors.push(provider.name + ": " + detail);
+      if (/HTTP (?:429|503)|timeout|aborted|timed out/i.test(detail)) {
+        chatProviderCooldowns.set(provider.key, Date.now() + (provider.key === "gemini" ? 120000 : 45000));
+      }
+      console.error(provider.name + " failed; trying next provider:", detail);
     }
   }
-  throw new Error(errors.length ? "All configured AI providers failed: " + errors.join(" | ") : "No AI provider is configured on the server");
+  throw new Error(errors.length ? "সব AI সার্ভার সাময়িক ব্যস্ত। আবার চেষ্টা করো। (" + errors.join(" | ") + ")" : "No AI provider is configured on the server");
 }
 
 
