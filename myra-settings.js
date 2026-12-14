@@ -372,7 +372,7 @@
         <p class="myra-muted">লোকাল মডেল · Android ফোন RAM / Windows PC RAM · Offline inference লক্ষ্য</p>
         <div id="myraMayaAppStatus" role="status" aria-live="polite" style="white-space:pre-wrap;line-height:1.6;color:#c8f5ff">MAYA runtime পরীক্ষা হচ্ছে...</div>
         <div class="myra-actions"><button type="button" id="myraMayaCheck">সংযোগ পরীক্ষা</button><button type="button" id="myraMayaLoad">লোকাল মডেল লোড</button><button type="button" id="myraMayaStop">থামাও</button></div>
-        <p class="myra-muted">বড় মডেল ব্যবহার করতে ডিভাইসের স্টোরেজ ও RAM লাগবে। মডেল ডাউনলোড/লোড কেবল যাচাইকৃত native runtime থাকলে হবে। এই মুহূর্তে UI ও bridge সংযুক্ত; native model loader এখনো এই build-এ নেই। তাই BF/TinySwara-ই বর্তমান সক্রিয় ভয়েস থাকবে।</p>
+        <p class="myra-muted">বড় মডেল ব্যবহার করতে ডিভাইসের স্টোরেজ ও RAM লাগবে। মডেল ডাউনলোড/লোড কেবল যাচাইকৃত native runtime থাকলে হবে। Android command bridge আলাদা; এটি MAYA model নয়। MAYA-র native model loader এখনো এই build-এ নেই। তাই BF/TinySwara-ই বর্তমান সক্রিয় ভয়েস থাকবে।</p>
       </div>
       <div class="myra-row"><label>বর্তমান সক্রিয় ভয়েস</label><strong style="color:#56eaff">BF · অপরিবর্তিত</strong></div>
       <div class="myra-row"><label>Cloud TTS fallback</label><strong style="color:#ffb0bd">বন্ধ</strong></div>
@@ -390,7 +390,9 @@
         status.textContent=[
           ready?"✓ MAYA local model প্রস্তুত।":"MAYA local model এখনো প্রস্তুত নয়।",
           "Execution: "+(info.location||"device-local"),
-          "Native bridge: "+(info.connected?"সংযুক্ত":"এই build-এ নেই"),
+          "MAYA native model: "+(info.connected?"bridge সংযুক্ত":"এখনো যুক্ত হয়নি"),
+          "Android command bridge: "+(info.commanderConnected?"সংযুক্ত":"পাওয়া যায়নি"),
+          info.systemOfflineTtsInstalled?"ফোনে একটি system offline TTS engine আছে; এটি MAYA নয় এবং সক্রিয় করা হয়নি.":"",
           "Cloud fallback: "+(info.cloudFallback===false?"বন্ধ":"অনুমোদিত নয়"),
           info.reason||""
         ].filter(Boolean).join("\\n");
