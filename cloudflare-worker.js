@@ -162,6 +162,39 @@ export default {
         return json({ ok: false, error: "ছবি তৈরি করা যায়নি। Workers AI free quota বা image model availability পরীক্ষা করুন।" }, 503);
       }
     }
+    if (request.method === "POST" && url.pathname === "/api/dashboard-from-image") {
+      if (rateLimited(request)) return json({ ok: false, error: "Free server rate limit reached. একটু পরে আবার চেষ্টা করুন।" }, 429);
+      let body;
+      try {
+        const raw = await request.text();
+        if (raw.length > 5_000_000) return json({ ok: false, error: "ছবিটি বড়। ৪ MB-এর মধ্যে JPG/PNG পাঠাও।" }, 413);
+        body = JSON.parse(raw || "{}");
+      } catch { return json({ ok: false, error: "ছবির request সঠিক নয়।" }, 400); }
+      const image = String(body.image || "");
+      const instruction = String(body.instruction || "").trim().slice(0, 1200);
+      if (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(image)) {
+        return json({ ok: false, error: "JPG, PNG বা WebP ছবি পাঠাও।" }, 400);
+      }
+      if (!env.AI) return json({ ok: false, error: "Workers AI binding is not configured" }, 503);
+      try {
+        const result = await env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct", {
+          messages: [
+            { role: "system", content: "You are MYRA, a senior frontend engineer. Inspect the supplied dashboard screenshot and create a responsive, mobile-first dashboard that closely matches its visual layout, colors, spacing, typography, cards, navigation and controls. Return ONLY a complete standalone HTML document with embedded CSS and minimal vanilla JavaScript. No markdown fences, no explanations, no external libraries, no network calls, no tracking, no credential collection, and no requests for permissions. Use accessible buttons and safe placeholder content. Do not claim that controls connect to real services. Keep all generated code self-contained." },
+            { role: "user", content: "Build a new dashboard based on this screenshot. " + (instruction || "Match the screenshot as closely as possible.") }
+          ],
+          image,
+          max_tokens: 3500,
+          temperature: 0.2
+        });
+        let html = String(result?.response || result?.result?.response || "").trim();
+        html = html.replace(/^```(?:html)?\s*/i, "").replace(/\s*```$/, "");
+        if (!html || !/<html[\s>]|<!doctype html/i.test(html)) throw new Error("Vision model did not return a complete HTML page");
+        return json({ ok: true, html, model: "@cf/meta/llama-3.2-11b-vision-instruct" });
+      } catch (error) {
+        console.error("Dashboard image generation failed:", error?.message || error);
+        return json({ ok: false, error: "ছবি থেকে ড্যাশবোর্ড তৈরি হয়নি। Cloudflare Vision model-এর access/license এবং AI quota পরীক্ষা করো।" }, 503);
+      }
+    }
     if (request.method === "POST" && url.pathname === "/api/chat") {
       if (rateLimited(request)) return json({ error: "Free server rate limit reached. একটু পরে আবার চেষ্টা করুন।" }, 429);
       let body;
