@@ -218,19 +218,14 @@
         const send=content.querySelector("#myraTeamChatSend");send.disabled=true;
         chatStatus.textContent=agent.name+" উত্তর দিচ্ছে...";
         try{
-          const recent=(chats[agent.id]||[]).slice(-12).map(item=>(item.from==="boss"?"BOSS":"তুমি")+" : "+item.text).join("\
-");
-          const prompt="তুমি MINHAJ AI-এর টিম সদস্য "+agent.name+"। তোমার দায়িত্ব: "+agent.role+". "+team.addressRule+" BOSS-এর সঙ্গে স্বাভাবিক সরাসরি বাংলায় কথোপকথন করো। আগের কথার প্রসঙ্গ ধরে উত্তর দাও। শুধু আলোচনা, ব্যাখ্যা, খসড়া ও পরামর্শ দিতে পারো। কোনো বাস্তব কাজ, ফাইল পরিবর্তন, ডিভাইস নিয়ন্ত্রণ, অ্যাকাউন্টে প্রবেশ, ভিডিও সম্পাদনা বা প্রকাশনা শুরু/সম্পন্ন হয়েছে বলে দাবি করবে না। এমন কাজ চাইলে আগে কাজের বিবরণ বুঝিয়ে BOSS-এর স্পষ্ট অনুমতি চাইবে; অনুমতি না পাওয়া পর্যন্ত কাজ করবে না।\
-\
-সাম্প্রতিক কথোপকথন:\
-"+recent;
+          const recent=(chats[agent.id]||[]).slice(-12).map(item=>(item.from==="boss"?"BOSS":"তুমি")+" : "+item.text).join("\n");
+          const prompt="তুমি MINHAJ AI-এর টিম সদস্য "+agent.name+"। তোমার দায়িত্ব: "+agent.role+". "+team.addressRule+" BOSS-এর সঙ্গে স্বাভাবিক সরাসরি বাংলায় কথোপকথন করো। আগের কথার প্রসঙ্গ ধরে উত্তর দাও। শুধু আলোচনা, ব্যাখ্যা, খসড়া ও পরামর্শ দিতে পারো। কোনো বাস্তব কাজ, ফাইল পরিবর্তন, ডিভাইস নিয়ন্ত্রণ, অ্যাকাউন্টে প্রবেশ, ভিডিও সম্পাদনা বা প্রকাশনা শুরু/সম্পন্ন হয়েছে বলে দাবি করবে না। এমন কাজ চাইলে আগে কাজের বিবরণ বুঝিয়ে BOSS-এর স্পষ্ট অনুমতি চাইবে; অনুমতি না পাওয়া পর্যন্ত কাজ করবে না।\n\nসাম্প্রতিক কথোপকথন:\n"+recent;
           const result=await window.MinhajAIChat.ask(prompt);
           if(!result?.ok)throw new Error(result?.error||result?.reply||"AI উত্তর পাওয়া যায়নি");
           const answer=String(result.reply||"").trim()||"BOSS, আমি শুনছি। আরেকটু বলুন।";
           const latest=readChats();const list=Array.isArray(latest[agent.id])?latest[agent.id]:[];
           list.push({from:"agent",text:answer,at:new Date().toISOString()});latest[agent.id]=list.slice(-40);writeChats(latest);
-          window.MyraMemory?.record?.("AI TEAM CHAT",agent.name,"BOSS: "+message+"\
-"+agent.name+": "+answer,"team-chat");
+          window.MyraMemory?.record?.("AI TEAM CHAT",agent.name,"BOSS: "+message+"\n"+agent.name+": "+answer,"team-chat");
           renderChat();chatStatus.textContent=agent.name+"-এর উত্তর সংরক্ষিত হয়েছে।";
         }catch(error){chatStatus.textContent="উত্তর পাওয়া যায়নি: "+(error.message||error);}
         finally{send.disabled=false;}
@@ -249,9 +244,7 @@
       const writeMeetingBoard=value=>{try{localStorage.setItem(meetingKey,JSON.stringify(value.slice(-160)));}catch(_){}};
       const renderMeetingBoard=()=>{
         const rows=readMeetingBoard();
-        meetingLog.textContent=rows.length?rows.map(item=>(item.from==="boss"?"BOSS":item.name)+" : "+item.text).join("
-
-"):"BOSS, মিটিং শুরু করতে নিচে লিখুন।";
+        meetingLog.textContent=rows.length?rows.map(item=>(item.from==="boss"?"BOSS":item.name)+" : "+item.text).join("\n\n"):"BOSS, মিটিং শুরু করতে নিচে লিখুন।";
         meetingLog.scrollTop=meetingLog.scrollHeight;
       };
       content.querySelector("#myraGroupMeetingClear").addEventListener("click",()=>{
@@ -270,15 +263,10 @@
           for(let index=0;index<team.agents.length;index++){
             const agent=team.agents[index];
             meetingStatus.textContent=(index+1)+"/"+team.agents.length+" — "+agent.name+" উত্তর দিচ্ছে...";
-            const recent=readMeetingBoard().slice(-18).map(item=>(item.from==="boss"?"BOSS":item.name)+" : "+item.text).join("
-");
-            const prompt="তুমি MINHAJ AI-এর ১৬ সদস্যের গ্রুপ মিটিংয়ে "+agent.name+"। তোমার দায়িত্ব: "+agent.role+". "+team.addressRule+" BOSS-এর বক্তব্যের উত্তর দাও এবং আগের সদস্যদের কথার সঙ্গে প্রাসঙ্গিকভাবে আলোচনা করো। ২-৪টি বাক্যে বাংলায় উত্তর দাও। এটি শুধু আলোচনা, মতামত ও পরিকল্পনা; কোনো বাস্তব কাজ, ফাইল পরিবর্তন, ডিভাইস নিয়ন্ত্রণ, অ্যাকাউন্টে প্রবেশ, ভিডিও সম্পাদনা বা প্রকাশনা করবে না এবং এমন কাজ হয়েছে বলেও দাবি করবে না। কাজের প্রস্তাব উঠলে BOSS-এর স্পষ্ট অনুমতি প্রয়োজন বলে জানাবে.
-
-মিটিংয়ের সাম্প্রতিক আলোচনা:
-"+recent+"
-
-এখন "+agent.name+" হিসেবে তোমার বক্তব্য:";
+            const recent=readMeetingBoard().slice(-18).map(item=>(item.from==="boss"?"BOSS":item.name)+" : "+item.text).join("\n");
+            const prompt="তুমি MINHAJ AI-এর ১৬ সদস্যের গ্রুপ মিটিংয়ে "+agent.name+"। তোমার দায়িত্ব: "+agent.role+". "+team.addressRule+" BOSS-এর বক্তব্যের উত্তর দাও এবং আগের সদস্যদের কথার সঙ্গে প্রাসঙ্গিকভাবে আলোচনা করো। ২-৪টি বাক্যে বাংলায় উত্তর দাও। এটি শুধু আলোচনা, মতামত ও পরিকল্পনা; কোনো বাস্তব কাজ, ফাইল পরিবর্তন, ডিভাইস নিয়ন্ত্রণ, অ্যাকাউন্টে প্রবেশ, ভিডিও সম্পাদনা বা প্রকাশনা করবে না এবং এমন কাজ হয়েছে বলেও দাবি করবে না। কাজের প্রস্তাব উঠলে BOSS-এর স্পষ্ট অনুমতি প্রয়োজন বলে জানাবে。\n\nমিটিংয়ের সাম্প্রতিক আলোচনা:\n"+recent+"\n\nএখন "+agent.name+" হিসেবে তোমার বক্তব্য:";
             const result=await window.MinhajAIChat.ask(prompt);
+
             if(!result?.ok)throw new Error(agent.name+"-এর উত্তর পাওয়া যায়নি: "+(result?.error||result?.reply||"AI backend error"));
             const answer=String(result.reply||"").trim();
             const latest=readMeetingBoard();
@@ -286,10 +274,8 @@
             writeMeetingBoard(latest);renderMeetingBoard();
           }
           const finalRows=readMeetingBoard().slice(-17);
-          window.MyraMemory?.record?.("AI TEAM GROUP MEETING","১৬ জনের মিটিং",finalRows.map(item=>item.name+" : "+item.text).join("
-"),"team-group-meeting");
-          team.saveMeeting?.({id:Date.now().toString(36),type:"group",title:"১৬ জনের মিটিং",notes:finalRows.map(item=>item.name+" : "+item.text).join("
-").slice(0,5000),createdAt:new Date().toISOString()});
+          window.MyraMemory?.record?.("AI TEAM GROUP MEETING","১৬ জনের মিটিং",finalRows.map(item=>item.name+" : "+item.text).join("\n"),"team-group-meeting");
+          team.saveMeeting?.({id:Date.now().toString(36),type:"group",title:"১৬ জনের মিটিং",notes:finalRows.map(item=>item.name+" : "+item.text).join("\n").slice(0,5000),createdAt:new Date().toISOString()});
           meetingStatus.textContent="✓ ১৬ জনের পালাক্রমিক উত্তর মিটিং বোর্ডে সংরক্ষিত হয়েছে।";
         }catch(error){meetingStatus.textContent="মিটিং মাঝপথে থেমেছে: "+(error.message||error)+". আবার পাঠালে আলোচনা চালানো যাবে।";}
         finally{meetingSend.disabled=false;}
@@ -360,8 +346,7 @@
           info.systemOfflineTtsInstalled?"ফোনে একটি system offline TTS engine আছে; এটি MAYA নয় এবং সক্রিয় করা হয়নি.":"",
           "Cloud fallback: "+(info.cloudFallback===false?"বন্ধ":"অনুমোদিত নয়"),
           info.reason||""
-        ].filter(Boolean).join("\
-");
+        ].filter(Boolean).join("\n");
       }catch(error){badge.textContent="CHECK FAILED";status.textContent=error.message||"MAYA runtime পরীক্ষা ব্যর্থ।";}
     };
     content.querySelector("#myraMayaCheck").addEventListener("click",refresh);
@@ -399,8 +384,7 @@ print("মোট যোগফল:", sum(numbers))</textarea>
       output.textContent="";
       try{
         const result=await window.MyraPython.run(code.value);
-        output.textContent=[...(result.stdout||[]),result.output||"",...(result.stderr||[])].filter(Boolean).join("\
-");
+        output.textContent=[...(result.stdout||[]),result.output||"",...(result.stderr||[])].filter(Boolean).join("\n");
         status.textContent=result.ok?"✓ Python কোড সম্পন্ন":"Python-এ সমস্যা হয়েছে: "+(result.error||"Unknown error");
       }catch(error){status.textContent=error.message||"Python runtime চালানো যায়নি।";}
     };
@@ -472,8 +456,7 @@ print("মোট যোগফল:", sum(numbers))</textarea>
         const info=await updater.check();
         status.textContent=info.updateAvailable?"⬆ নতুন সংস্করণ পাওয়া গেছে: "+info.version:"✓ সর্বশেষ Release: "+info.version+" · বর্তমান অ্যাপ: "+info.currentVersion;
         const lines=[info.name,info.publishedAt?"প্রকাশ: "+new Date(info.publishedAt).toLocaleString():"",info.apkUrl?"Android APK পাওয়া গেছে":"Android APK এখনো Release-এ প্রকাশিত হয়নি",info.exeUrl?"Windows EXE পাওয়া গেছে":"Windows EXE পাওয়া যায়নি",info.notes].filter(Boolean);
-        details.textContent=lines.join("\
-");
+        details.textContent=lines.join("\n");
         if(info.apkUrl){
           const apk=document.createElement("button");apk.type="button";apk.textContent="Android APK ডাউনলোড";
           apk.addEventListener("click",()=>updater.openApk());details.appendChild(apk);
