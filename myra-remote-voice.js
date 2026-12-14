@@ -39,7 +39,6 @@
         calm24:  { pitch_shift: -0.025, pitch_range: 0.78, speed: 0.92 }
       };
       // Keep the same BF model; adjust only its delivery for clarity and conversational emotion.
-      const baseProfile = profiles[voiceSettings.voicePreset] || voiceProfiles[voiceSettings.voiceProfile] || profiles.clear;
       const emotionProfiles = {
         happy:        { pitch_shift: 0.035, pitch_range: 1.10 },
         playful:      { pitch_shift: 0.055, pitch_range: 1.14 },
