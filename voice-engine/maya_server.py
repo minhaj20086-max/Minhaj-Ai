@@ -1,7 +1,5 @@
 """Experimental, isolated MAYA Bengali voice API using AI4Bharat IndicF5.
-
 This service is intentionally separate from the production BF/TinySwara engine.
-It does not change or import the existing BF server.
 """
 import os
 import tempfile
@@ -21,15 +19,20 @@ DATA_DIR = Path(os.getenv("MAYA_DATA_DIR", "/data"))
 REFERENCE_AUDIO = DATA_DIR / "maya-reference.wav"
 REFERENCE_TEXT = DATA_DIR / "maya-reference.txt"
 API_KEY = os.getenv("MYRA_MAYA_API_KEY", "")
+HF_TOKEN = os.getenv("HUGGINGFACE_HUB_TOKEN", "").strip() or None
 MODEL = None
+MODEL_ERROR = None
 LOCK = threading.Lock()
 
-app = FastAPI(title="MYRA MAYA Experimental Bengali Voice", version="0.1.0")
+app = FastAPI(title="MYRA MAYA Experimental Bengali Voice", version="0.1.1")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "https://minhaj20086-max.github.io",
+        "https://deploy-preview-42--minhaj-ai.netlify.app",
+    ],
     allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["*"],
+    allow_headers=["Content-Type", "X-Maya-Api-Key"],
 )
 
 
@@ -47,17 +50,29 @@ def require_key(value: str | None):
 
 @app.on_event("startup")
 def load_model():
-    global MODEL
-    # IndicF5 is a 0.4B-parameter model; this is a separate experimental process.
-    MODEL = AutoModel.from_pretrained(MODEL_ID, trust_remote_code=True)
+    """Do not crash the web process if gated model access is not configured yet."""
+    global MODEL, MODEL_ERROR
+    try:
+        MODEL = AutoModel.from_pretrained(
+            MODEL_ID,
+            trust_remote_code=True,
+            token=HF_TOKEN,
+        )
+        MODEL_ERROR = None
+    except Exception as exc:
+        MODEL = None
+        MODEL_ERROR = f"{type(exc).__name__}: {str(exc)[:240]}"
+        # Keep health/API diagnostics online; synthesis remains unavailable until access is fixed.
 
 
 @app.get("/health")
 def health():
     return {
-        "ok": MODEL is not None,
+        "ok": True,
         "service": "myra-maya-experimental",
         "model": MODEL_ID,
+        "model_loaded": MODEL is not None,
+        "model_error": MODEL_ERROR,
         "reference_configured": REFERENCE_AUDIO.exists() and REFERENCE_TEXT.exists(),
         "production_cutover": False,
         "protected_engine": "BF/TinySwara remains untouched",
@@ -99,7 +114,10 @@ async def set_reference(
 def synthesize(request: SpeechRequest, x_maya_api_key: str | None = Header(default=None)):
     require_key(x_maya_api_key)
     if MODEL is None:
-        raise HTTPException(status_code=503, detail="MAYA model is loading")
+        raise HTTPException(
+            status_code=503,
+            detail=f"MAYA model unavailable; check Hugging Face access/token. {MODEL_ERROR or ''}".strip(),
+        )
     if not REFERENCE_AUDIO.exists() or not REFERENCE_TEXT.exists():
         raise HTTPException(status_code=409, detail="MAYA reference voice has not been configured")
     text = request.text.strip()
@@ -118,7 +136,6 @@ def synthesize(request: SpeechRequest, x_maya_api_key: str | None = Header(defau
         audio = np.squeeze(audio).astype(np.float32)
         if audio.ndim != 1 or audio.size < 1000 or not np.isfinite(audio).all():
             raise RuntimeError("Model returned invalid audio")
-        # Preserve natural timing; speed control is reserved for a later quality-tested stage.
         with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
             sf.write(tmp.name, audio, 24000, subtype="PCM_16")
             tmp.seek(0)
@@ -135,6 +152,7 @@ def self_test():
     return {
         "ready": MODEL is not None and REFERENCE_AUDIO.exists() and REFERENCE_TEXT.exists(),
         "model_loaded": MODEL is not None,
+        "model_error": MODEL_ERROR,
         "reference_configured": REFERENCE_AUDIO.exists() and REFERENCE_TEXT.exists(),
         "note": "Listen to generated Bengali and English samples before any production cutover.",
     }
