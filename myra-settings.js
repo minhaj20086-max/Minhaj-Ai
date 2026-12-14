@@ -70,6 +70,19 @@
         <option value="lively" ${settings.voicePreset==="lively"?"selected":""}>৯ · দুষ্টুমি-মাখা কিউট</option>
         <option value="mature" ${settings.voicePreset==="mature"?"selected":""}>১০ · কোমল ও পরিণত</option>
       </select></div>
+      <div class="myra-row"><label for="myraDistinctVoice">🎙 ১০টি আলাদা বাংলা মেয়েলি কণ্ঠ</label><select id="myraDistinctVoice" style="width:100%">
+        <option value="maya">১ · মায়া — মিষ্টি ও নরম</option>
+        <option value="mimi">২ · মিমি — কিউট ও হাসিখুশি</option>
+        <option value="tuli">৩ · তুলি — শান্ত ও কোমল</option>
+        <option value="nira">৪ · নীরা — পরিষ্কার ও স্বাভাবিক</option>
+        <option value="riya">৫ · রিয়া — প্রাণবন্ত ও বন্ধুসুলভ</option>
+        <option value="meghla">৬ · মেঘলা — স্নিগ্ধ ও ধীর</option>
+        <option value="jui">৭ · জুঁই — আদুরে ও মোলায়েম</option>
+        <option value="isha">৮ · ইশা — আত্মবিশ্বাসী ও স্পষ্ট</option>
+        <option value="sneha">৯ · স্নেহা — উষ্ণ ও আন্তরিক</option>
+        <option value="tara">১০ · তারা — মিষ্টি ও প্রাণবন্ত</option>
+      </select></div>
+      <p id="myraDistinctVoiceStatus" class="myra-muted">আলাদা কণ্ঠের মডেল প্যাকেজের অবস্থা পরীক্ষা করা হয়নি।</p>
       <div class="myra-row"><label for="myraVoiceProfile">🎤 MYRA-র ৪টি আলাদা কণ্ঠ-প্রোফাইল</label><select id="myraVoiceProfile" style="width:100%">
         <option value="soft16" ${settings.voiceProfile==="soft16"?"selected":""}>১ · ১৬-সুলভ — উঁচু, কোমল ও মিষ্টি টোন</option>
         <option value="young18" ${settings.voiceProfile==="young18"?"selected":""}>২ · ১৮-সুলভ — স্বাভাবিক, পরিষ্কার ও প্রাণবন্ত</option>
@@ -78,7 +91,9 @@
       </select></div>
       <div class="myra-row"><label for="myraSpeechSpeed">কথার Speed <strong id="myraSpeechSpeedValue">${Number(settings.speechSpeed ?? 0.93).toFixed(2)}x</strong></label><input id="myraSpeechSpeed" type="range" min="75" max="115" step="1" value="${Math.round((settings.speechSpeed ?? 0.93)*100)}"></div>
       <p class="myra-muted">এই ৪টি প্রোফাইল একই BF নারী ভয়েস মডেলের পিচ, গতি ও সুরের ভিন্ন সেটিং। তাই কথার ধরন আলাদা হবে, তবে এগুলো এখনো ৪টি আলাদা প্রশিক্ষিত মানুষের কণ্ঠ নয়।</p>
-      <div class="myra-row"><label for="myraProcessingVolume">⚙ প্রসেসিং সাউন্ডের ভলিউম</label><strong id="myraProcessingValue">${Math.round((settings.processingVolume ?? 0.28)*100)}%</strong></div>\n      <div class="myra-row"><span class="myra-muted">কম</span><input id="myraProcessingVolume" type="range" min="0" max="100" value="${Math.round((settings.processingVolume ?? 0.28)*100)}" aria-label="প্রসেসিং সাউন্ড ভলিউম"><span class="myra-muted">বেশি</span></div>\n      <div class="myra-row"><label for="myraAutoSpeak">উত্তরের পর Myra স্বয়ংক্রিয়ভাবে কথা বলবে</label><input id="myraAutoSpeak" type="checkbox" ${settings.autoSpeak?"checked":""}></div>
+      <div class="myra-row"><label for="myraProcessingVolume">⚙ প্রসেসিং সাউন্ডের ভলিউম</label><strong id="myraProcessingValue">${Math.round((settings.processingVolume ?? 0.28)*100)}%</strong></div>
+      <div class="myra-row"><span class="myra-muted">কম</span><input id="myraProcessingVolume" type="range" min="0" max="100" value="${Math.round((settings.processingVolume ?? 0.28)*100)}" aria-label="প্রসেসিং সাউন্ড ভলিউম"><span class="myra-muted">বেশি</span></div>
+      <div class="myra-row"><label for="myraAutoSpeak">উত্তরের পর Myra স্বয়ংক্রিয়ভাবে কথা বলবে</label><input id="myraAutoSpeak" type="checkbox" ${settings.autoSpeak?"checked":""}></div>
       <div class="myra-row"><label for="myraMicEnabled">মাইক্রোফোন ব্যবহার অনুমোদন</label><input id="myraMicEnabled" type="checkbox" ${settings.microphone?"checked":""}></div>
       <div class="myra-row"><label for="myraLanguage">কথোপকথনের ভাষা</label><select id="myraLanguage"><option value="bn" ${settings.language==="bn"?"selected":""}>বাংলা</option><option value="en" ${settings.language==="en"?"selected":""}>English</option></select></div>
       <div class="myra-row"><label for="myraAnimation">ভয়েস অ্যানিমেশন</label><input id="myraAnimation" type="checkbox" ${settings.animation?"checked":""}></div>
@@ -109,6 +124,24 @@
       airy:    { speed: 0.91, pitch_shift: 0.065, pitch_range: 0.58 },
       bold:    { speed: 1.04, pitch_shift: -0.025, pitch_range: 1.18 }
     };
+    const distinctVoiceControl = content.querySelector("#myraDistinctVoice");
+    const distinctVoiceStatus = content.querySelector("#myraDistinctVoiceStatus");
+    if (distinctVoiceControl && window.MyraVoiceEngine) {
+      const savedVoice = settings.distinctVoice || "maya";
+      distinctVoiceControl.value = savedVoice;
+      window.MyraVoiceEngine.selectVoice(savedVoice);
+      const updateDistinctVoiceStatus = async () => {
+        const status = await window.MyraVoiceEngine.getStatus();
+        distinctVoiceStatus.textContent = status.installedVoiceCount + "/10 আলাদা কণ্ঠের মডেল ইনস্টল। নির্বাচিত: " + status.selectedVoice.label + "। " + status.reason;
+      };
+      distinctVoiceControl.addEventListener("change", async () => {
+        const selected = window.MyraVoiceEngine.selectVoice(distinctVoiceControl.value);
+        updateSetting("distinctVoice", selected.id);
+        const result = await window.MyraVoiceEngine.loadVoice(selected.id);
+        distinctVoiceStatus.textContent = result.ready ? selected.label + " কণ্ঠের মডেল লোড হয়েছে।" : selected.label + " নির্বাচিত, কিন্তু আলাদা প্রশিক্ষিত মডেল এখনো ইনস্টল নেই। " + result.reason;
+      });
+      updateDistinctVoiceStatus();
+    }
     const voiceProfileControl = content.querySelector("#myraVoiceProfile");
     voiceProfileControl.addEventListener("change", () => {
       updateSetting("voiceProfile", voiceProfileControl.value);
@@ -122,12 +155,14 @@
       speedControl.value = String(Math.round(profile.speed * 100));
       speedValue.textContent = profile.speed.toFixed(2) + "x";
     });
-    const presetControl = content.querySelector("#myraVoicePreset");\n    window.MyraVoiceEngine?.selectVoiceStyle?.(settings.voicePreset || "cute");
+    const presetControl = content.querySelector("#myraVoicePreset");
+    window.MyraVoiceEngine?.selectVoiceStyle?.(settings.voicePreset || "cute");
     const speedControl = content.querySelector("#myraSpeechSpeed");
     const speedValue = content.querySelector("#myraSpeechSpeedValue");
     presetControl.addEventListener("change", () => {
       const profile = presetProfiles[presetControl.value] || presetProfiles.sweet;
-      updateSetting("voicePreset", presetControl.value);\n      window.MyraVoiceEngine?.selectVoiceStyle?.(presetControl.value);
+      updateSetting("voicePreset", presetControl.value);
+      window.MyraVoiceEngine?.selectVoiceStyle?.(presetControl.value);
       updateSetting("speechSpeed", profile.speed);
       speedControl.value = String(Math.round(profile.speed * 100));
       speedValue.textContent = profile.speed.toFixed(2) + "x";
@@ -250,7 +285,9 @@
       const writeChats=value=>{try{localStorage.setItem(chatKey,JSON.stringify(value));}catch(_){}};
       const renderChat=()=>{
         const chats=readChats()[chatMember.value]||[];
-        chatLog.textContent=chats.length?chats.slice(-40).map(item=>(item.from==="boss"?"BOSS":"সদস্য")+" : "+item.text).join("\\n\\n"):"এই সদস্যের সঙ্গে এখনো কোনো কথা হয়নি।";
+        chatLog.textContent=chats.length?chats.slice(-40).map(item=>(item.from==="boss"?"BOSS":"সদস্য")+" : "+item.text).join("\
+\
+"):"এই সদস্যের সঙ্গে এখনো কোনো কথা হয়নি।";
         chatLog.scrollTop=chatLog.scrollHeight;
       };
       chatMember.addEventListener("change",renderChat);
@@ -268,14 +305,19 @@
         const send=content.querySelector("#myraTeamChatSend");send.disabled=true;
         chatStatus.textContent=agent.name+" উত্তর দিচ্ছে...";
         try{
-          const recent=(chats[agent.id]||[]).slice(-12).map(item=>(item.from==="boss"?"BOSS":"তুমি")+" : "+item.text).join("\\n");
-          const prompt="তুমি MINHAJ AI-এর টিম সদস্য "+agent.name+"। তোমার দায়িত্ব: "+agent.role+". "+team.addressRule+" BOSS-এর সঙ্গে স্বাভাবিক সরাসরি বাংলায় কথোপকথন করো। আগের কথার প্রসঙ্গ ধরে উত্তর দাও। শুধু আলোচনা, ব্যাখ্যা, খসড়া ও পরামর্শ দিতে পারো। কোনো বাস্তব কাজ, ফাইল পরিবর্তন, ডিভাইস নিয়ন্ত্রণ, অ্যাকাউন্টে প্রবেশ, ভিডিও সম্পাদনা বা প্রকাশনা শুরু/সম্পন্ন হয়েছে বলে দাবি করবে না। এমন কাজ চাইলে আগে কাজের বিবরণ বুঝিয়ে BOSS-এর স্পষ্ট অনুমতি চাইবে; অনুমতি না পাওয়া পর্যন্ত কাজ করবে না।\\n\\nসাম্প্রতিক কথোপকথন:\\n"+recent;
+          const recent=(chats[agent.id]||[]).slice(-12).map(item=>(item.from==="boss"?"BOSS":"তুমি")+" : "+item.text).join("\
+");
+          const prompt="তুমি MINHAJ AI-এর টিম সদস্য "+agent.name+"। তোমার দায়িত্ব: "+agent.role+". "+team.addressRule+" BOSS-এর সঙ্গে স্বাভাবিক সরাসরি বাংলায় কথোপকথন করো। আগের কথার প্রসঙ্গ ধরে উত্তর দাও। শুধু আলোচনা, ব্যাখ্যা, খসড়া ও পরামর্শ দিতে পারো। কোনো বাস্তব কাজ, ফাইল পরিবর্তন, ডিভাইস নিয়ন্ত্রণ, অ্যাকাউন্টে প্রবেশ, ভিডিও সম্পাদনা বা প্রকাশনা শুরু/সম্পন্ন হয়েছে বলে দাবি করবে না। এমন কাজ চাইলে আগে কাজের বিবরণ বুঝিয়ে BOSS-এর স্পষ্ট অনুমতি চাইবে; অনুমতি না পাওয়া পর্যন্ত কাজ করবে না।\
+\
+সাম্প্রতিক কথোপকথন:\
+"+recent;
           const result=await window.MinhajAIChat.ask(prompt);
           if(!result?.ok)throw new Error(result?.error||result?.reply||"AI উত্তর পাওয়া যায়নি");
           const answer=String(result.reply||"").trim()||"BOSS, আমি শুনছি। আরেকটু বলুন।";
           const latest=readChats();const list=Array.isArray(latest[agent.id])?latest[agent.id]:[];
           list.push({from:"agent",text:answer,at:new Date().toISOString()});latest[agent.id]=list.slice(-40);writeChats(latest);
-          window.MyraMemory?.record?.("AI TEAM CHAT",agent.name,"BOSS: "+message+"\\n"+agent.name+": "+answer,"team-chat");
+          window.MyraMemory?.record?.("AI TEAM CHAT",agent.name,"BOSS: "+message+"\
+"+agent.name+": "+answer,"team-chat");
           renderChat();chatStatus.textContent=agent.name+"-এর উত্তর সংরক্ষিত হয়েছে।";
         }catch(error){chatStatus.textContent="উত্তর পাওয়া যায়নি: "+(error.message||error);}
         finally{send.disabled=false;}
@@ -294,7 +336,9 @@
       const writeMeetingBoard=value=>{try{localStorage.setItem(meetingKey,JSON.stringify(value.slice(-160)));}catch(_){}};
       const renderMeetingBoard=()=>{
         const rows=readMeetingBoard();
-        meetingLog.textContent=rows.length?rows.map(item=>(item.from==="boss"?"BOSS":item.name)+" : "+item.text).join("\n\n"):"BOSS, মিটিং শুরু করতে নিচে লিখুন।";
+        meetingLog.textContent=rows.length?rows.map(item=>(item.from==="boss"?"BOSS":item.name)+" : "+item.text).join("
+
+"):"BOSS, মিটিং শুরু করতে নিচে লিখুন।";
         meetingLog.scrollTop=meetingLog.scrollHeight;
       };
       content.querySelector("#myraGroupMeetingClear").addEventListener("click",()=>{
@@ -313,8 +357,14 @@
           for(let index=0;index<team.agents.length;index++){
             const agent=team.agents[index];
             meetingStatus.textContent=(index+1)+"/"+team.agents.length+" — "+agent.name+" উত্তর দিচ্ছে...";
-            const recent=readMeetingBoard().slice(-18).map(item=>(item.from==="boss"?"BOSS":item.name)+" : "+item.text).join("\n");
-            const prompt="তুমি MINHAJ AI-এর ১৬ সদস্যের গ্রুপ মিটিংয়ে "+agent.name+"। তোমার দায়িত্ব: "+agent.role+". "+team.addressRule+" BOSS-এর বক্তব্যের উত্তর দাও এবং আগের সদস্যদের কথার সঙ্গে প্রাসঙ্গিকভাবে আলোচনা করো। ২-৪টি বাক্যে বাংলায় উত্তর দাও। এটি শুধু আলোচনা, মতামত ও পরিকল্পনা; কোনো বাস্তব কাজ, ফাইল পরিবর্তন, ডিভাইস নিয়ন্ত্রণ, অ্যাকাউন্টে প্রবেশ, ভিডিও সম্পাদনা বা প্রকাশনা করবে না এবং এমন কাজ হয়েছে বলেও দাবি করবে না। কাজের প্রস্তাব উঠলে BOSS-এর স্পষ্ট অনুমতি প্রয়োজন বলে জানাবে.\n\nমিটিংয়ের সাম্প্রতিক আলোচনা:\n"+recent+"\n\nএখন "+agent.name+" হিসেবে তোমার বক্তব্য:";
+            const recent=readMeetingBoard().slice(-18).map(item=>(item.from==="boss"?"BOSS":item.name)+" : "+item.text).join("
+");
+            const prompt="তুমি MINHAJ AI-এর ১৬ সদস্যের গ্রুপ মিটিংয়ে "+agent.name+"। তোমার দায়িত্ব: "+agent.role+". "+team.addressRule+" BOSS-এর বক্তব্যের উত্তর দাও এবং আগের সদস্যদের কথার সঙ্গে প্রাসঙ্গিকভাবে আলোচনা করো। ২-৪টি বাক্যে বাংলায় উত্তর দাও। এটি শুধু আলোচনা, মতামত ও পরিকল্পনা; কোনো বাস্তব কাজ, ফাইল পরিবর্তন, ডিভাইস নিয়ন্ত্রণ, অ্যাকাউন্টে প্রবেশ, ভিডিও সম্পাদনা বা প্রকাশনা করবে না এবং এমন কাজ হয়েছে বলেও দাবি করবে না। কাজের প্রস্তাব উঠলে BOSS-এর স্পষ্ট অনুমতি প্রয়োজন বলে জানাবে.
+
+মিটিংয়ের সাম্প্রতিক আলোচনা:
+"+recent+"
+
+এখন "+agent.name+" হিসেবে তোমার বক্তব্য:";
             const result=await window.MinhajAIChat.ask(prompt);
             if(!result?.ok)throw new Error(agent.name+"-এর উত্তর পাওয়া যায়নি: "+(result?.error||result?.reply||"AI backend error"));
             const answer=String(result.reply||"").trim();
@@ -323,8 +373,10 @@
             writeMeetingBoard(latest);renderMeetingBoard();
           }
           const finalRows=readMeetingBoard().slice(-17);
-          window.MyraMemory?.record?.("AI TEAM GROUP MEETING","১৬ জনের মিটিং",finalRows.map(item=>item.name+" : "+item.text).join("\n"),"team-group-meeting");
-          team.saveMeeting?.({id:Date.now().toString(36),type:"group",title:"১৬ জনের মিটিং",notes:finalRows.map(item=>item.name+" : "+item.text).join("\n").slice(0,5000),createdAt:new Date().toISOString()});
+          window.MyraMemory?.record?.("AI TEAM GROUP MEETING","১৬ জনের মিটিং",finalRows.map(item=>item.name+" : "+item.text).join("
+"),"team-group-meeting");
+          team.saveMeeting?.({id:Date.now().toString(36),type:"group",title:"১৬ জনের মিটিং",notes:finalRows.map(item=>item.name+" : "+item.text).join("
+").slice(0,5000),createdAt:new Date().toISOString()});
           meetingStatus.textContent="✓ ১৬ জনের পালাক্রমিক উত্তর মিটিং বোর্ডে সংরক্ষিত হয়েছে।";
         }catch(error){meetingStatus.textContent="মিটিং মাঝপথে থেমেছে: "+(error.message||error)+". আবার পাঠালে আলোচনা চালানো যাবে।";}
         finally{meetingSend.disabled=false;}
@@ -395,7 +447,8 @@
           info.systemOfflineTtsInstalled?"ফোনে একটি system offline TTS engine আছে; এটি MAYA নয় এবং সক্রিয় করা হয়নি.":"",
           "Cloud fallback: "+(info.cloudFallback===false?"বন্ধ":"অনুমোদিত নয়"),
           info.reason||""
-        ].filter(Boolean).join("\\n");
+        ].filter(Boolean).join("\
+");
       }catch(error){badge.textContent="CHECK FAILED";status.textContent=error.message||"MAYA runtime পরীক্ষা ব্যর্থ।";}
     };
     content.querySelector("#myraMayaCheck").addEventListener("click",refresh);
@@ -433,7 +486,8 @@ print("মোট যোগফল:", sum(numbers))</textarea>
       output.textContent="";
       try{
         const result=await window.MyraPython.run(code.value);
-        output.textContent=[...(result.stdout||[]),result.output||"",...(result.stderr||[])].filter(Boolean).join("\\n");
+        output.textContent=[...(result.stdout||[]),result.output||"",...(result.stderr||[])].filter(Boolean).join("\
+");
         status.textContent=result.ok?"✓ Python কোড সম্পন্ন":"Python-এ সমস্যা হয়েছে: "+(result.error||"Unknown error");
       }catch(error){status.textContent=error.message||"Python runtime চালানো যায়নি।";}
     };
@@ -505,7 +559,8 @@ print("মোট যোগফল:", sum(numbers))</textarea>
         const info=await updater.check();
         status.textContent=info.updateAvailable?"⬆ নতুন সংস্করণ পাওয়া গেছে: "+info.version:"✓ সর্বশেষ Release: "+info.version+" · বর্তমান অ্যাপ: "+info.currentVersion;
         const lines=[info.name,info.publishedAt?"প্রকাশ: "+new Date(info.publishedAt).toLocaleString():"",info.apkUrl?"Android APK পাওয়া গেছে":"Android APK এখনো Release-এ প্রকাশিত হয়নি",info.exeUrl?"Windows EXE পাওয়া গেছে":"Windows EXE পাওয়া যায়নি",info.notes].filter(Boolean);
-        details.textContent=lines.join("\\n");
+        details.textContent=lines.join("\
+");
         if(info.apkUrl){
           const apk=document.createElement("button");apk.type="button";apk.textContent="Android APK ডাউনলোড";
           apk.addEventListener("click",()=>updater.openApk());details.appendChild(apk);
