@@ -35,7 +35,7 @@
     }
   };
   function diagnose() {
-    const voiceConfigured = !!String(window.MINHAJ_AI_TTS_ENDPOINT || "").trim();
+    const voiceConfigured = !!(window.MyraMithiTiny?.getStatus && String(window.MINHAJ_AI_MITHI_TTS_ENDPOINT || "").trim() && String(window.MINHAJ_AI_MITHI_HEALTH_ENDPOINT || "").trim());
     const results = [
       { name: "ইন্টারনেট", ok: navigator.onLine, detail: navigator.onLine ? "ডিভাইস অনলাইন" : "ডিভাইস অফলাইন" },
       checkStorage(),
@@ -45,7 +45,7 @@
       { name: "Python ইঞ্জিন", ok: !!window.MyraPython, detail: window.MyraPython ? "ইঞ্জিন API পাওয়া গেছে; বাস্তব রান আলাদা করে পরীক্ষা করতে হবে" : "Python engine script পাওয়া যায়নি" },
       { name: "কার্টুন টিম", ok: !!window.MyraCartoonTeam || !!window.MinhaJCartoonTeam || scriptLoaded("cartoon-team.js"), detail: "কার্টুন টিম স্ক্রিপ্ট/API উপস্থিতি পরীক্ষা" },
       { name: "AI সার্ভার", ok: lastBackend?.ok === true, detail: lastBackend ? (lastBackend.ok ? "সার্ভার স্বাস্থ্য পরীক্ষা সফল" : "সার্ভার সমস্যা: " + (lastBackend.error || "সংযোগ ব্যর্থ")) : "এখনো সার্ভারের স্বাস্থ্য-ফল পাওয়া যায়নি" },
-      { name: "MYRA কণ্ঠ", ok: !!window.MinhajElevenLabs && voiceConfigured, detail: window.MinhajElevenLabs && voiceConfigured ? "কণ্ঠ API ও সার্ভার ঠিকানা পাওয়া গেছে; অডিও পরীক্ষা করা হয়নি" : "কণ্ঠ API বা সার্ভার ঠিকানা পাওয়া যায়নি; কণ্ঠের সেটিংস বদলানো হয়নি" },
+      { name: "MYRA কণ্ঠ", ok: !!window.MyraMithiTiny?.speak && voiceConfigured, detail: window.MyraMithiTiny?.speak && voiceConfigured ? "Mithi Tiny API ও সার্ভার ঠিকানা পাওয়া গেছে; অডিও পরীক্ষা আলাদা করে করতে হবে" : "Mithi Tiny API বা সার্ভার ঠিকানা পাওয়া যায়নি; কণ্ঠের সেটিংস বদলানো হয়নি" },
       { name: "Web Worker", ok: typeof Worker === "function", detail: typeof Worker === "function" ? "Worker সমর্থিত" : "এই পরিবেশে Worker নেই" },
       { name: "Voice Recognition", ok: !!(window.SpeechRecognition || window.webkitSpeechRecognition || window.Capacitor?.Plugins?.MyraCommander?.recognizeOnce), detail: "ডিভাইসের voice recognition API পরীক্ষা" },
       { name: "Voice Output", ok: ("speechSynthesis" in window) || !!window.MinhajElevenLabs, detail: "কণ্ঠ চালানোর API উপস্থিতি পরীক্ষা; কণ্ঠের কনফিগারেশন পরিবর্তন করা হয়নি" }
