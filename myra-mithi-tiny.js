@@ -1,4 +1,4 @@
-/* MYRA Mithi Tiny experimental test adapter.
+/* MYRA Mithi Tiny primary voice adapter.
  * Separate from the primary MYRA voice path; no automatic voice cutover.
  */
 (() => {
