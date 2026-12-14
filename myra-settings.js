@@ -200,9 +200,7 @@
       const writeChats=value=>{try{localStorage.setItem(chatKey,JSON.stringify(value));}catch(_){}};
       const renderChat=()=>{
         const chats=readChats()[chatMember.value]||[];
-        chatLog.textContent=chats.length?chats.slice(-40).map(item=>(item.from==="boss"?"BOSS":"সদস্য")+" : "+item.text).join("\
-\
-"):"এই সদস্যের সঙ্গে এখনো কোনো কথা হয়নি।";
+        chatLog.textContent=chats.length?chats.slice(-40).map(item=>(item.from==="boss"?"BOSS":"সদস্য")+" : "+item.text).join("\\n"):"এই সদস্যের সঙ্গে এখনো কোনো কথা হয়নি।";
         chatLog.scrollTop=chatLog.scrollHeight;
       };
       chatMember.addEventListener("change",renderChat);
