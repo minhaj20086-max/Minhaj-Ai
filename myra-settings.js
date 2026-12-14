@@ -155,7 +155,7 @@
     const distinctVoiceControl = content.querySelector("#myraDistinctVoice");
     const distinctVoiceStatus = content.querySelector("#myraDistinctVoiceStatus");
     if (distinctVoiceControl && window.MyraVoiceEngine) {
-      const savedVoice = settings.distinctVoice || "mayabi";
+      const savedVoice = "mayabi";
       settings.distinctVoice = savedVoice;
       save();
       distinctVoiceControl.value = savedVoice;
@@ -176,7 +176,7 @@
       window.MyraVoiceEngine.loadVoice(savedVoice).then(result => {
         distinctVoiceStatus.textContent = result.ready
           ? result.voice.label + " মডেল প্রস্তুত ও নির্বাচিত।"
-          : result.voice.label + " নির্বাচিত আছে; আলাদা প্রশিক্ষিত মডেল এখনো ইনস্টল হয়নি। " + result.reason;
+          : result.voice.label + " নির্বাচিত আছে; Mithi Tiny/Mithi v2-এর অন-ডিভাইস রানটাইম এখনো যুক্ত হয়নি। " + result.reason;
       }).catch(error => {
         distinctVoiceStatus.textContent = "নির্বাচিত কণ্ঠের মডেল লোড হয়নি। " + (error?.message || "");
       });
