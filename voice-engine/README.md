@@ -19,7 +19,8 @@ Use Python 3.10. The model is large and CPU inference can be slow.
 python -m venv .venv
 source .venv/bin/activate
 pip install -r voice-engine/requirements.txt
-uvicorn voice-engine.maya_server:app --host 0.0.0.0 --port 8000
+cd voice-engine
+uvicorn maya_server:app --host 0.0.0.0 --port 8000
 ```
 
 Set these environment variables before starting:
