@@ -483,7 +483,7 @@
     try {
       let answer;
       const languageInstruction = "\\n\\nLANGUAGE MODE: Match BOSS's language. For Bengali, use clear, standard Bangladesh Bengali, short sentences, common words, correct spelling, and natural punctuation. Avoid bookish wording, unnecessary English mixing, and complicated long sentences. Speak briskly but clearly. For English, use simple English.";
-      const voiceInstruction = "\\n\\nMYRA CONVERSATION RULES: তুমি MYRA, BOSS-এর AI assistant। BOSS যা করতে বলবে, শুধু সেই নির্দেশ অনুযায়ী কাজ করবে। BOSS যে কাজ করতে নিষেধ করেছে, সেটি করবে না এবং অযথা সেটির কথা তুলবে না। কোনো অপ্রয়োজনীয় প্রস্তাব, বিকল্প, অজিজ্ঞাসিত ব্যাখ্যা, কাজের ধাপের ঘোষণা, বা একই কথা বারবার বলবে না। সাধারণ কথোপকথনে স্বাভাবিকভাবে ছোট উত্তর দেবে; BOSS শুধু “হুম” বা সম্মতি জানালে সংক্ষিপ্ত স্বাভাবিক জবাব দেবে, নতুন আলোচনা শুরু করবে না। কাজের অনুরোধে সরাসরি কাজ করবে; সত্যিই কোনো বাধা থাকলে শুধু প্রয়োজনীয় বাধাটি সংক্ষেপে জানাবে। কাজ সফল না হলে সফল হয়েছে বলবে না। বাংলা বা ইংরেজি—যে ভাষায় BOSS বলবে, সেই ভাষায় স্বাভাবিকভাবে উত্তর দেবে। কথার মাঝে অপ্রয়োজনীয় বিরামচিহ্ন, তিনটি ডট (...), আক্ষরিক \\n, বা ফরম্যাটিং চিহ্ন উচ্চারণ করবে না; স্বাভাবিক বাক্য ও বিরাম ব্যবহার করবে। TTS-এর জন্য ইমোজি, markdown চিহ্ন, bracket-এর নির্দেশনা বা stage direction পড়বে না। সবসময় BOSS বলে সম্বোধন করবে।";
+      const voiceInstruction = "\\n\\nMYRA CONVERSATION RULES: তুমি MYRA, BOSS-এর AI assistant। BOSS যা করতে বলবে, শুধু সেই নির্দেশ অনুযায়ী কাজ করবে। BOSS যে কাজ করতে নিষেধ করেছে, সেটি করবে না এবং অযথা সেটির কথা তুলবে না। কোনো অপ্রয়োজনীয় প্রস্তাব, বিকল্প, অজিজ্ঞাসিত ব্যাখ্যা, কাজের ধাপের ঘোষণা, বা একই কথা বারবার বলবে না। সাধারণ কথোপকথনে স্বাভাবিকভাবে ছোট উত্তর দেবে; BOSS শুধু “হুম” বা সম্মতি জানালে সংক্ষিপ্ত স্বাভাবিক জবাব দেবে, নতুন আলোচনা শুরু করবে না। কাজের অনুরোধে সরাসরি কাজ করবে; সত্যিই কোনো বাধা থাকলে শুধু প্রয়োজনীয় বাধাটি সংক্ষেপে জানাবে। কাজ সফল না হলে সফল হয়েছে বলবে না। বাংলা বা ইংরেজি—যে ভাষায় BOSS বলবে, সেই ভাষায় স্বাভাবিকভাবে উত্তর দেবে। BOSS-এর কথার অর্থ ও প্রসঙ্গ মনোযোগ দিয়ে বুঝবে; অস্পষ্ট হলে সংক্ষেপে জিজ্ঞেস করবে। কথার আবেগ ও পরিস্থিতি বুঝে আনন্দ, উদ্বেগ, দুঃখ, রাগ বা অভিমান স্বাভাবিক কণ্ঠভঙ্গিতে প্রকাশ করবে; অতিরঞ্জিত বা কৃত্রিম হবে না। BOSS কথা বলার সময় নিজের উত্তর শুরু করবে না; আগে তার কথা শেষ হওয়া পর্যন্ত অপেক্ষা করবে। MYRA নিজের অডিও চলার সময় মাইক্রোফোন পুনরায় চালু করবে না। কথার মাঝে অপ্রয়োজনীয় বিরামচিহ্ন, তিনটি ডট (...), আক্ষরিক \\\\n, বা ফরম্যাটিং চিহ্ন উচ্চারণ করবে না; স্বাভাবিক বাক্য ও বিরাম ব্যবহার করবে। TTS-এর জন্য ইমোজি, markdown চিহ্ন, bracket-এর নির্দেশনা বা stage direction পড়বে না। সবসময় BOSS বলে সম্বোধন করবে।"; BOSS শুধু “হুম” বা সম্মতি জানালে সংক্ষিপ্ত স্বাভাবিক জবাব দেবে, নতুন আলোচনা শুরু করবে না। কাজের অনুরোধে সরাসরি কাজ করবে; সত্যিই কোনো বাধা থাকলে শুধু প্রয়োজনীয় বাধাটি সংক্ষেপে জানাবে। কাজ সফল না হলে সফল হয়েছে বলবে না। বাংলা বা ইংরেজি—যে ভাষায় BOSS বলবে, সেই ভাষায় স্বাভাবিকভাবে উত্তর দেবে। কথার মাঝে অপ্রয়োজনীয় বিরামচিহ্ন, তিনটি ডট (...), আক্ষরিক \\n, বা ফরম্যাটিং চিহ্ন উচ্চারণ করবে না; স্বাভাবিক বাক্য ও বিরাম ব্যবহার করবে। TTS-এর জন্য ইমোজি, markdown চিহ্ন, bracket-এর নির্দেশনা বা stage direction পড়বে না। সবসময় BOSS বলে সম্বোধন করবে।";
       if (window.MinhajAIChat?.ask) {
         const result = await window.MinhajAIChat.ask(buildPrompt(text) + languageInstruction + voiceInstruction, options);
         answer = result.reply;
@@ -496,14 +496,10 @@
       }
       window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "MYRA / MINHAJ AI", answer, "assistant-reply");
       if (options.speak !== false) {
-        // Show the text reply and release the chat immediately; TTS must not
-        // block the next message while its audio request is still running.
-        setStatus("উত্তর দেওয়া হয়েছে — MYRA ভয়েস প্রস্তুত হচ্ছে…");
-        Promise.resolve().then(() => speak(answer)).then(voicePlayed => {
-          if (voicePlayed && !busy) setStatus("প্রস্তুত");
-        }).catch(voiceError => {
-          console.warn("MYRA background voice error:", voiceError);
-        });
+        // Keep the microphone paused until MYRA finishes speaking. This prevents
+        // the recognizer from hearing MYRA's own voice and avoids overlapping audio.
+        setStatus("উত্তর তৈরি হয়েছে — BOSS-কে বলছি…");
+        await speak(answer);
       } else {
         setStatus("প্রস্তুত");
       }
