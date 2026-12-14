@@ -3,7 +3,7 @@
   "use strict";
   if (window.MyraSettings) return;
   const KEY = "myra_settings_v1";
-  const defaults = { volume: 0.8, processingVolume: 0.28, autoSpeak: true, microphone: true, language: "bn", animation: true, voiceCharacter: "myra", voicePreset: "clear", voiceProfile: "soft16", speechSpeed: 0.88, clarityTuneVersion: 1 };
+  const defaults = { volume: 0.8, processingVolume: 0.28, autoSpeak: true, microphone: true, language: "bn", animation: true, voiceCharacter: "myra", voicePreset: "clear", voiceProfile: "soft16", speechSpeed: 0.88 };
   const read = () => { try { return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || "{}")) }; } catch { return { ...defaults }; } };
   let settings = read();
   // One-time clarity tuning: keep the same BF voice, use clearer articulation and slower delivery.
