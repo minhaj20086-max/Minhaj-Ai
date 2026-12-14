@@ -23,7 +23,7 @@ os.environ["TINY_VOCA_FRONTEND"] = "espeak"
 sys.path.insert(0, str(MODEL_DIR))
 from inference import TinySwara
 
-app = FastAPI(title="MYRA Bengali Female Voice", version="1.2.0")
+app = FastAPI(title="MYRA Bengali Female Voice", version="1.2.1")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -64,6 +64,7 @@ def health():
             "pitch_range": 1.00,
             "model": "FP32 reference",
         },
+        "audio_cleanup": {"profile": "gentle-deharsh-v2", "lowpass_hz": 4400, "high_frequency_blend": 0.38, "peak_headroom": True},
     }
 
 
@@ -223,7 +224,9 @@ def clarify_wav(audio: bytes) -> bytes:
         # The previous broad presence boost could exaggerate hiss/sibilance on BF.
         pi = 3.141592653589793
         alpha_hp = pow(2.718281828, -2.0 * pi * 75.0 / params.framerate)
-        alpha_soft = 1.0 - pow(2.718281828, -2.0 * pi * 5200.0 / params.framerate)
+        # Lower the smoothing corner and reduce the high-band residual more strongly.
+        # This targets the papery/scratchy upper harmonics without muting Bengali consonants.
+        alpha_soft = 1.0 - pow(2.718281828, -2.0 * pi * 4400.0 / params.framerate)
         previous_x = [0.0] * channels
         previous_hp = [0.0] * channels
         previous_soft = [0.0] * channels
@@ -236,9 +239,9 @@ def clarify_wav(audio: bytes) -> bytes:
             previous_hp[ch] = hp
             smooth = previous_soft[ch] + alpha_soft * (hp - previous_soft[ch])
             previous_soft[ch] = smooth
-            # Blend only 78% of the high-frequency residual: mild de-harshing
-            # without removing the consonant detail needed for intelligibility.
-            filtered.append(smooth + 0.78 * (hp - smooth))
+            # Retain 38% of the high-frequency residual. The stronger, still-gentle
+            # de-harshing attenuates scratchy hiss while preserving speech attacks.
+            filtered.append(smooth + 0.38 * (hp - smooth))
 
         # Smooth peak compressor: reduces loud syllables without crushing quiet consonants.
         attack = pow(2.718281828, -1.0 / (0.008 * params.framerate))
