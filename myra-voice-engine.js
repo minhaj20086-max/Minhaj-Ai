@@ -68,7 +68,7 @@
     if(!phrase) return {spoken:false,reason:"কথার টেক্সট খালি।"};
     const voice=getVoice(selectedVoiceId);
     if(!runtime || !loadedModels.has(voice.id)) {
-      return {spoken:false,voice:voice,reason:voice.name+"-এর আলাদা voice model এখনো ইনস্টল হয়নি। বর্তমান BF ভয়েস অপরিবর্তিত আছে।"};
+      return {spoken:false,voice:voice,reason:voice.name+"-এর আলাদা voice model এখনো ইনস্টল হয়নি। কোনো পুরোনো ভয়েস সক্রিয় নেই।"};
     }
     try {
       const result=await runtime.speak({text:phrase,volume:clamp(volume),voiceId:voice.id,model:loadedModels.get(voice.id),language:"bn"});
