@@ -19,6 +19,7 @@
       let voiceSettings = {};
       try { voiceSettings = JSON.parse(localStorage.getItem("myra_settings_v1") || "{}"); } catch (_) {}
       const profiles = {
+        cute:    { pitch_shift: 0.075, pitch_range: 1.08, speed: 0.91 },
         feminine:{ pitch_shift: 0.035, pitch_range: 0.96, speed: 0.88 },
         soft:    { pitch_shift: 0.055, pitch_range: 0.70, speed: 0.88 },
         sweet:   { pitch_shift: 0.020, pitch_range: 0.85, speed: 0.93 },
