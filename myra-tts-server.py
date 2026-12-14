@@ -219,13 +219,14 @@ def clarify_wav(audio: bytes) -> bytes:
         if not samples or len(samples) % channels:
             return audio
 
-        # Remove only sub-75 Hz rumble, then add a very small speech-presence lift.
+        # Remove sub-75 Hz rumble and gently soften scratchy upper harmonics.
+        # The previous broad presence boost could exaggerate hiss/sibilance on BF.
         pi = 3.141592653589793
         alpha_hp = pow(2.718281828, -2.0 * pi * 75.0 / params.framerate)
-        alpha_presence = 1.0 - pow(2.718281828, -2.0 * pi * 220.0 / params.framerate)
+        alpha_soft = 1.0 - pow(2.718281828, -2.0 * pi * 5200.0 / params.framerate)
         previous_x = [0.0] * channels
         previous_hp = [0.0] * channels
-        previous_low = [0.0] * channels
+        previous_soft = [0.0] * channels
         filtered = []
         for index, raw in enumerate(samples):
             ch = index % channels
@@ -233,9 +234,11 @@ def clarify_wav(audio: bytes) -> bytes:
             hp = alpha_hp * (previous_hp[ch] + x - previous_x[ch])
             previous_x[ch] = x
             previous_hp[ch] = hp
-            low = previous_low[ch] + alpha_presence * (hp - previous_low[ch])
-            previous_low[ch] = low
-            filtered.append(hp + 0.10 * (hp - low))
+            smooth = previous_soft[ch] + alpha_soft * (hp - previous_soft[ch])
+            previous_soft[ch] = smooth
+            # Blend only 78% of the high-frequency residual: mild de-harshing
+            # without removing the consonant detail needed for intelligibility.
+            filtered.append(smooth + 0.78 * (hp - smooth))
 
         # Smooth peak compressor: reduces loud syllables without crushing quiet consonants.
         attack = pow(2.718281828, -1.0 / (0.008 * params.framerate))
