@@ -20,7 +20,14 @@
   window.addEventListener("unhandledrejection", event => {
     rememberError("Promise", event.reason?.message || event.reason || "Unhandled promise rejection");
   });
-  window.addEventListener("minhaj-backend-health", event => { lastBackend = event.detail || null; });
+  window.addEventListener("minhaj-backend-health", event => {
+    lastBackend = event.detail || null;
+    // Refresh the visible diagnostic report as soon as the asynchronous backend check finishes.
+    // This prevents startup timing from leaving a permanent "health result not received" warning.
+    if (lastReport) {
+      try { diagnose(); } catch (error) { rememberError("Backend health refresh", error.message || error); }
+    }
+  });
   const scriptLoaded = name => Array.from(document.scripts).some(script => (script.src || "").includes(name));
   const checkStorage = () => {
     const key = "__myra_selfcheck__";
