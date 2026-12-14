@@ -9,7 +9,7 @@ if (!fs.existsSync(htmlPath)) throw new Error("index.html is missing");
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 const html = fs.readFileSync(htmlPath, "utf8");
-const refs = new Set(["index.html"]);
+const refs = new Set(["index.html", "login.html", "login.js"]);
 for (const match of html.matchAll(/(?:src|href)=["']([^"']+)["']/g)) {
   const value = match[1].split(/[?#]/)[0];
   if (!value || /^(?:[a-z]+:|\/\/|#|data:)/i.test(value)) continue;
