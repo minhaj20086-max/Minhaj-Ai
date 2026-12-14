@@ -6,19 +6,26 @@
   if (window.MyraMithiTiny) return;
   const healthUrl = () => String(window.MINHAJ_AI_MITHI_HEALTH_ENDPOINT || "").trim();
   const ttsUrl = () => String(window.MINHAJ_AI_MITHI_TTS_ENDPOINT || "").trim();
-  async function getStatus() {
+  let cachedStatus = null;
+  let statusCheckedAt = 0;
+  async function getStatus(force = false) {
+    if (!force && cachedStatus && Date.now() - statusCheckedAt < 30000) return cachedStatus;
     if (!healthUrl()) return { ready: false, reason: "Mithi Tiny health endpoint is not configured." };
     try {
       const response = await fetch(healthUrl(), { cache: "no-store", signal: AbortSignal.timeout(15000) });
       const data = await response.json().catch(() => ({}));
-      return {
+      cachedStatus = {
         ready: response.ok && data.ok === true && data.model_loaded === true,
         model: data.model || "Oomni/mithi-tiny",
         modelLoaded: data.model_loaded === true,
         reason: data.model_error || data.detail || data.error || (data.model_loaded ? "" : "Mithi Tiny model is not loaded yet.")
       };
+      statusCheckedAt = Date.now();
+      return cachedStatus;
     } catch (error) {
-      return { ready: false, reason: error?.message || "Mithi Tiny health check failed." };
+      cachedStatus = { ready: false, reason: error?.message || "Mithi Tiny health check failed." };
+      statusCheckedAt = Date.now();
+      return cachedStatus;
     }
   }
   let activeController = null;
