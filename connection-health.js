@@ -1,8 +1,7 @@
 /* MINHAJ AI backend connection monitor. Never marks the server online without a successful /health response. */
 (() => {
   "use strict";
-  const endpoint = String(window.MINHAJ_AI_TTS_ENDPOINT || "").trim();
-  const healthUrl = endpoint.replace(/\/api\/tts\/?$/, "/health");
+  const healthUrl = String(window.MINHAJ_AI_HEALTH_ENDPOINT || "").trim();
   let checking = false;
   async function check() {
     if (checking || !healthUrl || !/^https:\/\//i.test(healthUrl)) return;
