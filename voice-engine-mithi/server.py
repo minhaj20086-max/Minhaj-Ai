@@ -22,6 +22,7 @@ MODEL_DIR = Path(os.getenv("MITHI_MODEL_DIR", "/data/mithi-tiny"))
 API_KEY = os.getenv("MITHI_API_KEY", "")
 MODEL = None
 MODEL_ERROR = None
+MODEL_LOADING = False
 LOCK = threading.Lock()
 app = FastAPI(title="MYRA Mithi Tiny Experimental TTS", version="0.1.0")
 
@@ -36,46 +37,69 @@ def auth(key):
     if key != API_KEY:
         raise HTTPException(status_code=401, detail="Invalid API key")
 
-@app.on_event("startup")
 def load_model():
-    global MODEL, MODEL_ERROR
-    try:
-        MODEL_DIR.mkdir(parents=True, exist_ok=True)
-        snapshot_download(repo_id=MODEL_ID, local_dir=str(MODEL_DIR))
-        os.chdir(MODEL_DIR)
-        import sys
-        sys.path.insert(0, str(MODEL_DIR))
-        from run import Mithi
-        import torch
-        torch.set_num_threads(1)
+    """Load once on first speech request to keep idle RAM low."""
+    global MODEL, MODEL_ERROR, MODEL_LOADING
+    if MODEL is not None:
+        return MODEL
+    with LOCK:
+        if MODEL is not None:
+            return MODEL
+        MODEL_LOADING = True
         try:
-            torch.set_num_interop_threads(1)
-        except RuntimeError:
-            pass
-        MODEL = Mithi(device="cpu")
-        if hasattr(MODEL, "eval"):
-            MODEL.eval()
-        MODEL_ERROR = None
-    except Exception as exc:
-        MODEL = None
-        MODEL_ERROR = f"{type(exc).__name__}: {str(exc)[:240]}"
+            MODEL_DIR.mkdir(parents=True, exist_ok=True)
+            snapshot_download(repo_id=MODEL_ID, local_dir=str(MODEL_DIR))
+            os.chdir(MODEL_DIR)
+            import sys
+            if str(MODEL_DIR) not in sys.path:
+                sys.path.insert(0, str(MODEL_DIR))
+            import torch
+            torch.set_num_threads(1)
+            try:
+                torch.set_num_interop_threads(1)
+            except RuntimeError:
+                pass
+            from run import Mithi
+            candidate = Mithi(device="cpu")
+            if hasattr(candidate, "eval"):
+                candidate.eval()
+            # INT8 is attempted only for supported torch modules; otherwise FP32 remains.
+            if os.getenv("MITHI_INT8", "1").lower() in ("1", "true", "yes"):
+                if isinstance(candidate, torch.nn.Module):
+                    try:
+                        candidate = torch.ao.quantization.quantize_dynamic(
+                            candidate, {torch.nn.Linear}, dtype=torch.qint8
+                        )
+                        candidate.eval()
+                    except Exception:
+                        pass
+            MODEL = candidate
+            MODEL_ERROR = None
+            return MODEL
+        except Exception as exc:
+            MODEL = None
+            MODEL_ERROR = f"{type(exc).__name__}: {str(exc)[:240]}"
+            raise
+        finally:
+            MODEL_LOADING = False
+            gc.collect()
+
 
 @app.get("/health")
 def health():
     return {"ok": True, "service": "myra-mithi-tiny-experimental",
-            "model": MODEL_ID, "model_loaded": MODEL is not None,
+            "model": MODEL_ID, "model_loaded": MODEL is not None, "model_loading": MODEL_LOADING,
             "model_error": MODEL_ERROR, "female_voice": "charvi",
             "production_cutover": False, "protected_engine": "BF/TinySwara unchanged"}
 
 @app.post("/api/tts")
 def synthesize(req: SpeechRequest, x_mithi_api_key: str | None = Header(default=None)):
     auth(x_mithi_api_key)
-    if MODEL is None:
-        raise HTTPException(status_code=503, detail=f"Mithi Tiny unavailable: {MODEL_ERROR or 'model not loaded'}")
     try:
         import torch
-        with LOCK, torch.inference_mode():
-            audio = MODEL.synthesize(req.text.strip(), lang=req.lang, voice=req.voice)
+        model = load_model()
+        with torch.inference_mode():
+            audio = model.synthesize(req.text.strip(), lang=req.lang, voice=req.voice)
         audio = np.asarray(audio, dtype=np.float32).squeeze()
         if audio.ndim != 1 or audio.size < 500 or not np.isfinite(audio).all():
             raise RuntimeError("Model returned invalid audio")
