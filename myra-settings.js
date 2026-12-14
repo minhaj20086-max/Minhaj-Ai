@@ -49,7 +49,7 @@
   let tab = "settings";
   function updateSetting(key, value) {
     settings[key] = value; save();
-    if (key === "volume") window.MinhajElevenLabs?.setVolume?.(value);
+    if (key === "volume") window.MyraAudioPlayer?.setVolume?.(value);
     if (key === "animation") document.documentElement.classList.toggle("myra-motion-off", !value);
     state.textContent = "✓ স্বয়ংক্রিয়ভাবে সংরক্ষিত";
   }
@@ -127,7 +127,9 @@
     const distinctVoiceControl = content.querySelector("#myraDistinctVoice");
     const distinctVoiceStatus = content.querySelector("#myraDistinctVoiceStatus");
     if (distinctVoiceControl && window.MyraVoiceEngine) {
-      const savedVoice = settings.distinctVoice || "maya";
+      const savedVoice = "maya";
+      settings.distinctVoice = "maya";
+      save();
       distinctVoiceControl.value = savedVoice;
       window.MyraVoiceEngine.selectVoice(savedVoice);
       const updateDistinctVoiceStatus = async () => {
@@ -619,7 +621,7 @@ print("মোট যোগফল:", sum(numbers))</textarea>
   const button=document.getElementById("settingsBtn");
   button?.addEventListener("click",open);
   window.MyraSettings={open,close,get:()=>({...settings}),save,setMicrophoneEnabled:(enabled)=>{updateSetting("microphone",!!enabled);return settings.microphone;}};
-  window.MinhajElevenLabs?.setVolume?.(settings.volume);
+  window.MyraAudioPlayer?.setVolume?.(settings.volume);
   window.MyraProcessingSound?.setVolume?.(settings.processingVolume ?? 0.28);
   document.documentElement.classList.toggle("myra-motion-off", !settings.animation);
   console.info("MYRA settings and memory panel ready");
