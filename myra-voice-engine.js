@@ -7,30 +7,22 @@
   "use strict";
   if (window.MyraVoiceEngine) return;
 
-  const voices = Object.freeze([
-    {id:"maya",name:"Maya",label:"মায়া — মিষ্টি ও নরম",style:"warm, gentle, cute"},
-    {id:"mimi",name:"Mimi",label:"মিমি — কিউট ও হাসিখুশি",style:"bright, playful"},
-    {id:"tuli",name:"Tuli",label:"তুলি — শান্ত ও কোমল",style:"soft, calm"},
-    {id:"nira",name:"Nira",label:"নীরা — পরিষ্কার ও স্বাভাবিক",style:"clear, natural"},
-    {id:"riya",name:"Riya",label:"রিয়া — প্রাণবন্ত ও বন্ধুসুলভ",style:"lively, friendly"},
-    {id:"meghla",name:"Meghla",label:"মেঘলা — স্নিগ্ধ ও ধীর",style:"airy, slow"},
-    {id:"jui",name:"Jui",label:"জুঁই — আদুরে ও মোলায়েম",style:"tender, sweet"},
-    {id:"isha",name:"Isha",label:"ইশা — আত্মবিশ্বাসী ও স্পষ্ট",style:"confident, clear"},
-    {id:"sneha",name:"Sneha",label:"স্নেহা — উষ্ণ ও আন্তরিক",style:"warm, expressive"},
-    {id:"tara",name:"Tara",label:"তারা — মিষ্টি ও প্রাণবন্ত",style:"cute, energetic"}
-  ].map(v => Object.freeze({...v, modelId:"bn-female-"+v.id, installed:false})));
+  // All ten female voice profiles were removed at the user's request.
+  const voices = Object.freeze([]);
 
   let runtime = null;
   let loadedModels = new Map();
-  let selectedVoiceId = "maya";
+  let selectedVoiceId = null;
   let loading = false;
   let lastError = "";
   const clamp = value => Math.max(0, Math.min(1, Number(value) || 0));
-  const getVoice = id => voices.find(v => v.id === id) || voices[0];
+  const getVoice = id => voices.find(v => v.id === id) || null;
 
   function selectVoice(id) {
-    selectedVoiceId = getVoice(id).id;
-    return getVoice(selectedVoiceId);
+    const voice = getVoice(id);
+    if (!voice) return null;
+    selectedVoiceId = voice.id;
+    return voice;
   }
 
   async function attachRuntime(adapter) {
@@ -44,6 +36,7 @@
 
   async function loadVoice(id) {
     const voice = getVoice(id);
+    if (!voice) return {ready:false,reason:"কোনো নারী voice profile সংরক্ষিত নেই।"};
     if (loadedModels.has(voice.id)) return {ready:true,voice:voice,model:loadedModels.get(voice.id)};
     if (!runtime || typeof runtime.loadVoiceModel !== "function") {
       lastError = voice.name+"-এর আলাদা প্রশিক্ষিত model package এবং native loader এখনো যুক্ত হয়নি।";
@@ -67,6 +60,7 @@
     const phrase=String(text||"").trim();
     if(!phrase) return {spoken:false,reason:"কথার টেক্সট খালি।"};
     const voice=getVoice(selectedVoiceId);
+    if(!voice) return {spoken:false,reason:"কোনো নারী voice profile সংরক্ষিত নেই।"};
     if(!runtime || !loadedModels.has(voice.id)) {
       return {spoken:false,voice:voice,reason:voice.name+"-এর আলাদা voice model এখনো ইনস্টল হয়নি। কোনো পুরোনো ভয়েস সক্রিয় নেই।"};
     }
@@ -87,7 +81,7 @@
     return {
       engine:"MYRA Bengali Female Multi-Voice Engine",
       runtimeAttached:!!runtime,
-      ready:!!runtime && loadedModels.has(selectedVoiceId),
+      ready:!!runtime && !!selectedVoiceId && loadedModels.has(selectedVoiceId),
       loading,
       selectedVoice:getVoice(selectedVoiceId),
       voices:voices.map(v=>({...v,installed:loadedModels.has(v.id)})),
