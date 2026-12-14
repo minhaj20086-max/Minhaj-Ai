@@ -79,7 +79,7 @@
     try{if(runtime?.getStatus) runtimeStatus=await runtime.getStatus();}
     catch(error){lastError=error?.message||"Runtime status পাওয়া যায়নি।";}
     return {
-      engine:"MYRA Bengali Female Multi-Voice Engine",
+      engine:"MYRA Voice Engine (no voice profiles configured)",
       runtimeAttached:!!runtime,
       ready:!!runtime && !!selectedVoiceId && loadedModels.has(selectedVoiceId),
       loading,
@@ -87,7 +87,7 @@
       voices:voices.map(v=>({...v,installed:loadedModels.has(v.id)})),
       installedVoiceCount:loadedModels.size,
       totalVoiceCount:voices.length,
-      reason:lastError || "১০টি বাংলা নারী কণ্ঠের profile slot তৈরি। প্রতিটি কণ্ঠ বাস্তবে চালাতে তার নিজস্ব trained model package ও runtime প্রয়োজন।",
+      reason:lastError || "সব ১০টি নারী voice profile মুছে ফেলা হয়েছে।",
       runtime:runtimeStatus
     };
   }
