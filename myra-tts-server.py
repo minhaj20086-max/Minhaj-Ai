@@ -64,7 +64,7 @@ def health():
             "pitch_range": 1.00,
             "model": "FP32 reference",
         },
-        "audio_cleanup": {"profile": "gentle-deharsh-v2", "lowpass_hz": 4400, "high_frequency_blend": 0.38, "peak_headroom": True},
+        "audio_cleanup": {"profile": "speech-clarity-v3", "lowpass_hz": 4000, "high_frequency_blend": 0.22, "peak_headroom": True},
     }
 
 
@@ -226,7 +226,7 @@ def clarify_wav(audio: bytes) -> bytes:
         alpha_hp = pow(2.718281828, -2.0 * pi * 75.0 / params.framerate)
         # Lower the smoothing corner and reduce the high-band residual more strongly.
         # This targets the papery/scratchy upper harmonics without muting Bengali consonants.
-        alpha_soft = 1.0 - pow(2.718281828, -2.0 * pi * 4400.0 / params.framerate)
+        alpha_soft = 1.0 - pow(2.718281828, -2.0 * pi * 4000.0 / params.framerate)
         previous_x = [0.0] * channels
         previous_hp = [0.0] * channels
         previous_soft = [0.0] * channels
