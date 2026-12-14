@@ -97,7 +97,7 @@ async function requestGemini(message, systemPrompt) {
       contents: [{ role: "user", parts: [{ text: message }] }],
       generationConfig: { temperature: 0.7 }
     }),
-    signal: AbortSignal.timeout(60000)
+    signal: AbortSignal.timeout(10000)
   });
   if (!upstream.ok) {
     const detail = await upstream.text();
