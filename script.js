@@ -13,7 +13,7 @@
   // first real interaction. Otherwise Android browsers may block playback
   // after the TTS network request finishes.
   const unlockMyraAudio = () => {
-    try { window.MinhajElevenLabs?.unlock?.(); }
+    try { window.MyraAudioPlayer?.unlock?.(); }
     catch (error) { console.warn("MYRA audio unlock failed:", error); }
   };
   document.addEventListener("pointerdown", unlockMyraAudio, { capture: true, once: true });
@@ -32,7 +32,7 @@
   let activeLanguage = "bn";
   // Start in Bengali by default; an explicit English voice command can switch it for this session.
   localStorage.setItem("minhaj-ai-language", "bn");
-  let elevenLabsCooldownUntil = 0;
+  let voiceEngineCooldownUntil = 0;
 
   function detectLanguageCommand(text) {
     const value = String(text || "").toLowerCase();
@@ -216,7 +216,7 @@
     const base = String(window.MINHAJ_AI_GEMINI_TTS_ENDPOINT || "").trim();
     if (!base) return false;
     try {
-      window.MinhajElevenLabs?.stop?.();
+      window.MyraAudioPlayer?.stop?.();
       if (window.speechSynthesis) window.speechSynthesis.cancel();
       setStatus("Gemini বাংলা নারী কণ্ঠ সংযোগ হচ্ছে…");
       const response = await fetch(base, {
@@ -236,7 +236,7 @@
       const blob = await response.blob();
       if (!blob.size || (!blob.type.startsWith("audio/") && blob.type !== "application/octet-stream")) throw new Error("Gemini returned invalid audio");
       const animation = document.getElementById("voiceAnimation");
-      const player = window.MinhajElevenLabs;
+      const player = window.MyraAudioPlayer;
       if (player?.playBlob) {
         player.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
         await player.playBlob(blob);
@@ -280,7 +280,7 @@
     const endpoint = String(window.MINHAJ_AI_EDGE_TTS_ENDPOINT || "").trim();
     if (!endpoint) return false;
     try {
-      window.MinhajElevenLabs?.stop?.();
+      window.MyraAudioPlayer?.stop?.();
       if (window.speechSynthesis) window.speechSynthesis.cancel();
       setStatus("Microsoft Edge বাংলা নারী কণ্ঠ সংযোগ হচ্ছে…");
       const response = await fetch(endpoint, {
@@ -325,7 +325,7 @@
     const endpoint = String(window.MINHAJ_AI_AZURE_TTS_ENDPOINT || "").trim();
     if (!endpoint) return false;
     try {
-      window.MinhajElevenLabs?.stop?.();
+      window.MyraAudioPlayer?.stop?.();
       if (window.speechSynthesis) window.speechSynthesis.cancel();
       setStatus("Microsoft বাংলা নারী কণ্ঠ সংযোগ হচ্ছে…");
       const response = await fetch(endpoint, {
@@ -376,12 +376,12 @@
   let geminiTtsQuotaExceeded = !!readFutureLock(MYRA_GEMINI_QUOTA_KEY);
   let myraElevenLabsUnavailableUntil = readFutureLock(MYRA_ELEVENLABS_LOCK_KEY);
   async function ensureElevenLabsModule() {
-    if (window.MinhajElevenLabs && typeof window.MinhajElevenLabs.speak === "function") return true;
+    if (window.MyraAudioPlayer && typeof window.MyraAudioPlayer.speak === "function") return true;
     if (!elevenLabsLoadPromise) {
       elevenLabsLoadPromise = new Promise((resolve) => {
         const existing = document.querySelector('script[data-myra-elevenlabs-loader="1"]');
         const script = existing || document.createElement("script");
-        const finish = () => resolve(!!(window.MinhajElevenLabs && typeof window.MinhajElevenLabs.speak === "function"));
+        const finish = () => resolve(!!(window.MyraAudioPlayer && typeof window.MyraAudioPlayer.speak === "function"));
         script.addEventListener("load", finish, { once: true });
         script.addEventListener("error", () => {
           console.error("MYRA: unable to load elevenlabs-voice.js", script.src);
@@ -392,7 +392,7 @@
           script.async = true;
           script.dataset.myraElevenlabsLoader = "1";
           document.head.appendChild(script);
-        } else if (window.MinhajElevenLabs) {
+        } else if (window.MyraAudioPlayer) {
           finish();
         }
       }).finally(() => { elevenLabsLoadPromise = null; });
@@ -408,111 +408,34 @@
       return true;
     }
 
-    // Prefer the new MYRA Bengali female BF model when its own service is healthy.
-    // Until it is ready, preserve the previously working MYRA voice path unchanged.
-    if (window.MyraVoiceEngine?.getStatus && window.MyraVoiceEngine?.speak) {
-      try {
-        const engineStatus = await window.MyraVoiceEngine.getStatus();
-        if (engineStatus.ready) {
-          window.MinhajElevenLabs?.stop?.();
-          window.speechSynthesis?.cancel?.();
-          setStatus("MYRA-র নিজস্ব বাংলা নারী ভয়েস ইঞ্জিন চালু হচ্ছে…");
-          const engineResult = await window.MyraVoiceEngine.speak(
-            message,
-            window.MyraSettings?.get?.().volume ?? 0.85
-          );
-          if (engineResult?.spoken) {
-            setStatus("MYRA-র নিজস্ব বাংলা নারী BF কণ্ঠে কথা বলা সম্পন্ন");
-            return true;
-          }
-          console.warn("MYRA BF voice engine did not speak:", engineResult?.reason);
-          setStatus("MYRA নতুন ভয়েসে সমস্যা; আগের কণ্ঠ চালু রাখছি…");
-        }
-      } catch (error) {
-        console.warn("MYRA BF voice engine unavailable; keeping existing voice:", error);
-      }
-    }
-
-    // Prefer MYRA's own model packaged inside this app when the bundled runtime is ready.
-    // If it is not ready, leave the previous voice path untouched.
-    if (window.MyraBundledVoice?.getStatus) {
-      const bundledStatus = await window.MyraBundledVoice.getStatus();
-      if (bundledStatus.ready) {
-        try {
-          setStatus("MYRA-র নিজস্ব অ্যাপ-ভিত্তিক বাংলা নারী কণ্ঠে কথা বলছে…");
-          const bundledSpoken = await window.MyraBundledVoice.speak(
-            message,
-            window.MyraSettings?.get?.().volume ?? 0.85
-          );
-          if (bundledSpoken) {
-            setStatus("MYRA-র নিজস্ব অ্যাপ-ভিত্তিক কণ্ঠে কথা বলা সম্পন্ন");
-            return true;
-          }
-        } catch (error) {
-          console.error("MYRA bundled voice failed:", error);
-          setStatus("MYRA-র নিজস্ব ভয়েস ইঞ্জিনে সমস্যা: " + (error?.message || "অজানা সমস্যা"));
-        }
-      }
-    }
-
-    // On the Android app, Sherpa-ONNX is MYRA's required primary voice.
-    // If the native bridge exists, never silently switch to a cloud/device voice.
-    // Synthesis runs on-device and needs no TTS API key or network connection.
-    if (window.MyraLocalVoice?.getStatus) {
-      const localStatus = await window.MyraLocalVoice.getStatus();
-      if (localStatus.available) {
-        if (!localStatus.installed) {
-          setStatus("MYRA অফলাইন বাংলা নারী ভয়েস ইঞ্জিন ইনস্টল নেই। Sherpa-ONNX TTS Engine ইনস্টল করুন।");
-          return false;
-        }
-        try {
-          setStatus("MYRA Sherpa-ONNX অফলাইন বাংলা নারী কণ্ঠে কথা বলছে…");
-          const spoken = await window.MyraLocalVoice.speak(message, window.MyraSettings?.get?.().volume ?? 0.85);
-          if (spoken) { setStatus("MYRA Sherpa-ONNX অফলাইন কণ্ঠে কথা বলা সম্পন্ন"); return true; }
-          setStatus("MYRA Sherpa-ONNX ভয়েস ইঞ্জিন কথা শুরু করতে পারেনি।");
-          return false;
-        } catch (error) {
-          console.error("MYRA offline Bengali female voice failed:", error);
-          setStatus("MYRA Sherpa-ONNX অফলাইন নারী কণ্ঠ চালু হয়নি: " + (error?.message || "অজানা সমস্যা"));
-          return false;
-        }
-      }
-    }
-    // MYRA is female-voice-only. The server maps "myra" to MYRA's
-    // configured female ElevenLabs voice ID; never request the male MINHAJ ID.
+    // The existing BF/TinySwara voice engine is MYRA's only primary voice.
+    // No ElevenLabs, Gemini, Azure, Edge, browser or device-TTS fallback is used.
+    window.MyraAudioPlayer?.stop?.();
     window.speechSynthesis?.cancel?.();
-
-    if (Date.now() >= myraElevenLabsUnavailableUntil && await ensureElevenLabsModule()) {
-      try {
-        setStatus("MYRA-র বাংলা নারী Neural Voice সংযোগ হচ্ছে…");
-        window.MinhajElevenLabs.setVolume?.(window.MyraSettings?.get?.().volume ?? 0.8);
-        const played = await window.MinhajElevenLabs.speak(message, "myra");
-        if (played) {
-          setStatus("MYRA-র বাংলা নারী Neural Voice চালু");
-          return true;
-        }
-      } catch (error) {
-        console.warn("MYRA female ElevenLabs voice failed:", error);
-        const unavailable = Number(error?.upstreamStatus) === 402 || /HTTP 402|payment|required|quota|credit/i.test(String(error?.message || ""));
-        if (unavailable) {
-          myraElevenLabsUnavailableUntil = Date.now() + 6 * 60 * 60 * 1000;
-          try { localStorage.setItem(MYRA_ELEVENLABS_LOCK_KEY, String(myraElevenLabsUnavailableUntil)); } catch (_) {}
-        }
-        setStatus("MYRA Neural Voice সাময়িকভাবে পাওয়া যাচ্ছে না; নারী Backup Voice চেষ্টা করছি…");
+    const engine = window.MyraVoiceEngine;
+    if (!engine?.getStatus || !engine?.speak) {
+      setStatus("MYRA-র প্রধান BF ভয়েস ইঞ্জিন পাওয়া যায়নি।");
+      return false;
+    }
+    try {
+      const engineStatus = await engine.getStatus();
+      if (!engineStatus.ready) {
+        setStatus("MYRA-র প্রধান BF ভয়েস ইঞ্জিন প্রস্তুত নয়: " + String(engineStatus.reason || "ইঞ্জিন সংযোগ পরীক্ষা করুন।"));
+        return false;
       }
+      setStatus("MYRA-র প্রধান BF বাংলা নারী ভয়েস ইঞ্জিন চালু হচ্ছে…");
+      const result = await engine.speak(message, window.MyraSettings?.get?.().volume ?? 0.85);
+      if (result?.spoken) {
+        setStatus("MYRA-র প্রধান BF বাংলা নারী ভয়েসে কথা বলা সম্পন্ন");
+        return true;
+      }
+      setStatus("MYRA-র প্রধান BF ভয়েস ইঞ্জিন কথা বলতে পারেনি: " + String(result?.reason || "অজানা সমস্যা"));
+      return false;
+    } catch (error) {
+      console.error("MYRA primary BF voice engine failed:", error);
+      setStatus("MYRA-র প্রধান BF ভয়েস ইঞ্জিনে সমস্যা: " + String(error?.message || "অজানা সমস্যা"));
+      return false;
     }
-
-    if (!geminiTtsQuotaExceeded && await speakWithGemini(message)) return true;
-    if (await speakWithAzure(message)) return true;
-
-    const localPlayed = await speakWithBrowser(message, "myra");
-    if (localPlayed) {
-      const selectedVoice = getDeviceVoice("myra", await waitForDeviceVoices(), activeLanguage);
-      setStatus(selectedVoice?.localService === false ? "MYRA ফ্রি অনলাইন বাংলা নারী কণ্ঠে কথা বলছে" : "MYRA ফ্রি ডিভাইস বাংলা নারী কণ্ঠে কথা বলছে");
-      return true;
-    }
-    setStatus("MYRA-র নারী কণ্ঠ পাওয়া যায়নি। ফোনে বাংলা নারী Text-to-Speech ভয়েস যোগ করুন।");
-    return false;
   }
 
   function buildPrompt(message) {
@@ -723,7 +646,7 @@
     if (recognition) { try { recognition.stop(); } catch (_) {} }
     // Stop the native Android SpeechRecognizer immediately when BOSS turns voice mode off.
     try { window.Capacitor?.Plugins?.MyraCommander?.stopRecognition?.(); } catch (_) {}
-    window.MinhajElevenLabs?.stop?.();
+    window.MyraAudioPlayer?.stop?.();
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     voiceAnimation?.classList.remove("active");
   }
