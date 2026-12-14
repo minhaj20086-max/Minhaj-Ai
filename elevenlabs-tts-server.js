@@ -712,7 +712,7 @@ const server = http.createServer(async (req, res) => {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Mithi-API-Key": MITHI_API_KEY },
         body: JSON.stringify({ text, lang, voice: "charvi" }),
-        signal: AbortSignal.timeout(90000)
+        signal: AbortSignal.timeout(180000)
       });
       if (!upstream.ok) {
         const detail = await upstream.text().catch(() => "");
