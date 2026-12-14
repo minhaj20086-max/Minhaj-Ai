@@ -1,97 +1,97 @@
-/* MYRA Mithi Tiny — experimental female voice bridge.
- * Uses only Charvi (female); API credentials remain on Railway.
- * It does not change or delete any other voice engine.
+/* MYRA Bengali Female Voice Engine — local model registry.
+ * Ten independent Bengali female voice slots are defined here. Each slot needs its own
+ * trained model package before it can produce a genuinely distinct voice.
+ * No cloud TTS, external provider, system TTS, or silent fallback is used.
  */
 (() => {
   "use strict";
   if (window.MyraVoiceEngine) return;
-  const voice = Object.freeze({
-    id: "mithi-charvi",
-    name: "Mithi Tiny — Charvi (নারী)",
-    modelId: "Oomni/mithi-tiny",
-    gender: "female",
-    languages: ["bn", "en"],
-    style: "natural"
-  });
+
+  // All ten female voice profiles were removed at the user's request.
+  const voices = Object.freeze([]);
+
+  let runtime = null;
+  let loadedModels = new Map();
+  let selectedVoiceId = null;
+  let loading = false;
   let lastError = "";
-  let lastHealth = null;
-  const healthEndpoint = () => String(window.MINHAJ_AI_MITHI_HEALTH_ENDPOINT || "").trim();
-  const ttsEndpoint = () => String(window.MINHAJ_AI_MITHI_TTS_ENDPOINT || "").trim();
-  const detectLanguage = text => /[\u0980-\u09FF]/.test(String(text || "")) ? "bn" : "en";
+  const clamp = value => Math.max(0, Math.min(1, Number(value) || 0));
+  const getVoice = id => voices.find(v => v.id === id) || null;
 
-  async function getStatus() {
-    const endpoint = healthEndpoint();
-    if (!endpoint) return { engine: "Mithi Tiny", ready: false, reason: "Mithi Tiny health endpoint is not configured.", voice };
+  function selectVoice(id) {
+    const voice = getVoice(id);
+    if (!voice) return null;
+    selectedVoiceId = voice.id;
+    return voice;
+  }
+
+  async function attachRuntime(adapter) {
+    if (!adapter || typeof adapter.speak !== "function") {
+      throw new TypeError("Voice runtime-এ speak ফাংশন প্রয়োজন।");
+    }
+    runtime = adapter;
+    lastError = "";
+    return getStatus();
+  }
+
+  async function loadVoice(id) {
+    const voice = getVoice(id);
+    if (!voice) return {ready:false,reason:"কোনো নারী voice profile সংরক্ষিত নেই।"};
+    if (loadedModels.has(voice.id)) return {ready:true,voice:voice,model:loadedModels.get(voice.id)};
+    if (!runtime || typeof runtime.loadVoiceModel !== "function") {
+      lastError = voice.name+"-এর আলাদা প্রশিক্ষিত model package এবং native loader এখনো যুক্ত হয়নি।";
+      return {ready:false,voice:voice,reason:lastError};
+    }
+    loading = true;
     try {
-      const response = await fetch(endpoint, { cache: "no-store", signal: AbortSignal.timeout(15000) });
-      const data = await response.json().catch(() => ({}));
-      lastHealth = data;
-      const ready = response.ok && data.ok === true && data.model_loaded === true;
-      lastError = ready ? "" : String(data.model_error || data.detail || data.error || "Mithi Tiny model is not loaded.");
-      return {
-        engine: "Mithi Tiny / Charvi",
-        ready,
-        loading: !ready && response.ok,
-        voice,
-        voices: [{ ...voice, installed: ready }],
-        model: data.model || voice.modelId,
-        modelLoaded: data.model_loaded === true,
-        productionCutover: false,
-        reason: lastError
-      };
+      const result = await runtime.loadVoiceModel({id:voice.id,modelId:voice.modelId,language:"bn",gender:"female",style:voice.style,emotionProfile:null});
+      if (result?.ready !== true) throw new Error(result?.reason || "Voice model প্রস্তুত হয়নি।");
+      loadedModels.set(voice.id,result.model || {id:voice.modelId});
+      return {ready:true,voice:voice,model:loadedModels.get(voice.id)};
     } catch (error) {
-      lastError = error?.message || "Mithi Tiny health check failed.";
-      return { engine: "Mithi Tiny / Charvi", ready: false, voice, reason: lastError };
+      lastError = error?.message || "Voice model load করা যায়নি।";
+      return {ready:false,voice:voice,reason:lastError};
+    } finally {
+      loading = false;
     }
   }
 
-  async function speak(text, volume = 0.85) {
-    const phrase = String(text || "").trim();
-    if (!phrase) return { spoken: false, reason: "কথার টেক্সট খালি।" };
-    if (phrase.length > 700) return { spoken: false, reason: "Mithi Tiny একবারে সর্বোচ্চ ৭০০ অক্ষর সমর্থন করে।" };
-    const status = await getStatus();
-    if (!status.ready) return { spoken: false, reason: status.reason || "Mithi Tiny প্রস্তুত নয়।" };
-    const endpoint = ttsEndpoint();
-    if (!endpoint) return { spoken: false, reason: "Mithi Tiny TTS endpoint পাওয়া যায়নি।" };
+  async function speak(text, volume=0.85) {
+    const phrase=String(text||"").trim();
+    if(!phrase) return {spoken:false,reason:"কথার টেক্সট খালি।"};
+    const voice=getVoice(selectedVoiceId);
+    if(!voice) return {spoken:false,reason:"কোনো নারী voice profile সংরক্ষিত নেই।"};
+    if(!runtime || !loadedModels.has(voice.id)) {
+      return {spoken:false,voice:voice,reason:voice.name+"-এর আলাদা voice model এখনো ইনস্টল হয়নি। কোনো পুরোনো ভয়েস সক্রিয় নেই।"};
+    }
     try {
-      window.MyraAudioPlayer?.stop?.();
-      window.speechSynthesis?.cancel?.();
-      const lang = detectLanguage(phrase);
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: phrase, lang, voice: "charvi" }),
-        cache: "no-store",
-        signal: AbortSignal.timeout(95000)
-      });
-      if (!response.ok) {
-        const failure = await response.json().catch(() => ({}));
-        throw new Error(String(failure.detail || failure.error || ("Mithi Tiny HTTP " + response.status)).slice(0, 220));
-      }
-      const blob = await response.blob();
-      if (!blob.size || !blob.type.includes("audio")) throw new Error("Mithi Tiny থেকে সঠিক WAV অডিও পাওয়া যায়নি।");
-      const player = window.MyraAudioPlayer;
-      if (!player?.playBlob) throw new Error("MYRA audio player পাওয়া যায়নি।");
-      player.setVolume?.(Math.max(0, Math.min(1, Number(volume) || 0)));
-      await player.playBlob(blob);
-      return { spoken: true, voice, language: lang, model: voice.modelId };
-    } catch (error) {
-      lastError = error?.message || "Mithi Tiny synthesis failed.";
-      return { spoken: false, voice, reason: lastError };
+      const result=await runtime.speak({text:phrase,volume:clamp(volume),voiceId:voice.id,model:loadedModels.get(voice.id),language:"bn",gender:"female",style:voice.style,emotionProfile:null});
+      return {spoken:result?.spoken===true,voice:voice,reason:result?.reason||""};
+    } catch(error) {
+      lastError=error?.message||"নির্বাচিত কণ্ঠ চালানো যায়নি।";
+      return {spoken:false,voice:voice,reason:lastError};
     }
   }
 
-  async function stop() {
-    window.MyraAudioPlayer?.stop?.();
-    window.speechSynthesis?.cancel?.();
+  async function stop(){if(runtime?.stop) await runtime.stop();}
+  async function getStatus(){
+    let runtimeStatus=null;
+    try{if(runtime?.getStatus) runtimeStatus=await runtime.getStatus();}
+    catch(error){lastError=error?.message||"Runtime status পাওয়া যায়নি।";}
+    return {
+      engine:"MYRA Voice Engine (no voice profiles configured)",
+      runtimeAttached:!!runtime,
+      ready:!!runtime && !!selectedVoiceId && loadedModels.has(selectedVoiceId),
+      loading,
+      selectedVoice:getVoice(selectedVoiceId),
+      voices:voices.map(v=>({...v,installed:loadedModels.has(v.id)})),
+      installedVoiceCount:loadedModels.size,
+      totalVoiceCount:voices.length,
+      reason:lastError || "সব ১০টি নারী voice profile মুছে ফেলা হয়েছে।",
+      runtime:runtimeStatus
+    };
   }
 
-  window.MyraVoiceEngine = Object.freeze({
-    getStatus,
-    speak,
-    stop,
-    selectVoice: id => id === voice.id ? voice : null,
-    getVoices: () => [voice]
-  });
+  window.MyraVoiceEngine=Object.freeze({attachRuntime,loadVoice,speak,stop,getStatus,selectVoice,getVoices:()=>voices});
   window.dispatchEvent(new CustomEvent("myra-voice-engine-ready"));
 })();
