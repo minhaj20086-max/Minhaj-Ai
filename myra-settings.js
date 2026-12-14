@@ -70,12 +70,6 @@
       <div class="myra-row"><label for="myraLanguage">কথোপকথনের ভাষা</label><select id="myraLanguage"><option value="bn" ${settings.language==="bn"?"selected":""}>বাংলা</option><option value="en" ${settings.language==="en"?"selected":""}>English</option></select></div>
       <div class="myra-row"><label for="myraAnimation">ভয়েস অ্যানিমেশন</label><input id="myraAnimation" type="checkbox" ${settings.animation?"checked":""}></div>
     </div><div class="myra-section">
-      <b>🎙 MYRA নিজস্ব Voice Engine</b>
-      <p class="myra-muted">MYRA-র কণ্ঠ অ্যাপের ভেতরের ইঞ্জিন থেকে চালানোর ব্যবস্থা। কোনো পুরুষ কণ্ঠ নির্বাচন করা হবে না।</p>
-      <div id="myraBundledVoiceStatus" class="myra-muted" role="status" aria-live="polite">MYRA Voice Engine সংযোগ পরীক্ষা হচ্ছে...</div>
-      <div class="myra-actions"><button type="button" id="myraVoiceRefresh">ইঞ্জিন পরীক্ষা</button><button type="button" id="myraVoiceTest">ইঞ্জিন টেস্ট</button></div>
-      <p class="myra-muted">ইন-অ্যাপ Voice Engine-এর সংযোগ তৈরি হয়েছে। তোমার দেওয়া কণ্ঠের নমুনা থেকে প্রশিক্ষিত মডেল প্রস্তুত করে পরে এখানে যুক্ত করতে হবে। মডেল না আসা পর্যন্ত নতুন ইঞ্জিন কথা বলবে না এবং MYRA-র বর্তমান কণ্ঠই অপরিবর্তিত থাকবে।</p>
-    </div><div class="myra-section">
       <b>🎧 পরীক্ষামূলক বাংলা নারী কণ্ঠ (শুধু নমুনা)</b>
       <p class="myra-muted">ভিডিও বা অডিও নমুনা এখানে চালিয়ে কণ্ঠ শুনে পরীক্ষা করুন। এটি শুধু নমুনা প্লেব্যাক—এখনো কণ্ঠ ক্লোন বা MYRA-র কথার ইঞ্জিনে যুক্ত করে না। MYRA-র বর্তমান প্রধান কণ্ঠ অপরিবর্তিত থাকবে।</p>
       <input id="myraVoiceSampleFile" type="file" accept="video/*,audio/*" aria-label="ভয়েস নমুনা নির্বাচন">
@@ -84,13 +78,6 @@
       <div id="myraVoiceSamplePlayer" style="margin-top:10px"></div>
       <div id="myraVoiceSampleStatus" class="myra-muted" role="status" aria-live="polite">নমুনা নির্বাচন করলে এখানে অবস্থা দেখাবে।</div>
     </div><div class="myra-section"><b>নিরাপত্তা ও ডেটা</b><p class="myra-muted">সেটিংস ও মেমোরি এই ডিভাইসের ব্রাউজার স্টোরেজে রাখা হয়। ব্রাউজারের ডেটা মুছে ফেললে এগুলো হারাতে পারে। API Key কখনো এখানে সংরক্ষণ করা হয় না।</p><button type="button" id="myraMicCheck">মাইক্রোফোন পারমিশন পরীক্ষা</button><p id="myraMicStatus" class="myra-muted"></p></div>`;
-    const speedControl = content.querySelector("#myraSpeechSpeed");
-    const speedValue = content.querySelector("#myraSpeechSpeedValue");
-    speedControl.addEventListener("input", () => {
-      const speed = Number(speedControl.value) / 100;
-      speedValue.textContent = speed.toFixed(2) + "x";
-      updateSetting("speechSpeed", speed);
-    });
     const volume = content.querySelector("#myraVolume");
     volume.addEventListener("input", () => { const v=Number(volume.value)/100; content.querySelector("#myraVolumeValue").textContent=volume.value+"%"; updateSetting("volume",v); });
     content.querySelector("#myraProcessingVolume").addEventListener("input", e => { const v=Number(e.target.value)/100; content.querySelector("#myraProcessingValue").textContent=e.target.value+"%"; updateSetting("processingVolume",v); window.MyraProcessingSound?.setVolume?.(v); });
