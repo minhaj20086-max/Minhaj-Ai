@@ -382,44 +382,47 @@
       return true;
     }
 
-    // Mithi Tiny (Charvi) is MYRA's approved primary female voice for Bengali and English.
-    // Cancel only an older pending MYRA synthesis; BF/Mayabi settings remain untouched.
+    // Mithi Tiny (Charvi) remains MYRA's primary female voice.
+    // If its CPU request fails, try only a device voice positively identified as female.
+    // BF engine/settings are never called or modified here.
     window.MyraMithiTiny?.stop?.();
     window.MyraAudioPlayer?.stop?.();
     window.speechSynthesis?.cancel?.();
+    const language = detectMessageLanguage(message);
+    const deviceFemaleBackup = async reason => {
+      setStatus("Mithi Tiny-তে সমস্যা হচ্ছে; ফোনের নারী Backup Voice চেষ্টা করছি…");
+      const played = await speakWithBrowser(message);
+      if (played) {
+        setStatus("MYRA ফোনের নারী Backup Voice-এ কথা বলছে");
+        return true;
+      }
+      setStatus("MYRA-র শব্দ চালু হয়নি: " + String(reason || "Mithi Tiny ব্যর্থ এবং ফোনে নারী Backup Voice পাওয়া যায়নি"));
+      return false;
+    };
     const engine = window.MyraMithiTiny;
     if (!engine?.getStatus || !engine?.speak) {
-      setStatus("MYRA Mithi Tiny নারী কণ্ঠ মডিউল পাওয়া যায়নি। পেজটি রিফ্রেশ করো।");
-      return false;
+      return await deviceFemaleBackup("Mithi Tiny মডিউল পাওয়া যায়নি");
     }
     try {
       const engineStatus = await engine.getStatus();
       if (!engineStatus.ready) {
-        setStatus("MYRA Mithi Tiny প্রস্তুত নয়: " + String(engineStatus.reason || "Railway সংযোগ পরীক্ষা করো।"));
-        return false;
+        return await deviceFemaleBackup(engineStatus.reason || "Mithi Tiny প্রস্তুত নয়");
       }
-      const language = detectMessageLanguage(message);
-      // Keep the full answer in chat, but speak a short first segment so the
-      // CPU-only Tiny model can start audio much sooner on a low-memory Railway instance.
-      // Mithi Tiny runs on CPU: speak a short complete opening first so
-      // BOSS hears MYRA quickly instead of waiting for a long synthesis.
-      const sentenceEnd = message.search(/[।.!?\n]/);
+      // Keep the full answer in chat, but synthesize a short opening first.
+      const sentenceEnd = message.search(/[।.!?\\n]/);
       const firstSentence = sentenceEnd >= 0 && sentenceEnd < 55
         ? message.slice(0, sentenceEnd + 1)
         : message.slice(0, 48).replace(/[\\s,;:—-]+$/, "") + (message.length > 48 ? "…" : "");
-      const spokenText = firstSentence;
       setStatus("MYRA Charvi নারী কণ্ঠে কথা বলার প্রস্তুতি নিচ্ছে…");
-      const result = await engine.speak(spokenText, language, window.MyraSettings?.get?.().volume ?? 0.85);
+      const result = await engine.speak(firstSentence, language, window.MyraSettings?.get?.().volume ?? 0.85);
       if (result?.spoken) {
         setStatus("MYRA Charvi নারী কণ্ঠে কথা বলছে");
         return true;
       }
-      setStatus("MYRA-র শব্দ চালু হয়নি: " + String(result?.reason || "অডিও পাওয়া যায়নি"));
-      return false;
+      return await deviceFemaleBackup(result?.reason || "Mithi Tiny অডিও দেয়নি");
     } catch (error) {
       console.error("MYRA Mithi Tiny voice failed:", error);
-      setStatus("MYRA-র শব্দ চালু হয়নি: " + String(error?.message || "অজানা সমস্যা"));
-      return false;
+      return await deviceFemaleBackup(error?.message || "Mithi Tiny-তে অজানা সমস্যা");
     }
   }
 
