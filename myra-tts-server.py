@@ -39,9 +39,9 @@ MODEL_FILE = os.getenv("TINY_SWARA_MODEL", str(MODEL_DIR / "onnx" / "tiny-swara.
 class SpeechRequest(BaseModel):
     text: str = Field(min_length=1, max_length=1200)
     # Gentle defaults; all controls are passed to tiny-swara's native inference CLI.
-    speed: float = Field(default=0.85, ge=0.75, le=1.25)
+    speed: float = Field(default=0.88, ge=0.75, le=1.25)
     pitch_shift: float = Field(default=0.00, ge=-0.15, le=0.15)
-    pitch_range: float = Field(default=0.90, ge=0.5, le=1.5)
+    pitch_range: float = Field(default=1.00, ge=0.5, le=1.5)
 
 
 @app.on_event("startup")
@@ -59,9 +59,9 @@ def health():
         "voice": "BF",
         "model": "Xeven7/tiny-swara",
         "prosody_defaults": {
-            "speed": 0.85,
+            "speed": 0.88,
             "pitch_shift": 0.00,
-            "pitch_range": 0.90,
+            "pitch_range": 1.00,
             "model": "FP32 reference",
         },
     }
@@ -235,7 +235,7 @@ def clarify_wav(audio: bytes) -> bytes:
             previous_hp[ch] = hp
             low = previous_low[ch] + alpha_presence * (hp - previous_low[ch])
             previous_low[ch] = low
-            filtered.append(hp + 0.06 * (hp - low))
+            filtered.append(hp + 0.10 * (hp - low))
 
         # Smooth peak compressor: reduces loud syllables without crushing quiet consonants.
         attack = pow(2.718281828, -1.0 / (0.008 * params.framerate))
@@ -291,7 +291,7 @@ def generate_bf_audio(text: str, output_path: str, request: SpeechRequest | None
             "--pitch-range", str(request.pitch_range),
         ])
     else:
-        args.extend(["--speed", "0.85", "--pitch-shift", "0.00", "--pitch-range", "0.90"])
+        args.extend(["--speed", "0.88", "--pitch-shift", "0.00", "--pitch-range", "1.00"])
 
     # Retry one failed inference: the model CLI can occasionally fail transiently
     # under constrained CPU/RAM. Keep the same BF model and request settings.
@@ -335,7 +335,7 @@ def self_test():
                 "duration_seconds": round(wav.getnframes() / wav.getframerate(), 2),
                 "audio_bytes": len(audio),
                 "message": "আমি মায়রা, আমি বাংলায় কথা বলছি।",
-                "prosody": {"speed": 0.85, "pitch_shift": 0.00, "pitch_range": 0.90},
+                "prosody": {"speed": 0.88, "pitch_shift": 0.00, "pitch_range": 1.00},
                 "model": "FP32 reference",
             }
         if info["sample_rate"] != 24000 or info["audio_bytes"] < 1000:
