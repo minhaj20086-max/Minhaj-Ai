@@ -3,7 +3,7 @@
   "use strict";
   if (window.MyraSettings) return;
   const KEY = "myra_settings_v1";
-  const defaults = { volume: 0.8, processingVolume: 0.28, autoSpeak: true, microphone: true, language: "bn", animation: true, voiceCharacter: "myra", voicePreset: "clear", voiceProfile: "soft16", speechSpeed: 0.88 };
+  const defaults = { volume: 0.8, processingVolume: 0.28, autoSpeak: true, microphone: true, language: "bn", animation: true, voiceCharacter: "myra", voicePreset: "feminine", voiceProfile: "soft16", speechSpeed: 0.88 };
   const read = () => { try { return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || "{}")) }; } catch { return { ...defaults }; } };
   let settings = read();
   // One-time clarity tuning: keep the same BF voice, use clearer articulation and slower delivery.
@@ -11,6 +11,12 @@
     settings.voicePreset = "clear";
     settings.speechSpeed = Math.min(Number(settings.speechSpeed) || 0.93, 0.88);
     settings.clarityTuneVersion = 1;
+  }
+  // One-time feminine-delivery tune: preserve BF engine and slow, clear delivery.
+  if (Number(settings.feminineTuneVersion || 0) < 1) {
+    settings.voicePreset = "feminine";
+    settings.speechSpeed = Math.min(Number(settings.speechSpeed) || 0.88, 0.88);
+    settings.feminineTuneVersion = 1;
   }
   // MYRA keeps her own female voice selection.
   settings.voiceCharacter = "myra";
@@ -64,7 +70,8 @@
       <div class="myra-row"><label for="myraVolume">🔊 Myra-র কথা বলার সাউন্ড</label><strong id="myraVolumeValue">${Math.round(settings.volume*100)}%</strong></div>
       <div class="myra-row"><span class="myra-muted">কম</span><input id="myraVolume" type="range" min="0" max="100" value="${Math.round(settings.volume*100)}" aria-label="ভয়েস ভলিউম"><span class="myra-muted">বেশি</span></div>
       <div class="myra-row"><label>AI চরিত্র ও কথা বলার কণ্ঠ</label><strong style="color:#56eaff">MYRA · BF বাংলা নারী কণ্ঠ</strong></div>
-      <div class="myra-row"><label for="myraVoicePreset">🎙 বাংলা নারী কণ্ঠের ধরন (১০টি)</label><select id="myraVoicePreset" style="width:100%">
+      <div class="myra-row"><label for="myraVoicePreset">🎙 বাংলা নারী কণ্ঠের ধরন</label><select id="myraVoicePreset" style="width:100%">
+        <option value="feminine" ${settings.voicePreset==="feminine"?"selected":""}>প্রাকৃতিক মেয়েলি স্বর — নরম, স্পষ্ট ও ধীর</option>
         <option value="cute" ${settings.voicePreset==="cute"?"selected":""}>১ · কিউট ও মিষ্টি</option>
         <option value="soft" ${settings.voicePreset==="soft"?"selected":""}>২ · নরম ও কোমল</option>
         <option value="sweet" ${settings.voicePreset==="sweet"?"selected":""}>৩ · মিষ্টি ও স্বাভাবিক</option>
@@ -119,6 +126,7 @@
       <div id="myraVoiceSampleStatus" class="myra-muted" role="status" aria-live="polite">নমুনা নির্বাচন করলে এখানে অবস্থা দেখাবে।</div>
     </div><div class="myra-section"><b>নিরাপত্তা ও ডেটা</b><p class="myra-muted">সেটিংস ও মেমোরি এই ডিভাইসের ব্রাউজার স্টোরেজে রাখা হয়। ব্রাউজারের ডেটা মুছে ফেললে এগুলো হারাতে পারে। API Key কখনো এখানে সংরক্ষণ করা হয় না।</p><button type="button" id="myraMicCheck">মাইক্রোফোন পারমিশন পরীক্ষা</button><p id="myraMicStatus" class="myra-muted"></p></div>`;
     const presetProfiles = {
+      feminine:{ speed: 0.88, pitch_shift: 0.035, pitch_range: 0.96 },
       soft:    { speed: 0.88, pitch_shift: 0.055, pitch_range: 0.70 },
       sweet:   { speed: 0.93, pitch_shift: 0.020, pitch_range: 0.85 },
       clear:   { speed: 0.99, pitch_shift: 0.000, pitch_range: 1.00 },
