@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b17"><title>Login / Sign Up — Minhaj AI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
+:root{font-family:'DM Sans','Noto Sans Bengali',sans-serif;color:#edf5ff;background:#050b17}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 0,#10315b 0,transparent 48%),#050b17}.auth-card{width:min(100%,430px);padding:30px;border:1px solid #2a527b;border-radius:20px;background:#09172a;box-shadow:0 25px 80px #0008}.brand{text-align:center;margin-bottom:26px}.brand-mark{display:inline-grid;place-items:center;width:55px;height:55px;border:1px solid #278df8;border-radius:16px;background:#0d3157;color:#8be5ff;font-size:28px}.brand h1{font-size:19px;letter-spacing:2px;margin:13px 0 5px}.brand p{margin:0;color:#8ea7c5;font-size:12px}.tabs{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:10px;background:#061020;margin-bottom:22px}.tabs button{padding:11px;border:0;border-radius:8px;background:transparent;color:#91a9c5;font:inherit;font-size:13px}.tabs button.active{background:#145fa9;color:white}.field{display:block;margin:14px 0}.field span{display:block;margin-bottom:7px;color:#a8bdd5;font-size:12px}.field input{width:100%;padding:13px 14px;border:1px solid #294969;border-radius:9px;background:#061020;color:white;font:inherit;outline:none}.field input:focus{border-color:#50baff}.submit{width:100%;padding:14px;border:0;border-radius:9px;background:linear-gradient(120deg,#1684ef,#1554a3);color:white;font:700 14px inherit;cursor:pointer;margin-top:8px}.minor{display:flex;justify-content:space-between;gap:10px;margin-top:15px;font-size:12px}.minor button,.back{border:0;background:none;color:#66caff;font:inherit;cursor:pointer;text-decoration:none}.message{min-height:22px;margin:13px 0 0;color:#ffc2a9;font-size:12px;line-height:1.6;text-align:center}.message.ok{color:#72e0b5}.back{display:block;text-align:center;margin-top:23px;color:#8da8c5}.hidden{display:none!important}@media(max-width:420px){.auth-card{padding:23px}}
+</style>
+</head>
+<body>
+<main class="auth-card">
+ <div class="brand"><div class="brand-mark">M✦</div><h1>MINHAJ AI</h1><p>MYRA Dashboard-এ প্রবেশ করুন</p></div>
+ <div class="tabs"><button id="loginTab" class="active" type="button">লগ ইন</button><button id="signupTab" type="button">Sign Up</button></div>
+ <form id="authForm">
+  <label class="field"><span>ইমেইল</span><input id="email" type="email" autocomplete="email" placeholder="আপনার ইমেইল" required></label>
+  <label class="field"><span>পাসওয়ার্ড</span><input id="password" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড" minlength="6" required></label>
+  <label id="confirmWrap" class="field hidden"><span>পাসওয়ার্ড নিশ্চিত করুন</span><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="আবার পাসওয়ার্ড লিখুন" minlength="6"></label>
+  <button id="submitBtn" class="submit" type="submit">লগ ইন</button>
+ </form>
+ <div class="minor"><button id="forgotBtn" type="button">পাসওয়ার্ড ভুলে গেছেন?</button><span>নিরাপদ Firebase Login</span></div>
+ <p id="message" class="message" role="status" aria-live="polite"></p>
+ <a class="back" href="minhaj-website/index.html">← Minhaj AI ওয়েবসাইটে ফিরে যান</a>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="login.js"></script>
+</body></html>
