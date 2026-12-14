@@ -22,7 +22,7 @@
       const data = await response.json();
       if (data.ok !== true) throw new Error("Health check did not return ok=true");
       const chat = data.chatConfigured === true;
-      const tts = data.ttsConfigured === true;
+      const tts = data.ttsConfigured === true || !!window.MyraMithiTiny?.speak;
       if (label) label.textContent = chat && tts ? "BACKEND + AI + VOICE ONLINE" : chat ? "BACKEND + AI ONLINE · VOICE NOT READY" : "BACKEND ONLINE · AI NOT CONFIGURED";
       if (network) network.textContent = "CONNECTED";
       if (dot) { dot.classList.remove("offline"); dot.classList.add("online"); }
