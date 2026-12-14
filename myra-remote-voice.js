@@ -38,14 +38,26 @@
         bright20:{ pitch_shift: 0.035, pitch_range: 1.18, speed: 1.04 },
         calm24:  { pitch_shift: -0.025, pitch_range: 0.78, speed: 0.92 }
       };
-      // The clarity preset must take priority over legacy character profiles.
-      const profile = profiles[voiceSettings.voicePreset] || voiceProfiles[voiceSettings.voiceProfile] || profiles.sweet;
-      const speed = Math.max(0.75, Math.min(1.15, Number(voiceSettings.speechSpeed) || profile.speed || 0.88));
+      // Keep the same BF model; adjust only its delivery for clarity and conversational emotion.
+      const baseProfile = profiles[voiceSettings.voicePreset] || voiceProfiles[voiceSettings.voiceProfile] || profiles.clear;
+      const emotionProfiles = {
+        happy:        { pitch_shift: 0.035, pitch_range: 1.10 },
+        playful:      { pitch_shift: 0.055, pitch_range: 1.14 },
+        affectionate: { pitch_shift: 0.025, pitch_range: 1.00 },
+        sad:          { pitch_shift: -0.035, pitch_range: 0.78 },
+        worried:      { pitch_shift: -0.020, pitch_range: 0.88 },
+        angry:        { pitch_shift: -0.010, pitch_range: 1.10 },
+        tired:        { pitch_shift: -0.025, pitch_range: 0.82 },
+        neutral:      { pitch_shift: 0.000, pitch_range: 1.00 }
+      };
+      const emotion = window.MyraCurrentEmotion || "neutral";
+      const emotionProfile = emotionProfiles[emotion] || emotionProfiles.neutral;
+      const speed = Math.max(0.75, Math.min(1.05, Number(voiceSettings.speechSpeed) || 0.90));
       const requestBody = JSON.stringify({
         text: String(text || "").slice(0, 1200),
         speed,
-        pitch_shift: profile.pitch_shift,
-        pitch_range: profile.pitch_range
+        pitch_shift: emotionProfile.pitch_shift,
+        pitch_range: emotionProfile.pitch_range
       });
       let response;
       // One short retry for transient server/model failures; never change voice.
