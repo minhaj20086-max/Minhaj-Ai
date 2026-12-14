@@ -1,11 +1,10 @@
-/* MINHAJ AI — secure ElevenLabs TTS and AI chat proxy.
+/* MINHAJ AI — AI chat and app-service proxy.
    Requires Node.js 18+. Keep all provider keys on the server only.
 */
 "use strict";
 
 const http = require("node:http");
 const PORT = Number(process.env.PORT || 8787);
-const API_KEY = process.env.ELEVENLABS_API_KEY;
 const AZURE_SPEECH_KEY = process.env.AZURE_SPEECH_KEY;
 const AZURE_SPEECH_REGION = process.env.AZURE_SPEECH_REGION;
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
@@ -18,9 +17,6 @@ const AI_MODEL = process.env.AI_MODEL || "gpt-4o-mini";
 const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const CLOUDFLARE_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const CLOUDFLARE_MODEL = process.env.CLOUDFLARE_MODEL || "@cf/zai-org/glm-4.7-flash";
-const VOICES = {
-  myra: process.env.MYRA_ELEVENLABS_VOICE_ID || "uyfkySFC5J00qZ6iLAdh"
-};
 // Restrict browser access by default to Electron file:// pages (Origin: null).
 // Set ALLOWED_ORIGIN to an exact trusted web origin when hosting the frontend.
 // Always allow the Capacitor Android WebView origin as well as the hosted site.
@@ -309,7 +305,6 @@ const server = http.createServer(async (req, res) => {
       ok: true,
       service: "minhaj-ai",
       cartoonVideoConfigured: Boolean(RUNWAYML_API_SECRET),
-      ttsConfigured: Boolean(API_KEY),
       chatConfigured,
       chatProvider: "gemini > cloudflare > legacy",
       geminiConfigured: Boolean(GEMINI_API_KEY),
@@ -880,61 +875,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (req.method !== "POST" || pathname !== "/api/tts") {
-    return send(res, 404, JSON.stringify({ error: "Not found" }));
-  }
-  if (!API_KEY) return send(res, 503, JSON.stringify({ error: "ELEVENLABS_API_KEY is not configured on the server" }));
-
-  try {
-    let raw = "";
-    for await (const chunk of req) {
-      raw += chunk;
-      if (raw.length > 20000) return send(res, 413, JSON.stringify({ error: "Request is too large" }));
-    }
-    const input = JSON.parse(raw || "{}");
-    const text = String(input.text || "").trim();
-    if (input.character === "minhaj") return send(res, 410, JSON.stringify({ error: "MINHAJ-এর পুরুষ TTS কণ্ঠ সরিয়ে দেওয়া হয়েছে।" }));
-    const character = "myra";
-    if (!text) return send(res, 400, JSON.stringify({ error: "Text is required" }));
-    if (text.length > 4500) return send(res, 413, JSON.stringify({ error: "Text exceeds 4500 characters" }));
-    const voiceId = VOICES[character];
-    const upstream = await fetch(
-      "https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(voiceId) + "?output_format=mp3_44100_128",
-      {
-        method: "POST",
-        headers: { "xi-api-key": API_KEY, "Content-Type": "application/json", "Accept": "audio/mpeg" },
-        body: JSON.stringify({ text, model_id: "eleven_v3", language_code: "bn", voice_settings: { stability: 0.58, similarity_boost: 0.82, style: 0.12, use_speaker_boost: true } }),
-        signal: AbortSignal.timeout(60000)
-      }
-    );
-    if (!upstream.ok) {
-      const detail = await upstream.text();
-      console.error("ElevenLabs upstream error:", upstream.status, detail.slice(0, 500));
-      if (upstream.status === 402) {
-        return send(res, 402, JSON.stringify({
-          code: "ELEVENLABS_PAYMENT_REQUIRED",
-          error: "ElevenLabs অ্যাকাউন্টে পর্যাপ্ত ক্রেডিট নেই অথবা বিলিং/প্ল্যান সীমা পূর্ণ হয়েছে। ElevenLabs Billing/Usage পরীক্ষা করুন।",
-          upstreamStatus: 402,
-          detail: detail.slice(0, 300)
-        }));
-      }
-      return send(res, 502, JSON.stringify({ error: "ElevenLabs request failed", upstreamStatus: upstream.status, detail: detail.slice(0, 300) }));
-    }
-    const audio = Buffer.from(await upstream.arrayBuffer());
-    res.writeHead(200, {
-      "Content-Type": "audio/mpeg",
-      "Content-Length": audio.length,
-      "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(String(req.headers.origin || "null")) ? String(req.headers.origin || "null") : "null",
-      "Vary": "Origin",
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff"
-    });
-    res.end(audio);
-  } catch (error) {
-    console.error("TTS service error:", error.message);
-    const timedOut = error.name === "TimeoutError" || error.name === "AbortError";
-    send(res, timedOut ? 504 : 500, JSON.stringify({ error: timedOut ? "ElevenLabs connection timed out" : "TTS service error", detail: String(error.message || "Unknown server error").slice(0, 250) }));
-  }
+  return send(res, 404, JSON.stringify({ error: "Not found" }));
 });
 
 server.listen(PORT, "0.0.0.0", () => {
