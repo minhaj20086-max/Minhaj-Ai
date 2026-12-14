@@ -1,108 +1,103 @@
-/* MYRA Voice Engine — in-app model runtime interface.
- * No remote TTS provider, API key, system TTS, or browser voice is called here.
- * A trained voice package/runtime can be attached later without replacing the
- * currently active MYRA voice.
+/* MYRA Bengali Female Voice Engine — local model registry.
+ * Ten independent voice slots are defined here. Each slot needs its own
+ * trained model package before it can produce a genuinely distinct voice.
+ * No cloud TTS, external provider, system TTS, or silent fallback is used.
  */
 (() => {
   "use strict";
   if (window.MyraVoiceEngine) return;
 
+  const voices = Object.freeze([
+    {id:"maya",name:"Maya",label:"মায়া — মিষ্টি ও নরম",style:"warm, gentle, cute"},
+    {id:"mimi",name:"Mimi",label:"মিমি — কিউট ও হাসিখুশি",style:"bright, playful"},
+    {id:"tuli",name:"Tuli",label:"তুলি — শান্ত ও কোমল",style:"soft, calm"},
+    {id:"nira",name:"Nira",label:"নীরা — পরিষ্কার ও স্বাভাবিক",style:"clear, natural"},
+    {id:"riya",name:"Riya",label:"রিয়া — প্রাণবন্ত ও বন্ধুসুলভ",style:"lively, friendly"},
+    {id:"meghla",name:"Meghla",label:"মেঘলা — স্নিগ্ধ ও ধীর",style:"airy, slow"},
+    {id:"jui",name:"Jui",label:"জুঁই — আদুরে ও মোলায়েম",style:"tender, sweet"},
+    {id:"isha",name:"Isha",label:"ইশা — আত্মবিশ্বাসী ও স্পষ্ট",style:"confident, clear"},
+    {id:"sneha",name:"Sneha",label:"স্নেহা — উষ্ণ ও আন্তরিক",style:"warm, expressive"},
+    {id:"tara",name:"Tara",label:"তারা — মিষ্টি ও প্রাণবন্ত",style:"cute, energetic"}
+  ].map(v => Object.freeze({...v, modelId:"bn-female-"+v.id, installed:false})));
+
   let runtime = null;
-  let modelInfo = null;
+  let loadedModels = new Map();
+  let selectedVoiceId = "maya";
   let loading = false;
   let lastError = "";
-  const voiceStyles = Object.freeze({
-    cute:{id:"cute",label:"কিউট ও মিষ্টি",speed:0.92,pitch:0.035,warmth:0.82,softness:0.92,expression:"gentle"},
-    soft:{id:"soft",label:"নরম ও কোমল",speed:0.89,pitch:0.015,warmth:0.90,softness:1,expression:"calm"},
-    sweet:{id:"sweet",label:"মিষ্টি ও স্বাভাবিক",speed:0.93,pitch:0.025,warmth:0.88,softness:0.94,expression:"friendly"},
-    shy:{id:"shy",label:"লাজুক ও আদুরে",speed:0.90,pitch:0.045,warmth:0.86,softness:0.96,expression:"shy"},
-    bright:{id:"bright",label:"হাসিখুশি ও প্রাণবন্ত",speed:0.98,pitch:0.055,warmth:0.78,softness:0.82,expression:"cheerful"},
-    calm:{id:"calm",label:"শান্ত ও স্নিগ্ধ",speed:0.88,pitch:0.005,warmth:0.94,softness:0.98,expression:"calm"},
-    clear:{id:"clear",label:"পরিষ্কার ও স্পষ্ট",speed:0.94,pitch:0.010,warmth:0.80,softness:0.80,expression:"clear"},
-    warm:{id:"warm",label:"স্নেহময় ও উষ্ণ",speed:0.90,pitch:0.020,warmth:1,softness:0.96,expression:"tender"},
-    lively:{id:"lively",label:"দুষ্টুমি-মাখা কিউট",speed:0.97,pitch:0.050,warmth:0.82,softness:0.86,expression:"playful"},
-    mature:{id:"mature",label:"কোমল ও পরিণত",speed:0.91,pitch:-0.015,warmth:0.96,softness:0.90,expression:"warm"}
-  });
-  let selectedStyle = "cute";
-  function selectVoiceStyle(id) {
-    selectedStyle = voiceStyles[id] ? id : "cute";
-    return voiceStyles[selectedStyle];
+  const clamp = value => Math.max(0, Math.min(1, Number(value) || 0));
+  const getVoice = id => voices.find(v => v.id === id) || voices[0];
+
+  function selectVoice(id) {
+    selectedVoiceId = getVoice(id).id;
+    return getVoice(selectedVoiceId);
   }
 
-  const clamp = value => Math.max(0, Math.min(1, Number(value) || 0));
-
   async function attachRuntime(adapter) {
-    if (!adapter || typeof adapter.loadModel !== "function" ||
-        typeof adapter.speak !== "function") {
-      throw new TypeError("ভয়েস মডেল রানটাইমে loadModel ও speak ফাংশন থাকতে হবে।");
+    if (!adapter || typeof adapter.speak !== "function") {
+      throw new TypeError("Voice runtime-এ speak ফাংশন প্রয়োজন।");
     }
     runtime = adapter;
-    modelInfo = null;
     lastError = "";
     return getStatus();
   }
 
-  async function loadModel(manifest) {
-    if (!runtime) {
-      lastError = "MYRA-র জন্য প্রশিক্ষিত ভয়েস মডেল ও ইন-অ্যাপ রানটাইম এখনো যোগ করা হয়নি।";
-      return { ready: false, reason: lastError };
+  async function loadVoice(id) {
+    const voice = getVoice(id);
+    if (loadedModels.has(voice.id)) return {ready:true,voice:voice,model:loadedModels.get(voice.id)};
+    if (!runtime || typeof runtime.loadVoiceModel !== "function") {
+      lastError = voice.name+"-এর আলাদা প্রশিক্ষিত model package এবং native loader এখনো যুক্ত হয়নি।";
+      return {ready:false,voice:voice,reason:lastError};
     }
     loading = true;
-    lastError = "";
     try {
-      const result = await runtime.loadModel(manifest);
-      if (result?.ready !== true) throw new Error(result?.reason || "ভয়েস মডেল প্রস্তুত হয়নি।");
-      modelInfo = result.model || manifest || { name: "MYRA custom voice" };
-      return { ready: true, model: modelInfo };
+      const result = await runtime.loadVoiceModel({id:voice.id,modelId:voice.modelId,language:"bn",gender:"female"});
+      if (result?.ready !== true) throw new Error(result?.reason || "Voice model প্রস্তুত হয়নি।");
+      loadedModels.set(voice.id,result.model || {id:voice.modelId});
+      return {ready:true,voice:voice,model:loadedModels.get(voice.id)};
     } catch (error) {
-      lastError = error?.message || "ভয়েস মডেল লোড করা যায়নি।";
-      return { ready: false, reason: lastError };
+      lastError = error?.message || "Voice model load করা যায়নি।";
+      return {ready:false,voice:voice,reason:lastError};
     } finally {
       loading = false;
     }
   }
 
-  async function speak(text, volume = 0.85) {
-    const phrase = String(text || "").trim();
-    if (!phrase) return { spoken: false, reason: "কথার টেক্সট খালি।" };
-    if (!runtime || !modelInfo) {
-      return { spoken: false, reason: "নতুন কণ্ঠের মডেল এখনো প্রস্তুত নয়; বর্তমান MYRA ভয়েস চালু থাকবে।" };
+  async function speak(text, volume=0.85) {
+    const phrase=String(text||"").trim();
+    if(!phrase) return {spoken:false,reason:"কথার টেক্সট খালি।"};
+    const voice=getVoice(selectedVoiceId);
+    if(!runtime || !loadedModels.has(voice.id)) {
+      return {spoken:false,voice:voice,reason:voice.name+"-এর আলাদা voice model এখনো ইনস্টল হয়নি। বর্তমান BF ভয়েস অপরিবর্তিত আছে।"};
     }
     try {
-      const result = await runtime.speak({ text: phrase, volume: clamp(volume), voiceStyle: voiceStyles[selectedStyle] });
-      return { spoken: result?.spoken === true, reason: result?.reason || "" };
-    } catch (error) {
-      lastError = error?.message || "নতুন ভয়েস চালানো যায়নি।";
-      return { spoken: false, reason: lastError };
+      const result=await runtime.speak({text:phrase,volume:clamp(volume),voiceId:voice.id,model:loadedModels.get(voice.id),language:"bn"});
+      return {spoken:result?.spoken===true,voice:voice,reason:result?.reason||""};
+    } catch(error) {
+      lastError=error?.message||"নির্বাচিত কণ্ঠ চালানো যায়নি।";
+      return {spoken:false,voice:voice,reason:lastError};
     }
   }
 
-  async function stop() {
-    if (runtime?.stop) await runtime.stop();
-  }
-
-  async function getStatus() {
-    let runtimeStatus = null;
-    try {
-      if (runtime?.getStatus) runtimeStatus = await runtime.getStatus();
-    } catch (error) {
-      lastError = error?.message || "রানটাইম পরীক্ষা করা যায়নি।";
-    }
+  async function stop(){if(runtime?.stop) await runtime.stop();}
+  async function getStatus(){
+    let runtimeStatus=null;
+    try{if(runtime?.getStatus) runtimeStatus=await runtime.getStatus();}
+    catch(error){lastError=error?.message||"Runtime status পাওয়া যায়নি।";}
     return {
-      engine: "MYRA In-App Voice Engine",
-      available: true,
-      runtimeAttached: !!runtime,
-      modelLoaded: !!modelInfo,
-      ready: !!runtime && !!modelInfo && runtimeStatus?.ready !== false,
+      engine:"MYRA Bengali Female Multi-Voice Engine",
+      runtimeAttached:!!runtime,
+      ready:!!runtime && loadedModels.has(selectedVoiceId),
       loading,
-      model: modelInfo,\n      selectedVoiceStyle: voiceStyles[selectedStyle],\n      availableVoiceStyles: Object.values(voiceStyles),
-      reason: lastError || (!runtime
-        ? "ইঞ্জিনের সংযোগ তৈরি। তোমার কণ্ঠের নমুনা থেকে প্রস্তুত করা ভয়েস মডেল পরে যোগ করতে হবে।"
-        : !modelInfo ? "ভয়েস মডেল লোড করা বাকি।" : ""),
-      runtime: runtimeStatus
+      selectedVoice:getVoice(selectedVoiceId),
+      voices:voices.map(v=>({...v,installed:loadedModels.has(v.id)})),
+      installedVoiceCount:loadedModels.size,
+      totalVoiceCount:voices.length,
+      reason:lastError || "১০টি আলাদা কণ্ঠের slot তৈরি। প্রতিটি কণ্ঠ চালাতে তার নিজস্ব trained model package প্রয়োজন।",
+      runtime:runtimeStatus
     };
   }
 
-  window.MyraVoiceEngine = Object.freeze({ attachRuntime, loadModel, speak, stop, getStatus, selectVoiceStyle });
+  window.MyraVoiceEngine=Object.freeze({attachRuntime,loadVoice,speak,stop,getStatus,selectVoice,getVoices:()=>voices});
   window.dispatchEvent(new CustomEvent("myra-voice-engine-ready"));
 })();
