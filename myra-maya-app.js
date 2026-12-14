@@ -3,6 +3,11 @@
   "use strict";
   const getMayaBridge = () => window.Capacitor?.Plugins?.MyraMaya || window.MyraDesktop?.mayaVoice || null;
   const getCommanderBridge = () => window.Capacitor?.Plugins?.MyraCommander || null;
+  const getDeviceMemory = async () => {
+    const commander = getCommanderBridge();
+    if (!commander?.getMayaDeviceInfo) return null;
+    try { return await commander.getMayaDeviceInfo(); } catch (_) { return null; }
+  };
   const adapter = {
     async getStatus() {
       const native = getMayaBridge();
@@ -39,7 +44,9 @@
       if (commander?.getLocalTtsStatus) {
         try { systemTts = await commander.getLocalTtsStatus(); } catch (_) {}
       }
+      const deviceMemory = await getDeviceMemory();
       return {
+        deviceMemory,
         ready: false,
         connected: false,
         commanderConnected: !!commander,
