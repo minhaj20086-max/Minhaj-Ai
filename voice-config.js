@@ -3,7 +3,7 @@
 */
 window.MINHAJ_AI_GEMINI_TTS_ENDPOINT = "https://minhaj-ai-voice-production.up.railway.app/api/tts/gemini";
 window.MINHAJ_AI_AZURE_TTS_ENDPOINT = "https://minhaj-ai-voice-production.up.railway.app/api/tts/azure";
-window.MINHAJ_AI_TTS_ENDPOINT = "https://minhaj-ai-voice-production.up.railway.app/api/tts";
+window.MINHAJ_AI_HEALTH_ENDPOINT = "https://minhaj-ai-voice-production.up.railway.app/health";
 window.MINHAJ_AI_CHAT_ENDPOINT = "https://minhaj-ai-voice-production.up.railway.app/api/chat";
 window.MINHAJ_AI_UPGRADE_ENDPOINT = "https://minhaj-ai-voice-production.up.railway.app/api/upgrade/plan";
 
