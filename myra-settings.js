@@ -95,7 +95,7 @@
         <option value="lively" ${settings.voicePreset==="lively"?"selected":""}>৯ · দুষ্টুমি-মাখা কিউট</option>
         <option value="mature" ${settings.voicePreset==="mature"?"selected":""}>১০ · কোমল ও পরিণত</option>
       </select></div>
-      <div class="myra-row"><label for="myraDistinctVoice">🎙 ১০টি আলাদা বাংলা মেয়েলি কণ্ঠ</label><select id="myraDistinctVoice" style="width:100%">
+      <div class="myra-row"><label for="myraDistinctVoice">🎙 ১১টি বাংলা নারী কণ্ঠের প্রোফাইল</label><select id="myraDistinctVoice" style="width:100%">
         <option value="maya">১ · মায়া — মিষ্টি ও নরম</option>
         <option value="mimi">২ · মিমি — কিউট ও হাসিখুশি</option>
         <option value="tuli">৩ · তুলি — শান্ত ও কোমল</option>
@@ -106,6 +106,7 @@
         <option value="isha">৮ · ইশা — আত্মবিশ্বাসী ও স্পষ্ট</option>
         <option value="sneha">৯ · স্নেহা — উষ্ণ ও আন্তরিক</option>
         <option value="tara">১০ · তারা — মিষ্টি ও প্রাণবন্ত</option>
+        <option value="mayabi">১১ · মায়াবী — আবেগময় ও মায়াময়</option>
       </select></div>
       <p id="myraDistinctVoiceStatus" class="myra-muted">আলাদা কণ্ঠের মডেল প্যাকেজের অবস্থা পরীক্ষা করা হয়নি।</p>
       <div class="myra-row"><label for="myraVoiceProfile">🎤 MYRA-র ৪টি আলাদা কণ্ঠ-প্রোফাইল</label><select id="myraVoiceProfile" style="width:100%">
@@ -154,37 +155,30 @@
     const distinctVoiceControl = content.querySelector("#myraDistinctVoice");
     const distinctVoiceStatus = content.querySelector("#myraDistinctVoiceStatus");
     if (distinctVoiceControl && window.MyraVoiceEngine) {
-      const savedVoice = "maya";
-      settings.distinctVoice = "maya";
+      const savedVoice = settings.distinctVoice || "mayabi";
+      settings.distinctVoice = savedVoice;
       save();
       distinctVoiceControl.value = savedVoice;
       window.MyraVoiceEngine.selectVoice(savedVoice);
       const updateDistinctVoiceStatus = async () => {
         const status = await window.MyraVoiceEngine.getStatus();
-        distinctVoiceStatus.textContent = status.installedVoiceCount + "/10 আলাদা কণ্ঠের মডেল ইনস্টল। নির্বাচিত: " + status.selectedVoice.label + "। " + status.reason;
+        distinctVoiceStatus.textContent = status.installedVoiceCount + "/11 আলাদা কণ্ঠের মডেল ইনস্টল। নির্বাচিত: " + status.selectedVoice.label + "। " + status.reason;
       };
       distinctVoiceControl.addEventListener("change", async () => {
         const selected = window.MyraVoiceEngine.selectVoice(distinctVoiceControl.value);
         updateSetting("distinctVoice", selected.id);
         const result = await window.MyraVoiceEngine.loadVoice(selected.id);
-        if (!result.ready) {
-          window.MyraVoiceEngine.selectVoice("maya");
-          distinctVoiceControl.value = "maya";
-          updateSetting("distinctVoice", "maya");
-          distinctVoiceStatus.textContent = "MYRA-র প্রধান BF কণ্ঠ Maya-তেই রাখা হয়েছে। " + result.reason;
-          return;
-        }
+        if (!result.ready) { distinctVoiceStatus.textContent = selected.label + " নির্বাচিত আছে, কিন্তু প্রশিক্ষিত ভয়েস মডেল এখনো যুক্ত হয়নি। " + result.reason; return; }
         distinctVoiceStatus.textContent = selected.label + " কণ্ঠের মডেল লোড হয়েছে।";
       });
       updateDistinctVoiceStatus();
-      // Restore the saved voice selection and attempt to load its own model on app startup.
-      // If its trained package/native loader is absent, the current BF voice remains untouched.
+      // Restore the saved female voice selection. Never fall back to a removed BF voice.
       window.MyraVoiceEngine.loadVoice(savedVoice).then(result => {
         distinctVoiceStatus.textContent = result.ready
           ? result.voice.label + " মডেল প্রস্তুত ও নির্বাচিত।"
           : result.voice.label + " নির্বাচিত আছে; আলাদা প্রশিক্ষিত মডেল এখনো ইনস্টল হয়নি। " + result.reason;
       }).catch(error => {
-        distinctVoiceStatus.textContent = "নতুন কণ্ঠ লোড হয়নি; BF কণ্ঠ অপরিবর্তিত। " + (error?.message || "");
+        distinctVoiceStatus.textContent = "নির্বাচিত কণ্ঠের মডেল লোড হয়নি। " + (error?.message || "");
       });
     }
     const voiceProfileControl = content.querySelector("#myraVoiceProfile");
