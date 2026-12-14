@@ -16,10 +16,12 @@
       const response = await fetch(healthUrl(), { cache: "no-store", signal: AbortSignal.timeout(15000) });
       const data = await response.json().catch(() => ({}));
       cachedStatus = {
-        ready: response.ok && data.ok === true && data.model_loaded === true,
+        // The Mithi server loads its model lazily on the first synthesis request.
+        // Requiring model_loaded here prevents that first request from ever running.
+        ready: response.ok && data.ok === true,
         model: data.model || "Oomni/mithi-tiny",
         modelLoaded: data.model_loaded === true,
-        reason: data.model_error || data.detail || data.error || (data.model_loaded ? "" : "Mithi Tiny model is not loaded yet.")
+        reason: data.model_error || data.detail || data.error || (data.model_loaded ? "" : "Mithi Tiny server is reachable; the model will load on the first speech request.")
       };
       statusCheckedAt = Date.now();
       return cachedStatus;
