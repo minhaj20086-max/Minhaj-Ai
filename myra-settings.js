@@ -140,7 +140,14 @@
         const selected = window.MyraVoiceEngine.selectVoice(distinctVoiceControl.value);
         updateSetting("distinctVoice", selected.id);
         const result = await window.MyraVoiceEngine.loadVoice(selected.id);
-        distinctVoiceStatus.textContent = result.ready ? selected.label + " কণ্ঠের মডেল লোড হয়েছে।" : selected.label + " নির্বাচিত, কিন্তু আলাদা প্রশিক্ষিত মডেল এখনো ইনস্টল নেই। " + result.reason;
+        if (!result.ready) {
+          window.MyraVoiceEngine.selectVoice("maya");
+          distinctVoiceControl.value = "maya";
+          updateSetting("distinctVoice", "maya");
+          distinctVoiceStatus.textContent = "MYRA-র প্রধান BF কণ্ঠ Maya-তেই রাখা হয়েছে। " + result.reason;
+          return;
+        }
+        distinctVoiceStatus.textContent = selected.label + " কণ্ঠের মডেল লোড হয়েছে।";
       });
       updateDistinctVoiceStatus();
       // Restore the saved voice selection and attempt to load its own model on app startup.
