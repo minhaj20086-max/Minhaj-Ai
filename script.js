@@ -403,19 +403,37 @@
         setStatus("Mithi Tiny সার্ভার প্রস্তুত নয়: " + String(engineStatus.reason || "অনুগ্রহ করে পরে চেষ্টা করুন"));
         return false;
       }
-      // Keep the full answer in chat, but synthesize a short opening first.
-      const sentenceEnd = message.search(/[।.!?\\n]/);
-      const firstSentence = sentenceEnd >= 0 && sentenceEnd < 55
-        ? message.slice(0, sentenceEnd + 1)
-        : message.slice(0, 48).replace(/[\\s,;:—-]+$/, "") + (message.length > 48 ? "…" : "");
-      setStatus("MYRA অনলাইনে Mithi Tiny Charvi কণ্ঠ তৈরি করছে…");
-      const result = await engine.speak(firstSentence, language, window.MyraSettings?.get?.().volume ?? 0.85);
-      if (result?.spoken) {
-        setStatus("MYRA Mithi Tiny Charvi নারী কণ্ঠে কথা বলছে");
-        return true;
+      // Speak the complete reply in sequential chunks (Mithi Tiny limit: 700 chars).
+      const chunks = [];
+      const maxChunkLength = 650;
+      let pending = "";
+      const pieces = message.match(/[^।.!?\\n]+[।.!?]?|\\n+/g) || [message];
+      for (const piece of pieces) {
+        let rest = String(piece || "").trim();
+        while (rest) {
+          const room = maxChunkLength - pending.length - (pending ? 1 : 0);
+          if (rest.length <= room) { pending += (pending ? " " : "") + rest; rest = ""; }
+          else {
+            let cut = rest.lastIndexOf(" ", room);
+            if (cut < 1) cut = room;
+            const part = rest.slice(0, cut).trim();
+            pending += (pending ? " " : "") + part;
+            chunks.push(pending); pending = ""; rest = rest.slice(cut).trim();
+          }
+        }
       }
-      setStatus("MYRA-র অনলাইন কণ্ঠ তৈরি হয়নি: " + String(result?.reason || "Mithi Tiny অডিও দেয়নি"));
-      return false;
+      if (pending) chunks.push(pending);
+      setStatus("MYRA সম্পূর্ণ উত্তর Mithi Tiny Charvi কণ্ঠে তৈরি করছে…");
+      for (let index = 0; index < chunks.length; index++) {
+        const result = await engine.speak(chunks[index], language, window.MyraSettings?.get?.().volume ?? 0.85);
+        if (!result?.spoken) {
+          setStatus("MYRA-র কণ্ঠে সমস্যা (" + (index + 1) + "/" + chunks.length + "): " + String(result?.reason || "অডিও তৈরি হয়নি"));
+          return false;
+        }
+        if (index < chunks.length - 1) setStatus("MYRA পুরো উত্তর বলছে… (" + (index + 1) + "/" + chunks.length + ")");
+      }
+      setStatus("MYRA সম্পূর্ণ উত্তর Charvi নারী কণ্ঠে বলেছে");
+      return true;
     } catch (error) {
       console.error("MYRA Mithi Tiny voice failed:", error);
       setStatus("Mithi Tiny অনলাইন ভয়েস সমস্যা: " + String(error?.message || "অজানা সমস্যা"));
@@ -425,7 +443,7 @@
 
   function buildPrompt(message) {
     let prompt = String(message || "");
-    prompt += "\n\nMYRA INTENT ROUTING POLICY: Treat every ordinary Bengali or other-language message as conversation or an AI request. Never open YouTube, Google, a browser, or any search page just because BOSS typed or said Bengali text, a question, a sentence, a song title, or the word গান. YouTube Music is allowed only when BOSS clearly asks to search, find, play, listen to, or start a song/video (for example: 'গান: ...', 'play: ...', 'ইউটিউবে গান চালাও', 'এই গানটা বাজাও'). If BOSS asks to write, compose, create, or provide song lyrics, write the song yourself through the AI response; do not search or play YouTube. If intent is unclear, ask a short clarification instead of taking an external action.\n\nREPLY STYLE: Address the user as BOSS. Answer briefly and directly in Bengali unless BOSS uses another language. Usually 1–3 short sentences; no long explanations or repeated greetings. Expand only when asked or when essential.\n\nSELF-IMPROVEMENT POLICY: Proactively review MINHAJ AI features, identify bugs, outdated components, and useful upgrades; run available diagnostics and prepare a clear improvement plan. Report important findings briefly to BOSS. Never claim a repair, test, deployment, or update that was not actually completed. Do not edit source files, install dependencies, change settings, or apply upgrades without BOSS's explicit approval. After approval, make only the approved changes, preserve voice and existing features, then run available checks and report the result.";
+    prompt += "\n\nMYRA INTENT ROUTING POLICY: Treat every ordinary Bengali or other-language message as conversation or an AI request. Never open YouTube, Google, a browser, or any search page just because BOSS typed or said Bengali text, a question, a sentence, a song title, or the word গান. YouTube Music is allowed only when BOSS clearly asks to search, find, play, listen to, or start a song/video (for example: 'গান: ...', 'play: ...', 'ইউটিউবে গান চালাও', 'এই গানটা বাজাও'). If BOSS asks to write, compose, create, or provide song lyrics, write the song yourself through the AI response; do not search or play YouTube. If intent is unclear, ask a short clarification instead of taking an external action.\n\nREPLY STYLE: Address the user as BOSS. Answer briefly and directly in Bengali unless BOSS uses another language. Give a complete, useful answer at the depth the question needs; normally 3–6 clear sentences for ordinary questions. Do not omit important steps or explanations. Keep simple questions concise, but fully answer requests for details, lists, instructions, or explanations.\n\nSELF-IMPROVEMENT POLICY: Proactively review MINHAJ AI features, identify bugs, outdated components, and useful upgrades; run available diagnostics and prepare a clear improvement plan. Report important findings briefly to BOSS. Never claim a repair, test, deployment, or update that was not actually completed. Do not edit source files, install dependencies, change settings, or apply upgrades without BOSS's explicit approval. After approval, make only the approved changes, preserve voice and existing features, then run available checks and report the result.";
     if (window.MyraEmotion?.getPrompt) prompt = window.MyraEmotion.getPrompt(prompt);
     if (window.MyraTeacher?.isTeacherRequest?.(message)) {
       prompt = window.MyraTeacher.getPrompt(message);
@@ -499,8 +517,8 @@
     busy = true;
     try {
       let answer;
-      const languageInstruction = "\\n\\nLANGUAGE MODE: Match BOSS's language. For Bengali, use clear, standard Bangladesh Bengali, short sentences, common words, correct spelling, and natural punctuation. Avoid bookish wording, unnecessary English mixing, and complicated long sentences. Speak briskly but clearly. For English, use simple English.";
-      const voiceInstruction = "\\n\\nMYRA CONVERSATION RULES: তুমি MYRA, BOSS-এর AI assistant। BOSS-এর কথা মনোযোগ দিয়ে শুনবে, অর্থ ও প্রসঙ্গ বুঝে উত্তর দেবে। অস্পষ্ট হলে সংক্ষেপে জিজ্ঞেস করবে। BOSS কথা শেষ না করা পর্যন্ত উত্তর শুরু করবে না। MYRA নিজের অডিও চলার সময় মাইক্রোফোন চালু করবে না। কথার আবেগ বুঝে উত্তরের ভাষা ও স্বরভঙ্গি স্বাভাবিকভাবে বদলাবে—খুশিতে উজ্জ্বল, দুঃখে কোমল, উদ্বেগে আশ্বস্তকারী, রাগ বা অভিমানে সংযত ও দৃঢ়; অতিরঞ্জন করবে না। ছোট বাক্য, পরিষ্কার উচ্চারণের উপযোগী সহজ বাংলাদেশি বাংলা, সঠিক শব্দ ও স্বাভাবিক বিরাম ব্যবহার করবে। সংক্ষিপ্ত, সরাসরি উত্তর দেবে। সবসময় BOSS বলে সম্বোধন করবে। অপ্রয়োজনীয় ব্যাখ্যা, পুনরাবৃত্তি, ইমোজি, মার্কডাউন বা আক্ষরিক newline চিহ্ন উচ্চারণ করবে না। কাজ সফল না হলে সফল হয়েছে বলবে না।";
+      const languageInstruction = "\\n\\nLANGUAGE MODE: Match BOSS's language. For Bengali, use clear, standard Bangladesh Bengali, natural sentence lengths, common words, correct spelling, and natural punctuation. Avoid bookish wording and unnecessary English mixing. Speak clearly at a steady pace. For English, use simple English.";
+      const voiceInstruction = "\\n\\nMYRA CONVERSATION RULES: তুমি MYRA, BOSS-এর AI assistant। BOSS-এর কথা মনোযোগ দিয়ে শুনবে, অর্থ ও প্রসঙ্গ বুঝে উত্তর দেবে। অস্পষ্ট হলে সংক্ষেপে জিজ্ঞেস করবে। BOSS কথা শেষ না করা পর্যন্ত উত্তর শুরু করবে না। MYRA নিজের অডিও চলার সময় মাইক্রোফোন চালু করবে না। কথার আবেগ বুঝে উত্তরের ভাষা ও স্বরভঙ্গি স্বাভাবিকভাবে বদলাবে—খুশিতে উজ্জ্বল, দুঃখে কোমল, উদ্বেগে আশ্বস্তকারী, রাগ বা অভিমানে সংযত ও দৃঢ়; অতিরঞ্জন করবে না। ছোট বাক্য, পরিষ্কার উচ্চারণের উপযোগী সহজ বাংলাদেশি বাংলা, সঠিক শব্দ ও স্বাভাবিক বিরাম ব্যবহার করবে। প্রশ্নের প্রয়োজন অনুযায়ী সম্পূর্ণ উত্তর দেবে; গুরুত্বপূর্ণ তথ্য, ধাপ বা ব্যাখ্যা বাদ দেবে না। সাধারণ প্রশ্নে ৩–৬টি পরিষ্কার বাক্য ব্যবহার করবে, আর BOSS বিস্তারিত চাইলে যথেষ্ট বিস্তারিত বলবে। সবসময় BOSS বলে সম্বোধন করবে। অপ্রয়োজনীয় ব্যাখ্যা, পুনরাবৃত্তি, ইমোজি, মার্কডাউন বা আক্ষরিক newline চিহ্ন উচ্চারণ করবে না। কাজ সফল না হলে সফল হয়েছে বলবে না।";
       if (window.MinhajAIChat?.ask) {
         const result = await window.MinhajAIChat.ask(buildPrompt(text) + languageInstruction + voiceInstruction, options);
         answer = result.reply;
