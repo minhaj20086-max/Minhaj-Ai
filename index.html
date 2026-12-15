@@ -3,30 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#031329">
-  <title>MINHAJ AI · COMMAND CENTER</title>
+  <meta name="theme-color" content="#020813">
+  <title>MINHAJ AI V6.5 · SCI-FI HUD</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="assets/minhaj-ai-icon.png">
-  <link rel="stylesheet" href="minhaj-dashboard.css?v=20261215-blank-black-dashboard-2">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="minhaj-dashboard.css?v=20261215-scifi-hud-1">
 </head>
 <body>
-  <main id="blankDashboard" aria-label="ফাঁকা কালো ড্যাশবোর্ড" style="position:fixed;inset:0;background:#000;width:100%;height:100%;"></main>
-  <div id="retainedSettings" hidden><details id="settingsPanel" class="settings-drawer">
-      <summary aria-label="Open settings"></summary>
-      <aside class="side-stack">
+  <div class="hud-grid" aria-hidden="true"></div>
+  <main class="hud-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-core"></span><div><strong>MINHAJ AI</strong><small>V6.5 · INTELLIGENT COMMAND CENTER</small></div></div>
+      <div class="top-status"><span class="status-led"></span><span id="systemState">SYSTEM READY</span><span class="status-divider">/</span><span id="networkState">CONNECTING</span></div>
+      <button id="settingsBtn" class="settings-launch" type="button" aria-label="Settings">⚙ <span>SETTINGS</span></button>
+    </header>
+
+    <section class="dashboard-grid">
+      <aside class="reply-panel panel">
+        <div class="panel-heading"><span class="panel-kicker">01 / AI RESPONSE</span><span class="live-pill"><i></i> LIVE</span></div>
+        <div id="reply-stream" class="reply-stream" aria-live="polite"><span class="reply-placeholder">মায়রা প্রস্তুত। তোমার নির্দেশের অপেক্ষায়...</span></div>
+        <div class="reply-foot"><span class="tiny-led"></span> MYRA RESPONSE CHANNEL</div>
       </aside>
-      <section class="system-panel panel">
-      <div class="panel-heading"><div><span class="panel-index">03</span><h2>SYSTEM ACTIVITY</h2></div><span class="live-tag">REAL-TIME</span></div>
-      <div class="activity-track"><div id="activityProgress"></div></div>
-      <div id="systemLog" class="system-log"><span class="log-time">[BOOT]</span> MINHAJ AI interface ready · Waiting for command</div>
-      <div class="system-metrics"><span><i class="metric-dot"></i> VOICE ENGINE <b id="voiceState">STANDBY</b></span><span><i class="metric-dot"></i> COMMAND ENGINE <b id="commandState">READY</b></span><span><i class="metric-dot"></i> FILE ACCESS <b id="fileState">WAITING</b></span></div>
+
+      <section class="core-panel panel">
+        <div class="core-topline"><span>02 / NEURAL CORE</span><span id="coreState">CORE STANDBY</span></div>
+        <button id="voiceAnimation" class="core-orb" type="button" aria-label="মাইক্রোফোন চালু বা বন্ধ করুন" aria-pressed="false">
+          <span class="orb-grid"></span><span class="orb-ring ring-one"></span><span class="orb-ring ring-two"></span><span class="orb-ring ring-three"></span><span class="orb-ring ring-four"></span><span class="orb-center"><i></i></span><span class="orb-cross cross-x"></span><span class="orb-cross cross-y"></span>
+        </button>
+        <div class="core-caption"><span class="core-dot"></span><span id="mainStatus">MYRA ONLINE · READY</span></div>
+        <div class="core-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="core-hint">TAP THE CORE TO TOGGLE VOICE</div>
+      </section>
     </section>
-      <nav class="bottom-team-nav" aria-label="সহকারী টিম"><button id="cartoonTeamBtn" type="button">🎬 কার্টুন টিম</button></nav>
-    </details></div>
+
+    <section class="console-panel panel" aria-label="কমান্ড বক্স">
+      <div class="panel-heading"><span class="panel-kicker">03 / COMMAND TERMINAL</span><span class="console-ready">● READY</span></div>
+      <div class="console-entry">
+        <span class="terminal-prompt">BOSS &gt;</span>
+        <textarea id="commanderInput" class="commander-input" rows="1" placeholder="মায়রাকে নির্দেশ দাও..." aria-label="বাংলা বা ইংরেজিতে কমান্ড লিখুন"></textarea>
+        <button id="runCommand" class="send-command" type="button" aria-label="কমান্ড পাঠাও">➤</button>
+      </div>
+      <div id="console-box" class="console-box" aria-live="polite"><div id="console-logs"></div><div class="console-input-line"><span class="console-prompt">MINHAJ@V6.5:~$</span><span id="live-typed-cmd"></span><span class="console-cursor">█</span></div></div>
+      <div id="dynamic-features-area" class="dynamic-features-area"></div>
+    </section>
+
+    <footer class="footerbar"><span>MINHAJ AI <b>V6.5</b></span><span>SECURE · PERSONAL AI SYSTEM</span><span id="clock">--:--:--</span></footer>
+  </main>
 
   <section id="cartoonTeamPage" class="cartoon-team-page" hidden aria-label="কার্টুন ভিডিও টিম"></section>
   <input id="userInput" class="sr-only" aria-label="AI chat input">
   <div id="reply" class="sr-only"></div><div id="emotion" class="sr-only"></div>
+  <div id="retainedSystemData" class="sr-only">
+    <div id="systemLog">MINHAJ AI interface ready</div><div id="activityProgress"></div>
+    <span id="voiceState">STANDBY</span><span id="commandState">READY</span><span id="fileState">WAITING</span>
+    <span id="fileInfo"></span><input id="anyFileInput" type="file">
+    <button id="chooseFile" type="button"></button><button id="clearCommand" type="button"></button>
+  </div>
   <input id="chatImageInput" type="file" accept="image/*" hidden><input id="chatAudioInput" type="file" accept="audio/*" hidden>
   <div id="chatAttachmentStatus" class="sr-only"></div><div id="chatAttachmentPreview" class="sr-only"></div>
   <button id="attachImageButton" hidden></button><button id="attachAudioButton" hidden></button><button id="recordVoiceButton" hidden></button>
@@ -199,5 +232,6 @@
   <script>
     (() => { const button=document.getElementById("settingsBtn"); const panel=document.getElementById("settingsPanel"); button?.addEventListener("click",()=>{ if(!panel)return; panel.open=!panel.open; if(panel.open) panel.scrollIntoView({behavior:"smooth",block:"start"}); }); })();
   </script>
+
 </body>
 </html>
