@@ -1,5 +1,5 @@
 /* MYRA HIDDEN SPECIALIST AGENT HUB
- * Ten task specialists routed invisibly through MYRA's existing AI and safe tools.
+ * Twenty-six task specialists routed invisibly through MYRA's existing AI and safe tools.
  * These are role-based agents using the connected MYRA brain, not ten separate
  * model servers. Unsupported actions are reported rather than fabricated.
  */
@@ -32,6 +32,7 @@
     {id:"memory-manager",name:"Memory Manager Agent",keys:["মনে রাখ","মনে রেখো","ভুলে যাও","মেমোরি","memory","আগের কথা"],role:"MYRA-র কথোপকথনের প্রাসঙ্গিক স্মৃতি ব্যবহার ও ব্যবহারকারীর অনুরোধ অনুযায়ী memory পরিবর্তনের পথ দেখাও; ব্যক্তিগত তথ্য অযথা প্রকাশ করবে না।"},
     {id:"language-tutor",name:"Language Tutor Agent",keys:["ভাষা শেখ","ইংরেজি শেখ","বাংলা শেখ","grammar","ব্যাকরণ","শব্দ শেখ","practice english"],role:"ভাষা শেখার পাঠ, অনুশীলন, উচ্চারণ ও সংশোধন দাও; শিক্ষার্থীর স্তর অনুযায়ী বোঝাও।"},
     {id:"business-manager",name:"Business Manager Agent",keys:["ব্যবসা","business","কাস্টমার","customer","বিক্রি","sales","ইনভয়েস","invoice","হিসাবরক্ষণ"],role:"ব্যবসার পরিকল্পনা, customer reply draft, বিক্রির হিসাব ও workflow-তে সাহায্য করো। টাকা নেওয়া/পাঠানো, অর্ডার নিশ্চিত বা গ্রাহককে বার্তা পাঠানোর আগে স্পষ্ট অনুমতি নাও।"}
+    {id:"ram-optimizer",name:"RAM Optimization Agent",keys:["ram","রেম","মেমোরি ব্যবহার","memory usage","র‍্যাম","র‍্যাম কম","ram কম","র‍্যাম অপ্টিমাইজ","memory optimization"],role:"ফোন, কম্পিউটার ও MYRA সার্ভারের RAM ব্যবহার নিরাপদে বিশ্লেষণ করো; বেশি RAM নেওয়া অ্যাপ/প্রসেস শনাক্ত করে অপ্রয়োজনীয় ব্যাকগ্রাউন্ড কাজ কমানোর পরামর্শ দাও। OS-এর সীমাবদ্ধতা মানো; অনুমতি ছাড়া app বন্ধ, cache/data delete, settings change বা server restart করবে না। MYRA Mithi Tiny/Charvi voice quality বা voice settings পরিবর্তন করবে না। বাস্তব RAM metrics/tool না থাকলে অনুমান না করে diagnostic তথ্য চাইবে।"}
   ];
   function classify(task) {
     const value=String(task||"").toLocaleLowerCase();
@@ -60,5 +61,5 @@
     execute,
     getStatus:()=>({ready:true,agents:agents.length,execution:"connected safe tools and MYRA AI; capabilities depend on installed integrations"})
   });
-  console.info("[MYRA] Ten hidden specialist agents ready.");
+  console.info("[MYRA] Twenty-six hidden specialist agents ready.");
 })();
