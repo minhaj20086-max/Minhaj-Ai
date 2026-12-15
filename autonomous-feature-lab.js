@@ -62,7 +62,7 @@
     const checks = [
       { id: "commander-box", label: "Commander Box", ok: !!$("minhajCommandForm") && !!$("userInput") },
       { id: "ai-core", label: "MINHAJ AI engine", ok: !!window.MinhajAIMain },
-      { id: "team-roster", label: "১৬ সদস্যের AI Team", ok: Array.isArray(window.MinhajAITeam?.agents) && window.MinhajAITeam.agents.length === 16 },
+      { id: "team-roster", label: "১৭ সদস্যের AI Team", ok: Array.isArray(window.MinhajAITeam?.agents) && window.MinhajAITeam.agents.length === 17 },
       { id: "youtube-studio", label: "YouTube Studio", ok: !!window.MinhajYouTubeStudio },
       { id: "youtube-music", label: "YouTube Music command", ok: !!window.MinhajYouTubeMusic },
       { id: "meeting-room", label: "Team Meeting Room", ok: !!window.MinhajMeetingRoom },
