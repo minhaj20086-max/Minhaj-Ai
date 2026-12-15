@@ -29,3 +29,6 @@
 @media(max-width:760px){.hud-shell{padding:9px;gap:10px}.topbar{flex-wrap:wrap}.top-status{order:3;width:100%;justify-content:center}.dashboard-grid{grid-template-columns:1fr;min-height:0}.reply-panel{min-height:180px;max-height:260px}.core-panel{min-height:410px}.core-orb{width:min(76vw,330px)}.console-panel{min-height:180px}.footerbar{font-size:8px;gap:5px}}
 @media(max-width:390px){.brand small{font-size:7px}.core-panel{min-height:360px}.core-orb{width:min(82vw,300px)}.terminal-prompt{font-size:9px}#commanderInput{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
+
+/* Hide text/log panels below the command input; keep their hooks for app scripts. */
+.console-box,#dynamic-features-area,.footerbar{display:none!important}
