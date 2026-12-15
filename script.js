@@ -491,6 +491,16 @@
         return response;
       }
     }
+    // Hidden Browser Agent handles owned web tabs before device-app commands.
+    if (window.MyraBrowserAgent?.execute) {
+      const browserTaskHandled = await window.MyraBrowserAgent.execute(text);
+      if (browserTaskHandled) {
+        addChatMessage(text, "user");
+        addChatMessage(browserTaskHandled, "assistant");
+        if (options.speak !== false) await speak(browserTaskHandled);
+        return browserTaskHandled;
+      }
+    }
     // Share the same safe device actions with the main MINHAJ voice as well as MYRA.
     if (window.MyraCommander?.execute) {
       const deviceCommandHandled = await window.MyraCommander.execute(text);
