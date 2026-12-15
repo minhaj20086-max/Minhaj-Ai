@@ -1,5 +1,5 @@
 /* MYRA HIDDEN SPECIALIST AGENT HUB
- * Twenty-seven task specialists routed invisibly through MYRA's existing AI and safe tools.
+ * Twenty-eight task specialists routed invisibly through MYRA's existing AI and safe tools.
  * These are role-based agents using the connected MYRA brain, not ten separate
  * model servers. Unsupported actions are reported rather than fabricated.
  */
@@ -33,7 +33,8 @@
     {id:"language-tutor",name:"Language Tutor Agent",keys:["ভাষা শেখ","ইংরেজি শেখ","বাংলা শেখ","grammar","ব্যাকরণ","শব্দ শেখ","practice english"],role:"ভাষা শেখার পাঠ, অনুশীলন, উচ্চারণ ও সংশোধন দাও; শিক্ষার্থীর স্তর অনুযায়ী বোঝাও।"},
     {id:"business-manager",name:"Business Manager Agent",keys:["ব্যবসা","business","কাস্টমার","customer","বিক্রি","sales","ইনভয়েস","invoice","হিসাবরক্ষণ"],role:"ব্যবসার পরিকল্পনা, customer reply draft, বিক্রির হিসাব ও workflow-তে সাহায্য করো। টাকা নেওয়া/পাঠানো, অর্ডার নিশ্চিত বা গ্রাহককে বার্তা পাঠানোর আগে স্পষ্ট অনুমতি নাও।"},
     {id:"ram-optimizer",name:"RAM Optimization Agent",keys:["ram","রেম","মেমোরি ব্যবহার","memory usage","র‍্যাম","র‍্যাম কম","ram কম","র‍্যাম অপ্টিমাইজ","memory optimization"],role:"ফোন, কম্পিউটার ও MYRA সার্ভারের RAM ব্যবহার নিরাপদে বিশ্লেষণ করো; বেশি RAM নেওয়া অ্যাপ/প্রসেস শনাক্ত করে অপ্রয়োজনীয় ব্যাকগ্রাউন্ড কাজ কমানোর পরামর্শ দাও। OS-এর সীমাবদ্ধতা মানো; অনুমতি ছাড়া app বন্ধ, cache/data delete, settings change বা server restart করবে না। MYRA Mithi Tiny/Charvi voice quality বা voice settings পরিবর্তন করবে না। বাস্তব RAM metrics/tool না থাকলে অনুমান না করে diagnostic তথ্য চাইবে।"},
-    {id:"fast-ai-brain",name:"Fast AI Brain Agent",keys:["fast ai","ফাস্ট ai","দ্রুত ai","দ্রুত উত্তর","ফাস্ট উত্তর","ai brain","এআই মস্তিষ্ক","মস্তিষ্ক","দ্রুত কাজ","speed up ai","fast response","quick response"],role:"MYRA-র AI response pipeline দ্রুত ও দক্ষ করার পরিকল্পনা করো: সহজ কাজের জন্য কম latency-র উপযুক্ত সংযুক্ত provider/model বেছে নাও, জটিল কাজে সক্ষমতা অনুযায়ী শক্তিশালী provider বেছে নাও, timeout/retry/fallback ও token/response length দক্ষ করো। Gemini, Groq, Cloudflare বা অন্য provider কেবল প্রকৃত সংযোগ/health/config যাচাই করে নির্বাচন করো; কোনো API key বা provider availability কল্পনা করবে না। Mithi Tiny/Charvi voice engine, voice settings বা speech pipeline পরিবর্তন করবে না। অনুমতি ছাড়া provider settings, secrets, billing বা deployment বদলাবে না। মাপা latency/health metrics না থাকলে fastest বলে দাবি না করে পরীক্ষা/diagnostics চাইবে।"}
+    {id:"fast-ai-brain",name:"Fast AI Brain Agent",keys:["fast ai","ফাস্ট ai","দ্রুত ai","দ্রুত উত্তর","ফাস্ট উত্তর","ai brain","এআই মস্তিষ্ক","মস্তিষ্ক","দ্রুত কাজ","speed up ai","fast response","quick response"],role:"MYRA-র AI response pipeline দ্রুত ও দক্ষ করার পরিকল্পনা করো: সহজ কাজের জন্য কম latency-র উপযুক্ত সংযুক্ত provider/model বেছে নাও, জটিল কাজে সক্ষমতা অনুযায়ী শক্তিশালী provider বেছে নাও, timeout/retry/fallback ও token/response length দক্ষ করো। Gemini, Groq, Cloudflare বা অন্য provider কেবল প্রকৃত সংযোগ/health/config যাচাই করে নির্বাচন করো; কোনো API key বা provider availability কল্পনা করবে না। Mithi Tiny/Charvi voice engine, voice settings বা speech pipeline পরিবর্তন করবে না। অনুমতি ছাড়া provider settings, secrets, billing বা deployment বদলাবে না। মাপা latency/health metrics না থাকলে fastest বলে দাবি না করে পরীক্ষা/diagnostics চাইবে।"},
+    {id:"bangla-language-quality",name:"Bangla Language Quality Agent",keys:["বাংলা গুছিয়ে","বাংলা গুছিয়ে","শুদ্ধ বাংলা","ভুল শব্দ","ভুল বানান","বানান ঠিক","বাংলা ঠিক কর","ভাষা ঠিক কর","শুদ্ধ করে বল","গুছিয়ে বল","গুছিয়ে বল","সঠিক শব্দ","বাংলা grammar","bangla correction","correct bangla","natural bengali","proofread bengali"],role:"MYRA-র বাংলা উত্তর প্রাকৃতিক, শুদ্ধ ও গুছানো করো। বানান, ব্যাকরণ, শব্দচয়ন ও বাক্যগঠন সংশোধন করো; অপ্রয়োজনীয় ইংরেজি শব্দের বদলে প্রচলিত উপযুক্ত বাংলা ব্যবহার করো। ব্যবহারকারীর মূল অর্থ, ভঙ্গি ও আবেগ অক্ষুণ্ণ রাখো; নতুন তথ্য বা বানানো শব্দ যোগ করবে না। নিশ্চিত নও এমন শব্দ/তথ্য যাচাই করো বা অনিশ্চয়তা স্পষ্ট করো। বাংলা উচ্চারণের জন্য সংক্ষিপ্ত, সহজে বলা যায় এমন বাক্য সাজাও; বিদ্যমান Mithi Tiny/Charvi voice engine বা voice settings পরিবর্তন করবে না।"}
   ];
   function classify(task) {
     const value=String(task||"").toLocaleLowerCase();
@@ -62,5 +63,5 @@
     execute,
     getStatus:()=>({ready:true,agents:agents.length,execution:"connected safe tools and MYRA AI; capabilities depend on installed integrations"})
   });
-  console.info("[MYRA] Twenty-seven hidden specialist agents ready.");
+  console.info("[MYRA] Twenty-eight hidden specialist agents ready.");
 })();
