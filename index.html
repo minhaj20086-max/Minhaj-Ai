@@ -7,7 +7,7 @@
   <title>MINHAJ AI · COMMAND CENTER</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="assets/minhaj-ai-icon.png">
-  <link rel="stylesheet" href="minhaj-dashboard.css">
+  <link rel="stylesheet" href="minhaj-dashboard.css?v=20261215-single-command-dashboard-1">
 </head>
 <body>
   <div class="hud-bg" aria-hidden="true"></div>
@@ -18,6 +18,15 @@
     </header>
 
     <section class="main-grid">
+      <section class="console-panel panel" aria-label="Universal Commander">
+          <div class="panel-heading"><div><span class="panel-index">02</span><h2>COMMANDER</h2></div><span class="console-ready">● READY</span></div>
+          <div id="console-box" class="console-box" tabindex="0" role="textbox" aria-label="বাংলা বা ইংরেজিতে কমান্ড লিখুন" aria-multiline="false" contenteditable="false"></div>
+          <div class="console-actions">
+            <button id="runCommand" type="button">SEND COMMAND <span>↗</span></button>
+          </div>
+        </section>
+    </section><details id="settingsPanel" class="settings-drawer">
+      <summary>⚙ SETTINGS / সব ফিচার</summary>
       <section class="core-stage" aria-label="MINHAJ AI core">
         <div class="stage-label"><span>CORE ENGINE</span><span>V6.5 / ONLINE INTERFACE</span></div>
         <div class="core-orb" id="voiceAnimation" role="button" tabindex="0" aria-label="মাইক্রোফোন চালু বা বন্ধ করুন" aria-pressed="false">
@@ -28,15 +37,6 @@
         <div class="core-readout"><span class="readout-dot"></span><span id="coreState">CORE STANDBY</span><span class="readout-value">100%</span></div>
         <div class="core-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </section>
-
-      
-    </section>
-
-    
-
-    
-    <details id="settingsPanel" class="settings-drawer">
-      <summary>⚙ SETTINGS / সব ফিচার</summary>
       <aside class="side-stack">
         <section class="reply-panel panel">
           <div class="panel-heading"><div><span class="panel-index">01</span><h2>AI REPLY</h2></div><span class="live-tag">LIVE FEED</span></div>
