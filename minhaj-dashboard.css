@@ -126,3 +126,17 @@ html,body{background:#08090d;color:#ffe8e9}
 .main-grid>.console-panel .panel-heading{padding:11px 15px}
 @media(max-width:900px){.main-grid{display:block}.main-grid>.console-panel{min-height:210px}}
 @media(max-width:560px){.main-grid>.console-panel{min-height:190px;max-height:40svh}.main-grid>.console-panel .console-box{min-height:72px;max-height:19svh}}
+
+
+/* Minimal white home: preserve the command box and all Settings contents */
+html,body{background:#fff!important;color:#111!important;color-scheme:light}
+.hud-bg,.topbar,.footerbar{display:none!important}
+.hud-shell{min-height:100svh;max-width:none;padding:12px;background:#fff;gap:12px}
+.main-grid{display:block!important;flex:0 0 auto;min-height:0}
+.main-grid>.console-panel{display:flex!important;width:100%;min-height:0;max-height:none;padding:0;border:0;border-radius:0;background:#fff;box-shadow:none;overflow:visible}
+.main-grid>.console-panel:before{display:none}
+.main-grid>.console-panel .panel-heading{display:none}
+.main-grid>.console-panel .console-box{min-height:120px;max-height:none;margin:0 0 10px;padding:12px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#111;box-shadow:none}
+.main-grid>.console-panel .console-actions{padding:0}
+.main-grid>.console-panel .console-actions button{border:1px solid #ddd;border-radius:6px;background:#f5f5f5;color:#111;box-shadow:none}
+.settings-drawer{margin-top:0}
