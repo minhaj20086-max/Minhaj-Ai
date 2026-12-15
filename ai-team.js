@@ -176,7 +176,7 @@
         id: Date.now().toString(36),
         type: value === "group" ? "group" : "individual",
         agentId: agent?.id || null,
-        title: value === "group" ? "১৬ জনের Group Meeting" : agent.name + "-এর সঙ্গে মিটিং",
+        title: value === "group" ? "১৭ জনের Group Meeting" : agent.name + "-এর সঙ্গে মিটিং",
         notes: notes.slice(0, 5000),
         createdAt: new Date().toISOString()
       };
