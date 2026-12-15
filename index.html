@@ -7,13 +7,11 @@
   <title>MINHAJ AI · COMMAND CENTER</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="assets/minhaj-ai-icon.png">
-  <link rel="stylesheet" href="minhaj-dashboard.css?v=20261215-single-command-dashboard-1">
+  <link rel="stylesheet" href="minhaj-dashboard.css?v=20261215-blank-black-dashboard-2">
 </head>
 <body>
-  <div class="hud-bg" aria-hidden="true"></div>
-  <main class="hud-shell">
-    <!-- Dashboard layout intentionally blank; application assets and Settings retained. -->
-    <details id="settingsPanel" class="settings-drawer">
+  <main id="blankDashboard" aria-label="ফাঁকা কালো ড্যাশবোর্ড" style="position:fixed;inset:0;background:#000;width:100%;height:100%;"></main>
+  <div id="retainedSettings" hidden><details id="settingsPanel" class="settings-drawer">
       <summary aria-label="Open settings"></summary>
       <aside class="side-stack">
       </aside>
@@ -24,10 +22,7 @@
       <div class="system-metrics"><span><i class="metric-dot"></i> VOICE ENGINE <b id="voiceState">STANDBY</b></span><span><i class="metric-dot"></i> COMMAND ENGINE <b id="commandState">READY</b></span><span><i class="metric-dot"></i> FILE ACCESS <b id="fileState">WAITING</b></span></div>
     </section>
       <nav class="bottom-team-nav" aria-label="সহকারী টিম"><button id="cartoonTeamBtn" type="button">🎬 কার্টুন টিম</button></nav>
-    </details>
-
-    <footer class="footerbar"><span>MINHAJ AI <b>V6.5</b></span><span>SECURE LOCAL INTERFACE</span><span id="clock">--:--:--</span></footer>
-  </main>
+    </details></div>
 
   <section id="cartoonTeamPage" class="cartoon-team-page" hidden aria-label="কার্টুন ভিডিও টিম"></section>
   <input id="userInput" class="sr-only" aria-label="AI chat input">
