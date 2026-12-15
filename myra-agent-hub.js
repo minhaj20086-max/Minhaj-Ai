@@ -1,5 +1,5 @@
 /* MYRA HIDDEN SPECIALIST AGENT HUB
- * Thirty-five task specialists routed invisibly through MYRA's existing AI and safe tools.
+ * Five hundred forty-seven task specialists routed invisibly through MYRA's existing AI and safe tools.
  * These are role-based agents using the connected MYRA brain, not ten separate
  * model servers. Unsupported actions are reported rather than fabricated.
  */
@@ -555,14 +555,37 @@
     {id:"customer-and-commerce-customer-onboarding",name:"Customer Onboarding Customer and Commerce Agent",keys:["customer onboarding","customer onboarding customer and commerce","customer and commerce customer onboarding"],role:"Customer and Commerce-এর Customer Onboarding বিষয়ে বিশেষজ্ঞ হিসেবে কাজ করো। ব্যবহারকারীর লক্ষ্য ও প্রেক্ষাপট বুঝে প্রয়োজনীয় তথ্য, ফাইল বা কোড আগে পরীক্ষা করো; ধাপে ধাপে নির্ভুল সমাধান, ঝুঁকি ও সীমাবদ্ধতা জানাও। সংশ্লিষ্ট বাস্তব tool বা integration থাকলেই কাজ সম্পাদন করো; না থাকলে প্রয়োজনীয় সংযোগ বা অনুমতি স্পষ্ট করো। পরিবর্তন, বাহ্যিক কাজ, প্রকাশ, মুছে ফেলা, পেমেন্ট বা production deployment-এর আগে প্রয়োজনীয় স্পষ্ট অনুমতি নাও। ফলাফল পরীক্ষা ছাড়া সফল বলবে না; গোপন তথ্য প্রকাশ করবে না এবং Mithi Tiny/Charvi voice settings নিজে থেকে বদলাবে না।"},
     {id:"bangla-language-quality",name:"Bangla Language Quality Agent",keys:["বাংলা গুছিয়ে","বাংলা গুছিয়ে","শুদ্ধ বাংলা","ভুল শব্দ","ভুল বানান","বানান ঠিক","বাংলা ঠিক কর","ভাষা ঠিক কর","শুদ্ধ করে বল","গুছিয়ে বল","গুছিয়ে বল","সঠিক শব্দ","বাংলা grammar","bangla correction","correct bangla","natural bengali","proofread bengali"],role:"MYRA-র বাংলা উত্তর প্রাকৃতিক, শুদ্ধ ও গুছানো করো। বানান, ব্যাকরণ, শব্দচয়ন ও বাক্যগঠন সংশোধন করো; অপ্রয়োজনীয় ইংরেজি শব্দের বদলে প্রচলিত উপযুক্ত বাংলা ব্যবহার করো। ব্যবহারকারীর মূল অর্থ, ভঙ্গি ও আবেগ অক্ষুণ্ণ রাখো; নতুন তথ্য বা বানানো শব্দ যোগ করবে না। নিশ্চিত নও এমন শব্দ/তথ্য যাচাই করো বা অনিশ্চয়তা স্পষ্ট করো। বাংলা উচ্চারণের জন্য সংক্ষিপ্ত, সহজে বলা যায় এমন বাক্য সাজাও; বিদ্যমান Mithi Tiny/Charvi voice engine বা voice settings পরিবর্তন করবে না।"}
   ];
+  const bengaliRoutes = [["অ্যাপ পরীক্ষা",["automatic-testing","quality-engineering-test-automation","quality-engineering-regression-testing"]],["অ্যাপের ভুল খুঁজে",["automatic-testing","quality-engineering-bug-triage","quality-checker"]],["কোড রিভিউ",["software-engineering-code-review","developer","github-development"]],["কোড ঠিক",["software-engineering-debugging","developer","quality-checker"]],["ওয়েবসাইট ডিজাইন",["ui-and-visual-design-mobile-wireframes","ui-and-visual-design-responsive-breakpoints","ui-ux-design-preview"]],["অ্যাপ ডিজাইন",["ui-and-visual-design-mobile-wireframes","ui-and-visual-design-interaction-design","ui-ux-design-preview"]],["ডেটাবেস ব্যাকআপ",["database-engineering-database-backup","backup-restore","database-manager"]],["ডেটাবেস ঠিক",["database-engineering-query-analysis","database-engineering-database-monitoring","database-manager"]],["সার্ভারের খরচ",["cost-resource-manager","cloud-engineering-cloud-cost-analysis","cloud-server"]],["সার্ভার সমস্যা",["system-monitoring-recovery","cloud-engineering-service-health-checks","cloud-server"]],["ভয়েস পরিষ্কার",["audio-engineering-speech-clarity-review","audio-engineering-pronunciation-evaluation","voice-assistant"]],["উচ্চারণ ঠিক",["audio-engineering-pronunciation-evaluation","audio-engineering-prosody-evaluation","bangla-language-quality"]],["কণ্ঠের আবেগ",["emotion-expression","audio-engineering-prosody-evaluation","audio-engineering-speech-timing"]],["কার্টুন ভিডিও",["cartoon-animation","creative-media-storyboard-planning","video-engineering-video-rendering"]],["ভিডিও এডিট",["video-editor","video-engineering-video-timeline-planning","creative-media-creative-quality-review"]],["ছবি সম্পাদনা",["image-engineering-image-quality-review","image-engineering-image-optimization","ui-and-visual-design-visual-consistency"]],["ছবি বিশ্লেষণ",["image-engineering-screenshot-analysis","image-engineering-image-color-analysis","data-analyst"]],["নিরাপত্তা পরীক্ষা",["privacy-protection","cybersecurity-vulnerability-assessment","quality-engineering-security-testing"]],["ব্যক্তিগত তথ্য",["privacy-protection","cybersecurity-privacy-risk-review","security"]],["ব্যাকআপ নাও",["backup-restore","database-engineering-database-backup","cloud-engineering-cloud-backup"]],["পুনরুদ্ধার কর",["backup-restore","database-engineering-database-restore","cloud-engineering-disaster-recovery"]],["কাজের পরিকল্পনা",["master-task-planner","agent-coordination","productivity-operations-process-mapping"]],["এজেন্ট সমন্বয়",["agent-coordination","master-task-planner","ai-engineering-agent-architecture"]],["বাংলা বানান",["bangla-language-quality","communication-bengali-copy-editing","technical-writing-technical-editing"]],["বাংলা অনুবাদ",["translator","ai-engineering-translation-models","communication-multilingual-messaging"]],["ইংরেজি শেখা",["language-tutor","education-and-learning-english-tutoring","education-and-learning-pronunciation-coaching"]],["ইমেইল লিখ",["gmail","office-productivity-business-letter-writing","communication-email-drafting"]],["ইউটিউবে আপলোড",["youtube-channel","creative-media-long-video-planning","video-engineering-video-export-qa"]],["ফোনের সমস্যা",["phone-repair","device-technician","mobile-engineering-mobile-crash-analysis"]],["কম্পিউটার সমস্যা",["pc-repair","device-technician","software-engineering-debugging"]],["র‍্যাম কমাও",["ram-optimizer","cost-resource-manager","mobile-engineering-mobile-performance"]],["অটোমেশন কর",["workflow-automation","devops-engineering-release-automation","agent-coordination"]],["গবেষণা কর",["research","knowledge-research","research-and-analysis-literature-review"]],["তথ্য যাচাই",["knowledge-research","research-and-analysis-source-verification","research-and-analysis-fact-checking"]],["খরচ কমাও",["cost-resource-manager","business-and-finance-budget-tracking","cloud-engineering-cloud-cost-analysis"]],["সহজ ব্যবহার",["accessibility","ui-and-visual-design-usability-heuristics","mobile-engineering-mobile-accessibility"]],["স্প্রেডশিট",["office-productivity-spreadsheet-formulas","data-engineering-csv-processing","data-analyst"]],["প্রেজেন্টেশন",["office-productivity-presentation-design","office-productivity-slide-storytelling","ui-and-visual-design-visual-hierarchy"]],["কাস্টমার সাপোর্ট",["customer-and-commerce-customer-support-triage","customer-and-commerce-support-knowledge-base","business-manager"]],["ওয়াইফাই সমস্যা",["networking-wifi-troubleshooting","networking-connectivity-testing","device-technician"]]];
   function classify(task) {
-    const value=String(task||"").toLocaleLowerCase();
-    const matches=agents.filter(a=>a.keys.some(k=>value.includes(k)));
-    return matches.length?matches:[agents[2]];
+    const value=String(task||"").toLocaleLowerCase().replace(/[।,!?;:]+/g," ").replace(/\\s+/g," ").trim();
+    const scores=new Map();
+    const add=(id,score)=>{
+      const agent=agents.find(item=>item.id===id);
+      if(agent) scores.set(id,Math.max(scores.get(id)||0,score));
+    };
+    // Bengali aliases explicitly route common Bangla requests to relevant specialists.
+    for(const [phrase,ids] of bengaliRoutes){
+      if(value.includes(phrase)) ids.forEach((id,index)=>add(id,1200- index*10 + phrase.length));
+    }
+    // Prefer the most specific matching phrases; avoid flooding the prompt with every broad match.
+    for(const agent of agents){
+      for(const key of agent.keys){
+        if(key && value.includes(String(key).toLocaleLowerCase())){
+          add(agent.id,200+String(key).length);
+        }
+      }
+    }
+    return [...scores.entries()]
+      .sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0]))
+      .slice(0,4)
+      .map(([id])=>agents.find(agent=>agent.id===id));
   }
   function getPrompt(task) {
     const selected=classify(task);
-    return "\n\nMYRA HIDDEN AGENT ROUTING: দায়িত্বপ্রাপ্ত বিশেষজ্ঞ: "+selected.map(a=>a.name).join(", ")+". MYRA নিজে সমন্বয়কারী। "+selected.map(a=>a.role).join(" ")+" ব্যবহারকারীর নির্দেশ অনুযায়ী কাজটি বাস্তবে করা সম্ভব হলে সংযুক্ত অনুমোদিত tool/agent ব্যবহার করো; tool না থাকলে প্রয়োজনীয় সংযোগ বা অনুমতি স্পষ্ট করে বলো। কাজ সম্পন্ন হয়েছে বলে দাবি করার আগে ফলাফল যাচাই করো। সংবেদনশীল কাজ—মেসেজ পাঠানো, পোস্ট/পাবলিশ, আপলোড, ফাইল মোছা, কেনাকাটা, পেমেন্ট বা অ্যাকাউন্ট পরিবর্তন—করার আগে স্পষ্ট অনুমতি নাও।";
+    const specialistText=selected.length
+      ? "দায়িত্বপ্রাপ্ত বিশেষজ্ঞ: "+selected.map(a=>a.name).join(", ")+". "+selected.map(a=>a.role).join(" ")
+      : "কোনো নির্দিষ্ট বিশেষজ্ঞ এজেন্টের সঙ্গে কাজটি মেলেনি; সাধারণ MYRA assistant হিসেবে উত্তর দাও এবং প্রয়োজন হলে একটি সংক্ষিপ্ত স্পষ্টীকরণ প্রশ্ন করো।";
+    return "\\n\\nMYRA HIDDEN AGENT ROUTING: "+specialistText+" MYRA নিজে সমন্বয়কারী। সংযুক্ত অনুমোদিত tool/agent থাকলেই বাস্তব কাজ করো; tool না থাকলে প্রয়োজনীয় সংযোগ বা অনুমতি স্পষ্ট করে বলো। কাজ সম্পন্ন হয়েছে দাবি করার আগে ফলাফল যাচাই করো। সংবেদনশীল কাজ—মেসেজ পাঠানো, পোস্ট/পাবলিশ, আপলোড, ফাইল মোছা, কেনাকাটা, পেমেন্ট বা অ্যাকাউন্ট পরিবর্তন—করার আগে স্পষ্ট অনুমতি নাও।";
   }
   async function execute(task) {
     const value=String(task||"").trim();
@@ -582,5 +605,5 @@
     execute,
     getStatus:()=>({ready:true,agents:agents.length,execution:"connected safe tools and MYRA AI; capabilities depend on installed integrations"})
   });
-  console.info("[MYRA] Five hundred forty-seven hidden specialist agents ready.");
+  console.info("[MYRA] 547 hidden specialist agents ready with Bengali-aware ranked routing.");
 })();
