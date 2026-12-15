@@ -5,6 +5,13 @@
   let currentSource = null;
   let currentAudio = null;
   let currentObjectUrl = null;
+  let currentPlaybackResolve = null;
+
+  function finishPlayback() {
+    const resolve = currentPlaybackResolve;
+    currentPlaybackResolve = null;
+    if (resolve) resolve();
+  }
   let unlockPromise = null;
   let outputVolume = 0.8;
 
@@ -30,6 +37,7 @@
   }
 
   function cleanupAudio() {
+    finishPlayback();
     if (currentAudio) {
       currentAudio.onended = null;
       currentAudio.onerror = null;
@@ -70,11 +78,14 @@
     gain.connect(context.destination);
     currentSource = source;
     const animation = document.getElementById("voiceAnimation");
+    const ended = new Promise(resolve => { currentPlaybackResolve = resolve; });
     source.onended = () => {
       if (currentSource === source) currentSource = null;
       animation?.classList.remove("active");
+      finishPlayback();
     };
     source.start(0);
+    await ended;
   }
 
   async function playBlob(blob) {
@@ -92,16 +103,20 @@
       audio.muted = false;
       audio.src = objectUrl;
       audio.onplay = () => animation?.classList.add("active");
+      const ended = new Promise(resolve => { currentPlaybackResolve = resolve; });
       audio.onended = () => {
         if (currentAudio === audio) cleanupAudio();
         animation?.classList.remove("active");
+        finishPlayback();
       };
       audio.onerror = () => {
         if (currentAudio === audio) cleanupAudio();
         animation?.classList.remove("active");
+        finishPlayback();
       };
       await audio.play();
       if (audio.paused) throw new Error("Media playback did not start");
+      await ended;
       return true;
     } catch (mediaError) {
       cleanupAudio();
