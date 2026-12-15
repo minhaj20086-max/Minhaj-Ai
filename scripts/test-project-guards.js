@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 
-const server = fs.readFileSync("elevenlabs-tts-server.js", "utf8");
+const server = fs.readFileSync("minhaj-ai-server.js", "utf8");
 const panel = fs.readFileSync("feature-command-panel.js", "utf8");
 const team = fs.readFileSync("ai-team.js", "utf8");
 const studio = fs.readFileSync("youtube-studio.js", "utf8");
