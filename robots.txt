@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://minhaj20086-max.github.io/Minhaj-Ai/sitemap.xml
