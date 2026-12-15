@@ -17,33 +17,30 @@
       <div class="top-status"><span class="pulse"></span><span id="systemState">SYSTEM INITIALIZING</span><span class="divider">|</span><span id="networkState">CHECKING NETWORK</span><button id="settingsBtn" class="settings-launch" type="button" aria-label="সেটিংস খুলুন">⚙ SETTINGS</button></div>
     </header>
 
-    <section class="main-grid">
-      <section class="console-panel panel" aria-label="Universal Commander">
-          <div class="panel-heading"><div><span class="panel-index">02</span><h2>COMMANDER</h2></div><span class="console-ready">● READY</span></div>
-          <div id="console-box" class="console-box" tabindex="0" role="textbox" aria-label="বাংলা বা ইংরেজিতে কমান্ড লিখুন" aria-multiline="false" contenteditable="false"></div>
-          <div class="console-actions">
-            <button id="runCommand" type="button">SEND COMMAND <span>↗</span></button>
-          </div>
-        </section>
-    </section><details id="settingsPanel" class="settings-drawer">
-      <summary>⚙ SETTINGS / সব ফিচার</summary>
-      <section class="core-stage" aria-label="MINHAJ AI core">
-        <div class="stage-label"><span>CORE ENGINE</span><span>V6.5 / ONLINE INTERFACE</span></div>
+    <section class="dashboard-layout" aria-label="MINHAJ AI dashboard">
+      <aside class="reply-panel panel dashboard-reply">
+        <div class="panel-heading"><div><span class="panel-index">01</span><h2>AI REPLY</h2></div><span class="live-tag">LIVE FEED</span></div>
+        <div id="reply-stream" class="reply-stream" aria-live="polite"><div class="empty-reply">BOSS, আমি প্রস্তুত। আপনার নির্দেশ দিন।</div></div>
+      </aside>
+      <section class="core-stage dashboard-core" aria-label="MINHAJ AI core">
+        <div class="stage-label"><span>MINHAJ AI V6.5</span><span>UNIVERSAL COGNITIVE SYSTEM</span></div>
         <div class="core-orb" id="voiceAnimation" role="button" tabindex="0" aria-label="মাইক্রোফোন চালু বা বন্ধ করুন" aria-pressed="false">
           <div class="orb-grid"></div><div class="orb-ring ring-one"></div><div class="orb-ring ring-two"></div><div class="orb-ring ring-three"></div><div class="orb-ring ring-four"></div>
           <div class="orb-center"><span></span></div>
           <div class="orb-cross cross-x"></div><div class="orb-cross cross-y"></div>
         </div>
-        <div class="core-readout"><span class="readout-dot"></span><span id="coreState">CORE STANDBY</span><span class="readout-value">100%</span></div>
+        <div class="core-readout"><span class="readout-dot"></span><span id="coreState">CORE STANDBY</span><span class="readout-value">ONLINE</span></div>
         <div class="core-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </section>
+    </section>
+    <section class="console-panel panel dashboard-command" aria-label="Universal Commander">
+      <div class="panel-heading"><div><span class="panel-index">02</span><h2>COMMANDER</h2></div><span class="console-ready">● READY</span></div>
+      <div id="console-box" class="console-box" tabindex="0" role="textbox" aria-label="বাংলা বা ইংরেজিতে কমান্ড লিখুন" aria-multiline="false" contenteditable="false"></div>
+      <div class="console-actions"><button id="runCommand" type="button">SEND COMMAND <span>↗</span></button></div>
+    </section>
+    <details id="settingsPanel" class="settings-drawer">
+      <summary>⚙ SETTINGS / সব ফিচার</summary>
       <aside class="side-stack">
-        <section class="reply-panel panel">
-          <div class="panel-heading"><div><span class="panel-index">01</span><h2>AI REPLY</h2></div><span class="live-tag">LIVE FEED</span></div>
-          <div id="reply-stream" class="reply-stream" aria-live="polite"><div class="empty-reply">BOSS, আমি প্রস্তুত। আপনার নির্দেশ দিন।</div></div>
-        </section>
-
-        
       </aside>
       <section class="system-panel panel">
       <div class="panel-heading"><div><span class="panel-index">03</span><h2>SYSTEM ACTIVITY</h2></div><span class="live-tag">REAL-TIME</span></div>
@@ -172,8 +169,11 @@
       });
       window.addEventListener("minhaj-voice-listening-error", () => paintMic(false));
       window.addEventListener("minhaj-assistant-status", event => {
-        if (/শুনছি|listening/i.test(event.detail?.message || "")) paintMic(true);
-        if (/প্রস্তুত|বন্ধ|সমস্যা|error/i.test(event.detail?.message || "")) {
+        const statusMessage = event.detail?.message || "";
+        if (/বলছি|বলছে|speaking|উত্তর দিচ্ছি/i.test(statusMessage)) coreOrb?.classList.add("speaking");
+        else coreOrb?.classList.remove("speaking");
+        if (/শুনছি|listening/i.test(statusMessage)) paintMic(true);
+        if (/প্রস্তুত|বন্ধ|সমস্যা|error/i.test(statusMessage)) {
           if (!window.MinhajAIMain?.isListening?.()) paintMic(false);
         }
       });
@@ -202,7 +202,9 @@
         const message = event.detail?.message || "READY";
         $("systemState").textContent = message.toUpperCase().slice(0, 42);
         $("coreState").textContent = message.toUpperCase().slice(0, 34);
-        $("voiceState").textContent = /বলছে|speaking|কণ্ঠে/i.test(message) ? "SPEAKING" : "STANDBY";
+        const speaking = /বলছে|বলছি|speaking|কণ্ঠে|উত্তর দিচ্ছি/i.test(message);
+        $("voiceState").textContent = speaking ? "SPEAKING" : "STANDBY";
+        coreOrb?.classList.toggle("speaking", speaking);
         $("activityProgress")?.classList.toggle("working", /সংযোগ|শুনছি|তৈরি|working|processing/i.test(message));
         log(message, /সংযোগ|শুনছি|তৈরি|working|processing/i.test(message));
       });
