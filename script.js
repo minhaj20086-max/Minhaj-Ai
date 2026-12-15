@@ -407,7 +407,7 @@
       const chunks = [];
       const maxChunkLength = 650;
       let pending = "";
-      const pieces = message.match(/[^।.!?\\n]+[।.!?]?|\\n+/g) || [message];
+      const pieces = message.match(/[^।.!?\n]+[।.!?]?|\n+/g) || [message];
       for (const piece of pieces) {
         let rest = String(piece || "").trim();
         while (rest) {
