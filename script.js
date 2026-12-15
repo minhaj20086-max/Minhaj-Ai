@@ -491,6 +491,17 @@
         return response;
       }
     }
+    // Hidden Universal App Agent routes installed-app commands through safe platform bridges.
+    if (window.MyraUniversalAppAgent?.execute) {
+      const appTask = await window.MyraUniversalAppAgent.execute(text);
+      if (appTask?.handled) return "";
+      if (appTask?.message) {
+        addChatMessage(text, "user");
+        addChatMessage(appTask.message, "assistant");
+        if (options.speak !== false) await speak(appTask.message);
+        return appTask.message;
+      }
+    }
     // Hidden Browser Agent handles owned web tabs before device-app commands.
     if (window.MyraBrowserAgent?.execute) {
       const browserTaskHandled = await window.MyraBrowserAgent.execute(text);
