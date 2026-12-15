@@ -117,3 +117,12 @@ html,body{background:#08090d;color:#ffe8e9}
 .settings-drawer .panel-heading h2,.settings-drawer .panel-heading,.settings-drawer .system-log,.settings-drawer .system-metrics{color:#f2b8bc}
 .footerbar{border-color:rgba(255,80,94,.35);background:rgba(18,11,16,.85);color:#d78c93;font-size:10px}.footerbar b{color:#ff6875}
 @media(max-width:600px){.hud-shell{padding:9px;gap:9px}.topbar{min-height:78px;padding:22px 8px 10px}.top-status{top:6px;right:7px;font-size:8px}.settings-launch{padding:5px 7px;font-size:9px}.brand-mark strong{font-size:22px}.brand-mark small{font-size:8px}.core-stage{min-height:max(570px,calc(100svh - 185px));padding:14px 8px}.core-orb{width:min(88vw,410px)}.stage-label{font-size:8px}.footerbar{padding:9px 10px}}
+
+
+/* Single-command home dashboard; all other panels remain inside Settings */
+.main-grid{display:block;flex:0 0 auto;min-height:0}
+.main-grid>.console-panel{width:100%;min-height:230px;max-height:42svh;border-radius:16px}
+.main-grid>.console-panel .console-box{min-height:84px;max-height:22svh}
+.main-grid>.console-panel .panel-heading{padding:11px 15px}
+@media(max-width:900px){.main-grid{display:block}.main-grid>.console-panel{min-height:210px}}
+@media(max-width:560px){.main-grid>.console-panel{min-height:190px;max-height:40svh}.main-grid>.console-panel .console-box{min-height:72px;max-height:19svh}}
