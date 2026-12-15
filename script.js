@@ -443,6 +443,7 @@
 
   function buildPrompt(message) {
     let prompt = String(message || "");
+    if (window.MyraAgentHub?.getPrompt) prompt += window.MyraAgentHub.getPrompt(message);
     prompt += "\n\nMYRA INTENT ROUTING POLICY: Treat every ordinary Bengali or other-language message as conversation or an AI request. Never open YouTube, Google, a browser, or any search page just because BOSS typed or said Bengali text, a question, a sentence, a song title, or the word গান. YouTube Music is allowed only when BOSS clearly asks to search, find, play, listen to, or start a song/video (for example: 'গান: ...', 'play: ...', 'ইউটিউবে গান চালাও', 'এই গানটা বাজাও'). If BOSS asks to write, compose, create, or provide song lyrics, write the song yourself through the AI response; do not search or play YouTube. If intent is unclear, ask a short clarification instead of taking an external action.\n\nREPLY STYLE: Address the user as BOSS. Answer briefly and directly in Bengali unless BOSS uses another language. Give a complete, useful answer at the depth the question needs; normally 3–6 clear sentences for ordinary questions. Do not omit important steps or explanations. Keep simple questions concise, but fully answer requests for details, lists, instructions, or explanations.\n\nSELF-IMPROVEMENT POLICY: Proactively review MINHAJ AI features, identify bugs, outdated components, and useful upgrades; run available diagnostics and prepare a clear improvement plan. Report important findings briefly to BOSS. Never claim a repair, test, deployment, or update that was not actually completed. Do not edit source files, install dependencies, change settings, or apply upgrades without BOSS's explicit approval. After approval, make only the approved changes, preserve voice and existing features, then run available checks and report the result.";
     if (window.MyraEmotion?.getPrompt) prompt = window.MyraEmotion.getPrompt(prompt);
     if (window.MyraTeacher?.isTeacherRequest?.(message)) {
@@ -489,6 +490,17 @@
         addChatMessage(response, "assistant");
         if (options.speak !== false) await speak(response);
         return response;
+      }
+    }
+    // Hidden specialist agents handle supported device/action tasks before generic chat.
+    if (window.MyraAgentHub?.execute) {
+      const agentTask = await window.MyraAgentHub.execute(text);
+      if (agentTask?.handled) {
+        const agentReply = String(agentTask.message || "BOSS, কাজটি এখনই সম্পন্ন করা যাচ্ছে না।");
+        addChatMessage(text, "user");
+        addChatMessage(agentReply, "assistant");
+        if (options.speak !== false) await speak(agentReply);
+        return agentReply;
       }
     }
     // Hidden Universal App Agent routes installed-app commands through safe platform bridges.
