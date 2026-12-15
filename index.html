@@ -3,47 +3,45 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#020813">
-<title>MINHAJ AI V6.5 - Sci-Fi HUD Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="minhaj-dashboard.css?v=20261215-remove-status-studio">
-<style id="hide-unwanted-dashboard-items">
-.core-caption,.live-pill,.reply-foot,.myra-music-launch,.myra-music-overlay{display:none!important;visibility:hidden!important}
+<meta name="theme-color" content="#ffffff">
+<title>MINHAJ AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#f4f6f8;color:#17212b;font-family:'Hind Siliguri',sans-serif}
+body{min-height:100svh;display:flex;justify-content:center;padding:16px}
+.command-app{width:min(100%,720px);min-height:calc(100svh - 32px);display:flex;flex-direction:column;background:#fff;border:1px solid #e1e6eb;border-radius:16px;box-shadow:0 8px 32px rgba(20,40,60,.08);overflow:hidden}
+.command-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #edf0f3;font-weight:700}
+#settingsBtn{border:1px solid #d8e0e7;border-radius:9px;background:#fff;color:#263746;padding:8px 12px;font:600 14px 'Hind Siliguri',sans-serif}
+#reply-stream{flex:1;min-height:180px;max-height:55svh;overflow:auto;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;font-size:16px;color:#253746}
+.console-entry{display:flex;align-items:center;gap:9px;padding:12px;border-top:1px solid #e9edf1;background:#fff}
+.terminal-prompt{font-weight:700;color:#667887}
+#commanderInput{flex:1;min-width:0;min-height:42px;max-height:120px;resize:vertical;border:1px solid #dce3e9;border-radius:10px;padding:9px 11px;outline:none;background:#fff;color:#17212b;font:16px 'Hind Siliguri',sans-serif}
+#commanderInput:focus{border-color:#7b9db8;box-shadow:0 0 0 3px rgba(70,130,180,.1)}
+#runCommand{width:44px;height:42px;border:0;border-radius:10px;background:#172b3d;color:#fff;font-size:20px}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@media(max-width:480px){body{padding:0}.command-app{min-height:100svh;border:0;border-radius:0}.command-head{padding:12px}.console-entry{padding:10px;gap:7px}.terminal-prompt{font-size:13px}}
 </style>
 </head>
 <body>
-<div class="hud-grid" aria-hidden="true"></div>
-<main class="hud-shell">
-<header class="topbar">
-  <div class="brand"><span class="brand-core"></span><div><strong>MINHAJ AI</strong><small>V6.5 · INTELLIGENT COMMAND CENTER</small></div></div>
-  <div class="top-status"><span class="status-led"></span><span id="systemState">SYSTEM READY</span><span>/</span><span id="networkState">CONNECTING</span></div>
-  <button id="settingsBtn" class="settings-launch" type="button">⚙ SETTINGS</button>
-</header>
-<section class="dashboard-grid">
-  <aside class="reply-panel panel">
-    <div class="panel-heading"><span>01 / AI RESPONSE</span><span class="live-pill">● LIVE</span></div>
-    <div id="reply-stream" class="reply-stream" aria-live="polite">মায়রা প্রস্তুত। তোমার নির্দেশের অপেক্ষায়...</div>
-    <div class="reply-foot">● MYRA RESPONSE CHANNEL</div>
-  </aside>
-  <section class="core-panel panel">
-    <div class="core-topline"><span>02 / NEURAL CORE</span><span id="coreState">CORE STANDBY</span></div>
-    <button id="voiceAnimation" class="core-orb" type="button" aria-label="মাইক্রোফোন চালু বা বন্ধ করুন" aria-pressed="false">
-      <span class="orb-grid"></span><span class="orb-ring ring-one"></span><span class="orb-ring ring-two"></span><span class="orb-ring ring-three"></span><span class="orb-ring ring-four"></span><span class="orb-center"><i></i></span><span class="orb-cross cross-x"></span><span class="orb-cross cross-y"></span>
-    </button>
-    <div class="core-caption"><span class="core-dot"></span><span id="mainStatus"></span></div>
-    <div class="core-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="core-hint">TAP THE CORE TO TOGGLE VOICE</div>
+<main class="command-app" aria-label="MINHAJ AI command box">
+  <header class="command-head">
+    <span>MINHAJ AI</span>
+    <button id="settingsBtn" type="button">⚙ সেটিংস</button>
+  </header>
+  <div id="reply-stream" aria-live="polite">মায়রা প্রস্তুত। তোমার নির্দেশের অপেক্ষায়...</div>
+  <section class="console-entry" aria-label="কমান্ড বক্স">
+    <span class="terminal-prompt">BOSS &gt;</span>
+    <textarea id="commanderInput" rows="1" placeholder="মায়রাকে নির্দেশ দাও..." aria-label="কমান্ড লিখুন"></textarea>
+    <button id="runCommand" type="button" aria-label="কমান্ড পাঠাও">➤</button>
   </section>
-</section>
-<section class="console-panel panel" aria-label="কমান্ড বক্স">
-  <div class="panel-heading"><span>03 / COMMAND TERMINAL</span><span class="console-ready">● READY</span></div>
-  <div class="console-entry"><span class="terminal-prompt">BOSS &gt;</span><textarea id="commanderInput" rows="1" placeholder="মায়রাকে নির্দেশ দাও..." aria-label="কমান্ড লিখুন"></textarea><button id="runCommand" type="button" aria-label="কমান্ড পাঠাও">➤</button></div>
-</section>
 </main>
 <section id="cartoonTeamPage" hidden></section>
 <div class="sr-only" id="legacyNodes">
 <input id="userInput"><div id="reply"></div><div id="emotion"></div><div id="systemLog"></div><div id="activityProgress"></div>
 <span id="voiceState">STANDBY</span><span id="commandState">READY</span><span id="fileState">WAITING</span><span id="fileInfo"></span>
+<span id="systemState">READY</span><span id="networkState">CONNECTING</span><span id="mainStatus"></span><span id="coreState">STANDBY</span>
+<button id="voiceAnimation" type="button" aria-hidden="true" tabindex="-1"></button>
 <input id="anyFileInput" type="file"><button id="chooseFile" type="button"></button><button id="clearCommand" type="button"></button>
 <input id="chatImageInput" type="file" hidden><input id="chatAudioInput" type="file" hidden>
 <div id="chatAttachmentStatus"></div><div id="chatAttachmentPreview"></div>
@@ -75,10 +73,9 @@ $("runCommand")?.addEventListener("click",()=>{log("Command submitted");window.M
 $("commanderInput")?.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("runCommand")?.click();}});
 $("clearCommand")?.addEventListener("click",()=>{if($("commanderInput"))$("commanderInput").value="";$("console-logs")?.replaceChildren();});
 $("chooseFile")?.addEventListener("click",()=>$("anyFileInput")?.click());
-const clock=()=>$("clock").textContent=new Date().toLocaleTimeString("en-GB");clock();setInterval(clock,1000);
 const ro=new MutationObserver(()=>{const t=$("reply")?.textContent?.trim();if(t)$("reply-stream").textContent=t;});ro.observe($("reply"),{childList:true,subtree:true,characterData:true});
-window.addEventListener("minhaj-assistant-status",e=>{const t=e.detail?.message||"READY";$("systemState").textContent=t.toUpperCase().slice(0,36);$("mainStatus").textContent=t;});
-window.addEventListener("minhaj-backend-health",e=>{$("networkState").textContent=e.detail?.ok?"CONNECTED":"OFFLINE";});
+window.addEventListener("minhaj-assistant-status",e=>{const t=e.detail?.message||"READY";if($("systemState"))$("systemState").textContent=t.toUpperCase().slice(0,36);if($("mainStatus"))$("mainStatus").textContent=t;});
+window.addEventListener("minhaj-backend-health",e=>{if($("networkState"))$("networkState").textContent=e.detail?.ok?"CONNECTED":"OFFLINE";});
 })();
 </script>
 </body>
