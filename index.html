@@ -11,44 +11,23 @@
   <link rel="stylesheet" href="minhaj-dashboard.css?v=20261215-scifi-hud-1">
 </head>
 <body>
-  <div class="hud-grid" aria-hidden="true"></div>
-  <main class="hud-shell">
-    <header class="topbar">
-      <div class="brand"><span class="brand-core"></span><div><strong>MINHAJ AI</strong><small>V6.5 · INTELLIGENT COMMAND CENTER</small></div></div>
-      <div class="top-status"><span class="status-led"></span><span id="systemState">SYSTEM READY</span><span class="status-divider">/</span><span id="networkState">CONNECTING</span></div>
-      <button id="settingsBtn" class="settings-launch" type="button" aria-label="Settings">⚙ <span>SETTINGS</span></button>
+  <main class="minimal-shell">
+    <header class="minimal-header">
+      <strong>MINHAJ AI</strong>
+      <button id="settingsBtn" type="button" aria-label="Settings">⚙ সেটিংস</button>
     </header>
-
-    <section class="dashboard-grid">
-      <aside class="reply-panel panel">
-        <div class="panel-heading"><span class="panel-kicker">01 / AI RESPONSE</span><span class="live-pill"><i></i> LIVE</span></div>
-        <div id="reply-stream" class="reply-stream" aria-live="polite"><span class="reply-placeholder">মায়রা প্রস্তুত। তোমার নির্দেশের অপেক্ষায়...</span></div>
-        <div class="reply-foot"><span class="tiny-led"></span> MYRA RESPONSE CHANNEL</div>
-      </aside>
-
-      <section class="core-panel panel">
-        <div class="core-topline"><span>02 / NEURAL CORE</span><span id="coreState">CORE STANDBY</span></div>
-        <button id="voiceAnimation" class="core-orb" type="button" aria-label="মাইক্রোফোন চালু বা বন্ধ করুন" aria-pressed="false">
-          <span class="orb-grid"></span><span class="orb-ring ring-one"></span><span class="orb-ring ring-two"></span><span class="orb-ring ring-three"></span><span class="orb-ring ring-four"></span><span class="orb-center"><i></i></span><span class="orb-cross cross-x"></span><span class="orb-cross cross-y"></span>
-        </button>
-        <div class="core-caption"><span class="core-dot"></span><span id="mainStatus">MYRA ONLINE · READY</span></div>
-        <div class="core-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="core-hint">TAP THE CORE TO TOGGLE VOICE</div>
-      </section>
-    </section>
-
-    <section class="console-panel panel" aria-label="কমান্ড বক্স">
-      <div class="panel-heading"><span class="panel-kicker">03 / COMMAND TERMINAL</span><span class="console-ready">● READY</span></div>
+    <section class="console-panel" aria-label="মায়রার কমান্ড ও উত্তর">
       <div class="console-entry">
-        <span class="terminal-prompt">BOSS &gt;</span>
-        <textarea id="commanderInput" class="commander-input" rows="1" placeholder="মায়রাকে নির্দেশ দাও..." aria-label="বাংলা বা ইংরেজিতে কমান্ড লিখুন"></textarea>
-        <button id="runCommand" class="send-command" type="button" aria-label="কমান্ড পাঠাও">➤</button>
+        <textarea id="commanderInput" rows="1" placeholder="মায়রাকে নির্দেশ দাও..." aria-label="কমান্ড লিখুন"></textarea>
+        <button id="runCommand" type="button" aria-label="কমান্ড পাঠাও">পাঠাও</button>
       </div>
-      <div id="console-box" class="console-box" aria-live="polite"><div id="console-logs"></div><div class="console-input-line"><span class="console-prompt">MINHAJ@V6.5:~$</span><span id="live-typed-cmd"></span><span class="console-cursor">█</span></div></div>
-      <div id="dynamic-features-area" class="dynamic-features-area"></div>
+      <div id="reply-stream" aria-live="polite"></div>
+      <div id="console-box" aria-live="polite"><div id="console-logs"></div><div class="console-input-line"><span class="console-prompt">MINHAJ AI</span> <span id="live-typed-cmd"></span></div></div>
+      <div id="dynamic-features-area"></div>
     </section>
-
-    <footer class="footerbar"><span>MINHAJ AI <b>V6.5</b></span><span>SECURE · PERSONAL AI SYSTEM</span><span id="clock">--:--:--</span></footer>
+    <div class="sr-only" aria-hidden="true">
+      <span id="systemState">READY</span><span id="networkState">CONNECTING</span><span id="coreState">STANDBY</span><span id="mainStatus">READY</span><span id="clock"></span>
+    </div>
   </main>
 
   <section id="cartoonTeamPage" class="cartoon-team-page" hidden aria-label="কার্টুন ভিডিও টিম"></section>
