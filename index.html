@@ -83,6 +83,50 @@ body.mic-active .mic-orb svg{filter:drop-shadow(0 0 10px var(--red))}
 #dynamic-features-area{display:none!important}
 #legacyNodes,.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--cyan)}
+
+/* Responsive layout: preserve the HUD design on phones and tablets */
+@media (max-width: 1100px) {
+  .main-grid { grid-template-columns: 220px minmax(0,1fr) 220px; gap: 9px; }
+  .top-left,.top-right { font-size: 10px; gap: 8px; letter-spacing: .8px; }
+  .center-header h1 { font-size: clamp(19px,2.4vw,26px); letter-spacing: 3px; }
+  .core-menu { left: 4px; font-size: 9px; padding: 6px 8px; }
+  .core-signature { right: 4px; }
+}
+@media (max-width: 760px) {
+  html, body { min-height: 100%; height: auto; overflow-x: hidden; overflow-y: auto; }
+  body { min-height: 100dvh; padding: 8px; gap: 10px; justify-content: flex-start; }
+  .top-bar { min-height: 42px; height: auto; gap: 8px; padding: 7px 4px; }
+  .top-left,.top-right { font-size: 9px; letter-spacing: .3px; gap: 5px; }
+  .top-right span:first-child { display: none; }
+  .main-grid { display: grid; grid-template-columns: minmax(0,1fr); height: auto; min-height: 0; gap: 10px; padding: 0; }
+  .center-col { order: 1; gap: 8px; min-height: 0; }
+  .left-col { order: 2; display: grid; grid-template-columns: minmax(0,1fr); }
+  .right-col { order: 3; display: grid; grid-template-columns: minmax(0,1fr); }
+  .center-header h1 { font-size: clamp(19px,6vw,26px); letter-spacing: 2px; }
+  .center-header .sub { font-size: 8px; letter-spacing: 1px; }
+  .core-stage { min-height: 270px; }
+  .orb-wrapper { width: 210px; height: 210px; transform: scale(.88); }
+  .core-menu,.core-signature { display: none; }
+  .command-box-wrapper { margin: 0; }
+  .command-bar { flex-wrap: wrap; padding: 8px; }
+  .command-bar textarea { flex-basis: calc(100% - 60px); min-height: 38px; }
+  .command-bar button { flex: 1; min-height: 34px; }
+  .console-panel { height: 150px; margin: 0; }
+  .left-col > .hud-panel:first-child { min-height: 190px; }
+  .waveform-box { height: 82px; }
+  .right-col > .hud-panel:first-child { min-height: 100px; }
+  .reply-panel { min-height: 160px; }
+  .globe-box { min-height: 100px; }
+  .bottom-bar { position: sticky; bottom: 0; z-index: 20; min-height: 48px; height: auto; padding: 8px 10px; font-size: 10px; gap: 8px; }
+  .footer-group { gap: 6px; }
+}
+@media (max-width: 380px) {
+  .top-left { font-size: 8px; }
+  .badge-box { padding: 2px 5px; }
+  .bottom-bar { font-size: 9px; padding-inline: 6px; }
+  .orb-wrapper { transform: scale(.78); margin: -18px 0; }
+}
+
 </style>
 </head>
 <body>
