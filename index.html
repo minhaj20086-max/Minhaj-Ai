@@ -10,31 +10,30 @@
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:#f4f6f8;color:#17212b;font-family:'Hind Siliguri',sans-serif}
 body{min-height:100svh;display:flex;justify-content:center;padding:16px}
-.command-app{width:min(100%,720px);min-height:calc(100svh - 32px);display:flex;flex-direction:column;background:#fff;border:1px solid #e1e6eb;border-radius:16px;box-shadow:0 8px 32px rgba(20,40,60,.08);overflow:hidden}
-.command-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #edf0f3;font-weight:700}
-#settingsBtn{border:1px solid #d8e0e7;border-radius:9px;background:#fff;color:#263746;padding:8px 12px;font:600 14px 'Hind Siliguri',sans-serif}
-#reply-stream{flex:1;min-height:180px;max-height:55svh;overflow:auto;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;font-size:16px;color:#253746}
+.command-app{width:min(100%,720px);min-height:calc(100svh - 32px);display:flex;background:transparent}
+.command-workspace{position:relative;display:flex;flex:1;flex-direction:column;min-height:calc(100svh - 32px);background:#fff;border:1px solid #e1e6eb;border-radius:16px;box-shadow:0 8px 32px rgba(20,40,60,.08);overflow:hidden}
+#settingsBtn{position:absolute;top:10px;right:10px;z-index:2;width:38px;height:38px;border:1px solid #d8e0e7;border-radius:9px;background:#fff;color:#263746;font-size:18px}
+#reply-stream{flex:1;min-height:120px;max-height:65svh;overflow:auto;padding:58px 18px 16px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;font-size:16px;color:#253746}
 .console-entry{display:flex;align-items:center;gap:9px;padding:12px;border-top:1px solid #e9edf1;background:#fff}
 .terminal-prompt{font-weight:700;color:#667887}
 #commanderInput{flex:1;min-width:0;min-height:42px;max-height:120px;resize:vertical;border:1px solid #dce3e9;border-radius:10px;padding:9px 11px;outline:none;background:#fff;color:#17212b;font:16px 'Hind Siliguri',sans-serif}
 #commanderInput:focus{border-color:#7b9db8;box-shadow:0 0 0 3px rgba(70,130,180,.1)}
 #runCommand{width:44px;height:42px;border:0;border-radius:10px;background:#172b3d;color:#fff;font-size:20px}
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
-@media(max-width:480px){body{padding:0}.command-app{min-height:100svh;border:0;border-radius:0}.command-head{padding:12px}.console-entry{padding:10px;gap:7px}.terminal-prompt{font-size:13px}}
+@media(max-width:480px){body{padding:0}.command-app{min-height:100svh}.command-workspace{min-height:100svh;border:0;border-radius:0}.console-entry{padding:10px;gap:7px}.terminal-prompt{font-size:13px}}
 </style>
 </head>
 <body>
 <main class="command-app" aria-label="MINHAJ AI command box">
-  <header class="command-head">
-    <span>MINHAJ AI</span>
-    <button id="settingsBtn" type="button">⚙ সেটিংস</button>
-  </header>
-  <div id="reply-stream" aria-live="polite">মায়রা প্রস্তুত। তোমার নির্দেশের অপেক্ষায়...</div>
-  <section class="console-entry" aria-label="কমান্ড বক্স">
+  <div class="command-workspace">
+    <button id="settingsBtn" type="button" aria-label="সেটিংস খুলুন">⚙</button>
+    <div id="reply-stream" aria-live="polite">মায়রা প্রস্তুত। তোমার নির্দেশের অপেক্ষায়...</div>
+    <section class="console-entry" aria-label="কমান্ড বক্স">
     <span class="terminal-prompt">BOSS &gt;</span>
     <textarea id="commanderInput" rows="1" placeholder="মায়রাকে নির্দেশ দাও..." aria-label="কমান্ড লিখুন"></textarea>
     <button id="runCommand" type="button" aria-label="কমান্ড পাঠাও">➤</button>
-  </section>
+    </section>
+  </div>
 </main>
 <section id="cartoonTeamPage" hidden></section>
 <div class="sr-only" id="legacyNodes">
