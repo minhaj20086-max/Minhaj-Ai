@@ -184,7 +184,7 @@ function processStep(message){const stream=$("process-stream");if(!stream)return
 window.simulateProcess=name=>processStep("Scanning ["+name+"]... OK");
 window.sendCommand=()=>window.MinhajFeatureConsole?.submitInput?.();
 $("runCommand")?.addEventListener("click",window.sendCommand);
-$("commanderInput")?.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();window.sendCommand();}});
+
 $("clearConsoleButton")?.addEventListener("click",()=>{$("console-logs")?.replaceChildren();processStep("Console cleared.");});
 $("demoErrorButton")?.addEventListener("click",()=>{const logs=$("console-logs");if(!logs)return;const line=document.createElement("div");line.className="log-error";line.textContent="[TEST] Demo warning — এটি শুধু UI পরীক্ষা।";logs.append(line);logs.scrollTop=logs.scrollHeight;});
 orb?.addEventListener("click",async()=>{if(micActive){window.MinhajAIMain?.stopListening?.();window.MyraSettings?.setMicrophoneEnabled?.(false);micActive=false;document.body.classList.remove("mic-active");label.textContent="MIC OFF";state.textContent='"STANDBY_BLUE"';orb.setAttribute("aria-pressed","false");processStep("Mic Deactivated -> Blue Normal State");return;}
