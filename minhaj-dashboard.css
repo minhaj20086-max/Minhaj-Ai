@@ -200,3 +200,11 @@ html,body{min-height:100%;background:#020b1b!important;color:#dffaff!important}
  .footerbar{font-size:8px;padding:7px 9px}
 }
 @media(prefers-reduced-motion:reduce){.dashboard-core .orb-ring,.dashboard-core .core-orb.speaking .orb-center{animation:none!important}}
+
+
+/* User-requested empty black dashboard surface. Keep every app file and Settings intact. */
+html,body{min-height:100%;margin:0!important;background:#000!important;color:#fff!important}
+.hud-bg{display:none!important}
+.hud-shell{display:block!important;min-height:100svh!important;height:100svh!important;max-width:none!important;margin:0!important;padding:0!important;gap:0!important;background:#000!important}
+.hud-shell>.topbar,.hud-shell>.dashboard-layout,.hud-shell>.dashboard-command,.hud-shell>.footerbar{display:none!important}
+.hud-shell>.settings-drawer{display:none!important}
