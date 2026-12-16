@@ -59,13 +59,13 @@
     if (android?.getPairedPcMemoryInfo) {
       try {
         const result = await android.getPairedPcMemoryInfo();
-        if (result?.ok && result.memory) peer = { ok:true, paired:true, ...normalize(result.memory, "windows", result.pcName || "Paired Windows PC") };
+        if (result?.ok && result.memory) peer = { ok:true, paired:true, ollamaEnabled:result.ollamaEnabled === true, ...normalize(result.memory, "windows", result.pcName || "Paired Windows PC") };
         else peer = { ok:false, paired:false };
       } catch (error) { peer = { ok:false, paired:true, reason:error.message || "Paired PC offline" }; }
     }
     const combinedSafeAvailableMB = (local.ok ? local.safeAvailableMB : 0) + (peer.ok ? peer.safeAvailableMB : 0);
     return {
-      ok:local.ok, mode:"paired-device-resource-pool", local, peer, combinedSafeAvailableMB, peerComputeReady:peer.ok,
+      ok:local.ok, mode:"paired-device-resource-pool", local, peer, combinedSafeAvailableMB, peerComputeReady:peer.ok && peer.ollamaEnabled === true,
       note:peer.ok ? "ফোন ও paired PC-এর নিরাপদ RAM headroom একত্রে হিসাব করা হয়েছে। সমর্থিত কাজ PC worker-এ পাঠানো যায়; RAM physically merge হয় না।" : "PC pair করা নেই বা PC offline। ফোনের local RAM ব্যবহার হবে। দুই ডিভাইস একই Wi-Fi/LAN-এ থাকতে হবে।"
     };
   }
@@ -95,7 +95,7 @@
     if (!local.ok) return { route: "cloud", reason: local.reason || "RAM তথ্য পাওয়া যায়নি।", requestedMB: requested };
     if (!local.lowMemory && local.safeAvailableMB >= requested)
       return { route: "local", device: local.device, requestedMB: requested, budgetMB: local.safeAvailableMB };
-    if ((taskType === "text-stats" || taskType === "ollama-chat") && status.peer?.ok && status.peer.safeAvailableMB >= requested)
+    if (status.peer?.ok && status.peer.safeAvailableMB >= requested && (taskType === "text-stats" || (taskType === "ollama-chat" && status.peer.ollamaEnabled)))
       return { route: "peer", device: status.peer.device, requestedMB: requested, budgetMB: status.peer.safeAvailableMB };
     return { route: "cloud", requestedMB: requested, reason: taskType === "text-stats" ? "নিরাপদ local বা paired PC RAM বাজেট যথেষ্ট নয়।" : "এই ধরনের কাজের PC offload adapter এখনো যুক্ত হয়নি।" };
   }
