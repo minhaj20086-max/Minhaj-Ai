@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld("MyraDesktop", Object.freeze({
   diagnosePC: () => ipcRenderer.invoke("minhaj:pc-diagnostics"),
   getMemoryInfo: () => ipcRenderer.invoke("myra:memory-info"),
   getPcPairingInfo: () => ipcRenderer.invoke("myra:pc-pairing-info"),
+  setPcOllamaEnabled: enabled => ipcRenderer.invoke("myra:set-ollama-enabled", !!enabled),
   repairPC: action => ipcRenderer.invoke("minhaj:pc-repair", action),
   importUpdateZip: () => ipcRenderer.invoke("minhaj:import-update-zip"),
   openBrowser: url => ipcRenderer.invoke("myra:open-browser", url),
