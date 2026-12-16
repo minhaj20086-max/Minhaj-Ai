@@ -201,22 +201,22 @@
         ["Cognitive Engine",!!window.MyraCognitiveEngine,window.MyraCognitiveEngine?"নিরাপদ local command planner পাওয়া গেছে":"মডিউল পাওয়া যায়নি"],
         ["AI Chat Backend",!!window.MinhajAIChat?.ask,navigator.onLine?"চ্যাট adapter পাওয়া গেছে":"ডিভাইস offline"]
       ];
-      agentReadiness.textContent=checks.map(([name,ok,detail])=>(ok?"✓ ":"○ ")+name+" — "+detail).join("\\n");
+      agentReadiness.textContent=checks.map(([name,ok,detail])=>(ok?"✓ ":"○ ")+name+" — "+detail).join("\n");
       const tests=[
         ["বাংলা অনুবাদ","বাংলা অনুবাদ করো"],
         ["ওয়েবসাইট তৈরি","একটি ওয়েবসাইট তৈরি করো"],
         ["কার্টুন ভিডিও","কার্টুন ভিডিও তৈরি করো"],
         ["এজেন্ট সমন্বয়","এজেন্ট সমন্বয় করো"]
       ];
-      agentRouteTests.textContent="ROUTING SELF-TEST\\n"+tests.map(([label,query])=>{
+      agentRouteTests.textContent="ROUTING SELF-TEST\n"+tests.map(([label,query])=>{
         const matched=hub?.classify?.(query)||[];
         return label+" → "+(matched.length?matched.map(item=>item.name).join(", "):"কোনো specialist মেলেনি");
-      }).join("\\n")+"\\n\\nনোট: এই পরীক্ষা শুধু agent routing যাচাই করে; বাস্তব device action, upload বা file edit আলাদাভাবে অনুমোদিত integration ও সফল ফলাফল চায়।";
+      }).join("\n")+"\n\nনোট: এই পরীক্ষা শুধু agent routing যাচাই করে; বাস্তব device action, upload বা file edit আলাদাভাবে অনুমোদিত integration ও সফল ফলাফল চায়।";
       return checks;
     };
     content.querySelector("#myraAgentRefresh")?.addEventListener("click",()=>{
       refreshAgentReadiness();
-      agentReadiness.textContent="✓ সংযোগ পরীক্ষা সম্পন্ন\\n"+agentReadiness.textContent;
+      agentReadiness.textContent="✓ সংযোগ পরীক্ষা সম্পন্ন\n"+agentReadiness.textContent;
     });
     refreshAgentReadiness();
     const show=()=>{
