@@ -9,6 +9,8 @@ if (!fs.existsSync(htmlPath)) throw new Error("index.html is missing");
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 const html = fs.readFileSync(htmlPath, "utf8");
+// Include only assets actually used by the current app entry point. Optional auth pages
+// must not be hard-coded here: this repository does not ship a standalone login.html.
 const refs = new Set(["index.html"]);
 for (const match of html.matchAll(/(?:src|href)=["']([^"']+)["']/g)) {
   const value = match[1].split(/[?#]/)[0];
