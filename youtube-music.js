@@ -55,6 +55,18 @@
     return panel;
   }
 
+  async function openAndroidYouTube(url) {
+    const bridge = window.Capacitor?.Plugins?.MyraCommander;
+    if (!bridge?.openYouTube) return false;
+    try {
+      const result = await bridge.openYouTube({ url });
+      return result?.opened === true;
+    } catch (error) {
+      console.warn("Native YouTube launch failed:", error);
+      return false;
+    }
+  }
+
   async function play(query, options = {}) {
     // Final safety gate: no caller (including an AI-generated action) can
     // open YouTube unless the original user message passed explicit intent routing.
@@ -106,10 +118,15 @@
           } catch (error) { lastSearchError = error; }
         }
       }
-      if (!results.length && !endpoint) {
+      if (!results.length) {
         // If public search servers are unavailable, open the official YouTube search page.
         const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(title);
         try {
+          const isAndroid = /Android/i.test(navigator.userAgent || "") ||
+            window.Capacitor?.getPlatform?.() === "android";
+          if (isAndroid && await openAndroidYouTube(url)) {
+            return { ok: true, manualPlayback: true, autoOpened: true, query: title, url, error: String(lastSearchError?.message || "") };
+          }
           if (window.MyraDesktop?.openBrowser) await window.MyraDesktop.openBrowser(url);
           else window.location.assign(url);
           return { ok: true, manualPlayback: true, query: title, url, error: String(lastSearchError?.message || "") };
@@ -120,7 +137,7 @@
       const list = panel.querySelector(".myra-yt-results");
       list.replaceChildren();
       if (!results.length) { list.textContent = "কোনো Embed করা যায় এমন ভিডিও পাওয়া যায়নি। YouTube লিংক ব্যবহার করো।"; return { ok: false, query: title, url: panel.querySelector("[data-yt-open]").href }; }
-      const playVideo = item => {
+      const playVideo = async item => {
         const videoId = String(item.videoId || "").trim();
         if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
           panel.querySelector(".myra-yt-autostatus").textContent = "YouTube থেকে সঠিক ভিডিও পাওয়া যায়নি।";
@@ -138,12 +155,8 @@
           panel.querySelector(".myra-yt-autostatus").textContent = "YouTube অ্যাপে গানটি খুলছি…";
           panel.querySelector(".myra-yt-results").replaceChildren();
           panel.querySelector("iframe").src = "about:blank";
-          const fallback = encodeURIComponent(watchUrl);
-          const intentUrl = "intent://www.youtube.com/watch?v=" + encodeURIComponent(videoId) +
-            "#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url=" + fallback + ";end";
           try {
-            window.location.href = intentUrl;
-            return true;
+            if (await openAndroidYouTube(watchUrl)) return true;
           } catch (error) {
             console.warn("Could not open YouTube app; using embedded player:", error);
           }
@@ -164,9 +177,9 @@
         button.append(img, label);
         button.addEventListener("click", () => playVideo(item));
         list.appendChild(button);
-        if (index === 0) playVideo(item);
       });
       const isAndroid = /Android/i.test(navigator.userAgent || "") || window.Capacitor?.getPlatform?.() === "android";
+      await playVideo(results[0]);
       return { ok: true, autoplayAttempted: !isAndroid, autoOpened: isAndroid, query: title, videoId: results[0].videoId, title: results[0].title, url: "https://www.youtube.com/watch?v=" + encodeURIComponent(results[0].videoId) };
     } catch (error) {
       panel.querySelector(".myra-yt-results").textContent = "সার্চ চালু হয়নি: " + String(error.message || error);

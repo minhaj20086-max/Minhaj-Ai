@@ -411,6 +411,42 @@ public class MyraCommanderPlugin extends Plugin {
     }
   }
 
+  // Open an explicitly requested YouTube search/video in the official Android app when installed.
+  // Only allow YouTube-owned hosts; otherwise reject the request.
+  @PluginMethod
+  public void openYouTube(PluginCall call) {
+    String rawUrl = call.getString("url", "");
+    try {
+      Uri uri = Uri.parse(rawUrl);
+      String host = uri.getHost();
+      if (!"youtube.com".equalsIgnoreCase(host) &&
+          !"www.youtube.com".equalsIgnoreCase(host) &&
+          !"m.youtube.com".equalsIgnoreCase(host) &&
+          !"youtu.be".equalsIgnoreCase(host)) {
+        call.reject("শুধু YouTube-এর লিংক খোলা যাবে।");
+        return;
+      }
+      Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+      intent.setPackage("com.google.android.youtube");
+      if (intent.resolveActivity(getContext().getPackageManager()) == null) {
+        intent.setPackage(null);
+      }
+      if (intent.resolveActivity(getContext().getPackageManager()) == null) {
+        call.reject("YouTube অ্যাপ বা উপযুক্ত ব্রাউজার পাওয়া যায়নি।");
+        return;
+      }
+      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+      getActivity().startActivity(intent);
+      JSObject result = new JSObject();
+      result.put("opened", true);
+      result.put("url", rawUrl);
+      result.put("appPreferred", "com.google.android.youtube".equals(intent.getPackage()));
+      call.resolve(result);
+    } catch (Exception e) {
+      call.reject("YouTube খোলা যায়নি: " + e.getMessage());
+    }
+  }
+
   @PluginMethod
   public void openBrowser(PluginCall call) {
     String url = call.getString("url", "https://www.google.com");
