@@ -139,7 +139,7 @@ public class MyraCommanderPlugin extends Plugin {
       if (!response.optBoolean("ok")) { call.reject(response.optString("error", "Pairing ব্যর্থ হয়েছে।")); return; }
       getContext().getSharedPreferences("myra_hybrid_peer", android.content.Context.MODE_PRIVATE).edit()
         .putString("host", host).putInt("port", port).putString("token", response.getString("token"))
-        .putString("pcName", response.optString("pcName", "Windows PC")).apply();
+        .putString("pcName", response.optString("pcName", "Windows PC")).putBoolean("ollamaEnabled", response.optBoolean("ollamaEnabled", false)).apply();
       JSObject result = new JSObject();
       result.put("ok", true); result.put("pcName", response.optString("pcName", "Windows PC"));
       result.put("memory", response.optJSONObject("memory"));
@@ -159,6 +159,7 @@ public class MyraCommanderPlugin extends Plugin {
       JSObject result = new JSObject();
       result.put("ok", response.optBoolean("ok")); result.put("paired", response.optBoolean("ok"));
       result.put("pcName", response.optString("pcName", prefs.getString("pcName", "Windows PC")));
+      result.put("ollamaEnabled", response.optBoolean("ollamaEnabled", false));
       result.put("memory", response.optJSONObject("memory"));
       call.resolve(result);
     } catch (Exception e) { call.reject("Paired PC-এর RAM পাওয়া যায়নি: " + e.getMessage()); }
