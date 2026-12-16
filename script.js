@@ -497,42 +497,56 @@
         return response;
       }
     }
-    // Hidden specialist agents handle supported device/action tasks before generic chat.
+    // Specialist agents are optional fast paths. If one is unavailable or throws,
+    // continue to the normal AI chat instead of silently dropping BOSS's message.
     if (window.MyraAgentHub?.execute) {
-      const agentTask = await window.MyraAgentHub.execute(text);
-      if (agentTask?.handled) {
-        const agentReply = String(agentTask.message || "BOSS, কাজটি এখনই সম্পন্ন করা যাচ্ছে না।");
-        addChatMessage(text, "user");
-        addChatMessage(agentReply, "assistant");
-        if (options.speak !== false) await speak(agentReply);
-        return agentReply;
-      }
+      try {
+        const agentTask = await window.MyraAgentHub.execute(text);
+        if (agentTask?.handled) {
+          const agentReply = String(agentTask.message || "BOSS, কাজটি এখনই সম্পন্ন করা যাচ্ছে না।");
+          addChatMessage(text, "user");
+          addChatMessage(agentReply, "assistant");
+          if (options.speak !== false) await speak(agentReply);
+          return agentReply;
+        }
+      } catch (error) { console.warn("MYRA specialist routing failed; continuing to AI chat:", error); }
     }
-    // Hidden Universal App Agent routes installed-app commands through safe platform bridges.
     if (window.MyraUniversalAppAgent?.execute) {
-      const appTask = await window.MyraUniversalAppAgent.execute(text);
-      if (appTask?.handled) return "";
-      if (appTask?.message) {
-        addChatMessage(text, "user");
-        addChatMessage(appTask.message, "assistant");
-        if (options.speak !== false) await speak(appTask.message);
-        return appTask.message;
-      }
+      try {
+        const appTask = await window.MyraUniversalAppAgent.execute(text);
+        if (appTask?.handled) {
+          if (appTask.message) {
+            addChatMessage(text, "user");
+            addChatMessage(appTask.message, "assistant");
+            if (options.speak !== false) await speak(appTask.message);
+            return appTask.message;
+          }
+          return "";
+        }
+        if (appTask?.message) {
+          addChatMessage(text, "user");
+          addChatMessage(appTask.message, "assistant");
+          if (options.speak !== false) await speak(appTask.message);
+          return appTask.message;
+        }
+      } catch (error) { console.warn("MYRA app routing failed; continuing to AI chat:", error); }
     }
-    // Hidden Browser Agent handles owned web tabs before device-app commands.
     if (window.MyraBrowserAgent?.execute) {
-      const browserTaskHandled = await window.MyraBrowserAgent.execute(text);
-      if (browserTaskHandled) {
-        addChatMessage(text, "user");
-        addChatMessage(browserTaskHandled, "assistant");
-        if (options.speak !== false) await speak(browserTaskHandled);
-        return browserTaskHandled;
-      }
+      try {
+        const browserTaskHandled = await window.MyraBrowserAgent.execute(text);
+        if (browserTaskHandled) {
+          addChatMessage(text, "user");
+          addChatMessage(browserTaskHandled, "assistant");
+          if (options.speak !== false) await speak(browserTaskHandled);
+          return browserTaskHandled;
+        }
+      } catch (error) { console.warn("MYRA browser routing failed; continuing to AI chat:", error); }
     }
-    // Share the same safe device actions with the main MINHAJ voice as well as MYRA.
     if (window.MyraCommander?.execute) {
-      const deviceCommandHandled = await window.MyraCommander.execute(text);
-      if (deviceCommandHandled) return "";
+      try {
+        const deviceCommandHandled = await window.MyraCommander.execute(text);
+        if (deviceCommandHandled) return "";
+      } catch (error) { console.warn("MYRA device command routing failed; continuing to AI chat:", error); }
     }
     if (busy) {
       const notice = "BOSS, আগের প্রশ্নের উত্তর তৈরি হচ্ছে। একটু পর আবার পাঠাও।";
@@ -702,7 +716,13 @@
     const text = typeof message === "string" ? message.trim() : String(input?.value || "").trim();
     if (!text) return Promise.resolve("");
     if (input) input.value = text;
-    return answerUser(text);
+    return answerUser(text).catch(error => {
+      console.error("MYRA command failed:", error);
+      const reply = "BOSS, কমান্ডটি প্রক্রিয়া করতে সমস্যা হয়েছে: " + String(error?.message || "অজানা সমস্যা");
+      addChatMessage(reply, "assistant");
+      setStatus("কমান্ডে সমস্যা");
+      return reply;
+    });
   }
 
   // Chat attachments: images, audio files and recorded voice notes.
