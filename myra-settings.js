@@ -528,7 +528,7 @@ print("মোট যোগফল:", sum(numbers))</textarea>
       <p class="myra-muted">দুই ডিভাইস একই Wi-Fi-তে রাখো। Windows MYRA খুলে এখানে দেখানো IP ও PIN ফোনে দাও। Windows Firewall প্রথমবার অনুমতি চাইতে পারে; শুধু Private network-এ অনুমতি দেবে।</p>
       <div id="myraPairResult" class="myra-muted" role="status" aria-live="polite"></div>
     </div>
-    <div class="myra-section">
+    <div class="myra-section" id="myraPcTestPanel">
       <b>PC Worker পরীক্ষা</b>
       <p class="myra-muted">এই সীমিত পরীক্ষায় লেখা PC-তে পাঠিয়ে শব্দ/অক্ষর গণনা ও SHA-256 তৈরি হবে। এটি AI model inference নয়।</p>
       <textarea id="myraPcTestInput" rows="2" style="width:100%" placeholder="PC worker-এ পরীক্ষার জন্য লেখা..."></textarea>
@@ -536,6 +536,7 @@ print("মোট যোগফল:", sum(numbers))</textarea>
       <div id="myraPcTestResult" class="myra-muted" role="status" aria-live="polite"></div>
     </div>`;
     const statusNode = content.querySelector("#myraHybridStatus");
+    if (!native) content.querySelector("#myraPcTestPanel").style.display = "none";
     const pairInfo = content.querySelector("#myraPcPairInfo");
     const pairResult = content.querySelector("#myraPairResult");
     const phoneForm = content.querySelector("#myraPhonePairForm");
