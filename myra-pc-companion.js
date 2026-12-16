@@ -5,10 +5,12 @@
 const net = require("node:net");
 const os = require("node:os");
 const crypto = require("node:crypto");
+const http = require("node:http");
 
 const PORT = 43771;
 const pairingCode = String(crypto.randomInt(100000, 1000000));
 let pairingUsed = false;
+let ollamaEnabled = false;
 const pairedTokens = new Set();
 const failedByIp = new Map();
 let server;
@@ -34,6 +36,32 @@ function localAddresses() {
 function reply(socket, value) {
   try { socket.end(JSON.stringify(value) + "\n"); } catch (_) { socket.destroy(); }
 }
+
+function ollamaRequest(path, method = "GET", payload = null) {
+  return new Promise((resolve, reject) => {
+    const body = payload ? JSON.stringify(payload) : null;
+    const req = http.request({
+      hostname:"127.0.0.1", port:11434, path, method,
+      timeout:120000,
+      headers: body ? { "content-type":"application/json", "content-length":Buffer.byteLength(body) } : {}
+    }, res => {
+      let raw = "";
+      res.setEncoding("utf8");
+      res.on("data", chunk => { raw += chunk; if (raw.length > 1024 * 1024) req.destroy(new Error("Ollama response too large")); });
+      res.on("end", () => {
+        let data;
+        try { data = JSON.parse(raw || "{}"); } catch (_) { reject(new Error("Ollama returned invalid JSON")); return; }
+        if (res.statusCode < 200 || res.statusCode >= 300) reject(new Error(data.error || "Ollama request failed"));
+        else resolve(data);
+      });
+    });
+    req.on("timeout", () => req.destroy(new Error("Ollama request timed out")));
+    req.on("error", reject);
+    if (body) req.write(body);
+    req.end();
+  });
+}
+
 function start() {
   if (server) return;
   server = net.createServer(socket => {
@@ -72,6 +100,36 @@ function start() {
         reply(socket, { ok:true, pcName:os.hostname(), memory:memoryInfo(), at:new Date().toISOString() });
         return;
       }
+      if (request.type === "compute" && request.task === "ollama-models") {
+        ollamaRequest("/api/tags").then(data => reply(socket, {
+          ok:true, models:(data.models || []).map(item => item.name).filter(Boolean).slice(0,50)
+        })).catch(error => reply(socket, { ok:false, error:"Ollama পাওয়া যায়নি। PC-তে Ollama চালু আছে কি না দেখুন। " + error.message }));
+        return;
+      }
+      if (request.type === "compute" && request.task === "ollama-chat") {
+        if (!ollamaEnabled) { reply(socket, { ok:false, error:"PC AI Worker বন্ধ আছে। Windows MYRA Settings থেকে এটি চালু করতে হবে।" }); return; }
+        const prompt = String(request.prompt || "");
+        const model = String(request.model || "").trim();
+        if (!prompt.trim() || prompt.length > 8000 || !/^[a-zA-Z0-9._:/-]{1,100}$/.test(model)) {
+          reply(socket, { ok:false, error:"Prompt বা model name সঠিক নয়; prompt সর্বোচ্চ ৮,০০০ অক্ষর।" }); return;
+        }
+        ollamaRequest("/api/tags").then(tags => {
+          const installed = (tags.models || []).some(item => item.name === model);
+          if (!installed) throw new Error("এই model PC-তে install নেই। Ollama model list দেখে একটি installed model বেছে নাও।");
+          return ollamaRequest("/api/chat", "POST", {
+            model, stream:false, keep_alive:"5m",
+            messages:[{ role:"user", content:prompt }],
+            options:{ num_ctx:4096, num_predict:512 }
+          });
+        }).then(data => reply(socket, {
+          ok:true, pcName:os.hostname(), model,
+          response:String(data.message?.content || "").slice(0,16000),
+          totalDuration:data.total_duration || null,
+          promptEvalCount:data.prompt_eval_count || null,
+          evalCount:data.eval_count || null
+        })).catch(error => reply(socket, { ok:false, error:"PC AI inference ব্যর্থ: " + error.message }));
+        return;
+      }
       if (request.type === "compute" && request.task === "text-stats") {
         const value = String(request.input || "");
         if (value.length > 200000) { reply(socket, { ok:false, error:"Input too large" }); return; }
@@ -89,10 +147,11 @@ function start() {
   server.listen(PORT, "0.0.0.0", () => console.info("[MYRA PC companion] listening on", PORT));
 }
 function getPairingInfo() {
-  return { ok:!!server?.listening, pairingAvailable:!pairingUsed, port:PORT, code:pairingCode, addresses:localAddresses(), pcName:os.hostname() };
+  return { ok:!!server?.listening, pairingAvailable:!pairingUsed, ollamaEnabled, port:PORT, code:pairingCode, addresses:localAddresses(), pcName:os.hostname() };
 }
 function stop() {
   for (const token of pairedTokens) pairedTokens.delete(token);
   if (server) { server.close(); server = null; }
 }
-module.exports = { start, stop, getPairingInfo };
+function setOllamaEnabled(enabled) { ollamaEnabled = enabled === true; return { ok:true, ollamaEnabled }; }
+module.exports = { start, stop, getPairingInfo, setOllamaEnabled };
