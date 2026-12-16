@@ -593,7 +593,7 @@
     const selected=classify(value);
     // The cognitive action planner is expensive and should only run for an
     // explicit action request, never for ordinary conversation/questions.
-    const explicitAction=/(?:খুলে দাও|খোলো|চালু করো|বন্ধ করো|প্লে করো|চালাও|পাঠিয়ে দাও|পাঠিয়ে দাও|টাইপ করো|ক্লিক করো|স্ক্রল করো|আপলোড করো|ডাউনলোড করো|ডিলিট করো|মুছে দাও|সেট করো|পরিবর্তন করো|open|launch|close|play|send|type|click|scroll|upload|download|delete|set|change)\\b/i.test(value);
+    const explicitAction=/(?:খুলে দাও|খোলো|চালু করো|বন্ধ করো|প্লে করো|চালাও|পাঠিয়ে দাও|পাঠিয়ে দাও|টাইপ করো|ক্লিক করো|স্ক্রল করো|আপলোড করো|ডাউনলোড করো|ডিলিট করো|মুছে দাও|সেট করো|পরিবর্তন করো|open|launch|close|play|send|type|click|scroll|upload|download|delete|set|change)\b/i.test(value);
     if(explicitAction && window.MyraCognitiveEngine?.run) {
       const result=await window.MyraCognitiveEngine.run(value);
       if(result?.handled) return result;
