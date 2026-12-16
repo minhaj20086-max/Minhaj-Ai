@@ -54,13 +54,27 @@
 
   async function getStatus() {
     const local = await snapshot();
+    let peer = { ok:false, paired:false, reason:"এই ডিভাইসে কোনো PC pair করা নেই।" };
+    const android = window.Capacitor?.Plugins?.MyraCommander;
+    if (android?.getPairedPcMemoryInfo) {
+      try {
+        const result = await android.getPairedPcMemoryInfo();
+        if (result?.ok && result.memory) peer = { ok:true, paired:true, ...normalize(result.memory, "windows", result.pcName || "Paired Windows PC") };
+        else peer = { ok:false, paired:false };
+      } catch (error) { peer = { ok:false, paired:true, reason:error.message || "Paired PC offline" }; }
+    }
+    const combinedSafeAvailableMB = (local.ok ? local.safeAvailableMB : 0) + (peer.ok ? peer.safeAvailableMB : 0);
     return {
-      ok: local.ok, mode: "device-local-resource-manager", local,
-      pairedDevices: [], peerComputeReady: false,
-      note: "ফোন ও PC-র RAM আলাদা OS-এ থাকে। দুই ডিভাইসের RAM একত্রে ব্যবহার করতে উভয় পাশে companion worker ও নিরাপদ network pairing লাগবে।"
+      ok:local.ok, mode:"paired-device-resource-pool", local, peer, combinedSafeAvailableMB, peerComputeReady:peer.ok,
+      note:peer.ok ? "ফোন ও paired PC-এর নিরাপদ RAM headroom একত্রে হিসাব করা হয়েছে। সমর্থিত কাজ PC worker-এ পাঠানো যায়; RAM physically merge হয় না।" : "PC pair করা নেই বা PC offline। ফোনের local RAM ব্যবহার হবে। দুই ডিভাইস একই Wi-Fi/LAN-এ থাকতে হবে।"
     };
   }
 
+  async function runTextStats(input) {
+    const android = window.Capacitor?.Plugins?.MyraCommander;
+    if (!android?.runPcTextStats) throw new Error("Android companion bridge প্রয়োজন।");
+    return android.runPcTextStats({ input:String(input || "") });
+  }
   async function planTask(estimatedMB = 128) {
     const requested = clamp(Number(estimatedMB) || 128, 1, 8192);
     const status = await getStatus();
@@ -68,9 +82,11 @@
     if (!local.ok) return { route: "cloud", reason: local.reason || "RAM তথ্য পাওয়া যায়নি।", requestedMB: requested };
     if (!local.lowMemory && local.safeAvailableMB >= requested)
       return { route: "local", device: local.device, requestedMB: requested, budgetMB: local.safeAvailableMB };
-    return { route: "cloud", requestedMB: requested, reason: "নিরাপদ local RAM বাজেট যথেষ্ট নয়।" };
+    if (status.peer?.ok && status.peer.safeAvailableMB >= requested)
+      return { route: "peer", device: status.peer.device, requestedMB: requested, budgetMB: status.peer.safeAvailableMB };
+    return { route: "cloud", requestedMB: requested, reason: "নিরাপদ local বা paired PC RAM বাজেট যথেষ্ট নয়।" };
   }
 
-  window.MyraHybridMemory = Object.freeze({ getStatus, planTask, snapshot });
+  window.MyraHybridMemory = Object.freeze({ getStatus, planTask, runTextStats, snapshot });
   console.info("[MYRA] Hybrid memory controller ready (safe local budgeting).");
 })();
