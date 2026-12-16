@@ -525,14 +525,15 @@ print("মোট যোগফল:", sum(numbers))</textarea>
         <input id="myraPcPin" type="text" inputmode="numeric" maxlength="6" placeholder="৬ সংখ্যার PIN" style="width:100%;margin:6px 0">
         <div class="myra-actions"><button type="button" id="myraPcPairButton">এই PC-এর সঙ্গে Pair করো</button><button type="button" id="myraPcUnpairButton" class="myra-danger">Unpair</button></div>
       </div>
-      <p class="myra-muted">দুই ডিভাইস একই Wi-Fi-তে রাখো। Windows MYRA খুলে এখানে দেখানো IP ও PIN ফোনে দাও। Windows Firewall প্রথমবার অনুমতি চাইতে পারে; শুধু Private network-এ অনুমতি দেবে।</p>
+      <p class="myra-muted">দুই ডিভাইস একই trusted home Wi-Fi-তে রাখো। Windows Firewall-এ শুধু Private network অনুমতি দেবে। এই LAN connection-এ data encryption নেই—public Wi-Fi-তে Pair করবে না।</p>
       <div id="myraPairResult" class="myra-muted" role="status" aria-live="polite"></div>
     </div>
     <div class="myra-section" id="myraPcAiControl" style="display:none">
       <b>🧠 PC AI Worker (Ollama)</b>
       <p class="myra-muted">PC-তে Ollama এবং অন্তত একটি local model install থাকলে ফোনের prompt PC-তে চালানো যাবে। এটি default-এ বন্ধ থাকবে; Windows PC থেকে স্পষ্টভাবে চালু করতে হবে।</p>
       <div id="myraPcAiState" class="myra-memory-list">AI Worker বন্ধ</div>
-      <div class="myra-actions"><button type="button" id="myraPcAiToggle">AI Worker চালু করো</button></div>
+      <div class="myra-actions"><button type="button" id="myraPcAiToggle">AI Worker চালু করো</button><button type="button" id="myraPcOllamaInstall">Ollama ডাউনলোড</button></div>
+      <p class="myra-muted">Ollama এবং একটি model নিজে install করতে হবে। MYRA কোনো model নিজে থেকে download করবে না; এতে অপ্রত্যাশিত RAM বা disk ব্যবহার হবে না।</p>
     </div>
     <div class="myra-section" id="myraPhoneAiPanel" style="display:none">
       <b>💻 Paired PC-তে AI চালাও</b>
@@ -606,6 +607,7 @@ print("মোট যোগফল:", sum(numbers))</textarea>
       }
     };
     content.querySelector("#myraHybridRefresh").addEventListener("click", refresh);
+    content.querySelector("#myraPcOllamaInstall").addEventListener("click", () => desktop.openBrowser("https://ollama.com/download/windows"));
     content.querySelector("#myraPcAiToggle").addEventListener("click", async () => {
       const button = content.querySelector("#myraPcAiToggle");
       const enable = button.dataset.enabled !== "true";
