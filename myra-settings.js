@@ -590,7 +590,7 @@ print("মোট যোগফল:", sum(numbers))</textarea>
             aiToggle.dataset.enabled = info.ollamaEnabled ? "true" : "false";
           }
           pairInfo.textContent = info.ok
-            ? ["এই Windows PC-টি Pairing-এর জন্য প্রস্তুত।", "PC নাম: " + info.pcName, "LAN IP: " + (info.addresses || []).join(", "), "Port: " + info.port, "একবার ব্যবহারযোগ্য PIN: " + info.code, "PIN এই PC অ্যাপ চালু থাকা পর্যন্ত কার্যকর থাকবে।"].join("\n")
+            ? ["এই Windows PC-টি Pairing-এর জন্য প্রস্তুত।", "PC নাম: " + info.pcName, "LAN IP: " + (info.addresses || []).join(", "), "Port: " + info.port, "একবার ব্যবহারযোগ্য PIN: " + info.code, info.pairingAvailable ? "PIN একবার ব্যবহারযোগ্য; Pair হওয়ার পর নতুন PIN নিতে PC app restart করতে হবে।" : "এই PIN ব্যবহার হয়েছে; নতুন PIN নিতে PC app restart করো।"].join("\n")
             : "PC companion worker চালু নয়।";
         } catch (error) { pairInfo.textContent = error.message; }
       } else if (native?.pairWithPc) {
