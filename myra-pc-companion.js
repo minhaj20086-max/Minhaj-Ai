@@ -52,6 +52,7 @@ function start() {
 
       const ip = String(socket.remoteAddress || "unknown");
       if (request.type === "pair") {
+        if (pairingUsed) { reply(socket, { ok:false, error:"এই PIN ইতিমধ্যে ব্যবহার হয়েছে। PC app restart করে নতুন PIN নাও।" }); return; }
         const attempts = failedByIp.get(ip) || 0;
         if (attempts >= 5) { reply(socket, { ok:false, error:"Too many pairing attempts. Restart the PC app to rotate the PIN." }); return; }
         if (String(request.code || "") !== pairingCode) {
@@ -60,6 +61,7 @@ function start() {
         }
         const token = crypto.randomBytes(32).toString("hex");
         pairedTokens.add(token);
+        pairingUsed = true;
         reply(socket, { ok:true, token, pcName:os.hostname(), memory:memoryInfo() });
         return;
       }
