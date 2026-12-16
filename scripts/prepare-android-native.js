@@ -23,6 +23,10 @@ if (!manifest.includes("android.intent.action.TTS_SERVICE")) {
   }
   fs.writeFileSync(manifestPath, manifest);
 }
+if (!manifest.includes("android.permission.INTERNET")) {
+  manifest = manifest.replace("<application", '<uses-permission android:name="android.permission.INTERNET" />\n    <application');
+  fs.writeFileSync(manifestPath, manifest);
+}
 if (!manifest.includes("android.permission.RECORD_AUDIO")) {
   manifest = manifest.replace("<manifest", '<manifest\n    xmlns:tools="http://schemas.android.com/tools"');
   manifest = manifest.replace("<application", '<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <queries><intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n    <application');
