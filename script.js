@@ -390,10 +390,7 @@
     }
 
     // Online-only voice: Mithi Tiny (Charvi) is the sole MYRA speech engine.
-    // Do not fall back to Android/browser offline TTS or any other voice engine.
-    window.MyraMithiTiny?.stop?.();
-    window.MyraAudioPlayer?.stop?.();
-    window.speechSynthesis?.cancel?.();
+    // The adapter serializes replies; do not cancel an earlier reply when a new one arrives.
     if (!navigator.onLine) {
       setStatus("BOSS, MYRA-র Mithi Tiny কণ্ঠের জন্য ইন্টারনেট সংযোগ প্রয়োজন।");
       return false;
@@ -462,6 +459,14 @@
   async function answerUser(message, options = {}) {
     const text = String(message || "").trim();
     if (!text) return "";
+    if (busy) {
+      const notice = "BOSS, আগের প্রশ্নের উত্তর তৈরি হচ্ছে। একটু পর আবার পাঠাও।";
+      addChatMessage(notice, "assistant");
+      if (options.speak !== false) {
+        Promise.resolve(speak(notice)).catch(error => console.warn("MYRA busy notice voice failed:", error));
+      }
+      return notice;
+    }
     const explicitLanguage = detectLanguageCommand(text);
     const messageLanguage = explicitLanguage || detectMessageLanguage(text);
     if (!explicitLanguage) activeLanguage = messageLanguage;
@@ -547,14 +552,6 @@
         const deviceCommandHandled = await window.MyraCommander.execute(text);
         if (deviceCommandHandled) return "";
       } catch (error) { console.warn("MYRA device command routing failed; continuing to AI chat:", error); }
-    }
-    if (busy) {
-      const notice = "BOSS, আগের প্রশ্নের উত্তর তৈরি হচ্ছে। একটু পর আবার পাঠাও।";
-      addChatMessage(notice, "assistant");
-      if (options.speak !== false) {
-        Promise.resolve(speak(notice)).catch(error => console.warn("MYRA busy notice voice failed:", error));
-      }
-      return notice;
     }
 
     addChatMessage(text, "user");
@@ -705,7 +702,8 @@
     listeningEnabled = false;
     if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
     if (recognition) { try { recognition.stop(); } catch (_) {} }
-    // Stop the native Android SpeechRecognizer immediately when BOSS turns voice mode off.
+    // Stop speech only when BOSS explicitly turns voice mode off.
+    try { window.MyraMithiTiny?.stop?.(); } catch (_) {}
     try { window.Capacitor?.Plugins?.MyraCommander?.stopRecognition?.(); } catch (_) {}
     window.MyraAudioPlayer?.stop?.();
     if (window.speechSynthesis) window.speechSynthesis.cancel();
