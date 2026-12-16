@@ -216,6 +216,13 @@ function runPowerShell(command, timeoutMs = 30000) {
   });
 }
 
+ipcMain.handle("myra:memory-info", async () => {
+  if (process.platform !== "win32") return { ok: false, message: "Windows desktop runtime required." };
+  const totalBytes = os.totalmem();
+  const availableBytes = os.freemem();
+  return { ok: totalBytes > 0, totalBytes, availableBytes, source: "windows-os", lowMemory: availableBytes / totalBytes < 0.12 };
+});
+
 ipcMain.handle("minhaj:pc-diagnostics", async () => {
   if (process.platform !== "win32") return { ok: false, message: "Local PC diagnostics শুধু Windows EXE-তে পাওয়া যাবে।" };
   const script = "$ErrorActionPreference='Stop'; " +
