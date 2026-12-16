@@ -42,7 +42,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: phrase, lang, voice: "charvi" }),
         cache: "no-store",
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(180000)])
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(165000)])
       });
       if (!response.ok) {
         const failure = await response.json().catch(() => ({}));

@@ -313,6 +313,36 @@ async function publishApprovedProposal(proposal) {
   });
   return { number: pr.number, url: pr.html_url, branch, files: proposal.files.map(f => f.path) };
 }
+let cartoonTtsQueue = Promise.resolve();
+
+async function synthesizeCartoonNarration(text) {
+  const { EdgeTTS } = require("node-edge-tts");
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const tts = new EdgeTTS({
+        voice: "bn-BD-PradeepNeural",
+        lang: "bn-BD",
+        outputFormat: "audio-24khz-48kbitrate-mono-mp3",
+        timeout: 60000
+      });
+      const chunks = [];
+      for await (const chunk of tts.streamAudio(text)) {
+        if (Buffer.isBuffer(chunk)) chunks.push(chunk);
+      }
+      const audio = Buffer.concat(chunks);
+      if (!audio.length) throw new Error("Cartoon Bengali TTS returned no audio");
+      return audio;
+    } catch (error) {
+      const rateLimited = /429|too many requests/i.test(String(error?.message || error));
+      if (!rateLimited || attempt === 2) throw error;
+      const delayMs = 1500 * (2 ** attempt);
+      console.warn("Cartoon TTS rate limited; retrying after", delayMs, "ms");
+      await new Promise(resolve => setTimeout(resolve, delayMs));
+    }
+  }
+  throw new Error("Cartoon Bengali TTS could not complete after retries");
+}
+
 const server = http.createServer(async (req, res) => {
   const pathname = new URL(req.url, "http://localhost").pathname;
   if (req.method === "OPTIONS") return send(res, 204, "");
@@ -658,6 +688,17 @@ const server = http.createServer(async (req, res) => {
       const upstream = await fetch("https://www.googleapis.com/youtube/v3/search?" + params.toString(), { signal: AbortSignal.timeout(20000) });
       const data = await upstream.json().catch(() => ({}));
       if (!upstream.ok) {
+        const invalidKey = /API_KEY_INVALID|API key not valid/i.test(
+          String(data.error?.message || "") + " " + JSON.stringify(data.error?.details || [])
+        );
+        if (invalidKey) {
+          console.error("YouTube Data API key is invalid; keyless public search fallback remains available.");
+          return send(res, 503, JSON.stringify({
+            error: "YouTube API key is invalid. Keyless public search will be used for music playback.",
+            code: "YOUTUBE_API_KEY_INVALID",
+            upstreamStatus: upstream.status
+          }));
+        }
         console.error("YouTube Data API error:", upstream.status, JSON.stringify(data).slice(0, 500));
         return send(res, 502, JSON.stringify({ error: "YouTube search failed", upstreamStatus: upstream.status, detail: data.error?.message || "API request failed" }));
       }
@@ -678,7 +719,7 @@ const server = http.createServer(async (req, res) => {
   // Primary MYRA voice: Mithi Tiny. The model API key stays on Railway only.
   if (req.method === "GET" && pathname === "/api/tts/mithi/health") {
     try {
-      const upstream = await fetch(MITHI_HEALTH_URL, { signal: AbortSignal.timeout(15000) });
+      const upstream = await fetch(MITHI_HEALTH_URL, { signal: AbortSignal.timeout(8000) });
       const health = await upstream.json().catch(() => ({}));
       return send(res, upstream.ok ? 200 : 502, JSON.stringify({
         ok: upstream.ok && health.ok === true,
@@ -712,7 +753,7 @@ const server = http.createServer(async (req, res) => {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Mithi-API-Key": MITHI_API_KEY },
         body: JSON.stringify({ text, lang, voice: "charvi" }),
-        signal: AbortSignal.timeout(180000)
+        signal: AbortSignal.timeout(165000)
       });
       if (!upstream.ok) {
         const detail = await upstream.text().catch(() => "");
@@ -834,20 +875,11 @@ const server = http.createServer(async (req, res) => {
       const text = String(input.text || "").trim();
       if (!text) return send(res, 400, JSON.stringify({ error: "Text is required" }));
       if (text.length > 1000) return send(res, 413, JSON.stringify({ error: "Cartoon narration exceeds 1000 characters" }));
-      // Dedicated male Bengali cartoon narration. Existing MYRA and /api/tts/edge voices are unchanged.
-      const { EdgeTTS } = require("node-edge-tts");
-      const tts = new EdgeTTS({
-        voice: "bn-BD-PradeepNeural",
-        lang: "bn-BD",
-        outputFormat: "audio-24khz-48kbitrate-mono-mp3",
-        timeout: 60000
-      });
-      const chunks = [];
-      for await (const chunk of tts.streamAudio(text)) {
-        if (Buffer.isBuffer(chunk)) chunks.push(chunk);
-      }
-      const audio = Buffer.concat(chunks);
-      if (!audio.length) return send(res, 502, JSON.stringify({ error: "Cartoon Bengali TTS returned no audio" }));
+      // Serialize external TTS requests and retry transient provider rate limits.
+      // MYRA's Charvi voice and all other voice routes remain unchanged.
+      const task = cartoonTtsQueue.catch(() => {}).then(() => synthesizeCartoonNarration(text));
+      cartoonTtsQueue = task.catch(() => {});
+      const audio = await task;
       res.writeHead(200, {
         "Content-Type": "audio/mpeg",
         "Content-Length": audio.length,

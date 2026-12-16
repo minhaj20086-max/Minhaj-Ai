@@ -407,7 +407,7 @@
       // is already able to accept the first synthesis request.
       // Speak the complete reply in sequential chunks (Mithi Tiny limit: 700 chars).
       const chunks = [];
-      const maxChunkLength = 650;
+      const maxChunkLength = 160;
       let pending = "";
       const pieces = message.match(/[^।.!?\n]+[।.!?]?|\n+/g) || [message];
       for (const piece of pieces) {

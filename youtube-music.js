@@ -14,6 +14,7 @@
   const musicTargetPattern = /(?:ইউটিউব|ইউটুব|ইউ টিউব|youtube|গান|গানটা|গানটি|মিউজিক|song|music)/i;
   const musicActionPattern = /(?:সার্চ করো|সার্চ করে|সার্চ|খুঁজে দাও|খুঁজে|চালাও|চালিয়ে দাও|চালিয়ে দাও|বাজাও|শোনাও|শুনাও|প্লে করো|প্লে|শুনতে চাই|শোনাতে চাই|play|search)/i;
   const explicitMusicPrefix = /^(?:গান|youtube search|play)\s*[:：]/i;
+  let youtubeApiKeyInvalid = false;
 
   function isPlaybackRequest(message) {
     const value = String(message || "").trim();
@@ -93,7 +94,7 @@
       let lastSearchError = null;
       // Try the configured key-backed endpoint first, then always try free public
       // search instances if the API key is invalid, quota-limited, or unavailable.
-      if (endpoint) {
+      if (endpoint && !youtubeApiKeyInvalid) {
         try {
           const response = await fetch(endpoint, {
             method: "POST",
@@ -103,6 +104,7 @@
             signal: AbortSignal.timeout(10000)
           });
           const data = await response.json();
+          if (response.status === 503 && data.code === "YOUTUBE_API_KEY_INVALID") youtubeApiKeyInvalid = true;
           if (!response.ok || !data.ok) throw new Error(data.error || "YouTube search failed");
           results = Array.isArray(data.items) ? data.items : [];
         } catch (error) { lastSearchError = error; }
