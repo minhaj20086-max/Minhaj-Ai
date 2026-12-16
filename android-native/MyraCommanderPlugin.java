@@ -59,6 +59,14 @@ import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import com.getcapacitor.JSObject;
 import java.util.ArrayList;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 
 @CapacitorPlugin(
   name = "MyraCommander",
@@ -97,6 +105,87 @@ public class MyraCommanderPlugin extends Plugin {
     } catch (Exception e) {
       call.reject("Android RAM তথ্য পড়া যায়নি: " + e.getMessage());
     }
+  }
+
+  private JSONObject myraPcRequest(String host, int port, JSONObject request) throws Exception {
+    InetAddress address = InetAddress.getByName(host);
+    if (!address.isSiteLocalAddress()) throw new SecurityException("শুধু একই Wi-Fi/LAN-এর private IP ব্যবহার করা যাবে।");
+    try (Socket socket = new Socket()) {
+      socket.connect(new InetSocketAddress(address, port), 4000);
+      socket.setSoTimeout(5000);
+      BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
+      BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+      writer.write(request.toString());
+      writer.newLine();
+      writer.flush();
+      String line = reader.readLine();
+      if (line == null || line.length() > 8192) throw new IllegalStateException("PC companion থেকে সঠিক উত্তর পাওয়া যায়নি।");
+      return new JSONObject(line);
+    }
+  }
+
+  @PluginMethod
+  public void pairWithPc(PluginCall call) {
+    String host = call.getString("host", "").trim();
+    String code = call.getString("code", "").trim();
+    int port = call.getInt("port", 43771);
+    if (host.isEmpty() || !code.matches("\\d{6}") || port < 1 || port > 65535) {
+      call.reject("PC-এর LAN IP, ৬ সংখ্যার PIN এবং সঠিক port দিন।"); return;
+    }
+    try {
+      JSONObject request = new JSONObject();
+      request.put("type", "pair"); request.put("code", code);
+      JSONObject response = myraPcRequest(host, port, request);
+      if (!response.optBoolean("ok")) { call.reject(response.optString("error", "Pairing ব্যর্থ হয়েছে।")); return; }
+      getContext().getSharedPreferences("myra_hybrid_peer", android.content.Context.MODE_PRIVATE).edit()
+        .putString("host", host).putInt("port", port).putString("token", response.getString("token"))
+        .putString("pcName", response.optString("pcName", "Windows PC")).apply();
+      JSObject result = new JSObject();
+      result.put("ok", true); result.put("pcName", response.optString("pcName", "Windows PC"));
+      result.put("memory", response.optJSONObject("memory"));
+      call.resolve(result);
+    } catch (Exception e) { call.reject("PC pairing হয়নি: " + e.getMessage()); }
+  }
+
+  @PluginMethod
+  public void getPairedPcMemoryInfo(PluginCall call) {
+    try {
+      android.content.SharedPreferences prefs = getContext().getSharedPreferences("myra_hybrid_peer", android.content.Context.MODE_PRIVATE);
+      String host = prefs.getString("host", ""); String token = prefs.getString("token", "");
+      int port = prefs.getInt("port", 43771);
+      if (host.isEmpty() || token.isEmpty()) { call.resolve(new JSObject().put("ok", false).put("paired", false)); return; }
+      JSONObject request = new JSONObject(); request.put("type", "memory"); request.put("token", token);
+      JSONObject response = myraPcRequest(host, port, request);
+      JSObject result = new JSObject();
+      result.put("ok", response.optBoolean("ok")); result.put("paired", response.optBoolean("ok"));
+      result.put("pcName", response.optString("pcName", prefs.getString("pcName", "Windows PC")));
+      result.put("memory", response.optJSONObject("memory"));
+      call.resolve(result);
+    } catch (Exception e) { call.reject("Paired PC-এর RAM পাওয়া যায়নি: " + e.getMessage()); }
+  }
+
+  @PluginMethod
+  public void runPcTextStats(PluginCall call) {
+    String input = call.getString("input", "");
+    if (input.length() > 200000) { call.reject("২০0 KB-এর বেশি লেখা পাঠানো যাবে না।"); return; }
+    try {
+      android.content.SharedPreferences prefs = getContext().getSharedPreferences("myra_hybrid_peer", android.content.Context.MODE_PRIVATE);
+      String host = prefs.getString("host", ""); String token = prefs.getString("token", "");
+      int port = prefs.getInt("port", 43771);
+      if (host.isEmpty() || token.isEmpty()) { call.reject("আগে Windows PC pair করতে হবে।"); return; }
+      JSONObject request = new JSONObject(); request.put("type", "compute"); request.put("task", "text-stats");
+      request.put("token", token); request.put("input", input);
+      JSONObject response = myraPcRequest(host, port, request);
+      if (!response.optBoolean("ok")) { call.reject(response.optString("error", "PC task ব্যর্থ হয়েছে।")); return; }
+      JSObject result = new JSObject(); result.put("ok", true); result.put("pcName", response.optString("pcName"));
+      result.put("result", response.optJSONObject("result")); call.resolve(result);
+    } catch (Exception e) { call.reject("PC-তে কাজ পাঠানো যায়নি: " + e.getMessage()); }
+  }
+
+  @PluginMethod
+  public void unpairPc(PluginCall call) {
+    getContext().getSharedPreferences("myra_hybrid_peer", android.content.Context.MODE_PRIVATE).edit().clear().apply();
+    call.resolve(new JSObject().put("ok", true));
   }
 
   @PluginMethod
