@@ -24,7 +24,29 @@ MODEL = None
 MODEL_ERROR = None
 MODEL_LOADING = False
 LOCK = threading.Lock()
-app = FastAPI(title="MYRA Mithi Tiny Experimental TTS", version="0.1.0")
+app = FastAPI(title="MYRA Mithi Tiny TTS", version="0.2.0")
+
+def release_allocator_memory():
+    """Return unused glibc heap pages after each serialized inference."""
+    gc.collect()
+    try:
+        import ctypes
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except Exception:
+        pass
+
+def memory_stats():
+    """Expose process RSS so Railway usage can be compared with app memory."""
+    stats = {}
+    try:
+        for line in Path("/proc/self/status").read_text().splitlines():
+            if line.startswith("VmRSS:"):
+                stats["memory_rss_mb"] = round(int(line.split()[1]) / 1024, 1)
+            elif line.startswith("VmHWM:"):
+                stats["memory_peak_mb"] = round(int(line.split()[1]) / 1024, 1)
+    except Exception:
+        pass
+    return stats
 
 class SpeechRequest(BaseModel):
     text: str = Field(min_length=1, max_length=700)
@@ -63,16 +85,16 @@ def load_model():
             candidate = Mithi(device="cpu")
             if hasattr(candidate, "eval"):
                 candidate.eval()
-            # INT8 is attempted only for supported torch modules; otherwise FP32 remains.
-            if os.getenv("MITHI_INT8", "1").lower() in ("1", "true", "yes"):
+            # Mithi Tiny's published safetensors are already compressed (INT8/INT4).
+            # Avoid a second dynamic-quantization pass: it can allocate a second
+            # copy of linear weights during load and increase peak RAM on 1 GB hosts.
+            # Keep opt-in only for a future model build proven to need it.
+            if os.getenv("MITHI_EXTRA_DYNAMIC_QUANTIZATION", "0").lower() in ("1", "true", "yes"):
                 if isinstance(candidate, torch.nn.Module):
-                    try:
-                        candidate = torch.ao.quantization.quantize_dynamic(
-                            candidate, {torch.nn.Linear}, dtype=torch.qint8
-                        )
-                        candidate.eval()
-                    except Exception:
-                        pass
+                    candidate = torch.ao.quantization.quantize_dynamic(
+                        candidate, {torch.nn.Linear}, dtype=torch.qint8
+                    )
+                    candidate.eval()
             MODEL = candidate
             MODEL_ERROR = None
             return MODEL
@@ -90,7 +112,8 @@ def health():
     return {"ok": True, "service": "myra-mithi-tiny-experimental",
             "model": MODEL_ID, "model_loaded": MODEL is not None, "model_loading": MODEL_LOADING,
             "model_error": MODEL_ERROR, "female_voice": "charvi",
-            "production_cutover": False, "protected_engine": "BF/TinySwara unchanged"}
+            "production_cutover": True, "active_voice_engine": "Mithi Tiny Charvi",
+            **memory_stats()}
 
 @app.post("/api/tts")
 def synthesize(req: SpeechRequest, x_mithi_api_key: str | None = Header(default=None)):
@@ -107,12 +130,15 @@ def synthesize(req: SpeechRequest, x_mithi_api_key: str | None = Header(default=
         sf.write(buffer, audio, 24000, format="WAV", subtype="PCM_16")
         result = buffer.getvalue()
         del audio, buffer
-        gc.collect()
+        del audio, buffer
+        release_allocator_memory()
         return Response(result, media_type="audio/wav", headers={"Cache-Control":"no-store"})
     except HTTPException:
         raise
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Mithi synthesis failed: {str(exc)[:240]}")
+    finally:
+        release_allocator_memory()
 
 @app.get("/self-test")
 def self_test():
