@@ -11,6 +11,7 @@
     { id: "chat", label: "AI Chat Bridge", test: () => !!window.MinhajAIChat?.ask, advice: "ai-chat-bridge.js লোড করো এবং backend endpoint কনফিগার করো।" },
     { id: "coding", label: "Coding Assistant", test: () => !!window.MinhajAICoding, advice: "coding-assistant.js লোড করো।" },
     { id: "memory", label: "Myra Memory", test: () => !!window.MyraMemory, advice: "myra-memory.js লোড করো।" },
+    { id: "hybridMemory", label: "Hybrid Memory Manager", test: () => !!window.MyraHybridMemory?.getStatus, advice: "myra-hybrid-memory.js লোড করো।" },
     { id: "teacher", label: "AI Teacher", test: () => !!window.MyraTeacher, advice: "myra-ai-teacher.js লোড করো।" },
     { id: "emotion", label: "Emotional Companion", test: () => !!window.MyraEmotion, advice: "myra-emotional-companion.js লোড করো।" },
     { id: "multiAgent", label: "Multi-Agent Core", test: () => !!window.MyraMultiAgent, advice: "myra-multi-agent.js লোড করো।" },
