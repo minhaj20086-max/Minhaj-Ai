@@ -227,10 +227,22 @@ public class MyraCommanderPlugin extends Plugin {
 
   @PluginMethod
   public void unpairPc(PluginCall call) {
+    boolean remoteRevoked = false;
     try {
-      getContext().getSharedPreferences("myra_hybrid_peer", android.content.Context.MODE_PRIVATE).edit().clear().apply();
+      android.content.SharedPreferences prefs = getContext().getSharedPreferences("myra_hybrid_peer", android.content.Context.MODE_PRIVATE);
+      String host = prefs.getString("host", ""); String token = prefs.getString("token", "");
+      int port = prefs.getInt("port", 43771);
+      if (!host.isEmpty() && !token.isEmpty()) {
+        try {
+          JSONObject request = new JSONObject(); request.put("type", "unpair"); request.put("token", token);
+          JSONObject response = myraPcRequest(host, port, request);
+          remoteRevoked = response.optBoolean("ok");
+        } catch (Exception ignored) { remoteRevoked = false; }
+      }
+      prefs.edit().clear().apply();
       JSObject result = new JSObject();
       result.put("ok", true);
+      result.put("remoteRevoked", remoteRevoked);
       call.resolve(result);
     } catch (Exception e) { call.reject("PC pairing সরানো যায়নি: " + e.getMessage()); }
   }
