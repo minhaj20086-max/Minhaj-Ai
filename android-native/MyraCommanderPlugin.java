@@ -112,14 +112,14 @@ public class MyraCommanderPlugin extends Plugin {
     if (!address.isSiteLocalAddress()) throw new SecurityException("শুধু একই Wi-Fi/LAN-এর private IP ব্যবহার করা যাবে।");
     try (Socket socket = new Socket()) {
       socket.connect(new InetSocketAddress(address, port), 4000);
-      socket.setSoTimeout(5000);
+      socket.setSoTimeout("ollama-chat".equals(request.optString("task")) ? 125000 : 5000);
       BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
       BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
       writer.write(request.toString());
       writer.newLine();
       writer.flush();
       String line = reader.readLine();
-      if (line == null || line.length() > 8192) throw new IllegalStateException("PC companion থেকে সঠিক উত্তর পাওয়া যায়নি।");
+      if (line == null || line.length() > 65536) throw new IllegalStateException("PC companion থেকে সঠিক উত্তর পাওয়া যায়নি।");
       return new JSONObject(line);
     }
   }
