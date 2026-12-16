@@ -218,6 +218,7 @@ function runPowerShell(command, timeoutMs = 30000) {
 }
 
 ipcMain.handle("myra:pc-pairing-info", async () => MyraPcCompanion.getPairingInfo());
+ipcMain.handle("myra:set-ollama-enabled", async (_event, enabled) => MyraPcCompanion.setOllamaEnabled(enabled));
 
 ipcMain.handle("myra:memory-info", async () => {
   if (process.platform !== "win32") return { ok: false, message: "Windows desktop runtime required." };
