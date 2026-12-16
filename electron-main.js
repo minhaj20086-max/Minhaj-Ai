@@ -4,6 +4,7 @@ const path = require("path");
 const fs = require("fs");
 const os = require("os");
 const { spawn } = require("child_process");
+const MyraPcCompanion = require("./myra-pc-companion");
 
 ipcMain.handle("myra:task-completed-notification", async (_event, payload = {}) => {
   if (!Notification.isSupported()) throw new Error("এই Windows ডিভাইসে Desktop Notification সমর্থিত নয়।");
@@ -216,6 +217,8 @@ function runPowerShell(command, timeoutMs = 30000) {
   });
 }
 
+ipcMain.handle("myra:pc-pairing-info", async () => MyraPcCompanion.getPairingInfo());
+
 ipcMain.handle("myra:memory-info", async () => {
   if (process.platform !== "win32") return { ok: false, message: "Windows desktop runtime required." };
   const totalBytes = os.totalmem();
@@ -379,11 +382,14 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
+  MyraPcCompanion.start();
   createWindow();
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
 });
+
+app.on("before-quit", () => MyraPcCompanion.stop());
 
 app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();
