@@ -108,9 +108,16 @@
       history.push({ id: (window.crypto?.randomUUID?.() || String(Date.now()) + Math.random()), role, text: String(message), time: new Date().toISOString() });
       localStorage.setItem("minhaj-chat-memory", JSON.stringify(history.slice(-2000)));
     } catch (error) { console.warn("Chat memory could not be saved", error); }
-    if (role === "assistant") {
-      const liveReply = document.getElementById("reply-stream");
-      if (liveReply) liveReply.textContent = String(message);
+    // Keep both BOSS messages and MYRA replies visible in the dashboard's
+    // single REPLY panel. Use textContent to prevent HTML injection.
+    const liveReply = document.getElementById("reply-stream");
+    if (liveReply) {
+      const line = document.createElement("div");
+      line.className = role === "user" ? "chat-line chat-line-user" : "chat-line chat-line-assistant";
+      line.textContent = (role === "user" ? "BOSS: " : "MYRA: ") + String(message);
+      liveReply.appendChild(line);
+      while (liveReply.children.length > 80) liveReply.firstElementChild.remove();
+      liveReply.scrollTop = liveReply.scrollHeight;
     }
     if (typeof window.addMessage === "function") {
       window.addMessage(message, role);
@@ -398,11 +405,9 @@
       return false;
     }
     try {
-      const engineStatus = await engine.getStatus(true);
-      if (!engineStatus.ready) {
-        setStatus("Mithi Tiny সার্ভার প্রস্তুত নয়: " + String(engineStatus.reason || "অনুগ্রহ করে পরে চেষ্টা করুন"));
-        return false;
-      }
+      // Do not block speech on a health preflight: the Mithi Tiny model is
+      // loaded lazily and may report model_loaded=false while the TTS endpoint
+      // is already able to accept the first synthesis request.
       // Speak the complete reply in sequential chunks (Mithi Tiny limit: 700 chars).
       const chunks = [];
       const maxChunkLength = 650;
@@ -693,8 +698,11 @@
     voiceAnimation?.classList.remove("active");
   }
 
-  function sendMessage() {
-    return answerUser(String(input?.value || "").trim());
+  function sendMessage(message) {
+    const text = typeof message === "string" ? message.trim() : String(input?.value || "").trim();
+    if (!text) return Promise.resolve("");
+    if (input) input.value = text;
+    return answerUser(text);
   }
 
   // Chat attachments: images, audio files and recorded voice notes.
