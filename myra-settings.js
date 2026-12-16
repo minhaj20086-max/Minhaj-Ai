@@ -507,41 +507,100 @@ print("মোট যোগফল:", sum(numbers))</textarea>
   }
   async function renderHybridMemory() {
     const api = window.MyraHybridMemory;
+    const native = window.Capacitor?.Plugins?.MyraCommander;
+    const desktop = window.MyraDesktop;
     content.innerHTML = `<div class="myra-section">
       <b>▦ MYRA Hybrid Memory</b>
-      <p class="myra-muted">ফোন ও Windows PC-র RAM নিরাপদ সীমার মধ্যে ব্যবহার করার Resource Manager। কোনো RAM জোর করে দখল করবে না।</p>
-      <div id="myraHybridStatus" class="myra-memory-list" role="status" aria-live="polite">ডিভাইসের RAM পরীক্ষা হচ্ছে...</div>
-      <div class="myra-actions"><button type="button" id="myraHybridRefresh">RAM আবার মাপো</button></div>
+      <p class="myra-muted">ফোন ও Windows PC একই Wi-Fi/LAN-এ যুক্ত করে নিরাপদ RAM headroom ও অনুমোদিত কাজ ভাগ করা যাবে। RAM physically একত্র হয় না।</p>
+      <div id="myraHybridStatus" class="myra-memory-list" role="status" aria-live="polite">RAM পরীক্ষা হচ্ছে...</div>
+      <div class="myra-actions"><button type="button" id="myraHybridRefresh">RAM রিফ্রেশ</button></div>
+    </div>
+    <div class="myra-section" id="myraHybridPairPanel">
+      <b>🔐 Phone ↔ PC Pairing</b>
+      <div id="myraPcPairInfo" class="myra-memory-list">Pairing তথ্য দেখা হচ্ছে...</div>
+      <div id="myraPhonePairForm" style="display:none">
+        <label for="myraPcHost">Windows PC-এর LAN IP</label>
+        <input id="myraPcHost" type="text" inputmode="decimal" placeholder="যেমন 192.168.1.10" style="width:100%;margin:6px 0">
+        <label for="myraPcPin">PC স্ক্রিনে দেখানো ৬ সংখ্যার PIN</label>
+        <input id="myraPcPin" type="text" inputmode="numeric" maxlength="6" placeholder="৬ সংখ্যার PIN" style="width:100%;margin:6px 0">
+        <div class="myra-actions"><button type="button" id="myraPcPairButton">এই PC-এর সঙ্গে Pair করো</button><button type="button" id="myraPcUnpairButton" class="myra-danger">Unpair</button></div>
+      </div>
+      <p class="myra-muted">দুই ডিভাইস একই Wi-Fi-তে রাখো। Windows MYRA খুলে এখানে দেখানো IP ও PIN ফোনে দাও। Windows Firewall প্রথমবার অনুমতি চাইতে পারে; শুধু Private network-এ অনুমতি দেবে।</p>
+      <div id="myraPairResult" class="myra-muted" role="status" aria-live="polite"></div>
     </div>
     <div class="myra-section">
-      <b>ডিভাইস সংযোগ</b>
-      <p class="myra-muted">এই ডিভাইসের RAM সরাসরি মাপা যাবে। ফোন ও PC-র RAM একসঙ্গে কাজে লাগাতে দুই ডিভাইসে companion worker এবং নিরাপদ pairing service লাগবে; সেটি এখনো সংযুক্ত নয়।</p>
-      <div class="myra-row"><label>Local resource manager</label><strong style="color:#75f0bb">সক্রিয়</strong></div>
-      <div class="myra-row"><label>Phone ↔ PC paired compute</label><strong style="color:#ffcf83">পরবর্তী ধাপ</strong></div>
-      <div class="myra-row"><label>Cloud fallback</label><strong>শুধু প্রয়োজন হলে</strong></div>
+      <b>PC Worker পরীক্ষা</b>
+      <p class="myra-muted">এই সীমিত পরীক্ষায় লেখা PC-তে পাঠিয়ে শব্দ/অক্ষর গণনা ও SHA-256 তৈরি হবে। এটি AI model inference নয়।</p>
+      <textarea id="myraPcTestInput" rows="2" style="width:100%" placeholder="PC worker-এ পরীক্ষার জন্য লেখা..."></textarea>
+      <div class="myra-actions"><button type="button" id="myraPcTestRun">PC-তে পরীক্ষা চালাও</button></div>
+      <div id="myraPcTestResult" class="myra-muted" role="status" aria-live="polite"></div>
     </div>`;
-    const target = content.querySelector("#myraHybridStatus");
+    const statusNode = content.querySelector("#myraHybridStatus");
+    const pairInfo = content.querySelector("#myraPcPairInfo");
+    const pairResult = content.querySelector("#myraPairResult");
+    const phoneForm = content.querySelector("#myraPhonePairForm");
     const refresh = async () => {
-      target.textContent = "RAM তথ্য সংগ্রহ হচ্ছে...";
+      statusNode.textContent = "RAM তথ্য সংগ্রহ হচ্ছে...";
       try {
-        if (!api) throw new Error("myra-hybrid-memory.js লোড হয়নি।");
+        if (!api) throw new Error("Hybrid Memory controller লোড হয়নি।");
         const status = await api.getStatus();
         const m = status.local || {};
-        if (!m.ok) { target.textContent = m.reason || "এই ডিভাইসের RAM তথ্য পাওয়া যায়নি।"; return; }
-        target.textContent = [
-          "ডিভাইস: " + m.device,
-          "মোট RAM: " + m.totalMB + " MB",
-          "ব্যবহৃত RAM: " + m.usedMB + " MB (" + m.usedPercent + "%)",
-          "OS-এ উপলভ্য RAM: " + m.availableMB + " MB",
-          "MYRA-র নিরাপদ কাজের সীমা: " + m.safeLimitPercent + "% (" + m.safeBudgetMB + " MB)",
-          "বর্তমানে নিরাপদ বাজেটের মধ্যে ফাঁকা: " + m.safeAvailableMB + " MB",
-          "Low-memory warning: " + (m.lowMemory ? "হ্যাঁ" : "না"),
-          "তথ্যের উৎস: " + m.source,
-          status.note
-        ].join("\n");
-      } catch (error) { target.textContent = error.message || "RAM পরীক্ষা ব্যর্থ হয়েছে।"; }
+        const rows = [];
+        if (m.ok) rows.push("এই ডিভাইস: " + m.device, "মোট RAM: " + m.totalMB + " MB", "ব্যবহৃত: " + m.usedMB + " MB (" + m.usedPercent + "%)", "OS-এ ফাঁকা: " + m.availableMB + " MB", "MYRA নিরাপদ সীমা: " + m.safeLimitPercent + "% · ফাঁকা বাজেট " + m.safeAvailableMB + " MB");
+        else rows.push(m.reason || "Local RAM তথ্য পাওয়া যায়নি।");
+        if (status.peer?.ok) rows.push("Paired PC: " + status.peer.device, "PC মোট RAM: " + status.peer.totalMB + " MB", "PC-তে OS ফাঁকা: " + status.peer.availableMB + " MB", "PC নিরাপদ ফাঁকা বাজেট: " + status.peer.safeAvailableMB + " MB", "দুই ডিভাইসের হিসাবকৃত নিরাপদ headroom: " + status.combinedSafeAvailableMB + " MB");
+        else rows.push("Paired PC: সংযুক্ত নয়");
+        rows.push(status.note || "");
+        statusNode.textContent = rows.join("\n");
+      } catch (error) { statusNode.textContent = error.message || "RAM পরীক্ষা ব্যর্থ হয়েছে।"; }
+    };
+    const loadPairInfo = async () => {
+      if (desktop?.getPcPairingInfo) {
+        phoneForm.style.display = "none";
+        try {
+          const info = await desktop.getPcPairingInfo();
+          pairInfo.textContent = info.ok
+            ? ["এই Windows PC-টি Pairing-এর জন্য প্রস্তুত।", "PC নাম: " + info.pcName, "LAN IP: " + (info.addresses || []).join(", "), "Port: " + info.port, "একবার ব্যবহারযোগ্য PIN: " + info.code, "PIN এই PC অ্যাপ চালু থাকা পর্যন্ত কার্যকর থাকবে।"].join("\n")
+            : "PC companion worker চালু নয়।";
+        } catch (error) { pairInfo.textContent = error.message; }
+      } else if (native?.pairWithPc) {
+        phoneForm.style.display = "block";
+        pairInfo.textContent = "Windows MYRA অ্যাপের Hybrid RAM প্যানেল থেকে IP ও PIN নাও।";
+        try {
+          const peer = await native.getPairedPcMemoryInfo();
+          if (peer?.ok) pairResult.textContent = "✓ " + peer.pcName + " আগে থেকেই paired আছে।";
+          else pairResult.textContent = "এখনো কোনো PC pair করা নেই।";
+        } catch (_) { pairResult.textContent = "এখনো কোনো PC pair করা নেই বা PC offline।"; }
+      } else {
+        phoneForm.style.display = "none";
+        pairInfo.textContent = "Pairing করতে Windows Desktop app এবং Android APK প্রয়োজন। সাধারণ Browser/PWA-তে Native LAN bridge নেই।";
+      }
     };
     content.querySelector("#myraHybridRefresh").addEventListener("click", refresh);
+    content.querySelector("#myraPcPairButton").addEventListener("click", async () => {
+      const host = content.querySelector("#myraPcHost").value.trim();
+      const code = content.querySelector("#myraPcPin").value.trim();
+      pairResult.textContent = "PC-এর সঙ্গে Pair হচ্ছে...";
+      try {
+        const result = await native.pairWithPc({ host, port:43771, code });
+        pairResult.textContent = "✓ " + result.pcName + " Pair হয়েছে।";
+        await refresh();
+      } catch (error) { pairResult.textContent = error.message || "Pairing ব্যর্থ হয়েছে।"; }
+    });
+    content.querySelector("#myraPcUnpairButton").addEventListener("click", async () => {
+      try { await native?.unpairPc?.(); pairResult.textContent = "এই ফোন থেকে PC pairing সরানো হয়েছে।"; await refresh(); }
+      catch (error) { pairResult.textContent = error.message || "Unpair ব্যর্থ হয়েছে।"; }
+    });
+    content.querySelector("#myraPcTestRun").addEventListener("click", async () => {
+      const output = content.querySelector("#myraPcTestResult");
+      output.textContent = "PC worker-এ পাঠানো হচ্ছে...";
+      try {
+        const result = await api.runTextStats(content.querySelector("#myraPcTestInput").value);
+        const data = result.result || {};
+        output.textContent = "PC: " + result.pcName + " · অক্ষর: " + data.characters + " · শব্দ: " + data.words + " · লাইন: " + data.lines + " · SHA-256: " + data.sha256;
+      } catch (error) { output.textContent = error.message || "PC worker পরীক্ষা ব্যর্থ হয়েছে।"; }
+    });
+    await loadPairInfo();
     await refresh();
   }
   function renderMemory() {
