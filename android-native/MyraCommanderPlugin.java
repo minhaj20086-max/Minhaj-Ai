@@ -183,6 +183,46 @@ public class MyraCommanderPlugin extends Plugin {
   }
 
   @PluginMethod
+  public void getPcOllamaModels(PluginCall call) {
+    try {
+      android.content.SharedPreferences prefs = getContext().getSharedPreferences("myra_hybrid_peer", android.content.Context.MODE_PRIVATE);
+      String host = prefs.getString("host", ""); String token = prefs.getString("token", "");
+      int port = prefs.getInt("port", 43771);
+      if (host.isEmpty() || token.isEmpty()) { call.reject("আগে Windows PC pair করতে হবে।"); return; }
+      JSONObject request = new JSONObject(); request.put("type", "compute"); request.put("task", "ollama-models"); request.put("token", token);
+      JSONObject response = myraPcRequest(host, port, request);
+      if (!response.optBoolean("ok")) { call.reject(response.optString("error", "PC model list পাওয়া যায়নি।")); return; }
+      JSObject result = new JSObject(); result.put("ok", true);
+      result.put("models", response.optJSONArray("models") == null ? new JSArray() : JSArray.from(response.optJSONArray("models")));
+      call.resolve(result);
+    } catch (Exception e) { call.reject("PC model list পাওয়া যায়নি: " + e.getMessage()); }
+  }
+
+  @PluginMethod
+  public void runPcOllamaChat(PluginCall call) {
+    String prompt = call.getString("prompt", "");
+    String model = call.getString("model", "").trim();
+    if (prompt.trim().isEmpty() || prompt.length() > 8000) { call.reject("Prompt ফাঁকা বা ৮,০০০ অক্ষরের বেশি।"); return; }
+    if (!model.matches("[a-zA-Z0-9._:/-]{1,100}")) { call.reject("Installed model-এর নাম সঠিকভাবে দিন।"); return; }
+    try {
+      android.content.SharedPreferences prefs = getContext().getSharedPreferences("myra_hybrid_peer", android.content.Context.MODE_PRIVATE);
+      String host = prefs.getString("host", ""); String token = prefs.getString("token", "");
+      int port = prefs.getInt("port", 43771);
+      if (host.isEmpty() || token.isEmpty()) { call.reject("আগে Windows PC pair করতে হবে।"); return; }
+      JSONObject request = new JSONObject();
+      request.put("type", "compute"); request.put("task", "ollama-chat");
+      request.put("token", token); request.put("model", model); request.put("prompt", prompt);
+      JSONObject response = myraPcRequest(host, port, request);
+      if (!response.optBoolean("ok")) { call.reject(response.optString("error", "PC AI inference ব্যর্থ হয়েছে।")); return; }
+      JSObject result = new JSObject();
+      result.put("ok", true); result.put("pcName", response.optString("pcName"));
+      result.put("model", response.optString("model")); result.put("response", response.optString("response"));
+      result.put("evalCount", response.optLong("evalCount", 0));
+      call.resolve(result);
+    } catch (Exception e) { call.reject("PC AI inference ব্যর্থ: " + e.getMessage()); }
+  }
+
+  @PluginMethod
   public void unpairPc(PluginCall call) {
     try {
       getContext().getSharedPreferences("myra_hybrid_peer", android.content.Context.MODE_PRIVATE).edit().clear().apply();
