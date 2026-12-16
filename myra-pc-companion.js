@@ -8,6 +8,7 @@ const crypto = require("node:crypto");
 
 const PORT = 43771;
 const pairingCode = String(crypto.randomInt(100000, 1000000));
+let pairingUsed = false;
 const pairedTokens = new Set();
 const failedByIp = new Map();
 let server;
@@ -86,7 +87,7 @@ function start() {
   server.listen(PORT, "0.0.0.0", () => console.info("[MYRA PC companion] listening on", PORT));
 }
 function getPairingInfo() {
-  return { ok:!!server?.listening, port:PORT, code:pairingCode, addresses:localAddresses(), pcName:os.hostname() };
+  return { ok:!!server?.listening, pairingAvailable:!pairingUsed, port:PORT, code:pairingCode, addresses:localAddresses(), pcName:os.hostname() };
 }
 function stop() {
   for (const token of pairedTokens) pairedTokens.delete(token);
