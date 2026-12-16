@@ -91,32 +91,44 @@
     try {
       let results = [];
       let lastSearchError = null;
+      // Try the configured key-backed endpoint first, then always try free public
+      // search instances if the API key is invalid, quota-limited, or unavailable.
       if (endpoint) {
         try {
-          const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: title }), cache: "no-store" });
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query: title }),
+            cache: "no-store",
+            signal: AbortSignal.timeout(10000)
+          });
           const data = await response.json();
           if (!response.ok || !data.ok) throw new Error(data.error || "YouTube search failed");
           results = Array.isArray(data.items) ? data.items : [];
         } catch (error) { lastSearchError = error; }
-      } else {
-        // Free, keyless search through currently listed public Invidious instances.
-        for (const base of publicSearchInstances) {
-          try {
-            const url = base + "/api/v1/search?q=" + encodeURIComponent(title) + "&type=video&region=BD";
-            const response = await fetch(url, { method: "GET", cache: "no-store", headers: { "Accept": "application/json" } });
-            if (!response.ok) throw new Error("Search server returned " + response.status);
-            const data = await response.json();
-            const videos = Array.isArray(data) ? data.filter(item => item && item.type === "video" && item.videoId) : [];
-            if (!videos.length) throw new Error("No video results");
-            results = videos.slice(0, 8).map(item => ({
-              videoId: item.videoId,
-              title: item.title || "YouTube গান",
-              channel: item.author || "",
-              thumbnail: (item.videoThumbnails || []).slice().sort((a,b) => (b.width || 0) - (a.width || 0))[0]?.url || ""
-            }));
-            break;
-          } catch (error) { lastSearchError = error; }
-        }
+      }
+      if (!results.length) {
+        const attempts = await Promise.allSettled(publicSearchInstances.map(async base => {
+          const url = base + "/api/v1/search?q=" + encodeURIComponent(title) + "&type=video&region=BD";
+          const response = await fetch(url, {
+            method: "GET", cache: "no-store",
+            headers: { "Accept": "application/json" },
+            signal: AbortSignal.timeout(8000)
+          });
+          if (!response.ok) throw new Error("Search server returned " + response.status);
+          const data = await response.json();
+          const videos = Array.isArray(data) ? data.filter(item => item && item.type === "video" && item.videoId) : [];
+          if (!videos.length) throw new Error("No video results");
+          return videos.slice(0, 8).map(item => ({
+            videoId: item.videoId,
+            title: item.title || "YouTube গান",
+            channel: item.author || "",
+            thumbnail: (item.videoThumbnails || []).slice().sort((a,b) => (b.width || 0) - (a.width || 0))[0]?.url || ""
+          }));
+        }));
+        const successful = attempts.find(item => item.status === "fulfilled");
+        if (successful) results = successful.value;
+        else if (attempts.length) lastSearchError = attempts[0].reason || lastSearchError;
       }
       if (!results.length) {
         // If public search servers are unavailable, open the official YouTube search page.
