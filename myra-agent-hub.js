@@ -590,13 +590,16 @@
   async function execute(task) {
     const value=String(task||"").trim();
     if(!value) return null;
-    // Reuse the allow-listed local action planner for commands it can safely perform.
-    if(window.MyraCognitiveEngine?.run) {
+    const selected=classify(value);
+    // The cognitive action planner is expensive and should only run for an
+    // explicit action request, never for ordinary conversation/questions.
+    const explicitAction=/(?:খুলে দাও|খোলো|চালু করো|বন্ধ করো|প্লে করো|চালাও|পাঠিয়ে দাও|পাঠিয়ে দাও|টাইপ করো|ক্লিক করো|স্ক্রল করো|আপলোড করো|ডাউনলোড করো|ডিলিট করো|মুছে দাও|সেট করো|পরিবর্তন করো|open|launch|close|play|send|type|click|scroll|upload|download|delete|set|change)\\b/i.test(value);
+    if(explicitAction && window.MyraCognitiveEngine?.run) {
       const result=await window.MyraCognitiveEngine.run(value);
       if(result?.handled) return result;
       if(result?.reply) return {handled:true,ok:false,message:result.reply};
     }
-    return {handled:false,agents:classify(value).map(a=>a.id)};
+    return {handled:false,agents:selected.map(a=>a.id)};
   }
   window.MyraAgentHub=Object.freeze({
     agents:()=>agents.map(({id,name})=>({id,name})),
