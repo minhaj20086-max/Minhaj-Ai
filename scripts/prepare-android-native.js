@@ -36,6 +36,15 @@ if (!manifest.includes("android.permission.POST_NOTIFICATIONS")) {
   manifest = manifest.replace("<application", '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application');
   fs.writeFileSync(manifestPath, manifest);
 }
+// Declare YouTube visible to Android 11+ package-visibility checks so the official app can be resolved.
+if (!manifest.includes('android:name="com.google.android.youtube"')) {
+  if (manifest.includes("</queries>")) {
+    manifest = manifest.replace("</queries>", '<package android:name="com.google.android.youtube" /></queries>');
+  } else {
+    manifest = manifest.replace("<application", '<queries><package android:name="com.google.android.youtube" /></queries>\n    <application');
+  }
+  fs.writeFileSync(manifestPath, manifest);
+}
 // Apply the MINHAJ AI robot artwork to every Android launcher icon density.
 const iconSource = path.join(root, "assets/minhaj-ai-icon.png");
 const resDir = path.join(android, "app/src/main/res");
