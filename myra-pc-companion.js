@@ -107,6 +107,7 @@ function start() {
         return;
       }
       if (request.type === "compute" && request.task === "ollama-chat") {
+        socket.setTimeout(130000);
         if (!ollamaEnabled) { reply(socket, { ok:false, error:"PC AI Worker বন্ধ আছে। Windows MYRA Settings থেকে এটি চালু করতে হবে।" }); return; }
         const prompt = String(request.prompt || "");
         const model = String(request.model || "").trim();
