@@ -570,7 +570,7 @@ print("মোট যোগফল:", sum(numbers))</textarea>
         const rows = [];
         if (m.ok) rows.push("এই ডিভাইস: " + m.device, "মোট RAM: " + m.totalMB + " MB", "ব্যবহৃত: " + m.usedMB + " MB (" + m.usedPercent + "%)", "OS-এ ফাঁকা: " + m.availableMB + " MB", "MYRA নিরাপদ সীমা: " + m.safeLimitPercent + "% · ফাঁকা বাজেট " + m.safeAvailableMB + " MB");
         else rows.push(m.reason || "Local RAM তথ্য পাওয়া যায়নি।");
-        if (status.peer?.ok) rows.push("Paired PC: " + status.peer.device, "PC মোট RAM: " + status.peer.totalMB + " MB", "PC-তে OS ফাঁকা: " + status.peer.availableMB + " MB", "PC নিরাপদ ফাঁকা বাজেট: " + status.peer.safeAvailableMB + " MB", "দুই ডিভাইসের হিসাবকৃত নিরাপদ headroom: " + status.combinedSafeAvailableMB + " MB");
+        if (status.peer?.ok) rows.push("Paired PC: " + status.peer.device, "PC মোট RAM: " + status.peer.totalMB + " MB", "PC-তে OS ফাঁকা: " + status.peer.availableMB + " MB", "PC নিরাপদ ফাঁকা বাজেট: " + status.peer.safeAvailableMB + " MB", "PC AI Worker: " + (status.peer.ollamaEnabled ? "চালু" : "বন্ধ"), "দুই ডিভাইসের হিসাবকৃত নিরাপদ headroom: " + status.combinedSafeAvailableMB + " MB");
         else rows.push("Paired PC: সংযুক্ত নয়");
         rows.push(status.note || "");
         statusNode.textContent = rows.join("\n");
