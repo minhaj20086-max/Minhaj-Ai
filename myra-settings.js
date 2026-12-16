@@ -528,6 +528,25 @@ print("মোট যোগফল:", sum(numbers))</textarea>
       <p class="myra-muted">দুই ডিভাইস একই Wi-Fi-তে রাখো। Windows MYRA খুলে এখানে দেখানো IP ও PIN ফোনে দাও। Windows Firewall প্রথমবার অনুমতি চাইতে পারে; শুধু Private network-এ অনুমতি দেবে।</p>
       <div id="myraPairResult" class="myra-muted" role="status" aria-live="polite"></div>
     </div>
+    <div class="myra-section" id="myraPcAiControl" style="display:none">
+      <b>🧠 PC AI Worker (Ollama)</b>
+      <p class="myra-muted">PC-তে Ollama এবং অন্তত একটি local model install থাকলে ফোনের prompt PC-তে চালানো যাবে। এটি default-এ বন্ধ থাকবে; Windows PC থেকে স্পষ্টভাবে চালু করতে হবে।</p>
+      <div id="myraPcAiState" class="myra-memory-list">AI Worker বন্ধ</div>
+      <div class="myra-actions"><button type="button" id="myraPcAiToggle">AI Worker চালু করো</button></div>
+    </div>
+    <div class="myra-section" id="myraPhoneAiPanel" style="display:none">
+      <b>💻 Paired PC-তে AI চালাও</b>
+      <p class="myra-muted">Prompt PC-তে পাঠানো হবে। PC-তে Ollama চালু ও Windows MYRA-তে AI Worker অনুমোদিত থাকতে হবে।</p>
+      <label for="myraPcAiModel">PC-তে আগে থেকে install করা Ollama model</label>
+      <div class="myra-actions">
+        <select id="myraPcAiModel" style="flex:1;min-width:0"><option value="">Model list আনো</option></select>
+        <button type="button" id="myraPcAiModels">রিফ্রেশ</button>
+      </div>
+      <label for="myraPcAiPrompt">AI Prompt</label>
+      <textarea id="myraPcAiPrompt" rows="4" maxlength="8000" style="width:100%" placeholder="PC-তে যে কাজটি করাতে চাও..."></textarea>
+      <div class="myra-actions"><button type="button" id="myraPcAiRun">PC-তে AI চালাও</button></div>
+      <div id="myraPcAiResult" class="myra-memory-list" role="status" aria-live="polite"></div>
+    </div>
     <div class="myra-section" id="myraPcTestPanel">
       <b>PC Worker পরীক্ষা</b>
       <p class="myra-muted">এই সীমিত পরীক্ষায় লেখা PC-তে পাঠিয়ে শব্দ/অক্ষর গণনা ও SHA-256 তৈরি হবে। এটি AI model inference নয়।</p>
@@ -537,6 +556,8 @@ print("মোট যোগফল:", sum(numbers))</textarea>
     </div>`;
     const statusNode = content.querySelector("#myraHybridStatus");
     if (!native) content.querySelector("#myraPcTestPanel").style.display = "none";
+    if (desktop?.setPcOllamaEnabled) content.querySelector("#myraPcAiControl").style.display = "block";
+    if (native?.runPcOllamaChat) content.querySelector("#myraPhoneAiPanel").style.display = "block";
     const pairInfo = content.querySelector("#myraPcPairInfo");
     const pairResult = content.querySelector("#myraPairResult");
     const phoneForm = content.querySelector("#myraPhonePairForm");
@@ -560,6 +581,13 @@ print("মোট যোগফল:", sum(numbers))</textarea>
         phoneForm.style.display = "none";
         try {
           const info = await desktop.getPcPairingInfo();
+          const aiState = content.querySelector("#myraPcAiState");
+          const aiToggle = content.querySelector("#myraPcAiToggle");
+          if (aiState && aiToggle) {
+            aiState.textContent = info.ollamaEnabled ? "PC AI Worker: চালু" : "PC AI Worker: বন্ধ (ডিফল্ট নিরাপদ অবস্থা)";
+            aiToggle.textContent = info.ollamaEnabled ? "AI Worker বন্ধ করো" : "AI Worker চালু করো";
+            aiToggle.dataset.enabled = info.ollamaEnabled ? "true" : "false";
+          }
           pairInfo.textContent = info.ok
             ? ["এই Windows PC-টি Pairing-এর জন্য প্রস্তুত।", "PC নাম: " + info.pcName, "LAN IP: " + (info.addresses || []).join(", "), "Port: " + info.port, "একবার ব্যবহারযোগ্য PIN: " + info.code, "PIN এই PC অ্যাপ চালু থাকা পর্যন্ত কার্যকর থাকবে।"].join("\n")
             : "PC companion worker চালু নয়।";
@@ -578,6 +606,40 @@ print("মোট যোগফল:", sum(numbers))</textarea>
       }
     };
     content.querySelector("#myraHybridRefresh").addEventListener("click", refresh);
+    content.querySelector("#myraPcAiToggle").addEventListener("click", async () => {
+      const button = content.querySelector("#myraPcAiToggle");
+      const enable = button.dataset.enabled !== "true";
+      const state = content.querySelector("#myraPcAiState");
+      state.textContent = enable ? "PC AI Worker চালু হচ্ছে..." : "PC AI Worker বন্ধ হচ্ছে...";
+      try {
+        const result = await desktop.setPcOllamaEnabled(enable);
+        state.textContent = result.ollamaEnabled ? "PC AI Worker চালু। Pair করা ফোন অনুমোদিত prompt পাঠাতে পারবে।" : "PC AI Worker বন্ধ।";
+        button.dataset.enabled = result.ollamaEnabled ? "true" : "false";
+        button.textContent = result.ollamaEnabled ? "AI Worker বন্ধ করো" : "AI Worker চালু করো";
+      } catch (error) { state.textContent = error.message || "AI Worker সেটিং বদলানো যায়নি।"; }
+    });
+    content.querySelector("#myraPcAiModels").addEventListener("click", async () => {
+      const select = content.querySelector("#myraPcAiModel");
+      const result = content.querySelector("#myraPcAiResult");
+      result.textContent = "PC-এর Ollama model list আনা হচ্ছে...";
+      try {
+        const models = await api.getPcOllamaModels();
+        select.innerHTML = "";
+        models.forEach(name => { const option = document.createElement("option"); option.value = name; option.textContent = name; select.appendChild(option); });
+        result.textContent = models.length ? models.length + "টি installed model পাওয়া গেছে।" : "PC-তে কোনো Ollama model install নেই।";
+      } catch (error) { result.textContent = error.message || "Model list পাওয়া যায়নি।"; }
+    });
+    content.querySelector("#myraPcAiRun").addEventListener("click", async () => {
+      const output = content.querySelector("#myraPcAiResult");
+      const model = content.querySelector("#myraPcAiModel").value;
+      const prompt = content.querySelector("#myraPcAiPrompt").value.trim();
+      if (!model || !prompt) { output.textContent = "একটি installed model এবং prompt বেছে দাও।"; return; }
+      output.textContent = "Prompt PC-তে পাঠানো হচ্ছে; model load হতে সময় লাগতে পারে...";
+      try {
+        const result = await api.runOllamaChat(model, prompt);
+        output.textContent = "PC: " + result.pcName + " · Model: " + result.model + "\n\n" + result.response;
+      } catch (error) { output.textContent = error.message || "PC AI inference ব্যর্থ হয়েছে।"; }
+    });
     content.querySelector("#myraPcPairButton").addEventListener("click", async () => {
       const host = content.querySelector("#myraPcHost").value.trim();
       const code = content.querySelector("#myraPcPin").value.trim();
