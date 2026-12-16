@@ -75,6 +75,19 @@
     if (!android?.runPcTextStats) throw new Error("Android companion bridge প্রয়োজন।");
     return android.runPcTextStats({ input:String(input || "") });
   }
+
+  async function getPcOllamaModels() {
+    const android = window.Capacitor?.Plugins?.MyraCommander;
+    if (!android?.getPcOllamaModels) throw new Error("Android companion bridge প্রয়োজন।");
+    const result = await android.getPcOllamaModels();
+    return result.models || [];
+  }
+
+  async function runOllamaChat(model, prompt) {
+    const android = window.Capacitor?.Plugins?.MyraCommander;
+    if (!android?.runPcOllamaChat) throw new Error("Android companion bridge প্রয়োজন।");
+    return android.runPcOllamaChat({ model:String(model || ""), prompt:String(prompt || "") });
+  }
   async function planTask(estimatedMB = 128, taskType = "general") {
     const requested = clamp(Number(estimatedMB) || 128, 1, 8192);
     const status = await getStatus();
@@ -82,11 +95,11 @@
     if (!local.ok) return { route: "cloud", reason: local.reason || "RAM তথ্য পাওয়া যায়নি।", requestedMB: requested };
     if (!local.lowMemory && local.safeAvailableMB >= requested)
       return { route: "local", device: local.device, requestedMB: requested, budgetMB: local.safeAvailableMB };
-    if (taskType === "text-stats" && status.peer?.ok && status.peer.safeAvailableMB >= requested)
+    if ((taskType === "text-stats" || taskType === "ollama-chat") && status.peer?.ok && status.peer.safeAvailableMB >= requested)
       return { route: "peer", device: status.peer.device, requestedMB: requested, budgetMB: status.peer.safeAvailableMB };
     return { route: "cloud", requestedMB: requested, reason: taskType === "text-stats" ? "নিরাপদ local বা paired PC RAM বাজেট যথেষ্ট নয়।" : "এই ধরনের কাজের PC offload adapter এখনো যুক্ত হয়নি।" };
   }
 
-  window.MyraHybridMemory = Object.freeze({ getStatus, planTask, runTextStats, snapshot });
+  window.MyraHybridMemory = Object.freeze({ getStatus, planTask, runTextStats, getPcOllamaModels, runOllamaChat, snapshot });
   console.info("[MYRA] Hybrid memory controller ready (safe local budgeting).");
 })();
