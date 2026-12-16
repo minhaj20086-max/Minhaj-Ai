@@ -8,7 +8,7 @@ const crypto = require("node:crypto");
 const http = require("node:http");
 
 const PORT = 43771;
-const pairingCode = String(crypto.randomInt(100000, 1000000));
+let pairingCode = String(crypto.randomInt(100000, 1000000));
 let pairingUsed = false;
 let ollamaEnabled = false;
 const pairedTokens = new Set();
@@ -71,7 +71,7 @@ function start() {
     socket.on("error", () => {});
     socket.on("data", chunk => {
       buffer += chunk.toString("utf8");
-      if (buffer.length > 8192) { reply(socket, { ok:false, error:"Request too large" }); return; }
+      if (buffer.length > 32768) { reply(socket, { ok:false, error:"Request too large" }); return; }
       const newline = buffer.indexOf("\n");
       if (newline < 0) return;
       let request;
@@ -96,6 +96,14 @@ function start() {
 
       const token = String(request.token || "");
       if (!pairedTokens.has(token)) { reply(socket, { ok:false, error:"Not paired" }); return; }
+      if (request.type === "unpair") {
+        pairedTokens.delete(token);
+        pairingUsed = false;
+        pairingCode = String(crypto.randomInt(100000, 1000000));
+        failedByIp.clear();
+        reply(socket, { ok:true, pairingCodeRotated:true });
+        return;
+      }
       if (request.type === "memory") {
         reply(socket, { ok:true, pcName:os.hostname(), memory:memoryInfo(), at:new Date().toISOString() });
         return;
