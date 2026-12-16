@@ -26,16 +26,16 @@
 
   function extractQuery(message) {
     let value = String(message || "").trim();
-    value = value.replace(/^(?:please\s+)?(?:ইউটিউব(?:ে|ের)?|youtube(?:\s+music)?)(?:\s+এ|\s+তে)?\s*/i, "");
-    value = value.replace(/^(?:গান|মিউজিক|song|music)\s*/i, "");
-    value = value.replace(/^(?:চালাও|বাজাও|শোনাও|play)\s*/i, "");
-    value = value.replace(/\s*(?:ইউটিউবে|youtube(?:\s+music)?(?:\s+এ|\s+তে)?|on\s+youtube)$/i, "");
-    value = value.replace(/\s*(?:গানটি|গানটা|গানখানা|গানগুলো|গান)$/i, "");
-    value = value.replace(/^play\s+/i, "");
-    value = value.replace(/\s*(?:গান|মিউজিক|song|music)?\s*(?:চালাও|বাজাও|শোনাও|play)$/i, "");
-    value = value.replace(/\s*(?:গানটি|গানটা|গানখানা|গানগুলো|গান)$/i, "");
-    value = value.replace(/^(?:গান|মিউজিক|song|music)\s*(?:চালাও|বাজাও|শোনাও|play)$/i, "");
-    return value.replace(/^[\s:：,.-]+|[\s:：,.-]+$/g, "").slice(0, 180);
+    // Remove the command wrapper, keeping only the actual song name.
+    value = value.replace(/^(?:please\\s+)?(?:ইউটিউব(?:ে|ের)?|youtube(?:\\s+music)?)(?:\\s+এ|\\s+তে)?\\s*/i, "");
+    value = value.replace(/^(?:এই\\s+)?(?:গান|মিউজিক|song|music)\\s*(?:(?:টা|টি|খানা)\\s*)?/i, "");
+    value = value.replace(/^(?:চালাও|বাজাও|শোনাও|শুনাও|প্লে(?:\\s+করে)?|play)\\s*/i, "");
+    value = value.replace(/\\s*(?:ইউটিউবে|youtube(?:\\s+music)?(?:\\s+এ|\\s+তে)?|on\\s+youtube)$/i, "");
+    // Handle natural Bengali endings such as “গান টা প্লে করো” and “গানটি চালাও”.
+    value = value.replace(/\\s*(?:(?:এই\\s+)?গান\\s*(?:টা|টি|খানা)?\\s*)?(?:প্লে|চালাও|বাজাও|শোনাও|শুনাও|শুনতে\\s+চাই|play|start)(?:\\s+(?:করে|করো|করুন|দাও|দিয়ে\\s+দাও|চালিয়ে\\s+দাও))?\\s*$/i, "");
+    value = value.replace(/\\s*(?:গান\\s*(?:টা|টি|খানা|গুলো)?|মিউজিক|song|music)$/i, "");
+    value = value.replace(/^play\\s+/i, "");
+    return value.replace(/^[\\s:：,.-]+|[\\s:：,.-]+$/g, "").slice(0, 180);
   }
 
   function ensurePlayer() {
