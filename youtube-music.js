@@ -29,7 +29,7 @@
     // Remove the command wrapper, keeping only the actual song name.
     value = value.replace(/^(?:please\s+)?(?:ইউটিউব(?:ে|ের)?|youtube(?:\s+music)?)(?:\s+এ|\s+তে)?\s*/i, "");
     value = value.replace(/^(?:এই\s+)?(?:গান|মিউজিক|song|music)\s*(?:(?:টা|টি|খানা)\s*)?/i, "");
-    value = value.replace(/^(?:চালাও|বাজাও|শোনাও|শুনাও|প্লে(?:\s+করে)?|play)\s*/i, "");
+    value = value.replace(/^(?:চালাও|বাজাও|শোনাও|শুনাও|প্লে|play)(?:\s+(?:করে|করো|করুন|দাও))?\s*/i, "");
     value = value.replace(/\s*(?:ইউটিউবে|youtube(?:\s+music)?(?:\s+এ|\s+তে)?|on\s+youtube)$/i, "");
     // Handle natural Bengali endings such as “গান টা প্লে করো” and “গানটি চালাও”.
     value = value.replace(/\s*(?:(?:এই\s+)?গান\s*(?:টা|টি|খানা)?\s*)?(?:প্লে|চালাও|বাজাও|শোনাও|শুনাও|শুনতে\s+চাই|play|start)(?:\s+(?:করে|করো|করুন|দাও|দিয়ে\s+দাও|চালিয়ে\s+দাও))?\s*$/i, "");
