@@ -39,7 +39,7 @@
   overlay.id = "myraSettingsOverlay";
   overlay.innerHTML = `<section id="myraSettingsPanel" role="dialog" aria-modal="true" aria-label="Myra Settings">
     <h2>MYRA SETTINGS</h2><p class="myra-sub">ভয়েস, সিস্টেম ও মেমোরি নিয়ন্ত্রণ</p>
-    <div class="myra-tabs"><button type="button" data-tab="settings" class="active">⚙ সেটিংস</button><button type="button" data-tab="apps">📱 Apps</button><button type="button" data-tab="team">👥 AI Team</button><button type="button" data-tab="memory">▤ মেমোরি</button><button type="button" data-tab="python">🐍 Python</button><button type="button" data-tab="repair">🛠 নিজে ঠিক করো</button><button type="button" data-tab="update">⬆ আপডেট</button></div>
+    <div class="myra-tabs"><button type="button" data-tab="settings" class="active">⚙ সেটিংস</button><button type="button" data-tab="apps">📱 Apps</button><button type="button" data-tab="team">👥 AI Team</button><button type="button" data-tab="memory">▤ মেমোরি</button><button type="button" data-tab="hybrid">▦ Hybrid RAM</button><button type="button" data-tab="python">🐍 Python</button><button type="button" data-tab="repair">🛠 নিজে ঠিক করো</button><button type="button" data-tab="update">⬆ আপডেট</button></div>
     <div id="myraSettingsContent"></div>
     <div class="myra-actions"><span id="myraSaveState" class="myra-muted" aria-live="polite">সেটিংস এই ডিভাইসে সংরক্ষিত</span><button type="button" id="myraSettingsClose">বন্ধ করুন</button></div>
   </section>`;
@@ -505,6 +505,45 @@ print("মোট যোগফল:", sum(numbers))</textarea>
       else window.open("https://github.com/minhaj20086-max/Minhaj-Ai/releases/latest","_blank","noopener");
     });
   }
+  async function renderHybridMemory() {
+    const api = window.MyraHybridMemory;
+    content.innerHTML = `<div class="myra-section">
+      <b>▦ MYRA Hybrid Memory</b>
+      <p class="myra-muted">ফোন ও Windows PC-র RAM নিরাপদ সীমার মধ্যে ব্যবহার করার Resource Manager। কোনো RAM জোর করে দখল করবে না।</p>
+      <div id="myraHybridStatus" class="myra-memory-list" role="status" aria-live="polite">ডিভাইসের RAM পরীক্ষা হচ্ছে...</div>
+      <div class="myra-actions"><button type="button" id="myraHybridRefresh">RAM আবার মাপো</button></div>
+    </div>
+    <div class="myra-section">
+      <b>ডিভাইস সংযোগ</b>
+      <p class="myra-muted">এই ডিভাইসের RAM সরাসরি মাপা যাবে। ফোন ও PC-র RAM একসঙ্গে কাজে লাগাতে দুই ডিভাইসে companion worker এবং নিরাপদ pairing service লাগবে; সেটি এখনো সংযুক্ত নয়।</p>
+      <div class="myra-row"><label>Local resource manager</label><strong style="color:#75f0bb">সক্রিয়</strong></div>
+      <div class="myra-row"><label>Phone ↔ PC paired compute</label><strong style="color:#ffcf83">পরবর্তী ধাপ</strong></div>
+      <div class="myra-row"><label>Cloud fallback</label><strong>শুধু প্রয়োজন হলে</strong></div>
+    </div>`;
+    const target = content.querySelector("#myraHybridStatus");
+    const refresh = async () => {
+      target.textContent = "RAM তথ্য সংগ্রহ হচ্ছে...";
+      try {
+        if (!api) throw new Error("myra-hybrid-memory.js লোড হয়নি।");
+        const status = await api.getStatus();
+        const m = status.local || {};
+        if (!m.ok) { target.textContent = m.reason || "এই ডিভাইসের RAM তথ্য পাওয়া যায়নি।"; return; }
+        target.textContent = [
+          "ডিভাইস: " + m.device,
+          "মোট RAM: " + m.totalMB + " MB",
+          "ব্যবহৃত RAM: " + m.usedMB + " MB (" + m.usedPercent + "%)",
+          "OS-এ উপলভ্য RAM: " + m.availableMB + " MB",
+          "MYRA-র নিরাপদ কাজের সীমা: " + m.safeLimitPercent + "% (" + m.safeBudgetMB + " MB)",
+          "বর্তমানে নিরাপদ বাজেটের মধ্যে ফাঁকা: " + m.safeAvailableMB + " MB",
+          "Low-memory warning: " + (m.lowMemory ? "হ্যাঁ" : "না"),
+          "তথ্যের উৎস: " + m.source,
+          status.note
+        ].join("\\n");
+      } catch (error) { target.textContent = error.message || "RAM পরীক্ষা ব্যর্থ হয়েছে।"; }
+    };
+    content.querySelector("#myraHybridRefresh").addEventListener("click", refresh);
+    await refresh();
+  }
   function renderMemory() {
     const memory = window.MyraMemory;
     const all = memory?.getAll?.() || {};
@@ -531,7 +570,7 @@ print("মোট যোগফল:", sum(numbers))</textarea>
     });
     content.querySelector("#myraMemoryRefresh").addEventListener("click",renderMemory);
   }
-  function render(){overlay.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));tab==="settings"?renderSettings():tab==="apps"?renderApps():tab==="team"?renderTeam():tab==="memory"?renderMemory():tab==="python"?renderPython():tab==="repair"?renderSelfRepair():renderUpdate();}
+  function render(){overlay.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));tab==="settings"?renderSettings():tab==="apps"?renderApps():tab==="team"?renderTeam():tab==="memory"?renderMemory():tab==="hybrid"?renderHybridMemory():tab==="python"?renderPython():tab==="repair"?renderSelfRepair():renderUpdate();}
   function open(){overlay.style.display="flex";tab="settings";render();}
   function close(){overlay.style.display="none";}
   overlay.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;render();}));
