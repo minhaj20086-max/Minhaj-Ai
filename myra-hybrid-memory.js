@@ -75,16 +75,16 @@
     if (!android?.runPcTextStats) throw new Error("Android companion bridge প্রয়োজন।");
     return android.runPcTextStats({ input:String(input || "") });
   }
-  async function planTask(estimatedMB = 128) {
+  async function planTask(estimatedMB = 128, taskType = "general") {
     const requested = clamp(Number(estimatedMB) || 128, 1, 8192);
     const status = await getStatus();
     const local = status.local;
     if (!local.ok) return { route: "cloud", reason: local.reason || "RAM তথ্য পাওয়া যায়নি।", requestedMB: requested };
     if (!local.lowMemory && local.safeAvailableMB >= requested)
       return { route: "local", device: local.device, requestedMB: requested, budgetMB: local.safeAvailableMB };
-    if (status.peer?.ok && status.peer.safeAvailableMB >= requested)
+    if (taskType === "text-stats" && status.peer?.ok && status.peer.safeAvailableMB >= requested)
       return { route: "peer", device: status.peer.device, requestedMB: requested, budgetMB: status.peer.safeAvailableMB };
-    return { route: "cloud", requestedMB: requested, reason: "নিরাপদ local বা paired PC RAM বাজেট যথেষ্ট নয়।" };
+    return { route: "cloud", requestedMB: requested, reason: taskType === "text-stats" ? "নিরাপদ local বা paired PC RAM বাজেট যথেষ্ট নয়।" : "এই ধরনের কাজের PC offload adapter এখনো যুক্ত হয়নি।" };
   }
 
   window.MyraHybridMemory = Object.freeze({ getStatus, planTask, runTextStats, snapshot });
