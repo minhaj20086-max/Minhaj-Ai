@@ -55,6 +55,18 @@
     return panel;
   }
 
+  async function openAndroidYouTube(url) {
+    const bridge = window.Capacitor?.Plugins?.MyraCommander;
+    if (!bridge?.openYouTube) return false;
+    try {
+      const result = await bridge.openYouTube({ url });
+      return result?.opened === true;
+    } catch (error) {
+      console.warn("Native YouTube launch failed:", error);
+      return false;
+    }
+  }
+
   async function play(query, options = {}) {
     // Final safety gate: no caller (including an AI-generated action) can
     // open YouTube unless the original user message passed explicit intent routing.
@@ -110,6 +122,11 @@
         // If public search servers are unavailable, open the official YouTube search page.
         const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(title);
         try {
+          const isAndroid = /Android/i.test(navigator.userAgent || "") ||
+            window.Capacitor?.getPlatform?.() === "android";
+          if (isAndroid && await openAndroidYouTube(url)) {
+            return { ok: true, manualPlayback: true, autoOpened: true, query: title, url, error: String(lastSearchError?.message || "") };
+          }
           if (window.MyraDesktop?.openBrowser) await window.MyraDesktop.openBrowser(url);
           else window.location.assign(url);
           return { ok: true, manualPlayback: true, query: title, url, error: String(lastSearchError?.message || "") };
@@ -138,12 +155,8 @@
           panel.querySelector(".myra-yt-autostatus").textContent = "YouTube অ্যাপে গানটি খুলছি…";
           panel.querySelector(".myra-yt-results").replaceChildren();
           panel.querySelector("iframe").src = "about:blank";
-          const fallback = encodeURIComponent(watchUrl);
-          const intentUrl = "intent://www.youtube.com/watch?v=" + encodeURIComponent(videoId) +
-            "#Intent;scheme=https;package=com.google.android.youtube;S.browser_fallback_url=" + fallback + ";end";
           try {
-            window.location.href = intentUrl;
-            return true;
+            if (await openAndroidYouTube(watchUrl)) return true;
           } catch (error) {
             console.warn("Could not open YouTube app; using embedded player:", error);
           }
