@@ -193,7 +193,10 @@ public class MyraCommanderPlugin extends Plugin {
       JSONObject response = myraPcRequest(host, port, request);
       if (!response.optBoolean("ok")) { call.reject(response.optString("error", "PC model list পাওয়া যায়নি।")); return; }
       JSObject result = new JSObject(); result.put("ok", true);
-      result.put("models", response.optJSONArray("models") == null ? new JSArray() : JSArray.from(response.optJSONArray("models")));
+      JSArray modelList = new JSArray();
+      JSONArray models = response.optJSONArray("models");
+      if (models != null) for (int i = 0; i < models.length(); i++) modelList.put(models.optString(i));
+      result.put("models", modelList);
       call.resolve(result);
     } catch (Exception e) { call.reject("PC model list পাওয়া যায়নি: " + e.getMessage()); }
   }
