@@ -118,7 +118,7 @@
           } catch (error) { lastSearchError = error; }
         }
       }
-      if (!results.length && !endpoint) {
+      if (!results.length) {
         // If public search servers are unavailable, open the official YouTube search page.
         const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(title);
         try {
@@ -137,7 +137,7 @@
       const list = panel.querySelector(".myra-yt-results");
       list.replaceChildren();
       if (!results.length) { list.textContent = "কোনো Embed করা যায় এমন ভিডিও পাওয়া যায়নি। YouTube লিংক ব্যবহার করো।"; return { ok: false, query: title, url: panel.querySelector("[data-yt-open]").href }; }
-      const playVideo = item => {
+      const playVideo = async item => {
         const videoId = String(item.videoId || "").trim();
         if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
           panel.querySelector(".myra-yt-autostatus").textContent = "YouTube থেকে সঠিক ভিডিও পাওয়া যায়নি।";
