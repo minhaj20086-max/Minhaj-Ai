@@ -1,6 +1,7 @@
 package com.minhajahmed.minhajai;
 
 import android.Manifest;
+import android.app.ActivityManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -77,6 +78,26 @@ public class MyraCommanderPlugin extends Plugin {
   private String pendingLocalSpeakText = "";
   private float pendingLocalSpeakVolume = 0.85f;
   private final Map<String, PluginCall> localSpeechCalls = new HashMap<>();
+
+  // Read Android OS memory headroom; no memory is reserved or cleared.
+  @PluginMethod
+  public void getMemoryInfo(PluginCall call) {
+    try {
+      ActivityManager manager = (ActivityManager) getContext().getSystemService(android.content.Context.ACTIVITY_SERVICE);
+      ActivityManager.MemoryInfo info = new ActivityManager.MemoryInfo();
+      manager.getMemoryInfo(info);
+      JSObject result = new JSObject();
+      result.put("ok", info.totalMem > 0);
+      result.put("totalBytes", info.totalMem);
+      result.put("availableBytes", info.availMem);
+      result.put("lowMemory", info.lowMemory);
+      result.put("thresholdBytes", info.threshold);
+      result.put("source", "android-activity-manager");
+      call.resolve(result);
+    } catch (Exception e) {
+      call.reject("Android RAM তথ্য পড়া যায়নি: " + e.getMessage());
+    }
+  }
 
   @PluginMethod
   public void notifyTaskCompleted(PluginCall call) {
