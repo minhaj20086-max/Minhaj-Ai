@@ -538,7 +538,7 @@ print("মোট যোগফল:", sum(numbers))</textarea>
           "Low-memory warning: " + (m.lowMemory ? "হ্যাঁ" : "না"),
           "তথ্যের উৎস: " + m.source,
           status.note
-        ].join("\\n");
+        ].join("\n");
       } catch (error) { target.textContent = error.message || "RAM পরীক্ষা ব্যর্থ হয়েছে।"; }
     };
     content.querySelector("#myraHybridRefresh").addEventListener("click", refresh);
