@@ -90,7 +90,7 @@ function start() {
         const token = crypto.randomBytes(32).toString("hex");
         pairedTokens.add(token);
         pairingUsed = true;
-        reply(socket, { ok:true, token, pcName:os.hostname(), memory:memoryInfo() });
+        reply(socket, { ok:true, token, pcName:os.hostname(), memory:memoryInfo(), ollamaEnabled });
         return;
       }
 
@@ -105,7 +105,7 @@ function start() {
         return;
       }
       if (request.type === "memory") {
-        reply(socket, { ok:true, pcName:os.hostname(), memory:memoryInfo(), at:new Date().toISOString() });
+        reply(socket, { ok:true, pcName:os.hostname(), memory:memoryInfo(), ollamaEnabled, at:new Date().toISOString() });
         return;
       }
       if (request.type === "compute" && request.task === "ollama-models") {
