@@ -184,8 +184,12 @@ public class MyraCommanderPlugin extends Plugin {
 
   @PluginMethod
   public void unpairPc(PluginCall call) {
-    getContext().getSharedPreferences("myra_hybrid_peer", android.content.Context.MODE_PRIVATE).edit().clear().apply();
-    call.resolve(new JSObject().put("ok", true));
+    try {
+      getContext().getSharedPreferences("myra_hybrid_peer", android.content.Context.MODE_PRIVATE).edit().clear().apply();
+      JSObject result = new JSObject();
+      result.put("ok", true);
+      call.resolve(result);
+    } catch (Exception e) { call.reject("PC pairing সরানো যায়নি: " + e.getMessage()); }
   }
 
   @PluginMethod
