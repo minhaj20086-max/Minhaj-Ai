@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld("MyraDesktop", Object.freeze({
   openFiles: location => ipcRenderer.invoke("myra:open-files", location),
   notifyTaskCompleted: payload => ipcRenderer.invoke("myra:task-completed-notification", payload),
   diagnosePC: () => ipcRenderer.invoke("minhaj:pc-diagnostics"),
+  getMemoryInfo: () => ipcRenderer.invoke("myra:memory-info"),
   repairPC: action => ipcRenderer.invoke("minhaj:pc-repair", action),
   importUpdateZip: () => ipcRenderer.invoke("minhaj:import-update-zip"),
   openBrowser: url => ipcRenderer.invoke("myra:open-browser", url),
