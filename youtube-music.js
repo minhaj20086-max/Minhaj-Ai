@@ -177,9 +177,9 @@
         button.append(img, label);
         button.addEventListener("click", () => playVideo(item));
         list.appendChild(button);
-        if (index === 0) playVideo(item);
       });
       const isAndroid = /Android/i.test(navigator.userAgent || "") || window.Capacitor?.getPlatform?.() === "android";
+      await playVideo(results[0]);
       return { ok: true, autoplayAttempted: !isAndroid, autoOpened: isAndroid, query: title, videoId: results[0].videoId, title: results[0].title, url: "https://www.youtube.com/watch?v=" + encodeURIComponent(results[0].videoId) };
     } catch (error) {
       panel.querySelector(".myra-yt-results").textContent = "সার্চ চালু হয়নি: " + String(error.message || error);
