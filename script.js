@@ -462,6 +462,14 @@
   async function answerUser(message, options = {}) {
     const text = String(message || "").trim();
     if (!text) return "";
+    if (busy) {
+      const notice = "BOSS, আগের প্রশ্নের উত্তর তৈরি হচ্ছে। একটু পর আবার পাঠাও।";
+      addChatMessage(notice, "assistant");
+      if (options.speak !== false) {
+        Promise.resolve(speak(notice)).catch(error => console.warn("MYRA busy notice voice failed:", error));
+      }
+      return notice;
+    }
     const explicitLanguage = detectLanguageCommand(text);
     const messageLanguage = explicitLanguage || detectMessageLanguage(text);
     if (!explicitLanguage) activeLanguage = messageLanguage;
@@ -547,14 +555,6 @@
         const deviceCommandHandled = await window.MyraCommander.execute(text);
         if (deviceCommandHandled) return "";
       } catch (error) { console.warn("MYRA device command routing failed; continuing to AI chat:", error); }
-    }
-    if (busy) {
-      const notice = "BOSS, আগের প্রশ্নের উত্তর তৈরি হচ্ছে। একটু পর আবার পাঠাও।";
-      addChatMessage(notice, "assistant");
-      if (options.speak !== false) {
-        Promise.resolve(speak(notice)).catch(error => console.warn("MYRA busy notice voice failed:", error));
-      }
-      return notice;
     }
 
     addChatMessage(text, "user");
