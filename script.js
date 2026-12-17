@@ -29,9 +29,11 @@
   let listeningEnabled = false;
   let restartTimer = null;
   let nativeRecognitionPending = false;
-  let activeLanguage = "bn";
-  // Start in Bengali by default; an explicit English voice command can switch it for this session.
-  localStorage.setItem("minhaj-ai-language", "bn");
+  // Restore the last explicitly selected language; Bengali is the first-run default.
+  let activeLanguage = (() => {
+    try { return localStorage.getItem("minhaj-ai-language") === "en" ? "en" : "bn"; }
+    catch (_) { return "bn"; }
+  })();
   let voiceEngineCooldownUntil = 0;
   let voiceOutputBusy = false;
 
