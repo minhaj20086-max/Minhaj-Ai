@@ -11,6 +11,7 @@ const PORT = 43771;
 let pairingCode = String(crypto.randomInt(100000, 1000000));
 let pairingUsed = false;
 let ollamaEnabled = false;
+let ollamaBusy = false;
 const pairedTokens = new Set();
 const failedByIp = new Map();
 let server;
@@ -122,9 +123,18 @@ function start() {
         if (!prompt.trim() || prompt.length > 8000 || !/^[a-zA-Z0-9._:/-]{1,100}$/.test(model)) {
           reply(socket, { ok:false, error:"Prompt বা model name সঠিক নয়; prompt সর্বোচ্চ ৮,০০০ অক্ষর।" }); return;
         }
+        if (ollamaBusy) { reply(socket, { ok:false, error:"PC-তে অন্য একটি AI কাজ চলছে। সেটি শেষ হলে আবার চেষ্টা করো।" }); return; }
+        ollamaBusy = true;
         ollamaRequest("/api/tags").then(tags => {
-          const installed = (tags.models || []).some(item => item.name === model);
+          const installed = (tags.models || []).find(item => item.name === model);
           if (!installed) throw new Error("এই model PC-তে install নেই। Ollama model list দেখে একটি installed model বেছে নাও।");
+          const mem = memoryInfo();
+          const safeAvailableMB = Math.floor(Math.min(mem.availableBytes, mem.totalBytes * 0.70) / (1024 * 1024));
+          const modelSizeMB = Math.ceil((Number(installed.size) || 0) / (1024 * 1024));
+          const estimatedNeedMB = Math.ceil(modelSizeMB * 1.20 + 512);
+          if (safeAvailableMB < estimatedNeedMB) {
+            throw new Error("PC-তে নিরাপদ RAM যথেষ্ট নয়। এই model-এর আনুমানিক প্রয়োজন " + estimatedNeedMB + " MB, নিরাপদ ফাঁকা RAM " + safeAvailableMB + " MB।");
+          }
           return ollamaRequest("/api/chat", "POST", {
             model, stream:false, keep_alive:"5m",
             messages:[{ role:"user", content:prompt }],
@@ -136,7 +146,8 @@ function start() {
           totalDuration:data.total_duration || null,
           promptEvalCount:data.prompt_eval_count || null,
           evalCount:data.eval_count || null
-        })).catch(error => reply(socket, { ok:false, error:"PC AI inference ব্যর্থ: " + error.message }));
+        })).catch(error => reply(socket, { ok:false, error:"PC AI inference ব্যর্থ: " + error.message }))
+          .finally(() => { ollamaBusy = false; });
         return;
       }
       if (request.type === "compute" && request.task === "text-stats") {
