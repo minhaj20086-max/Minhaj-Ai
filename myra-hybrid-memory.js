@@ -93,9 +93,11 @@
     const status = await getStatus();
     const local = status.local;
     if (!local.ok) return { route: "cloud", reason: local.reason || "RAM তথ্য পাওয়া যায়নি।", requestedMB: requested };
+    if (taskType === "ollama-chat" && status.peer?.ok && status.peer.ollamaEnabled && status.peer.safeAvailableMB >= requested)
+      return { route: "peer", device: status.peer.device, requestedMB: requested, budgetMB: status.peer.safeAvailableMB };
     if (!local.lowMemory && local.safeAvailableMB >= requested)
       return { route: "local", device: local.device, requestedMB: requested, budgetMB: local.safeAvailableMB };
-    if (status.peer?.ok && status.peer.safeAvailableMB >= requested && (taskType === "text-stats" || (taskType === "ollama-chat" && status.peer.ollamaEnabled)))
+    if (taskType === "text-stats" && status.peer?.ok && status.peer.safeAvailableMB >= requested)
       return { route: "peer", device: status.peer.device, requestedMB: requested, budgetMB: status.peer.safeAvailableMB };
     return { route: "cloud", requestedMB: requested, reason: taskType === "text-stats" ? "নিরাপদ local বা paired PC RAM বাজেট যথেষ্ট নয়।" : "এই ধরনের কাজের PC offload adapter এখনো যুক্ত হয়নি।" };
   }
