@@ -1,15 +1,98 @@
 <!doctype html>
 <html lang="bn">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
-  <title>MINHAJ AI</title>
-  <style>
-    * { box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; min-height: 100%; margin: 0; padding: 0; overflow: hidden; background: #ffffff; }
-    body { display: block; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06111f">
+<title>MINHAJ AI — MYRA</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,"Noto Sans Bengali",sans-serif;background:#06111f;color:#eaf8ff}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;width:100%;background:#06111f}body{min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 28%,#102d48 0%,#071727 46%,#030a13 100%);padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{height:58px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1a4a65;gap:10px}
+.brand{font-weight:800;letter-spacing:1.5px;color:#62e8ff}.brand small{display:block;font-size:10px;font-weight:500;letter-spacing:2px;color:#8db6c9}
+#settingsBtn{border:1px solid #23718c;background:#0b2a40;color:#b9f6ff;border-radius:10px;padding:9px 13px;font-size:14px}
+main{width:min(100%,680px);margin:auto;display:flex;flex-direction:column;align-items:center;gap:20px;padding:30px 0}
+.orb-wrap{width:min(62vw,250px);aspect-ratio:1;display:grid;place-items:center;position:relative}
+.orb-wrap:before,.orb-wrap:after{content:"";position:absolute;inset:3%;border:2px solid #18bde8;border-radius:50%;box-shadow:0 0 22px #00cfff66,inset 0 0 22px #00cfff33;animation:spin 14s linear infinite}
+.orb-wrap:after{inset:13%;border-style:dashed;opacity:.65;animation-direction:reverse;animation-duration:20s}
+@keyframes spin{to{transform:rotate(360deg)}}
+#voiceAnimation{position:relative;z-index:1;width:68%;height:68%;border-radius:50%;border:1px solid #3cdbff;background:radial-gradient(circle,#174b6b,#071827 72%);color:#c6faff;font-size:clamp(34px,10vw,58px);box-shadow:0 0 30px #08bce766,inset 0 0 24px #05a8d755;cursor:pointer}
+body.mic-active #voiceAnimation{border-color:#ff5267;box-shadow:0 0 35px #ff284f,inset 0 0 28px #e31c49}
+h1{font-size:23px;letter-spacing:3px;margin:0;color:#d8faff} .sub{margin:-13px 0 0;color:#8cb9cc;font-size:12px}
+.status{width:100%;max-width:560px;border:1px solid #17465f;background:#061522;border-radius:12px;padding:12px;color:#8fc6d8;font-size:12px;text-align:center;min-height:42px}
+.reply{width:100%;max-width:560px;min-height:110px;max-height:34vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid #17465f;background:#04101c;border-radius:12px;padding:15px;line-height:1.6;color:#d8f5ff}
+.command{display:flex;gap:8px;width:100%;max-width:560px}
+#commanderInput{min-width:0;flex:1;border:1px solid #26708a;background:#03111e;border-radius:11px;padding:13px;color:#e9fbff;font:inherit;outline:none}
+#runCommand{border:1px solid #2ab6d8;background:#0b6684;color:white;border-radius:11px;padding:0 18px;font-size:20px}
+.hint{color:#6e9db1;font-size:11px;text-align:center;margin:0}
+#legacyNodes{display:none!important}
+@media(min-width:700px){main{padding:48px 0}.orb-wrap{width:230px}}
+</style>
 </head>
-<body></body>
-</html>
+<body>
+<header><div class="brand">MINHAJ AI<small>MYRA PERSONAL ASSISTANT</small></div><button id="settingsBtn" type="button">⚙ সেটিংস</button></header>
+<main>
+<div class="orb-wrap"><button id="voiceAnimation" type="button" aria-label="মাইক্রোফোন চালু বা বন্ধ" aria-pressed="false">🎙</button></div>
+<h1>MYRA</h1><p class="sub">আমি প্রস্তুত, BOSS</p>
+<div class="status" id="mainStatus">সিস্টেম প্রস্তুত</div>
+<div class="reply" id="reply-stream" aria-live="polite">BOSS, আমাকে নির্দেশ দিন।</div>
+<div class="command"><input id="commanderInput" type="text" placeholder="এখানে কমান্ড লিখুন…" autocomplete="off"><button id="runCommand" type="button" aria-label="পাঠান">➤</button></div>
+<p class="hint">মাইক্রোফোন চালু করতে নীল বৃত্তে চাপ দিন</p>
+</main>
+<div id="legacyNodes" aria-hidden="true">
+<input id="userInput"><div id="reply"></div><span id="mic-label">MIC OFF</span><span id="code-mic-state">STANDBY_BLUE</span><div id="emotion"></div><div id="systemLog"></div><div id="activityProgress"></div><span id="voiceState">STANDBY</span><span id="commandState">READY</span><span id="fileState">WAITING</span><span id="fileInfo"></span><span id="systemState">READY</span><span id="networkState">CONNECTING</span><span id="coreState">STANDBY</span><input id="anyFileInput" type="file"><button id="chooseFile" type="button"></button><button id="clearCommand" type="button"></button><input id="chatImageInput" type="file"><input id="chatAudioInput" type="file"><div id="chatAttachmentStatus"></div><div id="chatAttachmentPreview"></div><button id="attachImageButton"></button><button id="attachAudioButton"></button><button id="recordVoiceButton"></button>
+</div>
+<script src="myra-music-producer.js"></script>
+<script src="myra-music-config.js"></script>
+<script src="voice-config.js"></script>
+<script src="myra-mithi-tiny.js"></script>
+<script src="connection-health.js"></script>
+<script src="coding-assistant.js"></script>
+<script src="myra-ai-teacher.js"></script>
+<script src="youtube-music.js"></script>
+<script>window.MINHAJ_AI_MITHI_HEALTH_ENDPOINT="https://minhaj-ai-voice-production.up.railway.app/api/tts/mithi/health";window.MINHAJ_AI_MITHI_TTS_ENDPOINT="https://minhaj-ai-voice-production.up.railway.app/api/tts/mithi";</script>
+<script src="myra-python-engine.js"></script>
+<script src="myra-self-repair.js"></script>
+<script src="myra-self-update.js"></script>
+<script src="myra-processing-sound.js"></script>
+<script src="myra-voice-engine.js"></script>
+<script src="myra-maya-app.js"></script>
+<script src="myra-settings.js"></script>
+<script src="myra-audio-player.js"></script>
+<script src="voice-speaker.js"></script>
+<script src="myra-bundled-voice.js"></script>
+<script src="ai-chat-bridge.js"></script>
+<script src="assistant-mode.js"></script>
+<script src="myra-memory.js"></script>
+<script src="myra-hybrid-memory.js"></script>
+<script src="myra-offline-commands.js"></script>
+<script src="myra-emotional-companion.js"></script>
+<script src="myra-ai-task-orchestrator.js"></script>
+<script src="myra-cognitive-engine.js"></script>
+<script src="myra-weather.js"></script>
+<script src="myra-commander.js"></script>
+<script src="command-router.js"></script>
+<script src="feature-loader.js"></script>
+<script src="feature-console.js"></script>
+<script src="cartoon-team.js"></script>
+<script src="cartoon-video-library.js"></script>
+<script src="cartoon-free-studio.js"></script>
+<script src="boss-toolkit.js"></script>
+<script src="myra-browser-agent.js"></script>
+<script src="myra-universal-app-agent.js"></script>
+<script src="myra-agent-hub.js"></script>
+<script src="script.js"></script>
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id),orb=$("voiceAnimation"),label=$("mic-label"),state=$("code-mic-state"),input=$("commanderInput"),visible=$("reply-stream"),hidden=$("reply");
+let micActive=false;
+const syncReply=()=>{if(visible&&hidden&&hidden.textContent.trim())visible.textContent=hidden.textContent;};
+if(hidden&&visible)new MutationObserver(syncReply).observe(hidden,{childList:true,subtree:true,characterData:true});
+window.sendCommand=async()=>{const text=String(input?.value||"").trim();if(!text)return;const sender=window.MinhajAIMain?.sendMessage;if(typeof sender!=="function"){$("mainStatus").textContent="MYRA লোড হচ্ছে—একটু পরে চেষ্টা করুন";return;}try{const pending=sender.call(window.MinhajAIMain,text);if(!pending)return;input.value="";await pending;syncReply();}catch(error){if(!input.value)input.value=text;$("mainStatus").textContent="কমান্ড পাঠাতে সমস্যা: "+(error?.message||"অজানা সমস্যা");}};
+$("runCommand")?.addEventListener("click",window.sendCommand);
+input?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();window.sendCommand();}});
+orb?.addEventListener("click",async()=>{if(micActive){window.MinhajAIMain?.stopListening?.();window.MyraSettings?.setMicrophoneEnabled?.(false);micActive=false;document.body.classList.remove("mic-active");label.textContent="MIC OFF";state.textContent="STANDBY_BLUE";orb.setAttribute("aria-pressed","false");return;}window.MyraSettings?.setMicrophoneEnabled?.(true);const started=await window.MinhajAIMain?.startListening?.();micActive=!!started;document.body.classList.toggle("mic-active",micActive);label.textContent=micActive?"LISTENING":"MIC OFF";state.textContent=micActive?"ACTIVE_RED_PULSE":"STANDBY_BLUE";orb.setAttribute("aria-pressed",String(micActive));});
+const status=$("mainStatus");window.addEventListener("minhaj-assistant-status",e=>{if(status)status.textContent=e.detail?.message||"সিস্টেম প্রস্তুত";});
+})();
+</script>
+</body></html>
