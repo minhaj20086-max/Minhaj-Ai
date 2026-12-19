@@ -458,9 +458,12 @@
     return prompt;
   }
 
+  function emitMyraBrainActivity(module, region, message) { try { window.dispatchEvent(new CustomEvent("myra:brain-activity", { detail: { module, region, message, at: Date.now() } })); } catch (_) {} }
+
   async function answerUser(message, options = {}) {
     const text = String(message || "").trim();
     if (!text) return "";
+    emitMyraBrainActivity("LANGUAGE", "language", "BOSS-এর ইনপুট ও ভাষা বিশ্লেষণ শুরু");
     if (busy) {
       const notice = "BOSS, আগের প্রশ্নের উত্তর তৈরি হচ্ছে। একটু পর আবার পাঠাও।";
       addChatMessage(notice, "assistant");
@@ -557,6 +560,7 @@
     }
 
     addChatMessage(text, "user");
+    emitMyraBrainActivity("MEMORY", "memory", "প্রাসঙ্গিক কথোপকথন ও স্মৃতি প্রস্তুত করা হচ্ছে");
     window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "BOSS", text, "user-message");
     if (input) input.value = "";
     if (emotionEl && window.MyraEmotion) {
@@ -564,6 +568,8 @@
       emotionEl.textContent = detectedEmotion;
     }
     setStatus("শুনছি, BOSS…");
+    emitMyraBrainActivity("REASONING", "reason", "প্রশ্ন বিশ্লেষণ ও উত্তর তৈরির যুক্তি-প্রক্রিয়া শুরু");
+    emitMyraBrainActivity("PLANNING", "plan", "উত্তরের ধাপ ও প্রয়োজনীয় তথ্য সাজানো হচ্ছে");
     window.MinhajUISounds?.startProcessing?.();
     busy = true;
     try {
@@ -576,12 +582,15 @@
       } else {
         answer = "AI Chat Bridge লোড হয়নি। coding-assistant.js ও ai-chat-bridge.js আগে যুক্ত করো।";
       }
+      emitMyraBrainActivity("EMOTION", "emotion", "প্রসঙ্গ ও আবেগের উপযোগী উত্তর প্রস্তুত");
       addChatMessage(answer, "assistant");
       if (/^(?:the task is complete,?\s*BOSS\.?|কাজ (?:সম্পন্ন|শেষ) হয়েছে,?\s*BOSS)/i.test(String(answer || "").trim())) {
         notifyTaskCompleted("BOSS, তোমার দেওয়া কাজটি সম্পন্ন হয়েছে।");
       }
       window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "MYRA / MINHAJ AI", answer, "assistant-reply");
+      emitMyraBrainActivity("MEMORY", "memory", "উত্তর ও কথোপকথনের প্রসঙ্গ মেমোরিতে সংরক্ষণ");
       if (options.speak !== false) {
+        emitMyraBrainActivity("SPEECH", "speech", "MYRA নারী কণ্ঠে উত্তর তৈরি ও প্লেব্যাক");
         // Start TTS in the background: never hold the chat lock while a voice
         // model takes several seconds to synthesize audio.
         setStatus("উত্তর তৈরি হয়েছে — BOSS-কে বলছি…");
