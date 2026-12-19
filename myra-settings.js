@@ -39,7 +39,7 @@
   overlay.id = "myraSettingsOverlay";
   overlay.innerHTML = `<section id="myraSettingsPanel" role="dialog" aria-modal="true" aria-label="Myra Settings">
     <h2>MYRA SETTINGS</h2><p class="myra-sub">ভয়েস, সিস্টেম ও মেমোরি নিয়ন্ত্রণ</p>
-    <div class="myra-tabs"><button type="button" data-tab="settings" class="active">⚙ সেটিংস</button><button type="button" data-tab="apps">📱 Apps</button><button type="button" data-tab="team">👥 AI Team</button><button type="button" data-tab="memory">▤ মেমোরি</button><button type="button" data-tab="hybrid">▦ Hybrid RAM</button><button type="button" data-tab="python">🐍 Python</button><button type="button" data-tab="repair">🛠 নিজে ঠিক করো</button><button type="button" data-tab="update">⬆ আপডেট</button></div>
+    <div class="myra-tabs"><button type="button" data-tab="settings" class="active">⚙ সেটিংস</button><button type="button" data-tab="apps">📱 Apps</button><button type="button" data-tab="team">👥 AI Team</button><button type="button" data-tab="memory">▤ মেমোরি</button><button type="button" data-tab="hybrid">▦ Hybrid RAM</button><button type="button" data-tab="brain">🧠 MYRA Brain</button><button type="button" data-tab="python">🐍 Python</button><button type="button" data-tab="repair">🛠 নিজে ঠিক করো</button><button type="button" data-tab="update">⬆ আপডেট</button></div>
     <div id="myraSettingsContent"></div>
     <div class="myra-actions"><span id="myraSaveState" class="myra-muted" aria-live="polite">সেটিংস এই ডিভাইসে সংরক্ষিত</span><button type="button" id="myraSettingsClose">বন্ধ করুন</button></div>
   </section>`;
@@ -694,7 +694,114 @@ print("মোট যোগফল:", sum(numbers))</textarea>
     });
     content.querySelector("#myraMemoryRefresh").addEventListener("click",renderMemory);
   }
-  function render(){overlay.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));tab==="settings"?renderSettings():tab==="apps"?renderApps():tab==="team"?renderTeam():tab==="memory"?renderMemory():tab==="hybrid"?renderHybridMemory():tab==="python"?renderPython():tab==="repair"?renderSelfRepair():renderUpdate();}
+  function renderBrain() {
+    const regions = [
+      {id:"reason",name:"যুক্তি ও বিশ্লেষণ",en:"REASONING CORTEX",desc:"প্রশ্ন ভাঙা, তথ্য তুলনা, যুক্তি যাচাই ও উত্তর তৈরি।",color:"#ff8ac7"},
+      {id:"memory",name:"স্মৃতি",en:"MEMORY NETWORK",desc:"আগের কথোপকথন ও সংরক্ষিত তথ্য থেকে প্রাসঙ্গিক স্মৃতি খোঁজা।",color:"#c59aff"},
+      {id:"language",name:"ভাষা বোঝা",en:"LANGUAGE CENTER",desc:"বাংলা ও English নির্দেশের অর্থ, প্রসঙ্গ ও উদ্দেশ্য বোঝা।",color:"#79dcff"},
+      {id:"plan",name:"পরিকল্পনা",en:"PLANNING NETWORK",desc:"কাজকে ধাপে ভাগ করা, প্রয়োজনীয় টুল নির্বাচন ও অনুমতি যাচাই।",color:"#ffd18a"},
+      {id:"emotion",name:"আবেগ মডেল",en:"EMOTION MODEL",desc:"কথার আবেগগত সুর শনাক্ত করে উপযুক্ত ভঙ্গিতে উত্তর সাজানো।",color:"#ff8d9c"},
+      {id:"vision",name:"দৃষ্টি ও উপলব্ধি",en:"PERCEPTION SYSTEM",desc:"অনুমোদিত ছবি বা ক্যামেরা ইনপুট বিশ্লেষণ করা।",color:"#8ce8b5"},
+      {id:"speech",name:"কথা বলা",en:"SPEECH OUTPUT",desc:"উত্তরকে MYRA-র সংযুক্ত নারী কণ্ঠে অডিওতে রূপান্তর করা।",color:"#8baaff"}
+    ];
+    content.innerHTML = `
+      <style>
+      .myra-brain-wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(230px,.8fr);gap:12px}
+      .myra-brain-stage{position:relative;min-height:330px;display:grid;place-items:center;overflow:hidden;border:1px solid #6b3268;border-radius:14px;background:radial-gradient(ellipse at 50% 48%,#30143d 0%,#10162d 48%,#050b19 100%)}
+      .myra-brain-stage:before,.myra-brain-stage:after{content:"";position:absolute;inset:10%;border:1px solid #a34f9b33;border-radius:50%;animation:myraBrainOrbit 18s linear infinite}
+      .myra-brain-stage:after{inset:18%;animation-duration:12s;animation-direction:reverse}
+      .myra-brain-svg{width:min(100%,510px);height:auto;max-height:330px;filter:drop-shadow(0 0 18px #ec65ce55);position:relative;z-index:1}
+      .myra-brain-pulse{animation:myraBrainPulse 2.3s ease-in-out infinite;transform-origin:center}
+      .myra-brain-path{stroke-dasharray:5 10;animation:myraBrainFlow 3s linear infinite}
+      .myra-brain-node{animation:myraBrainBlink 1.6s ease-in-out infinite alternate}
+      .myra-brain-key{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+      .myra-brain-key button{font-size:11px;padding:7px 9px}
+      .myra-brain-key button[aria-pressed="true"]{background:#54224d;border-color:#ff86d7;color:#fff}
+      .myra-brain-detail{border:1px solid #5e3564;border-radius:12px;padding:13px;background:linear-gradient(145deg,#1b1230,#071326)}
+      .myra-brain-detail h3{font-size:14px;color:#ffc2e9;margin:0 0 5px}
+      .myra-brain-meter{height:7px;border-radius:9px;background:#14283b;overflow:hidden;margin:8px 0}
+      .myra-brain-meter span{display:block;height:100%;width:60%;background:linear-gradient(90deg,#7c65ff,#ff76c8);border-radius:9px;transition:width .4s}
+      .myra-brain-feed{height:150px;overflow:auto;white-space:pre-wrap;font-size:11px;line-height:1.6;color:#b9d6e8;background:#030b18;border:1px solid #23415a;border-radius:8px;padding:9px}
+      @keyframes myraBrainOrbit{to{transform:rotate(360deg)}}@keyframes myraBrainPulse{50%{filter:brightness(1.28)}}@keyframes myraBrainFlow{to{stroke-dashoffset:-60}}@keyframes myraBrainBlink{to{opacity:.25}}
+      @media(max-width:620px){.myra-brain-wrap{grid-template-columns:1fr}.myra-brain-stage{min-height:255px}.myra-brain-svg{max-height:255px}}
+      @media(prefers-reduced-motion:reduce){.myra-brain-stage:before,.myra-brain-stage:after,.myra-brain-pulse,.myra-brain-path,.myra-brain-node{animation:none!important}}
+      </style>
+      <div class="myra-section">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:17px;color:#ffc0e9">🧠 MYRA HUMAN-LIKE BRAIN</b><span id="myraBrainState" class="myra-muted">সিস্টেম প্রস্তুত</span></div>
+        <p class="myra-muted">মেয়েলি রঙের থিমে মানুষের মস্তিষ্কের পূর্ণ anatomical-inspired 3D-style ভিজ্যুয়াল। এটি MYRA-র AI মডিউলগুলোর কাজের ধারণাগত লাইভ মানচিত্র—জৈবিক মস্তিষ্ক বা গোপন চিন্তার সরাসরি স্ক্যান নয়।</p>
+        <div class="myra-brain-wrap">
+          <div>
+            <div class="myra-brain-stage" aria-label="মানব মস্তিষ্কের অ্যানিমেটেড ভিজ্যুয়াল">
+              <svg class="myra-brain-svg" viewBox="0 0 520 340" role="img" aria-label="মানব মস্তিষ্ক, সেরিব্রাম, সেরিবেলাম ও ব্রেইনস্টেম">
+                <defs>
+                  <linearGradient id="myraBrainFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9bd6"/><stop offset=".45" stop-color="#b66be8"/><stop offset="1" stop-color="#557be8"/></linearGradient>
+                  <linearGradient id="myraBrainStem" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ff9ccf"/><stop offset="1" stop-color="#7a75df"/></linearGradient>
+                  <filter id="myraBrainGlow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                </defs>
+                <g class="myra-brain-pulse" filter="url(#myraBrainGlow)">
+                  <path d="M105 190 C75 168 81 130 105 111 C93 77 126 48 158 57 C178 24 222 33 239 49 C269 20 309 38 315 60 C352 42 385 67 380 91 C415 92 435 124 418 151 C447 174 429 208 405 217 C405 249 374 263 350 250 C330 278 294 267 281 251 C251 274 216 260 209 242 C177 263 145 243 148 218 C119 225 97 209 105 190Z" fill="url(#myraBrainFill)" stroke="#ffd0ef" stroke-width="3"/>
+                  <path d="M145 84 C123 102 148 119 132 136 C118 153 145 164 128 182 M183 56 C165 78 195 91 175 111 C159 130 187 144 169 161 C151 178 176 195 158 214 M230 51 C209 73 242 91 218 110 C198 129 229 147 207 166 C190 184 216 204 198 225 M278 52 C253 74 288 88 266 111 C245 132 277 151 252 171 C236 190 259 211 243 235 M325 66 C301 87 335 104 312 125 C293 145 325 164 301 185 C286 204 308 222 292 244 M370 92 C348 111 379 126 357 145 C337 166 366 184 347 203 C330 219 350 237 336 247 M112 150 C146 139 151 157 176 145 M191 83 C213 99 204 119 229 126 M252 74 C278 91 267 111 294 118 M314 96 C339 108 328 128 353 138 M145 201 C175 183 189 201 207 215 M230 189 C253 170 270 191 286 204 M315 204 C337 185 359 201 377 214" fill="none" stroke="#632a83" stroke-width="5" stroke-linecap="round" opacity=".65"/>
+                  <path d="M320 240 C338 221 361 217 384 229 C414 241 414 276 392 290 C367 308 329 293 320 269 C311 260 311 249 320 240Z" fill="#8c65c9" stroke="#efb9ff" stroke-width="3"/>
+                  <path d="M332 241l12 48m0-53 12 57m2-59 11 58m4-55 9 48m7-40 4 31" stroke="#e8b8ff" stroke-width="3" opacity=".8"/>
+                  <path d="M294 253 C291 278 301 293 294 316 C291 326 294 334 304 337 L332 337 C325 315 340 292 333 272" fill="url(#myraBrainStem)" stroke="#ffc3e9" stroke-width="3"/>
+                  <g fill="none" stroke="#fff0fa" stroke-width="2" opacity=".85"><path d="M125 121l28 17 18-24 24 16 22-26 24 20 25-25 22 18 24-18 22 19 27-14"/><path d="M119 181l25-11 19 21 25-14 19 19 25-15 23 18 27-17 20 18 28-13 23 17"/></g>
+                  <g fill="#fff" filter="url(#myraBrainGlow)"><circle class="myra-brain-node" cx="153" cy="138" r="4"/><circle class="myra-brain-node" cx="217" cy="104" r="4"/><circle class="myra-brain-node" cx="278" cy="121" r="4"/><circle class="myra-brain-node" cx="351" cy="145" r="4"/><circle class="myra-brain-node" cx="199" cy="211" r="4"/><circle class="myra-brain-node" cx="291" cy="205" r="4"/></g>
+                </g>
+                <g class="myra-brain-path" fill="none" stroke="#78eaff" stroke-width="2" opacity=".8"><path d="M70 80Q180 10 260 90T455 85"/><path d="M60 250Q180 330 260 240T460 260"/></g>
+              </svg>
+            </div>
+            <div class="myra-brain-key" id="myraBrainRegionButtons"></div>
+          </div>
+          <div class="myra-brain-detail">
+            <h3 id="myraBrainRegionTitle">যুক্তি ও বিশ্লেষণ</h3>
+            <div id="myraBrainRegionEnglish" class="myra-muted">REASONING CORTEX</div>
+            <p id="myraBrainRegionDesc" style="font-size:12px;line-height:1.6;color:#c9d9ec">প্রশ্ন ভাঙা, তথ্য তুলনা, যুক্তি যাচাই ও উত্তর তৈরি।</p>
+            <div class="myra-muted">ভিজ্যুয়াল অ্যাক্টিভিটি</div><div class="myra-brain-meter"><span id="myraBrainMeter"></span></div>
+            <div id="myraBrainPercent" class="myra-muted">সিমুলেশন প্রস্তুত</div>
+            <hr style="border-color:#493050;margin:14px 0">
+            <b style="font-size:12px;color:#f2c9ed">কাজের ধাপ</b><div id="myraBrainSteps" class="myra-muted" style="line-height:1.8;margin-top:7px">১. ইনপুট বোঝা<br>২. প্রসঙ্গ মিলানো<br>৩. যুক্তি যাচাই<br>৪. উত্তর সাজানো</div>
+          </div>
+        </div>
+      </div>
+      <div class="myra-section"><b>⚡ Brain Activity Monitor</b><p class="myra-muted">MYRA-র মডিউল থেকে পাওয়া ইভেন্ট এখানে দেখাবে। কোনো বাস্তব ইভেন্ট না এলে নিচে উদাহরণধর্মী সিমুলেশন দেখানো হবে।</p><div id="myraBrainFeed" class="myra-brain-feed" role="log" aria-live="polite">MYRA Brain visualizer প্রস্তুত…</div><div class="myra-actions"><button type="button" id="myraBrainDemo">ডেমো প্রসেস চালাও</button><button type="button" id="myraBrainClear">লগ পরিষ্কার</button></div></div>
+    `;
+    const feed=content.querySelector("#myraBrainFeed");
+    const stateNode=content.querySelector("#myraBrainState");
+    const meter=content.querySelector("#myraBrainMeter");
+    const percent=content.querySelector("#myraBrainPercent");
+    let selected="reason", realEventSeen=false, demoTimer=null;
+    const log=[];
+    const addLog=(message,source="SYSTEM")=>{log.push(new Date().toLocaleTimeString()+" · "+source+" · "+message);while(log.length>40)log.shift();feed.textContent=log.join("\\n");feed.scrollTop=feed.scrollHeight;};
+    const selectRegion=id=>{
+      const r=regions.find(x=>x.id===id)||regions[0];selected=r.id;
+      content.querySelector("#myraBrainRegionTitle").textContent=r.name;
+      content.querySelector("#myraBrainRegionEnglish").textContent=r.en;
+      content.querySelector("#myraBrainRegionDesc").textContent=r.desc;
+      content.querySelector("#myraBrainRegionButtons").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.region===id)));
+      const level=35+Math.round(Math.random()*55);meter.style.width=level+"%";percent.textContent="ভিজ্যুয়াল লোড: "+level+"% · ধারণাগত";
+      stateNode.textContent="ফোকাস: "+r.name;
+      addLog(r.name+" মডিউল নির্বাচন করা হয়েছে","UI");
+    };
+    const buttons=content.querySelector("#myraBrainRegionButtons");
+    regions.forEach(r=>{const b=document.createElement("button");b.type="button";b.dataset.region=r.id;b.textContent=r.name;b.setAttribute("aria-pressed","false");b.addEventListener("click",()=>selectRegion(r.id));buttons.appendChild(b);});
+    const onActivity=e=>{
+      const detail=e?.detail||{};const name=String(detail.module||detail.region||"MYRA MODULE");const message=String(detail.message||detail.action||"প্রসেসিং ইভেন্ট পাওয়া গেছে");
+      realEventSeen=true;stateNode.textContent="লাইভ ইভেন্ট · "+name;addLog(message,name);
+      const match=regions.find(r=>r.id===detail.region||r.en.toLowerCase().includes(name.toLowerCase()));
+      if(match)selectRegion(match.id);
+    };
+    ["myra:brain-activity","myra:request-start","myra:reply-ready","myra:memory-saved","myra:voice-start"].forEach(name=>window.addEventListener(name,onActivity));
+    addLog("Brain visualization চালু হয়েছে; এটি AI processing-এর ব্যাখ্যামূলক মানচিত্র","SYSTEM");
+    addLog("বাস্তব মডিউল ইভেন্টের অপেক্ষায়; কোনো event না থাকলে ডেমো চালানো যাবে","SYSTEM");
+    content.querySelector("#myraBrainDemo").addEventListener("click",()=>{
+      const steps=[["language","ইনপুটের ভাষা ও উদ্দেশ্য বোঝা"],["memory","প্রাসঙ্গিক স্মৃতি খোঁজা"],["reason","তথ্য বিশ্লেষণ ও যুক্তি যাচাই"],["plan","উত্তরের ধাপ পরিকল্পনা"],["emotion","উত্তরের ভঙ্গি নির্বাচন"],["speech","নারী কণ্ঠে উত্তর প্রস্তুত"]];
+      let i=0;clearInterval(demoTimer);stateNode.textContent="ডেমো প্রসেস চলছে";
+      demoTimer=setInterval(()=>{const item=steps[i++];if(!item){clearInterval(demoTimer);stateNode.textContent="ডেমো সম্পন্ন";addLog("ডেমো প্রসেস শেষ","DEMO");return;}selectRegion(item[0]);addLog(item[1],"DEMO");},850);
+    });
+    content.querySelector("#myraBrainClear").addEventListener("click",()=>{log.length=0;feed.textContent="লগ পরিষ্কার করা হয়েছে।";});
+    selectRegion("reason");
+  }
+  function render(){overlay.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));tab==="settings"?renderSettings():tab==="apps"?renderApps():tab==="team"?renderTeam():tab==="memory"?renderMemory():tab==="hybrid"?renderHybridMemory():tab==="brain"?renderBrain():tab==="python"?renderPython():tab==="repair"?renderSelfRepair():renderUpdate();}
   function open(){overlay.style.display="flex";tab="settings";render();}
   function close(){overlay.style.display="none";}
   overlay.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;render();}));
