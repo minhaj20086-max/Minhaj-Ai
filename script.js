@@ -576,14 +576,43 @@
       let answer;
       const languageInstruction = "\\n\\nLANGUAGE MODE: Match BOSS's language. For Bengali, use clear, standard Bangladesh Bengali, natural sentence lengths, common words, correct spelling, and natural punctuation. Avoid bookish wording and unnecessary English mixing. Speak clearly at a steady pace. For English, use simple English.";
       const voiceInstruction = "\\n\\nMYRA CONVERSATION RULES: তুমি MYRA, BOSS-এর AI assistant। BOSS-এর কথা মনোযোগ দিয়ে শুনবে, অর্থ ও প্রসঙ্গ বুঝে উত্তর দেবে। অস্পষ্ট হলে সংক্ষেপে জিজ্ঞেস করবে। BOSS কথা শেষ না করা পর্যন্ত উত্তর শুরু করবে না। MYRA নিজের অডিও চলার সময় মাইক্রোফোন চালু করবে না। কথার আবেগ বুঝে উত্তরের ভাষা ও স্বরভঙ্গি স্বাভাবিকভাবে বদলাবে—খুশিতে উজ্জ্বল, দুঃখে কোমল, উদ্বেগে আশ্বস্তকারী, রাগ বা অভিমানে সংযত ও দৃঢ়; অতিরঞ্জন করবে না। ছোট বাক্য, পরিষ্কার উচ্চারণের উপযোগী সহজ বাংলাদেশি বাংলা, সঠিক শব্দ ও স্বাভাবিক বিরাম ব্যবহার করবে। প্রশ্নের প্রয়োজন অনুযায়ী সম্পূর্ণ উত্তর দেবে; গুরুত্বপূর্ণ তথ্য, ধাপ বা ব্যাখ্যা বাদ দেবে না। সাধারণ প্রশ্নে ৩–৬টি পরিষ্কার বাক্য ব্যবহার করবে, আর BOSS বিস্তারিত চাইলে যথেষ্ট বিস্তারিত বলবে। সবসময় BOSS বলে সম্বোধন করবে। অপ্রয়োজনীয় ব্যাখ্যা, পুনরাবৃত্তি, ইমোজি, মার্কডাউন বা আক্ষরিক newline চিহ্ন উচ্চারণ করবে না। কাজ সফল না হলে সফল হয়েছে বলবে না।";
+      let speechHandledEarly = false;
       if (window.MinhajAIChat?.ask) {
-        // Two questions separated by a newline or question mark are submitted
-        // concurrently. Single questions retain the existing path.
-        const separateQuestions = text.replace(/([?؟？])\s+/g, "$1\n").split(/\r?\n/).map(item => item.trim()).filter(Boolean);
-        if (separateQuestions.length === 2 && window.MinhajAIChat.askMany) {
+        // Two questions separated by a newline or question mark are submitted concurrently.
+        const separateQuestions = text.replace(/([?؟？])\\s+/g, "$1\\n").split(/\\r?\\n/).map(item => item.trim()).filter(Boolean);
+        const isActionOrLongTask = /(খুলে দাও|চালু কর|বন্ধ কর|পাঠাও|ডিলিট|মুছে|কিনে|অর্ডার|কল কর|ফোন কর|গান চালাও|play|open|close|send|delete|buy|book|reserve|কোড|প্রোগ্রাম|তৈরি কর|ডিজাইন|বিল্ড|ডিপ্লয়|deploy|code|build|write|compose)/i.test(text);
+        const isCoding = !!(window.MinhajAICoding?.isCodingRequest?.(text));
+        // Ordinary short questions get a fast one-sentence voice answer in parallel
+        // with the complete answer. The full answer is spoken after the first line.
+        if (separateQuestions.length === 1 && options.speak !== false && !isActionOrLongTask && !isCoding && text.length <= 220) {
+          const basePrompt = buildPrompt(text) + languageInstruction + voiceInstruction;
+          const quickPrompt = basePrompt + "\\n\\nFAST VOICE FIRST: প্রথমে BOSS-এর প্রশ্নের সরাসরি, সম্পূর্ণ অর্থবোধক এক বাক্যের সংক্ষিপ্ত উত্তর দাও। কোনো ভূমিকা নয়।";
+          const fullPrompt = basePrompt + "\\n\\nFULL ANSWER: প্রথম বাক্যে সরাসরি সংক্ষিপ্ত উত্তর দাও, তারপর প্রয়োজনীয় ব্যাখ্যা যোগ করো।";
+          const quickTask = window.MinhajAIChat.ask(quickPrompt, { ...options, fast: true });
+          const fullTask = window.MinhajAIChat.ask(fullPrompt, { ...options, fast: true });
+          try {
+            const quickResult = await quickTask;
+            const quickReply = String(quickResult.reply || "").trim();
+            if (quickReply) {
+              voiceOutputBusy = true;
+              await speak(quickReply);
+              speechHandledEarly = true;
+            }
+          } catch (quickError) {
+            console.warn("MYRA fast first voice response failed; using full reply:", quickError);
+          }
+          const fullResult = await fullTask;
+          answer = String(fullResult.reply || "").trim();
+          if (speechHandledEarly) {
+            const firstSentence = answer.match(/^.*?[।.!?](?:\\s|$)/)?.[0]?.trim() || "";
+            const remainder = firstSentence ? answer.slice(firstSentence.length).trim() : "";
+            if (remainder) await speak(remainder);
+          }
+          voiceOutputBusy = false;
+        } else if (separateQuestions.length === 2 && window.MinhajAIChat.askMany) {
           const prompts = separateQuestions.map(question => buildPrompt(question) + languageInstruction + voiceInstruction);
           const replies = await window.MinhajAIChat.askMany(prompts, options);
-          answer = replies.map((reply, index) => (index === 0 ? "প্রথম প্রশ্নের উত্তর: " : "দ্বিতীয় প্রশ্নের উত্তর: ") + reply).join("\n\n");
+          answer = replies.map((reply, index) => (index === 0 ? "প্রথম প্রশ্নের উত্তর: " : "দ্বিতীয় প্রশ্নের উত্তর: ") + reply).join("\\n\\n");
         } else {
           const result = await window.MinhajAIChat.ask(buildPrompt(text) + languageInstruction + voiceInstruction, options);
           answer = result.reply;
@@ -598,10 +627,8 @@
       }
       window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "MYRA / MINHAJ AI", answer, "assistant-reply");
       emitMyraBrainActivity("MEMORY", "memory", "উত্তর ও কথোপকথনের প্রসঙ্গ মেমোরিতে সংরক্ষণ");
-      if (options.speak !== false) {
+      if (options.speak !== false && !speechHandledEarly) {
         emitMyraBrainActivity("SPEECH", "speech", "MYRA নারী কণ্ঠে উত্তর তৈরি ও প্লেব্যাক");
-        // Start TTS in the background: never hold the chat lock while a voice
-        // model takes several seconds to synthesize audio.
         setStatus("উত্তর তৈরি হয়েছে — BOSS-কে বলছি…");
         voiceOutputBusy = true;
         Promise.resolve(speak(answer)).catch(error => {
