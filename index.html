@@ -1,107 +1,47 @@
 <!doctype html>
 <html lang="bn">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffffff">
-<title>MINHAJ AI</title>
-<style>html,body{margin:0;width:100%;min-height:100%;background:#fff}body{overflow:auto}</style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050d13"><title>MINHAJ AI — MYRA</title>
+<style>
+:root{color-scheme:dark;--bg:#050b10;--panel:#09151d;--line:#173b49;--cyan:#52e9f5;--muted:#78929c;--green:#54e9a2;--red:#ff6477}
+*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:#d9f7fb;font-family:Inter,system-ui,-apple-system,"Noto Sans Bengali",sans-serif}body{min-height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#0b2732 0,#07121a 36%,#03080d 78%)}
+button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{height:42px;display:flex;align-items:center;gap:22px;padding:0 18px;border-bottom:1px solid #142b35;background:#050a0f;font-size:11px;color:#91aab2}.brand{font-weight:900;letter-spacing:2px;color:#c8faff}.topbar .spacer{flex:1}.live{color:var(--green)}
+.dashboard{height:calc(100dvh - 42px);padding:12px;display:grid;grid-template-columns:minmax(210px,19%) minmax(400px,1fr) minmax(260px,33%);gap:12px;min-height:0}
+.panel{min-width:0;min-height:0;background:linear-gradient(145deg,rgba(12,29,39,.96),rgba(5,15,22,.98));border:1px solid #1b3d4a;border-radius:18px;box-shadow:0 0 24px #00d9ff08,inset 0 0 24px #00d9ff05;overflow:hidden}.panel-head{height:42px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #15313c;color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:2px}.muted{color:var(--muted);font-size:11px;letter-spacing:0}
+.world{display:flex;flex-direction:column}.globe-wrap{height:230px;display:grid;place-items:center;position:relative;overflow:hidden}.globe{width:166px;height:166px;border-radius:50%;border:1px solid #3be4ed66;background:radial-gradient(circle at 38% 32%,#1c6371,#0a2935 55%,#06121a 72%);box-shadow:0 0 24px #1fe5f277,inset -16px -12px 25px #02080d,inset 5px 4px 20px #8dfaff33;position:relative}.globe:before{content:"";position:absolute;inset:13px;border-radius:50%;background:repeating-linear-gradient(25deg,transparent 0 17px,#8dfaff16 18px 19px),repeating-linear-gradient(100deg,transparent 0 22px,#8dfaff12 23px 24px);clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}.globe:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 35% 45%,transparent 30%,#02080b99 82%)}.world-meta{padding:0 14px 8px;color:#8baab4;font-size:10px}.news-list{padding:0 12px;overflow:auto;display:grid;gap:9px}.news-card{padding:10px;border:1px solid #183542;border-radius:10px;background:#0a1922;font-size:11px;line-height:1.45;color:#b9d3d9}.news-card b{display:block;color:#e1f9fc;margin-bottom:5px}.news-card small{color:#6e929e}
+.center{display:grid;grid-template-rows:minmax(285px,48%) minmax(220px,1fr);gap:12px;min-height:0}.core-area{display:grid;grid-template-columns:minmax(155px,30%) minmax(0,1fr);gap:12px;min-height:0}.brain-links{display:flex;flex-direction:column;justify-content:center;gap:12px;position:relative}.brain-link{height:47px;border:1px solid #164351;border-radius:12px;background:linear-gradient(90deg,#0d2632,#09151d);display:flex;align-items:center;gap:10px;padding:0 12px;color:#d6faff;font-size:11px;font-weight:900;letter-spacing:1.5px;box-shadow:0 0 12px #00dfff12}.brain-link i{font-style:normal;font-size:16px;color:var(--cyan)}.brain-link:nth-child(2) i{color:var(--green)}.brain-link:nth-child(3) i{color:#ff7385}.brain-link:nth-child(4) i{color:#aabbd0}.brain-link:after{content:"";height:1px;width:clamp(14px,4vw,55px);position:absolute;right:-20px;background:#39dce9;opacity:.65}
+.core-card{border:1px solid #1d4855;border-radius:16px;background:radial-gradient(ellipse at 50% 38%,#164653 0,#0b202a 52%,#07131b 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;min-height:0}.core-card:before{content:"";position:absolute;inset:12%;border-radius:50%;background:radial-gradient(ellipse,#63eafa1b,transparent 68%);filter:blur(12px)}.myra-figure{width:78%;height:72%;position:relative;filter:drop-shadow(0 0 18px #68efff55)}.myra-figure:before{content:"";position:absolute;width:48%;height:50%;left:26%;top:7%;border-radius:48% 48% 43% 43%;background:radial-gradient(ellipse at 50% 32%,#b9faff88,#3e9eae55 44%,#14394799 76%,transparent 78%);filter:blur(4px)}.myra-figure:after{content:"";position:absolute;left:7%;right:7%;bottom:0;height:59%;border-radius:50% 50% 10% 10% / 60% 60% 10% 10%;background:radial-gradient(ellipse at 50% 5%,#a5f6ff66,#337b8c66 42%,#0a2531 74%,transparent 76%);filter:blur(5px);clip-path:polygon(50% 0,73% 10%,100% 100%,0 100%,27% 10%)}.core-status{position:absolute;bottom:12px;border:1px solid #1c5564;background:#07151dcc;border-radius:30px;padding:8px 14px;font-size:11px;color:#b7edf2}
+.visual{display:flex;flex-direction:column}.visual-body{flex:1;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:14px;padding:18px;min-height:0}.chip-art{height:180px;position:relative;display:grid;place-items:center}.chip-layer{position:absolute;width:72%;height:43%;border:1px solid #28c9d8aa;transform:rotate(30deg) skewX(-28deg);box-shadow:0 0 18px #17d9e522;background:linear-gradient(135deg,#0c3440aa,#06141caa)}.chip-layer:nth-child(2){top:35%;}.chip-layer:nth-child(3){top:57%;}.chip-bars{position:absolute;top:20%;display:flex;gap:5px;transform:skewY(-27deg)}.chip-bars span{width:17px;height:34px;background:linear-gradient(145deg,#50e6ee88,#155464);border:1px solid #5cf5ff88}.chip-bars span:nth-child(2n){height:48px}.visual-copy h3{font-size:16px;margin:0 0 7px;color:#effcff}.visual-copy p{font-size:11px;color:#8eabb4;line-height:1.5}.suggestions{margin-top:12px;display:grid;gap:8px}.suggestions div{padding:7px 0;border-bottom:1px solid #16323c;font-size:10px;color:#a6cbd1}
+.voice{display:flex;flex-direction:column}.voice-tabs{display:flex;gap:18px}.voice-tabs span:first-child{color:var(--cyan)}.voice-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:#78949e}.bot-icon{font-size:25px;margin-bottom:18px;color:#86dce7}.voice-empty b{letter-spacing:2px;font-size:12px;color:#c6e7eb}.voice-empty p{font-size:11px;line-height:1.6;max-width:220px}.chat-stream{width:100%;max-height:48%;overflow:auto;text-align:left;margin-top:18px}.chat-line{padding:8px 10px;margin:6px 0;border:1px solid #1a3a46;border-radius:9px;background:#0b1a23;font-size:12px;line-height:1.5;overflow-wrap:anywhere}.chat-line-user{border-color:#245b63;color:#b8f5f4}.voice-input{display:flex;gap:8px;margin:12px;padding:7px;background:#18232b;border:1px solid #33434b;border-radius:13px}.voice-input input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#e6fbff;padding:7px;font-size:13px}.voice-input button{border:0;background:#123844;border-radius:9px;padding:8px 12px;color:#8ff5fa}.toolbtn{border:1px solid #22505e;background:#0a202a;color:#a8eff4;border-radius:9px;padding:7px 10px;font-size:11px}.top-actions{display:flex;gap:7px;align-items:center}
+#legacyNodes{display:none!important}
+@media(max-width:850px){body{overflow:auto}.dashboard{height:auto;min-height:calc(100dvh - 42px);grid-template-columns:1fr;grid-template-rows:auto auto auto;overflow:visible}.world{min-height:390px}.center{grid-template-rows:330px 300px}.voice{min-height:420px}.core-area{grid-template-columns:34% 1fr}.globe-wrap{height:190px}.news-list{max-height:250px}.panel{border-radius:14px}}
+@media(max-width:430px){.topbar{gap:10px;padding:0 10px;font-size:9px}.dashboard{padding:8px;gap:9px}.core-area{grid-template-columns:32% 1fr;gap:8px}.brain-link{font-size:9px;padding:0 7px;gap:5px}.myra-figure{width:90%}.visual-body{padding:12px;gap:5px}.visual-copy h3{font-size:14px}.chip-art{height:145px}}
+</style>
 </head>
 <body>
-<div id="legacyNodes" aria-hidden="true" style="display:none">
-<input id="userInput"><div id="reply"></div>
-<div id="legacyNodes-extra" hidden><span id="mic-label">MIC OFF</span><span id="code-mic-state">STANDBY_BLUE</span><div id="emotion"></div><div id="systemLog"></div><div id="activityProgress"></div><span id="voiceState">STANDBY</span><span id="commandState">READY</span><span id="fileState">WAITING</span><span id="fileInfo"></span><span id="systemState">READY</span><span id="networkState">CONNECTING</span><span id="mainStatus"></span><span id="coreState">STANDBY</span><input id="anyFileInput" type="file"><button id="chooseFile" type="button"></button><button id="clearCommand" type="button"></button><input id="chatImageInput" type="file"><input id="chatAudioInput" type="file"><div id="chatAttachmentStatus"></div><div id="chatAttachmentPreview"></div><button id="attachImageButton"></button><button id="attachAudioButton"></button><button id="recordVoiceButton"></button></div></div>
-<script src="myra-music-producer.js"></script>
-<script src="myra-music-config.js"></script>
-<script src="voice-config.js"></script>
-<script src="myra-mithi-tiny.js"></script>
-<script src="connection-health.js"></script>
-<script src="coding-assistant.js"></script>
-<script src="myra-ai-teacher.js"></script>
-<script src="youtube-music.js"></script>
+<header class="topbar"><span class="brand">◈ MINHAJ AI</span><span>MYRA SYSTEM</span><span>Feedback</span><span>Explore</span><span class="spacer"></span><span class="live">● ONLINE</span><span id="live-clock">--:--:--</span><button class="toolbtn" id="settingsBtn">⚙ Settings</button></header>
+<main class="dashboard">
+<section class="panel world"><div class="panel-head"><span>YOUR WORLD</span><span class="muted">◌　▣</span></div><div class="globe-wrap"><div class="globe"></div></div><div class="world-meta"><span id="date">আজকের আপডেট</span><br><b style="color:#e1faff">Three things for you today</b><br>Recent news and useful updates</div><div class="news-list"><article class="news-card"><b>MYRA SYSTEM</b>তোমার AI সহকারী প্রস্তুত। কমান্ড বক্স থেকে কথা বলো বা কাজের নির্দেশ দাও।<small> SYSTEM UPDATE</small></article><article class="news-card"><b>AI & TECHNOLOGY</b>নতুন প্রযুক্তি, AI এবং গুরুত্বপূর্ণ আপডেট এখানে দেখা যাবে।<small> YOUR FEED</small></article><article class="news-card"><b>QUICK ACCESS</b>Memory, Skills, Character এবং Settings থেকে MYRA-র বিভিন্ন অংশ নিয়ন্ত্রণ করো।<small> WORKSPACE</small></article></div></section>
+<section class="center">
+<div class="core-area"><nav class="brain-links"><button class="brain-link" id="memoryBtn"><i>◉</i> MEMORY</button><button class="brain-link" id="skillsBtn"><i>▣</i> SKILLS</button><button class="brain-link" id="characterBtn"><i>♙</i> CHARACTER</button><button class="brain-link" id="brainSettingsBtn"><i>⚙</i> SETTINGS</button></nav><div class="core-card"><div class="myra-figure" id="myraAvatar" role="img" aria-label="MYRA female holographic core"></div><button class="core-status" id="voiceAnimation" aria-label="MYRA voice status">◉ <span id="mainStatus">SYSTEM READY</span></button></div></div>
+<section class="panel visual"><div class="panel-head"><span>▣ VISUAL HUB <span class="muted">Ready</span></span><div class="top-actions"><button class="toolbtn" id="visualInfoBtn">Visual Info</button><button class="toolbtn" id="gestureBtn">Gesture</button></div></div><div class="visual-body"><div class="chip-art"><div class="chip-layer"></div><div class="chip-layer"></div><div class="chip-layer"></div><div class="chip-bars"><span></span><span></span><span></span><span></span><span></span></div></div><div class="visual-copy"><h3>What do you want to see?</h3><p>Ask out loud, speak or type a request and MYRA will respond.</p><div class="suggestions"><div>01　Draw a space ship blueprint</div><div>02　Show how a black hole bends light</div><div>03　Look inside a fusion reactor</div><div>04　Plan a crewed mission to Mars</div></div></div></div></section>
+</section>
+<section class="panel voice"><div class="panel-head"><div class="voice-tabs"><span>VOICE</span><span style="color:#7d929a">NOTES</span></div><div class="top-actions"><span class="muted">＋　◷　⋯</span><button class="toolbtn" id="voiceToggle">MIC</button></div></div><div class="voice-empty"><div class="bot-icon">♧</div><b id="systemState">SYSTEM READY</b><p id="reply">MYRA personal AI assistant<br>Ready to help you. BOSS, কী করতে হবে?</p><div class="chat-stream" id="reply-stream" aria-live="polite"></div></div><div class="voice-input"><input id="commanderInput" type="text" placeholder="Type to MYRA Voice..." autocomplete="off"><button id="runCommand" aria-label="Send command">➤</button></div></section>
+</main>
+<div id="legacyNodes" aria-hidden="true">
+<input id="userInput"><div id="legacyNodes-extra"><span id="mic-label">MIC OFF</span><span id="code-mic-state">STANDBY_BLUE</span><div id="emotion"></div><div id="systemLog"></div><div id="activityProgress"></div><span id="voiceState">STANDBY</span><span id="commandState">READY</span><span id="fileState">WAITING</span><span id="fileInfo"></span><span id="networkState">CONNECTING</span><span id="coreState">STANDBY</span><input id="anyFileInput" type="file"><button id="chooseFile"></button><button id="clearCommand"></button><input id="chatImageInput" type="file"><input id="chatAudioInput" type="file"><div id="chatAttachmentStatus"></div><div id="chatAttachmentPreview"></div><button id="attachImageButton"></button><button id="attachAudioButton"></button><button id="recordVoiceButton"></button><div id="process-stream"></div><div id="console-logs"></div><button id="clearConsoleButton"></button><button id="demoErrorButton"></button><span id="uptime-val"></span><span id="cpu-val"></span><div id="waveform"></div><span id="clock"></span></div>
+</div>
+<script src="myra-music-producer.js"></script><script src="myra-music-config.js"></script><script src="voice-config.js"></script><script src="myra-mithi-tiny.js"></script><script src="connection-health.js"></script><script src="coding-assistant.js"></script><script src="myra-ai-teacher.js"></script><script src="youtube-music.js"></script>
 <script>window.MINHAJ_AI_MITHI_HEALTH_ENDPOINT="https://minhaj-ai-voice-production.up.railway.app/api/tts/mithi/health";window.MINHAJ_AI_MITHI_TTS_ENDPOINT="https://minhaj-ai-voice-production.up.railway.app/api/tts/mithi";</script>
-<script src="myra-python-engine.js"></script>
-<script src="myra-self-repair.js"></script>
-<script src="myra-self-update.js"></script>
-<script src="myra-processing-sound.js"></script>
-<script src="myra-voice-engine.js"></script>
-<script src="myra-maya-app.js"></script>
-<script src="myra-settings.js"></script>
-<script src="myra-audio-player.js"></script>
-<script src="voice-speaker.js"></script>
-<script src="myra-bundled-voice.js"></script>
-<script src="ai-chat-bridge.js"></script>
-<script src="assistant-mode.js"></script>
-<script src="myra-memory.js"></script>
-<script src="myra-hybrid-memory.js"></script>
-<script src="myra-offline-commands.js"></script>
-<script src="myra-emotional-companion.js"></script>
-<script src="myra-ai-task-orchestrator.js"></script>
-<script src="myra-cognitive-engine.js"></script>
-<script src="myra-weather.js"></script>
-<script src="myra-commander.js"></script>
-<script src="command-router.js"></script>
-<script src="feature-loader.js"></script>
-<script src="feature-console.js"></script>
-<script src="cartoon-team.js"></script>
-<script src="cartoon-video-library.js"></script>
-<script src="cartoon-free-studio.js"></script>
-<script src="boss-toolkit.js"></script>
-<script src="myra-browser-agent.js"></script>
-<script src="myra-universal-app-agent.js"></script>
-<script src="myra-agent-hub.js"></script>
-<script src="script.js"></script>
+<script src="myra-python-engine.js"></script><script src="myra-self-repair.js"></script><script src="myra-self-update.js"></script><script src="myra-processing-sound.js"></script><script src="myra-voice-engine.js"></script><script src="myra-maya-app.js"></script><script src="myra-settings.js"></script><script src="myra-audio-player.js"></script><script src="voice-speaker.js"></script><script src="myra-bundled-voice.js"></script><script src="ai-chat-bridge.js"></script><script src="assistant-mode.js"></script><script src="myra-memory.js"></script><script src="myra-hybrid-memory.js"></script><script src="myra-offline-commands.js"></script><script src="myra-emotional-companion.js"></script><script src="myra-ai-task-orchestrator.js"></script><script src="myra-cognitive-engine.js"></script><script src="myra-weather.js"></script><script src="myra-commander.js"></script><script src="command-router.js"></script><script src="feature-loader.js"></script><script src="feature-console.js"></script><script src="cartoon-team.js"></script><script src="cartoon-video-library.js"></script><script src="cartoon-free-studio.js"></script><script src="boss-toolkit.js"></script><script src="myra-browser-agent.js"></script><script src="myra-universal-app-agent.js"></script><script src="myra-agent-hub.js"></script><script src="script.js"></script>
 <script>
-(()=>{"use strict";
-const $=id=>document.getElementById(id);
-const orb=$("voiceAnimation"), label=$("mic-label"), state=$("code-mic-state");
-let micActive=false;
-function processStep(message){const stream=$("process-stream");if(!stream)return;const line=document.createElement("div");line.textContent=">>> "+message;stream.append(line);while(stream.children.length>6)stream.firstElementChild.remove();}
-window.simulateProcess=name=>processStep("Scanning ["+name+"]... OK");
-const commandInput=$("commanderInput");
-window.sendCommand=async()=>{
-  const text=String(commandInput?.value||"").trim();
-  if(!text)return;
-  const sender=window.MinhajAIMain?.sendMessage;
-  if(typeof sender!=="function"){
-    const reply=$("reply");
-    if(reply)reply.textContent="MYRA এখনো প্রস্তুত হয়নি। কয়েক সেকেন্ড পর আবার চেষ্টা করো।";
-    return;
-  }
-  try{
-    const pending=sender.call(window.MinhajAIMain,text);
-    if(!pending){
-      const reply=$("reply");
-      if(reply)reply.textContent="কমান্ড পাঠানো যায়নি। লেখা মুছে ফেলা হয়নি।";
-      return;
-    }
-    commandInput.value="";
-    await pending;
-  }catch(error){
-    if(!commandInput.value)commandInput.value=text;
-    const reply=$("reply");
-    if(reply)reply.textContent="কমান্ড পাঠাতে সমস্যা হয়েছে: "+(error?.message||"অজানা সমস্যা");
-  }
-};
-$("runCommand")?.addEventListener("click",window.sendCommand);
-commandInput?.addEventListener("keydown",event=>{
-  if(event.key==="Enter"&&!event.shiftKey){
-    event.preventDefault();
-    window.sendCommand();
-  }
-});
-
-$("clearConsoleButton")?.addEventListener("click",()=>{$("console-logs")?.replaceChildren();processStep("Console cleared.");});
-$("demoErrorButton")?.addEventListener("click",()=>{const logs=$("console-logs");if(!logs)return;const line=document.createElement("div");line.className="log-error";line.textContent="[TEST] Demo warning — এটি শুধু UI পরীক্ষা।";logs.append(line);logs.scrollTop=logs.scrollHeight;});
-orb?.addEventListener("click",async()=>{if(micActive){window.MinhajAIMain?.stopListening?.();window.MyraSettings?.setMicrophoneEnabled?.(false);micActive=false;document.body.classList.remove("mic-active");label.textContent="MIC OFF";state.textContent='"STANDBY_BLUE"';orb.setAttribute("aria-pressed","false");processStep("Mic Deactivated -> Blue Normal State");return;}
-window.MyraSettings?.setMicrophoneEnabled?.(true);const started=await window.MinhajAIMain?.startListening?.();micActive=!!started;document.body.classList.toggle("mic-active",micActive);label.textContent=micActive?"LISTENING":"MIC OFF";state.textContent=micActive?'"ACTIVE_RED_PULSE"':'"STANDBY_BLUE"';orb.setAttribute("aria-pressed",String(micActive));processStep(micActive?"Mic Activated -> Red Alert Glow ON":"Microphone could not start");});
-// Reply history is rendered directly by MinhajAIMain.addChatMessage.
-
-let elapsed=0;window.setInterval(()=>{const clock=$("live-clock");if(clock)clock.textContent=new Date().toLocaleTimeString();elapsed++;const up=$("uptime-val");if(up){const h=String(Math.floor(elapsed/3600)).padStart(2,"0"),m=String(Math.floor(elapsed%3600/60)).padStart(2,"0"),s=String(elapsed%60).padStart(2,"0");up.textContent=h+":"+m+":"+s;}const bars=$("waveform");if(bars&&!bars.children.length){for(let i=0;i<28;i++){const b=document.createElement("div");b.className="wave-bar";bars.append(b);}}document.querySelectorAll(".wave-bar").forEach(b=>b.style.height=(Math.floor(Math.random()*(micActive?95:45))+10)+"%");const cpu=$("cpu-val");if(cpu)cpu.textContent="--";},1000);
+(()=>{"use strict";const $=id=>document.getElementById(id);const input=$("commanderInput"),legacy=$("userInput");
+function send(){const value=input.value.trim();if(!value)return;legacy.value=value;window.MinhajAIMain?.sendMessage?.(value);input.value="";}
+$("runCommand").addEventListener("click",send);input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();send();}});
+$("voiceToggle").addEventListener("click",()=>{$("voiceAnimation").click();});
+$("memoryBtn").addEventListener("click",()=>window.MyraSettings?.open?.());$("skillsBtn").addEventListener("click",()=>window.MyraSettings?.open?.());$("characterBtn").addEventListener("click",()=>window.MyraSettings?.open?.());$("brainSettingsBtn").addEventListener("click",()=>window.MyraSettings?.open?.());
+let mic=false;$("voiceAnimation").addEventListener("click",async()=>{mic=!mic;const started=mic?await window.MinhajAIMain?.startListening?.():false;if(!mic||!started){mic=false;window.MinhajAIMain?.stopListening?.();}document.body.classList.toggle("mic-active",mic);$("voiceAnimation").style.color=mic?"#ff7182":"#a9eaf1";$("mainStatus").textContent=mic?"LISTENING":"SYSTEM READY";});
 })();
 </script>
-<script>(()=>{const c=document.getElementById('particleCanvas');if(!c)return;const x=c.getContext('2d');let w=0,h=0,pts=[],buckets=new Map();function size(){const r=c.getBoundingClientRect();w=r.width;h=r.height;c.width=Math.max(1,Math.round(w*devicePixelRatio));c.height=Math.max(1,Math.round(h*devicePixelRatio));x.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);const density=Math.min(1100,Math.max(650,Math.floor(w*h/48)));pts=Array.from({length:density},()=>({a:Math.random()*Math.PI*2,r:Math.sqrt(Math.random())*.94,s:.42+Math.random()*.68,v:(Math.random()-.5)*.009,p:Math.random()*6.28,z:Math.random()}));}size();new ResizeObserver(size).observe(c);let t=0;function draw(){t+=.016;x.clearRect(0,0,w,h);const cx=w/2,cy=h/2,R=Math.min(w,h)*.47,breath=1+Math.sin(t*1.4)*.012;const glow=x.createRadialGradient(cx,cy,0,cx,cy,R);glow.addColorStop(0,'rgba(218,139,32,.30)');glow.addColorStop(.72,'rgba(190,105,18,.20)');glow.addColorStop(1,'rgba(160,82,12,0)');x.fillStyle=glow;x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.fill();const pos=pts.map(p=>{p.a+=p.v;const rr=R*p.r*breath;return{x:cx+Math.cos(p.a)*rr,y:cy+Math.sin(p.a)*rr*.88,r:p.s,p};});const cell=24;buckets=new Map();for(let i=0;i<pos.length;i++){const q=pos[i],key=Math.floor(q.x/cell)+','+Math.floor(q.y/cell);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(i);}x.lineWidth=.7;for(let i=0;i<pos.length;i++){const a=pos[i],gx=Math.floor(a.x/cell),gy=Math.floor(a.y/cell);for(let ox=-1;ox<=1;ox++)for(let oy=-1;oy<=1;oy++){const arr=buckets.get((gx+ox)+','+(gy+oy));if(!arr)continue;for(const j of arr){if(j<=i)continue;const b=pos[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);if(d<34){x.strokeStyle='rgba(214,145,49,'+(.18+.55*(1-d/34))+')';x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}}}}for(const a of pos){const twinkle=.62+.38*Math.sin(t*3.2+a.p.p);x.globalAlpha=twinkle;x.fillStyle=a.p.z>.82?'#e6a33b':'#c98220';x.shadowBlur=2.5+a.r*1.4;x.shadowColor='#d89532';x.beginPath();x.arc(a.x,a.y,a.r,0,Math.PI*2);x.fill();}x.globalAlpha=1;x.shadowBlur=0;requestAnimationFrame(draw);}draw();})();</script>
-<script>(()=>{const clock=document.getElementById('clock');const date=document.getElementById('date');if(!clock)return;function tick(){const now=new Date();clock.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(now);if(date)date.textContent=new Intl.DateTimeFormat('bn-BD',{timeZone:'Asia/Dhaka',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);}tick();window.setInterval(tick,1000);})();</script>
-<script>(()=>{const pill=document.getElementById('network-pill');if(!pill)return;function update(){const online=navigator.onLine; pill.lastChild.textContent=online?' Network: online':' Network: offline';const dot=pill.querySelector('.pulse');if(dot){dot.style.background=online?'#4aff93':'#ff4b5e';dot.style.boxShadow=online?'0 0 10px #4aff93':'0 0 10px #ff4b5e';}}window.addEventListener('online',update);window.addEventListener('offline',update);update();})();</script>
-</body>
-</html>
+</body></html>
