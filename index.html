@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bn">
+<html lang="bn" style="background:#050b10;color:#d9f7fb;color-scheme:dark">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050d13"><title>MINHAJ AI — MYRA</title>
@@ -18,10 +18,11 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 @media(max-width:850px){body{overflow:auto}.dashboard{height:auto;min-height:calc(100dvh - 42px);grid-template-columns:1fr;grid-template-rows:auto auto auto;overflow:visible}.world{min-height:390px}.center{grid-template-rows:330px 300px}.voice{min-height:420px}.core-area{grid-template-columns:34% 1fr}.globe-wrap{height:190px}.news-list{max-height:250px}.panel{border-radius:14px}}
 @media(max-width:430px){.topbar{gap:10px;padding:0 10px;font-size:9px}.dashboard{padding:8px;gap:9px}.core-area{grid-template-columns:32% 1fr;gap:8px}.brain-link{font-size:9px;padding:0 7px;gap:5px}.myra-figure{width:90%}.visual-body{padding:12px;gap:5px}.visual-copy h3{font-size:14px}.chip-art{height:145px}}
 </style>
+<style id="critical-white-screen-fix">html,body{background-color:#050b10!important;color:#d9f7fb!important}body{min-height:100vh!important}.dashboard{visibility:visible!important;opacity:1!important}.panel{background-color:#09151d!important;color:#d9f7fb!important}#legacyNodes{display:none!important}</style>
 </head>
-<body>
+<body style="margin:0;min-height:100vh;background:#050b10!important;color:#d9f7fb!important;overflow-x:hidden">
 <header class="topbar"><span class="brand">◈ MINHAJ AI</span><span>MYRA SYSTEM</span><span>Feedback</span><span>Explore</span><span class="spacer"></span><span class="live">● ONLINE</span><span id="live-clock">--:--:--</span><button class="toolbtn" id="settingsBtn">⚙ Settings</button></header>
-<main class="dashboard">
+<main class="dashboard" style="background:radial-gradient(ellipse at 50% 20%,#0b2732 0,#07121a 36%,#03080d 78%);color:#d9f7fb">
 <section class="panel world"><div class="panel-head"><span>YOUR WORLD</span><span class="muted">◌　▣</span></div><div class="globe-wrap"><div class="globe"></div></div><div class="world-meta"><span id="date">আজকের আপডেট</span><br><b style="color:#e1faff">Three things for you today</b><br>Recent news and useful updates</div><div class="news-list"><article class="news-card"><b>MYRA SYSTEM</b>তোমার AI সহকারী প্রস্তুত। কমান্ড বক্স থেকে কথা বলো বা কাজের নির্দেশ দাও।<small> SYSTEM UPDATE</small></article><article class="news-card"><b>AI & TECHNOLOGY</b>নতুন প্রযুক্তি, AI এবং গুরুত্বপূর্ণ আপডেট এখানে দেখা যাবে।<small> YOUR FEED</small></article><article class="news-card"><b>QUICK ACCESS</b>Memory, Skills, Character এবং Settings থেকে MYRA-র বিভিন্ন অংশ নিয়ন্ত্রণ করো।<small> WORKSPACE</small></article></div></section>
 <section class="center">
 <div class="core-area"><nav class="brain-links"><button class="brain-link" id="memoryBtn"><i>◉</i> MEMORY</button><button class="brain-link" id="skillsBtn"><i>▣</i> SKILLS</button><button class="brain-link" id="characterBtn"><i>♙</i> CHARACTER</button><button class="brain-link" id="brainSettingsBtn"><i>⚙</i> SETTINGS</button></nav><div class="core-card"><div class="myra-figure" id="myraAvatar" role="img" aria-label="MYRA female holographic core"></div><button class="core-status" id="voiceAnimation" aria-label="MYRA voice status">◉ <span id="mainStatus">SYSTEM READY</span></button></div></div>
