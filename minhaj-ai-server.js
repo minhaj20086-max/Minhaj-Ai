@@ -82,7 +82,7 @@ function send(res, status, body, type = "application/json; charset=utf-8") {
   res.end(body);
 }
 
-async function requestGemini(message, systemPrompt) {
+async function requestGemini(message, systemPrompt, fast = false) {
   if (!GEMINI_API_KEY) throw new Error("GEMINI_API_KEY is not configured on the server");
   const url = "https://generativelanguage.googleapis.com/v1beta/models/" +
     encodeURIComponent(GEMINI_MODEL) + ":generateContent";
@@ -95,9 +95,9 @@ async function requestGemini(message, systemPrompt) {
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: systemPrompt }] },
       contents: [{ role: "user", parts: [{ text: message }] }],
-      generationConfig: { temperature: 0.7 }
+      generationConfig: fast ? { temperature: 0.35, maxOutputTokens: 320 } : { temperature: 0.7 }
     }),
-    signal: AbortSignal.timeout(10000)
+    signal: AbortSignal.timeout(fast ? 7000 : 10000)
   });
   if (!upstream.ok) {
     const detail = await upstream.text();
@@ -116,7 +116,7 @@ async function requestGemini(message, systemPrompt) {
   return reply;
 }
 
-async function requestCloudflare(message, systemPrompt) {
+async function requestCloudflare(message, systemPrompt, fast = false) {
   if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
     throw new Error("CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are not configured on the server");
   }
@@ -134,9 +134,10 @@ async function requestCloudflare(message, systemPrompt) {
         { role: "system", content: systemPrompt },
         { role: "user", content: message }
       ],
-      temperature: 0.7
+      temperature: fast ? 0.35 : 0.7,
+      max_tokens: fast ? 320 : 1000
     }),
-    signal: AbortSignal.timeout(60000)
+    signal: AbortSignal.timeout(fast ? 12000 : 60000)
   });
   if (!upstream.ok) {
     const detail = await upstream.text();
@@ -149,7 +150,7 @@ async function requestCloudflare(message, systemPrompt) {
   return reply.trim();
 }
 
-async function requestLegacyAI(message, systemPrompt) {
+async function requestLegacyAI(message, systemPrompt, fast = false) {
   if (!AI_API_KEY) throw new Error("No AI provider is configured: add Gemini or Cloudflare credentials");
   const upstream = await fetch(AI_API_URL, {
     method: "POST",
@@ -160,9 +161,10 @@ async function requestLegacyAI(message, systemPrompt) {
         { role: "system", content: systemPrompt },
         { role: "user", content: message }
       ],
-      temperature: 0.7
+      temperature: fast ? 0.35 : 0.7,
+      max_tokens: fast ? 320 : 1000
     }),
-    signal: AbortSignal.timeout(60000)
+    signal: AbortSignal.timeout(fast ? 12000 : 60000)
   });
   if (!upstream.ok) {
     const detail = await upstream.text();
@@ -177,15 +179,44 @@ async function requestLegacyAI(message, systemPrompt) {
 
 const chatProviderCooldowns = new Map();
 
-async function requestAI(message) {
-  const systemPrompt = "তুমি MINHAJ AI। BOSS-কে বাংলায় সহজ, সম্মানজনক ও বাস্তবসম্মতভাবে সাহায্য করবে। দেওয়া শেয়ার্ড মেমোরি ও টিমের ভূমিকা প্রাসঙ্গিক হলে ব্যবহার করবে। নিজেকে আলাদা বাহ্যিক AI সিস্টেম বলে দাবি করবে না।";
+const fastChatCache = new Map();
+const fastChatInflight = new Map();
+const FAST_CACHE_TTL_MS = 45_000;
+function canCacheFastReply(message) {
+  return !/(আজ|এখন|এই মুহূর্তে|সময়|সময়|কয়টা|কটা|আবহাওয়া|আবহাওয়া|weather|temperature|news|খবর|লাইভ|বর্তমান|latest|price|দাম|স্টক|balance|ব্যালেন্স|খুলে দাও|চালু কর|বন্ধ কর|পাঠাও|ডিলিট|মুছে|কিনে|অর্ডার|কল কর|ফোন কর|গান চালাও|play|open|close|send|delete|buy|book|reserve)/i.test(message);
+}
+async function requestAI(message, options = {}) {
+  const fast = options.fast === true;
+  const cacheable = fast && message.length <= 1800 && canCacheFastReply(message);
+  const cacheKey = cacheable ? require("node:crypto").createHash("sha256").update(message).digest("hex") : "";
+  if (cacheable) {
+    const cached = fastChatCache.get(cacheKey);
+    if (cached && Date.now() - cached.at < FAST_CACHE_TTL_MS) return cached.reply;
+    if (fastChatInflight.has(cacheKey)) return fastChatInflight.get(cacheKey);
+  }
+  const task = requestAIUncached(message, fast);
+  if (cacheable) {
+    fastChatInflight.set(cacheKey, task);
+    try {
+      const reply = await task;
+      fastChatCache.set(cacheKey, { reply, at: Date.now() });
+      if (fastChatCache.size > 250) fastChatCache.delete(fastChatCache.keys().next().value);
+      return reply;
+    } finally {
+      fastChatInflight.delete(cacheKey);
+    }
+  }
+  return task;
+}
+async function requestAIUncached(message, fast) {
+  const systemPrompt = "তুমি MINHAJ AI। BOSS-কে বাংলায় সহজ, সম্মানজনক ও বাস্তবসম্মতভাবে সাহায্য করবে। দেওয়া শেয়ার্ড মেমোরি ও টিমের ভূমিকা প্রাসঙ্গিক হলে ব্যবহার করবে। নিজেকে আলাদা বাহ্যিক AI সিস্টেম বলে দাবি করবে না." + (fast ? " সাধারণ প্রশ্নে সরাসরি মূল উত্তর দেবে; সাধারণত ১–৩টি ছোট বাক্য। অপ্রয়োজনীয় ভূমিকা বাদ দেবে। জটিল প্রশ্নে প্রয়োজনীয় গুরুত্বপূর্ণ ধাপ বাদ দেবে না।" : "");
   const now = Date.now();
   const providers = [
     // Keep Gemini first, but temporarily bypass providers that just returned
     // overload/rate-limit/timeout errors so the next message is faster.
-    { name: "Gemini", key: "gemini", enabled: Boolean(GEMINI_API_KEY), run: () => requestGemini(message, systemPrompt) },
-    { name: "Cloudflare Workers AI", key: "cloudflare", enabled: Boolean(CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN), run: () => requestCloudflare(message, systemPrompt) },
-    { name: "Legacy AI", key: "legacy", enabled: Boolean(AI_API_KEY), run: () => requestLegacyAI(message, systemPrompt) }
+    { name: "Gemini", key: "gemini", enabled: Boolean(GEMINI_API_KEY), run: () => requestGemini(message, systemPrompt, fast) },
+    { name: "Cloudflare Workers AI", key: "cloudflare", enabled: Boolean(CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_API_TOKEN), run: () => requestCloudflare(message, systemPrompt, fast) },
+    { name: "Legacy AI", key: "legacy", enabled: Boolean(AI_API_KEY), run: () => requestLegacyAI(message, systemPrompt, fast) }
   ];
   const errors = [];
   for (const provider of providers) {
@@ -599,7 +630,7 @@ const server = http.createServer(async (req, res) => {
       const message = String(input.message || "").trim();
       if (!message) return send(res, 400, JSON.stringify({ error: "Message is required" }));
       if (message.length > 30000) return send(res, 413, JSON.stringify({ error: "Message exceeds 30000 characters" }));
-      const reply = await requestAI(message);
+      const reply = await requestAI(message, { fast: input.fast === true });
       return send(res, 200, JSON.stringify({ reply }));
     } catch (error) {
       console.error("AI chat error:", error.message);
