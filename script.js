@@ -579,11 +579,11 @@
       if (window.MinhajAIChat?.ask) {
         // Two newline-separated questions are submitted concurrently. Single
         // questions retain the existing path and response behavior.
-        const separateQuestions = text.split(/\\r?\\n/).map(item => item.trim()).filter(Boolean);
+        const separateQuestions = text.split(/\r?\n/).map(item => item.trim()).filter(Boolean);
         if (separateQuestions.length === 2 && window.MinhajAIChat.askMany) {
           const prompts = separateQuestions.map(question => buildPrompt(question) + languageInstruction + voiceInstruction);
           const replies = await window.MinhajAIChat.askMany(prompts, options);
-          answer = replies.map((reply, index) => (index === 0 ? "প্রথম প্রশ্নের উত্তর: " : "দ্বিতীয় প্রশ্নের উত্তর: ") + reply).join("\\n\\n");
+          answer = replies.map((reply, index) => (index === 0 ? "প্রথম প্রশ্নের উত্তর: " : "দ্বিতীয় প্রশ্নের উত্তর: ") + reply).join("\n\n");
         } else {
           const result = await window.MinhajAIChat.ask(buildPrompt(text) + languageInstruction + voiceInstruction, options);
           answer = result.reply;
