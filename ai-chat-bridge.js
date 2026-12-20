@@ -92,5 +92,16 @@
     return { ok: true, isCoding, isSongwriting, reply: reply.trim() };
   }
 
-  global.MinhajAIChat = Object.assign(global.MinhajAIChat || {}, { ask });
+  // Run up to two independent questions at the same time. Promise.all preserves
+  // the user's question order while allowing both provider requests to overlap.
+  async function askMany(messages, options) {
+    const questions = Array.isArray(messages)
+      ? messages.map(value => String(value || "").trim()).filter(Boolean).slice(0, 2)
+      : [];
+    if (!questions.length) throw new Error("প্রথমে প্রশ্ন লিখো।");
+    const results = await Promise.all(questions.map(message => ask(message, options)));
+    return results.map(result => result.reply);
+  }
+
+  global.MinhajAIChat = Object.assign(global.MinhajAIChat || {}, { ask, askMany });
 })(window);
