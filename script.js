@@ -577,9 +577,9 @@
       const languageInstruction = "\\n\\nLANGUAGE MODE: Match BOSS's language. For Bengali, use clear, standard Bangladesh Bengali, natural sentence lengths, common words, correct spelling, and natural punctuation. Avoid bookish wording and unnecessary English mixing. Speak clearly at a steady pace. For English, use simple English.";
       const voiceInstruction = "\\n\\nMYRA CONVERSATION RULES: তুমি MYRA, BOSS-এর AI assistant। BOSS-এর কথা মনোযোগ দিয়ে শুনবে, অর্থ ও প্রসঙ্গ বুঝে উত্তর দেবে। অস্পষ্ট হলে সংক্ষেপে জিজ্ঞেস করবে। BOSS কথা শেষ না করা পর্যন্ত উত্তর শুরু করবে না। MYRA নিজের অডিও চলার সময় মাইক্রোফোন চালু করবে না। কথার আবেগ বুঝে উত্তরের ভাষা ও স্বরভঙ্গি স্বাভাবিকভাবে বদলাবে—খুশিতে উজ্জ্বল, দুঃখে কোমল, উদ্বেগে আশ্বস্তকারী, রাগ বা অভিমানে সংযত ও দৃঢ়; অতিরঞ্জন করবে না। ছোট বাক্য, পরিষ্কার উচ্চারণের উপযোগী সহজ বাংলাদেশি বাংলা, সঠিক শব্দ ও স্বাভাবিক বিরাম ব্যবহার করবে। প্রশ্নের প্রয়োজন অনুযায়ী সম্পূর্ণ উত্তর দেবে; গুরুত্বপূর্ণ তথ্য, ধাপ বা ব্যাখ্যা বাদ দেবে না। সাধারণ প্রশ্নে ৩–৬টি পরিষ্কার বাক্য ব্যবহার করবে, আর BOSS বিস্তারিত চাইলে যথেষ্ট বিস্তারিত বলবে। সবসময় BOSS বলে সম্বোধন করবে। অপ্রয়োজনীয় ব্যাখ্যা, পুনরাবৃত্তি, ইমোজি, মার্কডাউন বা আক্ষরিক newline চিহ্ন উচ্চারণ করবে না। কাজ সফল না হলে সফল হয়েছে বলবে না।";
       if (window.MinhajAIChat?.ask) {
-        // Two newline-separated questions are submitted concurrently. Single
-        // questions retain the existing path and response behavior.
-        const separateQuestions = text.split(/\r?\n/).map(item => item.trim()).filter(Boolean);
+        // Two questions separated by a newline or question mark are submitted
+        // concurrently. Single questions retain the existing path.
+        const separateQuestions = text.replace(/([?؟？])\\s+/g, "$1\\n").split(/\\r?\\n/).map(item => item.trim()).filter(Boolean);
         if (separateQuestions.length === 2 && window.MinhajAIChat.askMany) {
           const prompts = separateQuestions.map(question => buildPrompt(question) + languageInstruction + voiceInstruction);
           const replies = await window.MinhajAIChat.askMany(prompts, options);
