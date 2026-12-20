@@ -579,7 +579,7 @@
       if (window.MinhajAIChat?.ask) {
         // Two questions separated by a newline or question mark are submitted
         // concurrently. Single questions retain the existing path.
-        const separateQuestions = text.replace(/([?؟？])\\s+/g, "$1\\n").split(/\\r?\\n/).map(item => item.trim()).filter(Boolean);
+        const separateQuestions = text.replace(/([?؟？])\s+/g, "$1\n").split(/\r?\n/).map(item => item.trim()).filter(Boolean);
         if (separateQuestions.length === 2 && window.MinhajAIChat.askMany) {
           const prompts = separateQuestions.map(question => buildPrompt(question) + languageInstruction + voiceInstruction);
           const replies = await window.MinhajAIChat.askMany(prompts, options);
