@@ -39,7 +39,7 @@
   overlay.id = "myraSettingsOverlay";
   overlay.innerHTML = `<section id="myraSettingsPanel" role="dialog" aria-modal="true" aria-label="Myra Settings">
     <h2>MYRA SETTINGS</h2><p class="myra-sub">ভয়েস, সিস্টেম ও মেমোরি নিয়ন্ত্রণ</p>
-    <div class="myra-tabs"><button type="button" data-tab="settings" class="active">⚙ সেটিংস</button><button type="button" data-tab="apps">📱 Apps</button><button type="button" data-tab="team">👥 AI Team</button><button type="button" data-tab="memory">▤ মেমোরি</button><button type="button" data-tab="hybrid">▦ Hybrid RAM</button><button type="button" data-tab="brain">🧠 MYRA Brain</button><button type="button" data-tab="python">🐍 Python</button><button type="button" data-tab="repair">🛠 নিজে ঠিক করো</button><button type="button" data-tab="update">⬆ আপডেট</button></div>
+    <div class="myra-tabs"><button type="button" data-tab="settings" class="active">⚙ সেটিংস</button><button type="button" data-tab="voiceStudio">🎙 Voice Studio</button><button type="button" data-tab="apps">📱 Apps</button><button type="button" data-tab="team">👥 AI Team</button><button type="button" data-tab="memory">▤ মেমোরি</button><button type="button" data-tab="hybrid">▦ Hybrid RAM</button><button type="button" data-tab="brain">🧠 MYRA Brain</button><button type="button" data-tab="python">🐍 Python</button><button type="button" data-tab="repair">🛠 নিজে ঠিক করো</button><button type="button" data-tab="update">⬆ আপডেট</button></div>
     <div id="myraSettingsContent"></div>
     <div class="myra-actions"><span id="myraSaveState" class="myra-muted" aria-live="polite">সেটিংস এই ডিভাইসে সংরক্ষিত</span><button type="button" id="myraSettingsClose">বন্ধ করুন</button></div>
   </section>`;
@@ -801,7 +801,58 @@ print("মোট যোগফল:", sum(numbers))</textarea>
     content.querySelector("#myraBrainClear").addEventListener("click",()=>{log.length=0;feed.textContent="লগ পরিষ্কার করা হয়েছে।";});
     selectRegion("reason");
   }
-  function render(){overlay.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));tab==="settings"?renderSettings():tab==="apps"?renderApps():tab==="team"?renderTeam():tab==="memory"?renderMemory():tab==="hybrid"?renderHybridMemory():tab==="brain"?renderBrain():tab==="python"?renderPython():tab==="repair"?renderSelfRepair():renderUpdate();}
+  function renderVoiceStudio() {
+    const styles = [
+      {id:"neutral",name:"স্বাভাবিক",desc:"পরিষ্কার ও দৈনন্দিন কথার ধরন",sample:"হ্যালো BOSS, আমি MYRA। কীভাবে সাহায্য করতে পারি?"},
+      {id:"affection",name:"মিষ্টি ও মায়াবী",desc:"নরম, স্নেহপূর্ণ ও উষ্ণ ভঙ্গি",sample:"BOSS, তোমার সঙ্গে কথা বলতে আমার ভালো লাগে।"},
+      {id:"laugh",name:"হাসিখুশি",desc:"প্রাণবন্ত ও আনন্দময় ভঙ্গি",sample:"হাহা BOSS! দারুণ মজা তো!"},
+      {id:"anger",name:"দৃঢ় / রাগী",desc:"দৃঢ়, স্পষ্ট ও জোরালো ভঙ্গি",sample:"BOSS, এটা ঠিক হয়নি। বিষয়টা এবার পরিষ্কার করে বলি।"},
+      {id:"sad",name:"আবেগী / শান্ত",desc:"ধীর, কোমল ও আবেগপূর্ণ ভঙ্গি",sample:"BOSS, মন খারাপ কোরো না। আমি তোমার কথা শুনছি।"},
+      {id:"shy",name:"লাজুক",desc:"লাজুক ও কোমল ভঙ্গি",sample:"আচ্ছা BOSS… তুমি এমন বললে আমার একটু লজ্জা লাগে।"}
+    ];
+    const selected = styles.some(x=>x.id===settings.voiceStyle) ? settings.voiceStyle : "neutral";
+    content.innerHTML = `<div class="myra-section">
+      <b>🎙 MYRA Voice Studio</b>
+      <p class="myra-muted">MYRA-র প্রধান Mithi Tiny / Charvi নারী কণ্ঠ অপরিবর্তিত রেখে কথার আবেগ, গতি ও বলার ভঙ্গি বেছে নিন। নির্বাচিত ভঙ্গি এই ডিভাইসে সংরক্ষিত হবে।</p>
+      <div class="myra-row"><b>প্রধান কণ্ঠ</b><strong style="color:#56eaff">Mithi Tiny · Charvi</strong></div>
+      <div class="myra-row"><b>ইঞ্জিনের ধরন</b><span class="myra-muted">একটি নারী কণ্ঠ, একাধিক আবেগ/স্টাইল</span></div>
+      <div id="myraVoiceStyleList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin-top:12px"></div>
+      <p id="myraVoiceStyleStatus" class="myra-muted" aria-live="polite">বর্তমান স্টাইল: ${styles.find(x=>x.id===selected).name}</p>
+      <div class="myra-actions"><button type="button" id="myraVoiceStyleTest">নির্বাচিত কণ্ঠ পরীক্ষা</button><button type="button" id="myraVoiceStyleStop">অডিও থামাও</button><button type="button" id="myraVoiceStyleDefault">ডিফল্টে ফেরাও</button></div>
+      <p class="myra-muted">নোট: এই সংস্করণে আলাদা পাঁচ/ছয়টি মানুষের মতো পৃথক ভয়েস নয়; একই Charvi কণ্ঠে ভিন্ন আবেগ ও বলার ধরন প্রয়োগ হয়। সম্পূর্ণ আলাদা কণ্ঠ যোগ করতে অতিরিক্ত voice model ও server support লাগবে।</p>
+    </div>`;
+    const list=content.querySelector("#myraVoiceStyleList");
+    const status=content.querySelector("#myraVoiceStyleStatus");
+    const draw=()=>{
+      list.replaceChildren();
+      styles.forEach(style=>{
+        const button=document.createElement("button");
+        button.type="button";
+        button.style.cssText="text-align:left;padding:12px;border-radius:10px;white-space:normal;min-height:76px";
+        button.classList.toggle("active",settings.voiceStyle===style.id);
+        button.setAttribute("aria-pressed",String(settings.voiceStyle===style.id));
+        const title=document.createElement("b");title.textContent=style.name;
+        const desc=document.createElement("div");desc.className="myra-muted";desc.textContent=style.desc;
+        button.append(title,desc);
+        button.addEventListener("click",()=>{updateSetting("voiceStyle",style.id);status.textContent="✓ "+style.name+" স্টাইল সংরক্ষিত হয়েছে।";draw();});
+        list.append(button);
+      });
+    };
+    draw();
+    content.querySelector("#myraVoiceStyleTest").addEventListener("click",async()=>{
+      const engine=window.MyraMithiTiny;
+      if(!engine){status.textContent="Mithi Tiny voice module পাওয়া যায়নি।";return;}
+      const style=styles.find(x=>x.id===settings.voiceStyle)||styles[0];
+      status.textContent=style.name+" কণ্ঠের নমুনা তৈরি হচ্ছে...";
+      try{
+        const result=await engine.speak(style.sample,"bn",settings.volume,{emotion:style.id});
+        status.textContent=result.spoken?"✓ "+style.name+" নমুনা প্লে হয়েছে।":"কণ্ঠ পরীক্ষা ব্যর্থ: "+(result.reason||"অজানা সমস্যা");
+      }catch(error){status.textContent="কণ্ঠ পরীক্ষা ব্যর্থ: "+(error.message||error);}
+    });
+    content.querySelector("#myraVoiceStyleStop").addEventListener("click",()=>{window.MyraMithiTiny?.stop?.();status.textContent="ভয়েস প্লেব্যাক থামানো হয়েছে।";});
+    content.querySelector("#myraVoiceStyleDefault").addEventListener("click",()=>{updateSetting("voiceStyle","neutral");status.textContent="ডিফল্ট স্বাভাবিক কণ্ঠ নির্বাচন করা হয়েছে।";draw();});
+  }
+  function render(){overlay.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));tab==="settings"?renderSettings():tab==="voiceStudio"?renderVoiceStudio():tab==="apps"?renderApps():tab==="team"?renderTeam():tab==="memory"?renderMemory():tab==="hybrid"?renderHybridMemory():tab==="brain"?renderBrain():tab==="python"?renderPython():tab==="repair"?renderSelfRepair():renderUpdate();}
   function open(){overlay.style.display="flex";tab="settings";render();}
   function close(){overlay.style.display="none";}
   overlay.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.tab;render();}));
