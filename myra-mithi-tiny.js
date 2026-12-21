@@ -69,7 +69,11 @@
   });
 
   function getEmotion(text, requested) {
-    const emotion = requested && emotionProfiles[requested] ? requested : detectEmotion(text);
+    const detected = detectEmotion(text);
+    let savedStyle = "neutral";
+    try { savedStyle = JSON.parse(localStorage.getItem("myra_settings_v1") || "{}").voiceStyle || "neutral"; } catch (_) {}
+    const preferred = requested && emotionProfiles[requested] ? requested : (detected !== "neutral" ? detected : savedStyle);
+    const emotion = emotionProfiles[preferred] ? preferred : "neutral";
     return { emotion, ...emotionProfiles[emotion] };
   }
 
