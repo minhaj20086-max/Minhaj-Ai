@@ -72,6 +72,15 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 .monitor-panel .visual-body{display:block!important;padding:12px!important}
 .myra-monitor-screen{position:relative;min-height:250px;background:#02070b;border:1px solid #1a5260;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .myra-monitor-screen iframe,.myra-monitor-screen video{width:100%;height:100%;min-height:250px;border:0;background:#02070b}
+.myra-monitor-screen{align-items:stretch;justify-content:flex-start;overflow:auto;flex-direction:column;background:#000!important;border-color:#111!important}
+.myra-monitor-screen iframe{flex:1;min-height:clamp(260px,42vw,520px)}
+.myra-search-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;padding:12px;width:100%;box-sizing:border-box}
+.myra-search-card{background:#101010;border:1px solid #292929;border-radius:9px;overflow:hidden;color:#eee;text-align:left;padding:0;cursor:pointer;min-width:0}
+.myra-search-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#181818}
+.myra-search-card strong{display:block;padding:8px;font-size:12px;line-height:1.4}
+.myra-search-card small{display:block;padding:0 8px 8px;color:#aaa;font-size:11px}
+.myra-search-note{padding:16px;color:#aaa;font-size:13px;text-align:center}
+
 .myra-monitor-idle{padding:22px;text-align:center;color:#9bc3cc}
 .myra-monitor-idle strong{display:block;color:#d9fbff;font-size:17px;margin:8px}
 .myra-monitor-tools{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
@@ -85,7 +94,8 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 <div class="panel-head"><span>▣ MYRA MONITOR <span class="muted">LIVE WORKSPACE</span></span><div class="top-actions"><span class="muted myra-monitor-led" id="monitorStatus">● READY</span></div></div>
 <div class="visual-body">
 <div class="myra-monitor-screen" id="myraMonitorScreen"></div>
-<div class="myra-monitor-tools"><input id="monitorVideoUrl" type="url" placeholder="YouTube ভিডিও লিংক পেস্ট করো"><button type="button" id="monitorPlay">ভিডিও দেখাও ▶</button><button type="button" id="monitorClear">Clear</button></div>
+<div class="myra-monitor-tools"><input id="monitorSearchQuery" type="search" placeholder="ভিডিও বা গানের নাম লিখে সার্চ করো"><button type="button" id="monitorSearchVideo">ভিডিও সার্চ</button><button type="button" id="monitorSearchMusic">গান সার্চ ♫</button></div>
+<div class="myra-monitor-tools"><input id="monitorVideoUrl" type="url" placeholder="YouTube লিংক পেস্ট করেও চালাতে পারো"><button type="button" id="monitorPlay">লিংক প্লে ▶</button><button type="button" id="monitorClear">Clear</button></div>
 <div class="myra-monitor-head"><span>MYRA TASK OUTPUT</span><span id="monitorTaskState">WAITING</span></div>
 <div class="myra-monitor-tasklist"><button class="myra-monitor-task" data-monitor-task="ভিডিও প্রিভিউ প্রস্তুত। YouTube লিংক পেস্ট করে ভিডিও দেখাও।">ভিডিও</button><button class="myra-monitor-task" data-monitor-task="MYRA-র কাজের ফলাফল এখানে দেখানো হবে।">কাজের ফলাফল</button><button class="myra-monitor-task" data-monitor-task="ডায়াগ্রাম বা ভিজ্যুয়াল আউটপুট এখানে দেখানো হবে, যখন সংশ্লিষ্ট ফিচার সংযুক্ত থাকবে।">ভিজ্যুয়াল</button></div>
 <div class="myra-monitor-output" id="monitorOutput" aria-live="polite">MYRA প্রস্তুত। কমান্ড বক্সে নির্দেশ দাও—উত্তর এখানে দেখা যাবে।</div>
@@ -112,22 +122,35 @@ let mic=false;$("voiceAnimation").addEventListener("click",async()=>{mic=!mic;co
 </script>
 <script id="myra-monitor-controller">
 (function(){
-const screen=document.getElementById('myraMonitorScreen'),out=document.getElementById('monitorOutput'),url=document.getElementById('monitorVideoUrl'),status=document.getElementById('monitorStatus'),task=document.getElementById('monitorTaskState');
+const screen=document.getElementById('myraMonitorScreen'),out=document.getElementById('monitorOutput'),url=document.getElementById('monitorVideoUrl'),query=document.getElementById('monitorSearchQuery'),status=document.getElementById('monitorStatus'),task=document.getElementById('monitorTaskState');
 if(!screen||!out)return;
+const apiHosts=['https://pipedapi.adminforge.de','https://pipedapi.leptons.xyz'];
 function showMessage(msg,label){out.textContent=msg;task.textContent=label||'UPDATED';status.textContent='● ACTIVE';}
-function playVideo(){
- const raw=(url.value||'').trim();let id='';
- try{const u=new URL(raw);if(u.hostname.includes('youtu.be'))id=u.pathname.slice(1);else if(u.hostname.includes('youtube.com'))id=u.searchParams.get('v')||((u.pathname.match(/\/embed\/([^/]+)/)||[])[1])||'';}catch(e){}
- if(!/^[A-Za-z0-9_-]{11}$/.test(id)){showMessage('সঠিক YouTube ভিডিও লিংক দাও।','INVALID LINK');return;}
- screen.innerHTML='<iframe title="MYRA video monitor" src="https://www.youtube-nocookie.com/embed/'+id+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';
- showMessage('ভিডিও মনিটরে লোড হয়েছে।','VIDEO'); 
+function videoId(raw){let id='';try{const u=new URL(raw);if(u.hostname.includes('youtu.be'))id=u.pathname.slice(1);else if(u.hostname.includes('youtube.com'))id=u.searchParams.get('v')||((u.pathname.match(/\\/embed\\/([^/]+)/)||[])[1])||'';}catch(e){}return /^[A-Za-z0-9_-]{11}$/.test(id)?id:'';}
+function playId(id,title){if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;screen.innerHTML='';const frame=document.createElement('iframe');frame.title=title||'MYRA media player';frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;screen.appendChild(frame);showMessage((title||'ভিডিও')+' মনিটরে চালু হয়েছে।','PLAYING');}
+function playVideo(){const id=videoId((url.value||'').trim());if(!id){showMessage('সঠিক YouTube ভিডিও লিংক দাও।','INVALID LINK');return;}playId(id,'YouTube ভিডিও');}
+async function searchMedia(kind){
+ const q=(query.value||'').trim();if(!q){showMessage('আগে ভিডিও বা গানের নাম লিখো।','SEARCH');query.focus();return;}
+ screen.innerHTML='<div class="myra-search-note">সার্চ হচ্ছে…</div>';showMessage('“'+q+'” খোঁজা হচ্ছে।','SEARCHING');
+ const filter=kind==='music'?'music_songs':'videos';let data=null,lastError=null;
+ for(const host of apiHosts){try{const response=await fetch(host+'/search?'+new URLSearchParams({q,filter}),{headers:{'Accept':'application/json'}});if(!response.ok)throw new Error('HTTP '+response.status);const json=await response.json();if(!Array.isArray(json))throw new Error('Invalid search response');data=json;break;}catch(e){lastError=e;}}
+ if(!data){screen.innerHTML='<div class="myra-search-note">এখন সার্চ সার্ভার পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করো, অথবা YouTube লিংক পেস্ট করে চালাও।</div>';showMessage('ভিডিও সার্চ সার্ভার সাময়িকভাবে কাজ করছে না।','SEARCH ERROR');return;}
+ const results=data.filter(x=>x&&x.type!=='channel'&&x.url&&x.title).slice(0,24);
+ if(!results.length){screen.innerHTML='<div class="myra-search-note">কোনো ফলাফল পাওয়া যায়নি। অন্য নামে সার্চ করো।</div>';showMessage('কোনো ফলাফল পাওয়া যায়নি।','NO RESULTS');return;}
+ const grid=document.createElement('div');grid.className='myra-search-results';
+ results.forEach(item=>{const id=videoId('https://www.youtube.com'+(item.url.startsWith('/')?item.url:'/watch?v='+item.url));if(!id)return;const card=document.createElement('button');card.type='button';card.className='myra-search-card';const img=document.createElement('img');img.loading='lazy';img.alt='';img.src=item.thumbnail||('https://i.ytimg.com/vi/'+id+'/hqdefault.jpg');const title=document.createElement('strong');title.textContent=item.title;const meta=document.createElement('small');meta.textContent=[item.uploaderName||item.uploader,item.duration].filter(Boolean).join(' • ');card.append(img,title,meta);card.addEventListener('click',()=>playId(id,item.title));grid.appendChild(card);});
+ if(!grid.children.length){screen.innerHTML='<div class="myra-search-note">ফলাফল পাওয়া গেছে, কিন্তু চালানোর মতো ভিডিও আইডি পাওয়া যায়নি।</div>';showMessage('ভিডিও লিংক পাওয়া যায়নি।','NO PLAYABLE RESULTS');return;}
+ screen.innerHTML='';screen.appendChild(grid);showMessage(results.length+'টি ফলাফল মনিটরে দেখানো হয়েছে। যেটি চাই সেটিতে চাপ দাও।',kind==='music'?'MUSIC RESULTS':'VIDEO RESULTS');
 }
-document.getElementById('monitorPlay').addEventListener('click',playVideo);
-document.getElementById('monitorClear').addEventListener('click',()=>{screen.innerHTML='';url.value='';showMessage('মনিটর পরিষ্কার। নতুন কাজের জন্য প্রস্তুত।','WAITING');status.textContent='● READY';});
+document.getElementById('monitorPlay')?.addEventListener('click',playVideo);
+document.getElementById('monitorSearchVideo')?.addEventListener('click',()=>searchMedia('video'));
+document.getElementById('monitorSearchMusic')?.addEventListener('click',()=>searchMedia('music'));
+query?.addEventListener('keydown',e=>{if(e.key==='Enter')searchMedia('video');});
+document.getElementById('monitorClear')?.addEventListener('click',()=>{screen.innerHTML='';url.value='';query.value='';showMessage('ডিসপ্লে পরিষ্কার।','WAITING');status.textContent='● READY';});
 document.querySelectorAll('[data-monitor-task]').forEach(b=>b.addEventListener('click',()=>showMessage(b.dataset.monitorTask,'TASK INFO')));
 const reply=document.getElementById('reply'),stream=document.getElementById('reply-stream');
-if(reply&&window.MutationObserver){new MutationObserver(()=>{const t=[reply.innerText,stream?stream.innerText:''].filter(Boolean).join('\n').trim();if(t)showMessage(t,'MYRA RESPONSE');}).observe(reply,{childList:true,subtree:true,characterData:true});}
+if(reply&&window.MutationObserver){new MutationObserver(()=>{const t=[reply.innerText,stream?stream.innerText:''].filter(Boolean).join('\\n').trim();if(t)showMessage(t,'MYRA RESPONSE');}).observe(reply,{childList:true,subtree:true,characterData:true});}
 const input=document.getElementById('commanderInput');
-if(input){input.addEventListener('keydown',e=>{if(e.key==='Enter'&&input.value.trim()){showMessage('কাজ চলছে: '+input.value.trim(),'PROCESSING');}});}
+if(input){input.addEventListener('keydown',e=>{if(e.key==='Enter'&&input.value.trim())showMessage('কাজ চলছে: '+input.value.trim(),'PROCESSING');});}
 })();
 </script></body></html>
