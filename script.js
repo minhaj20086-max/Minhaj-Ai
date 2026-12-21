@@ -616,30 +616,11 @@ HOW TO OPERATE IT:
         // Ordinary short questions get a fast one-sentence voice answer in parallel
         // with the complete answer. The full answer is spoken after the first line.
         if (separateQuestions.length === 1 && options.speak !== false && !isActionOrLongTask && !isCoding && text.length <= 220) {
+          // One provider request per ordinary question avoids duplicate calls and rate-limit exhaustion.
           const basePrompt = buildPrompt(text) + languageInstruction + voiceInstruction;
-          const quickPrompt = basePrompt + "\\n\\nFAST VOICE FIRST: প্রথমে BOSS-এর প্রশ্নের সরাসরি, সম্পূর্ণ অর্থবোধক এক বাক্যের সংক্ষিপ্ত উত্তর দাও। কোনো ভূমিকা নয়।";
-          const fullPrompt = basePrompt + "\\n\\nFULL ANSWER: প্রথম বাক্যে সরাসরি সংক্ষিপ্ত উত্তর দাও, তারপর প্রয়োজনীয় ব্যাখ্যা যোগ করো।";
-          const quickTask = window.MinhajAIChat.ask(quickPrompt, { ...options, fast: true });
-          const fullTask = window.MinhajAIChat.ask(fullPrompt, { ...options, fast: true });
-          try {
-            const quickResult = await quickTask;
-            const quickReply = String(quickResult.reply || "").trim();
-            if (quickReply) {
-              voiceOutputBusy = true;
-              await speak(quickReply);
-              speechHandledEarly = true;
-            }
-          } catch (quickError) {
-            console.warn("MYRA fast first voice response failed; using full reply:", quickError);
-          }
-          const fullResult = await fullTask;
-          answer = String(fullResult.reply || "").trim();
-          if (speechHandledEarly) {
-            const firstSentence = answer.match(/^.*?[।.!?](?:\\s|$)/)?.[0]?.trim() || "";
-            const remainder = firstSentence ? answer.slice(firstSentence.length).trim() : "";
-            if (remainder) await speak(remainder);
-          }
-          voiceOutputBusy = false;
+          const fastPrompt = basePrompt + "\\n\\nFAST COMPLETE ANSWER: প্রথম বাক্যে সরাসরি সম্পূর্ণ উত্তর দাও। সাধারণ প্রশ্নে ১–৩টি ছোট, অর্থবোধক বাক্য ব্যবহার করো। কোনো ভূমিকা নয়; গুরুত্বপূর্ণ তথ্য বাদ দেবে না।";
+          const result = await window.MinhajAIChat.ask(fastPrompt, { ...options, fast: true });
+          answer = String(result.reply || "").trim();
         } else if (separateQuestions.length === 2 && window.MinhajAIChat.askMany) {
           const prompts = separateQuestions.map(question => buildPrompt(question) + languageInstruction + voiceInstruction);
           const replies = await window.MinhajAIChat.askMany(prompts, options);
