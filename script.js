@@ -459,6 +459,7 @@
     }
     const memory = window.MyraMemory?.getPrompt?.();
     if (memory) prompt += "\\n\\n" + memory;
+    prompt += "\\n\\nCONTEXTUAL UNDERSTANDING: Before answering, identify the user's intent, referents (যেমন এটা/ওটা/আগেরটা), constraints, and relevant previous turns. Resolve follow-up messages using the recent conversation memory. If the user asks multiple things, answer each. If a key detail is genuinely ambiguous, ask one concise clarification. Do not claim to remember information that is not present in memory.";
     return prompt;
   }
 
