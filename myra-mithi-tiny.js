@@ -107,8 +107,16 @@
     }
   }
 
+  function normalizeSpokenName(text, lang) {
+    const value = String(text || "");
+    // Speak the assistant's name as the English word "Myra", never as separate letters.
+    return lang === "en"
+      ? value.replace(/\\bMYRA\\b/gi, "Myra")
+      : value.replace(/\\bMYRA\\b/g, "মায়রা");
+  }
+
   function speak(text, lang = "bn", volume = 0.8, options = {}) {
-    const phrase = String(text || "").trim();
+    const phrase = normalizeSpokenName(text, lang).trim();
     if (!phrase) return Promise.resolve({ spoken: false, reason: "Text is empty." });
     if (phrase.length > 700) return Promise.resolve({ spoken: false, reason: "Mithi Tiny supports up to 700 characters per request." });
     if (!["bn", "en", "syl"].includes(lang)) return Promise.resolve({ spoken: false, reason: "Supported languages: Bengali, Sylheti, and English." });
