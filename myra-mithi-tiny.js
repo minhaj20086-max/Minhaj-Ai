@@ -84,13 +84,15 @@
       if (requestGeneration !== generation) return { spoken: false, reason: "ভয়েস অনুরোধ বন্ধ করা হয়েছে।" };
       const controller = new AbortController();
       activeController = controller;
+      let timedOut = false;
+      const timeoutId = setTimeout(() => { timedOut = true; controller.abort(); }, 165000);
       try {
         const response = await fetch(ttsUrl(), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text: phrase, lang: lang === "syl" ? "bn" : lang, voice: "charvi", emotion: emotionHint.emotion, style: emotionHint.style, speaking_rate: emotionHint.rate, pitch: emotionHint.pitch, emotion_version: 1 }),
           cache: "no-store",
-          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(165000)])
+          signal: controller.signal
         });
         if (!response.ok) {
           const failure = await response.json().catch(() => ({}));
@@ -118,16 +120,17 @@
         await window.MyraAudioPlayer.playBlob(blob);
         return { spoken: true, language: lang, voice: "Charvi", model: "Oomni/mithi-tiny" };
       } catch (error) {
-        lastFailure = error?.message || "Mithi Tiny synthesis failed.";
-        if (requestGeneration !== generation || error?.name === "AbortError") {
+        lastFailure = timedOut ? "Mithi Tiny request timed out." : (error?.message || "Mithi Tiny synthesis failed.");
+        if (requestGeneration !== generation || (error?.name === "AbortError" && !timedOut)) {
           return { spoken: false, reason: "ভয়েস অনুরোধ বাতিল হয়েছে।" };
         }
-        if (attempt === 0 && (error?.name === "TimeoutError" || error instanceof TypeError)) {
+        if (attempt === 0 && (timedOut || error?.name === "TimeoutError" || error instanceof TypeError)) {
           await new Promise(resolve => setTimeout(resolve, 900));
           continue;
         }
         return { spoken: false, reason: lastFailure };
       } finally {
+        clearTimeout(timeoutId);
         if (activeController === controller) activeController = null;
       }
     }
