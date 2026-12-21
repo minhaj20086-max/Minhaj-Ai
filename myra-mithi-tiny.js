@@ -79,32 +79,59 @@
 
   async function synthesizeAndPlay(phrase, lang, volume, requestGeneration, emotionHint) {
     if (requestGeneration !== generation) return { spoken: false, reason: "ভয়েস অনুরোধ বন্ধ করা হয়েছে।" };
-    const controller = new AbortController();
-    activeController = controller;
-    try {
-      const response = await fetch(ttsUrl(), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: phrase, lang: lang === "syl" ? "bn" : lang, voice: "charvi", emotion: emotionHint.emotion, style: emotionHint.style, speaking_rate: emotionHint.rate, pitch: emotionHint.pitch, emotion_version: 1 }),
-        cache: "no-store",
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(165000)])
-      });
-      if (!response.ok) {
-        const failure = await response.json().catch(() => ({}));
-        return { spoken: false, reason: String(failure.detail || failure.error || ("HTTP " + response.status)).slice(0, 220) };
-      }
-      const blob = await response.blob();
-      if (!blob.size || !blob.type.includes("audio")) return { spoken: false, reason: "Valid WAV audio was not returned." };
+    let lastFailure = "Mithi Tiny synthesis failed.";
+    for (let attempt = 0; attempt < 2; attempt++) {
       if (requestGeneration !== generation) return { spoken: false, reason: "ভয়েস অনুরোধ বন্ধ করা হয়েছে।" };
-      if (!window.MyraAudioPlayer?.playBlob) return { spoken: false, reason: "MYRA audio player is unavailable." };
-      window.MyraAudioPlayer.setVolume?.(Math.max(0, Math.min(1, Number(volume) || 0)));
-      await window.MyraAudioPlayer.playBlob(blob);
-      return { spoken: true, language: lang, voice: "Charvi", model: "Oomni/mithi-tiny" };
-    } catch (error) {
-      return { spoken: false, reason: error?.name === "AbortError" ? "ভয়েস অনুরোধ বাতিল হয়েছে।" : (error?.message || "Mithi Tiny synthesis failed.") };
-    } finally {
-      if (activeController === controller) activeController = null;
+      const controller = new AbortController();
+      activeController = controller;
+      try {
+        const response = await fetch(ttsUrl(), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: phrase, lang: lang === "syl" ? "bn" : lang, voice: "charvi", emotion: emotionHint.emotion, style: emotionHint.style, speaking_rate: emotionHint.rate, pitch: emotionHint.pitch, emotion_version: 1 }),
+          cache: "no-store",
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(165000)])
+        });
+        if (!response.ok) {
+          const failure = await response.json().catch(() => ({}));
+          lastFailure = String(failure.detail || failure.error || ("HTTP " + response.status)).slice(0, 220);
+          if (attempt === 0 && [429, 502, 503, 504].includes(response.status)) {
+            await new Promise(resolve => setTimeout(resolve, 900));
+            continue;
+          }
+          return { spoken: false, reason: lastFailure };
+        }
+        const blob = await response.blob();
+        if (!blob.size) return { spoken: false, reason: "অডিও সার্ভার খালি ফাইল পাঠিয়েছে।" };
+        // Some proxies label a valid WAV as application/octet-stream. Verify its
+        // RIFF/WAVE signature instead of rejecting it solely because of MIME type.
+        if (!blob.type.includes("audio")) {
+          const header = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+          const riff = header.length >= 12 &&
+            String.fromCharCode(...header.slice(0, 4)) === "RIFF" &&
+            String.fromCharCode(...header.slice(8, 12)) === "WAVE";
+          if (!riff) return { spoken: false, reason: "সার্ভার থেকে বৈধ WAV অডিও পাওয়া যায়নি (" + (blob.type || "unknown format") + ")।" };
+        }
+        if (requestGeneration !== generation) return { spoken: false, reason: "ভয়েস অনুরোধ বন্ধ করা হয়েছে।" };
+        if (!window.MyraAudioPlayer?.playBlob) return { spoken: false, reason: "MYRA audio player is unavailable." };
+        window.MyraAudioPlayer.setVolume?.(Math.max(0, Math.min(1, Number(volume) || 0)));
+        await window.MyraAudioPlayer.playBlob(blob);
+        return { spoken: true, language: lang, voice: "Charvi", model: "Oomni/mithi-tiny" };
+      } catch (error) {
+        lastFailure = error?.message || "Mithi Tiny synthesis failed.";
+        if (requestGeneration !== generation || error?.name === "AbortError") {
+          return { spoken: false, reason: "ভয়েস অনুরোধ বাতিল হয়েছে।" };
+        }
+        if (attempt === 0 && (error?.name === "TimeoutError" || error instanceof TypeError)) {
+          await new Promise(resolve => setTimeout(resolve, 900));
+          continue;
+        }
+        return { spoken: false, reason: lastFailure };
+      } finally {
+        if (activeController === controller) activeController = null;
+      }
     }
+    return { spoken: false, reason: lastFailure };
   }
 
   function normalizeSpokenName(text, lang) {
