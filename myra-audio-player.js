@@ -56,6 +56,7 @@
       try { source.disconnect(); } catch (_) {}
     }
     document.getElementById("voiceAnimation")?.classList.remove("active");
+    document.getElementById("myraAvatar")?.classList.remove("speaking");
   }
 
   async function playWithWebAudio(blob) {
@@ -77,11 +78,13 @@
     currentSource = source;
     const animation = document.getElementById("voiceAnimation");
     animation?.classList.add("active");
+    document.getElementById("myraAvatar")?.classList.add("speaking");
 
     await new Promise((resolve, reject) => {
       source.onended = () => {
         if (currentSource === source) currentSource = null;
         animation?.classList.remove("active");
+        document.getElementById("myraAvatar")?.classList.remove("speaking");
         resolve();
       };
       try { source.start(0); }
