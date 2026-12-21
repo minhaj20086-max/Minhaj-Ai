@@ -44,14 +44,13 @@
     if (panel) return panel;
     panel = document.createElement("section");
     panel.id = "myraYouTubePlayer";
-    panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-label", "YouTube গান প্লেয়ার");
-    panel.innerHTML = `<div class="myra-yt-head"><strong>♫ MYRA MUSIC PLAYER</strong><button type="button" data-yt-close>✕</button></div><p class="myra-yt-title"></p><div class="myra-yt-frame"><iframe title="YouTube music player" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div><p class="myra-yt-autostatus" aria-live="polite">মায়রা নিজে থেকেই গান চালানোর চেষ্টা করছে…</p><div class="myra-yt-results"></div><div class="myra-yt-actions"><a target="_blank" rel="noopener noreferrer" data-yt-open>YouTube-এ খুলুন</a><button type="button" data-yt-stop>বন্ধ করো</button></div><small>কিছু ভিডিওতে মালিকের নিষেধাজ্ঞায় embed playback বন্ধ থাকতে পারে।</small>`;
+    panel.setAttribute("aria-label", "MYRA monitor music player");
+    panel.innerHTML = '<div class="myra-yt-head"><strong>♫ MYRA MUSIC</strong><button type="button" data-yt-stop>বন্ধ করো</button></div><p class="myra-yt-title"></p><div class="myra-yt-frame"><iframe title="MYRA monitor media" allow="autoplay; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div><p class="myra-yt-autostatus" aria-live="polite"></p><div class="myra-yt-results"></div>';
     const style = document.createElement("style");
-    style.textContent = `#myraYouTubePlayer{position:fixed;z-index:99999;right:18px;bottom:82px;width:min(460px,calc(100vw - 28px));max-height:78vh;overflow:auto;padding:14px;background:#071522;color:#e8f8ff;border:1px solid #20c9ff;border-radius:14px;box-shadow:0 12px 45px #000b;font:14px system-ui}#myraYouTubePlayer .myra-yt-head,#myraYouTubePlayer .myra-yt-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}#myraYouTubePlayer button,#myraYouTubePlayer a{color:#b9efff;background:#102b3b;border:1px solid #287b9b;border-radius:8px;padding:8px 11px;cursor:pointer;text-decoration:none}#myraYouTubePlayer .myra-yt-title{margin:10px 0;font-weight:600}#myraYouTubePlayer .myra-yt-primary{display:block;width:100%;margin:10px 0;background:#087ea4;color:#fff;font-weight:700;font-size:16px}#myraYouTubePlayer .myra-yt-frame{aspect-ratio:16/9;background:#000;border-radius:9px;overflow:hidden}#myraYouTubePlayer iframe{width:100%;height:100%;border:0}#myraYouTubePlayer .myra-yt-results{display:grid;gap:6px;margin:10px 0}#myraYouTubePlayer .myra-yt-result{display:flex;align-items:center;gap:9px;width:100%;text-align:left}#myraYouTubePlayer .myra-yt-result img{width:88px;aspect-ratio:16/9;object-fit:cover;border-radius:5px}#myraYouTubePlayer .myra-yt-result span{font-size:12px}#myraYouTubePlayer small{display:block;margin-top:9px;color:#9cb8c7}`;
+    style.textContent = '#myraYouTubePlayer{position:relative;width:100%;height:100%;min-height:100%;overflow:auto;padding:8px;background:#000;color:#e8f8ff;border:0;border-radius:0;box-shadow:none;font:14px system-ui}#myraYouTubePlayer .myra-yt-head{display:flex;align-items:center;justify-content:space-between;gap:12px}#myraYouTubePlayer button{color:#b9efff;background:#102b3b;border:1px solid #287b9b;border-radius:8px;padding:8px 11px;cursor:pointer}#myraYouTubePlayer .myra-yt-title{margin:8px 0;font-weight:600}#myraYouTubePlayer .myra-yt-frame{width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}#myraYouTubePlayer iframe{width:100%;height:100%;border:0}#myraYouTubePlayer .myra-yt-results{display:grid;gap:6px;margin:10px 0}#myraYouTubePlayer .myra-yt-result{display:flex;align-items:center;gap:9px;width:100%;text-align:left}#myraYouTubePlayer .myra-yt-result img{width:88px;aspect-ratio:16/9;object-fit:cover;border-radius:5px}#myraYouTubePlayer .myra-yt-result span{font-size:12px}';
     document.head.appendChild(style);
-    document.body.appendChild(panel);
-    panel.querySelector("[data-yt-close]").addEventListener("click", () => panel.remove());
+    const monitor = document.getElementById("myraMonitorScreen");
+    (monitor || document.body).appendChild(panel);
     panel.querySelector("[data-yt-stop]").addEventListener("click", () => { panel.querySelector("iframe").src = "about:blank"; panel.remove(); });
     return panel;
   }
@@ -87,7 +86,6 @@
     panel.hidden = false;
     panel.querySelector(".myra-yt-title").textContent = "খুঁজছি: " + title;
     panel.querySelector(".myra-yt-results").textContent = "YouTube-এ গান খোঁজা হচ্ছে…";
-    panel.querySelector("[data-yt-open]").href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(title);
     panel.querySelector("iframe").src = "about:blank";
     try {
       let results = [];
@@ -133,24 +131,14 @@
         else if (attempts.length) lastSearchError = attempts[0].reason || lastSearchError;
       }
       if (!results.length) {
-        // If public search servers are unavailable, open the official YouTube search page.
-        const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(title);
-        try {
-          const isAndroid = /Android/i.test(navigator.userAgent || "") ||
-            window.Capacitor?.getPlatform?.() === "android";
-          if (isAndroid && await openAndroidYouTube(url)) {
-            return { ok: true, manualPlayback: true, autoOpened: true, query: title, url, error: String(lastSearchError?.message || "") };
-          }
-          if (window.MyraDesktop?.openBrowser) await window.MyraDesktop.openBrowser(url);
-          else window.location.assign(url);
-          return { ok: true, manualPlayback: true, query: title, url, error: String(lastSearchError?.message || "") };
-        } catch (_) {
-          return { ok: false, query: title, error: "YouTube search is temporarily unavailable." };
-        }
+        panel.querySelector(".myra-yt-title").textContent = title;
+        panel.querySelector(".myra-yt-autostatus").textContent = "মনিটরের ভেতরে সার্চ ফলাফল পাওয়া যায়নি। পরে আবার চেষ্টা করো।";
+        panel.querySelector(".myra-yt-results").textContent = "";
+        return { ok: false, query: title, error: String(lastSearchError?.message || "Search unavailable") };
       }
       const list = panel.querySelector(".myra-yt-results");
       list.replaceChildren();
-      if (!results.length) { list.textContent = "কোনো Embed করা যায় এমন ভিডিও পাওয়া যায়নি। YouTube লিংক ব্যবহার করো।"; return { ok: false, query: title, url: panel.querySelector("[data-yt-open]").href }; }
+      if (!results.length) { list.textContent = "কোনো Embed করা যায় এমন ভিডিও পাওয়া যায়নি। YouTube লিংক ব্যবহার করো।"; return { ok: false, query: title, url: "" }; }
       const playVideo = async item => {
         const videoId = String(item.videoId || "").trim();
         if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
@@ -160,22 +148,8 @@
         panel.dataset.selectedVideoId = videoId;
         panel.querySelector(".myra-yt-title").textContent = item.title;
         const watchUrl = "https://www.youtube.com/watch?v=" + encodeURIComponent(videoId) + "&autoplay=1";
-        const isAndroid = /Android/i.test(navigator.userAgent || "") ||
-          window.Capacitor?.getPlatform?.() === "android";
-        if (isAndroid) {
-          // Mobile browsers commonly block audible iframe autoplay after an async
-          // search request. Hand the selected video to the official YouTube app;
-          // Android falls back to the normal watch page if the app is unavailable.
-          panel.querySelector(".myra-yt-autostatus").textContent = "YouTube অ্যাপে গানটি খুলছি…";
-          panel.querySelector(".myra-yt-results").replaceChildren();
-          panel.querySelector("iframe").src = "about:blank";
-          try {
-            if (await openAndroidYouTube(watchUrl)) return true;
-          } catch (error) {
-            console.warn("Could not open YouTube app; using embedded player:", error);
-          }
-        }
-        panel.querySelector(".myra-yt-autostatus").textContent = "YouTube প্লেয়ারে গানটি চালানোর চেষ্টা করছি…";
+        panel.querySelector(".myra-yt-autostatus").textContent = "মনিটরে চালু হচ্ছে…";
+        panel.querySelector(".myra-yt-results").replaceChildren();
         panel.querySelector("iframe").src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(videoId) + "?autoplay=1&playsinline=1&rel=0";
         return true;
       };
@@ -194,7 +168,7 @@
       });
       const isAndroid = /Android/i.test(navigator.userAgent || "") || window.Capacitor?.getPlatform?.() === "android";
       await playVideo(results[0]);
-      return { ok: true, autoplayAttempted: !isAndroid, autoOpened: isAndroid, query: title, videoId: results[0].videoId, title: results[0].title, url: "https://www.youtube.com/watch?v=" + encodeURIComponent(results[0].videoId) };
+      return { ok: true, autoplayAttempted: true, monitorPlayback: true, query: title, videoId: results[0].videoId, title: results[0].title, url: "https://www.youtube.com/watch?v=" + encodeURIComponent(results[0].videoId) };
     } catch (error) {
       panel.querySelector(".myra-yt-results").textContent = "সার্চ চালু হয়নি: " + String(error.message || error);
       return { ok: false, query: title, error: String(error.message || error), url: panel.querySelector("[data-yt-open]").href };
