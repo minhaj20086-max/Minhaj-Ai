@@ -113,11 +113,48 @@
       status("আপলোড ব্যর্থ: " + (error?.message || String(error)));
     } finally { button.disabled = false; }
   });
+
+  async function uploadText(path, content, options = {}) {
+    const token = sessionStorage.getItem(TOKEN_KEY) || "";
+    const repo = options.repo || localStorage.getItem(REPO_KEY) || "minhaj20086-max/Minhaj-Ai";
+    const branch = options.branch || "main";
+    const message = options.message || "MYRA generated file update";
+    const safePath = String(path || "").trim().replace(/^\/+/, "");
+    const text = String(content ?? "");
+    if (!token) throw new Error("GitHub token এই tab session-এ নেই; আগে uploader-এ token যোগ করো।");
+    if (!/^[-A-Za-z0-9_.]+\/[-A-Za-z0-9_.]+$/.test(repo) || !safePath || safePath.split("/").some(p => !p || p === "." || p === "..")) throw new Error("Repository বা file path বৈধ নয়।");
+    if (text.length > 1000000) throw new Error("Text uploader-এ সর্বোচ্চ 1 MB সমর্থিত।");
+    if (!window.confirm("MYRA-র তৈরি ফাইল GitHub-এ লিখব?\n\n" + repo + "/" + safePath + "\nBranch: " + branch + "\nCharacters: " + text.length + "\n\nনিশ্চিত?")) return { cancelled: true };
+    const api = "https://api.github.com/repos/" + repo + "/contents/" + safePath.split("/").map(encodeURIComponent).join("/");
+    const headers = { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+    let sha = null;
+    const existing = await fetch(api + "?ref=" + encodeURIComponent(branch), { headers });
+    if (existing.ok) {
+      const info = await existing.json();
+      sha = info.sha;
+      if (!window.confirm("এই ফাইলটি আগে থেকেই আছে। Replace করে আপডেট করব?")) return { cancelled: true };
+    } else if (existing.status !== 404) {
+      const error = await existing.json().catch(() => ({}));
+      throw new Error("GitHub read failed (" + existing.status + "): " + (error.message || "permission error"));
+    }
+    const bytes = new TextEncoder().encode(text);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    const body = { message, content: btoa(binary), branch };
+    if (sha) body.sha = sha;
+    const response = await fetch(api, { method: "PUT", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error("GitHub write failed (" + response.status + "): " + (result.message || "unknown error"));
+    const url = result.content?.html_url || ("https://github.com/" + repo + "/blob/" + branch + "/" + safePath);
+    window.dispatchEvent(new CustomEvent("myra:github-upload-complete", { detail: { repo, path: safePath, url, name: safePath.split("/").pop(), generatedByMyra: true } }));
+    return { ok: true, repo, path: safePath, branch, url, commitSha: result.commit?.sha || null };
+  }
+
   function handleCommand(text) {
     const value = String(text || "").toLocaleLowerCase();
     if (!/(github|গিটহাব)/i.test(value) || !/(আপলোড|upload|ফাইল পাঠাও|ফাইল জমা)/i.test(value)) return false;
     open();
     return true;
   }
-  window.MyraGitHubUploader = Object.freeze({ open, close, handleCommand, getStatus: () => ({ ready: true, tokenStored: Boolean(sessionStorage.getItem(TOKEN_KEY)), repo: localStorage.getItem(REPO_KEY) || "minhaj20086-max/Minhaj-Ai" }) });
+  window.MyraGitHubUploader = Object.freeze({ open, close, handleCommand, uploadText, getStatus: () => ({ ready: true, tokenStored: Boolean(sessionStorage.getItem(TOKEN_KEY)), repo: localStorage.getItem(REPO_KEY) || "minhaj20086-max/Minhaj-Ai" }) });
 })();
