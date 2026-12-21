@@ -146,9 +146,10 @@ window.MyraMonitorControl={power:setPower,clear:clearScreen,search:(q,kind='vide
 document.getElementById('monitorPower')?.addEventListener('click',()=>setPower(!monitorOn));
 function showMessage(msg,label){out.textContent=msg;task.textContent=label||'UPDATED';status.textContent='● ACTIVE';}
 function videoId(raw){let id='';try{const u=new URL(raw);if(u.hostname.includes('youtu.be'))id=u.pathname.slice(1);else if(u.hostname.includes('youtube.com')){const embedded=u.pathname.split('/embed/')[1]||'';id=u.searchParams.get('v')||embedded.split('/')[0];}}catch(e){}return /^[A-Za-z0-9_-]{11}$/.test(id)?id:'';}
-function playId(id,title){if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;screen.innerHTML='';const frame=document.createElement('iframe');frame.title=title||'MYRA media player';frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;screen.appendChild(frame);showMessage((title||'ভিডিও')+' মনিটরে চালু হয়েছে।','PLAYING');}
+function playId(id,title){if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;setPower(true);screen.innerHTML='';const frame=document.createElement('iframe');frame.title=title||'MYRA media player';frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;screen.appendChild(frame);showMessage((title||'ভিডিও')+' মনিটরে চালু হয়েছে।','PLAYING');}
 function playVideo(){const id=videoId((url.value||'').trim());if(!id){showMessage('সঠিক YouTube ভিডিও লিংক দাও।','INVALID LINK');return;}playId(id,'YouTube ভিডিও');}
 async function searchMedia(kind){
+ setPower(true);
  const q=(query.value||'').trim();if(!q){showMessage('আগে ভিডিও বা গানের নাম লিখো।','SEARCH');query.focus();return;}
  screen.innerHTML='<div class="myra-search-note">সার্চ হচ্ছে…</div>';showMessage('“'+q+'” খোঁজা হচ্ছে।','SEARCHING');
  const filter=kind==='music'?'music_songs':'videos';let data=null,lastError=null;
