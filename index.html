@@ -81,7 +81,14 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 .monitor-panel{grid-column:1/-1!important;width:100%!important}
 .monitor-panel .myra-monitor-screen{min-height:clamp(220px,38vw,430px);background:#000!important;border:1px solid #111!important;}
 #myraMonitorScreen{position:relative;overflow:hidden}#myraMonitorScreen iframe{width:100%;height:100%;min-height:clamp(220px,38vw,430px);border:0;display:block}#myraMonitorScreen.monitor-powered-off{display:grid;place-items:center;background:#000!important}#myraMonitorScreen.monitor-powered-off:after{content:"";display:block;width:9px;height:9px;border-radius:50%;background:#243039;box-shadow:0 0 8px #243039}
-</style></head>
+</style>
+<style id="myra-monitor-wallpaper">
+/* MYRA Monitor shows the supplied wallpaper while idle; power-off is a true black screen. */
+#myraMonitorScreen{background:#000 url('./4898.jpg') center center / contain no-repeat!important;}
+#myraMonitorScreen.monitor-powered-off{background:#000!important;background-image:none!important;}
+#myraMonitorScreen:has(iframe),#myraMonitorScreen:has(.myra-search-results){background:#000!important;background-image:none!important;}
+</style>
+</head>
 <body style="margin:0;min-height:100vh;background:#050b10!important;color:#d9f7fb!important;overflow-x:hidden">
 <header class="topbar"><span class="brand">◈ MINHAJ AI</span><span>MYRA SYSTEM</span><span>Feedback</span><span>Explore</span><span class="spacer"></span><span class="live">● ONLINE</span><span id="live-clock">--:--:--</span><button class="toolbtn" id="settingsBtn">⚙ Settings</button></header>
 <main class="dashboard" style="background:radial-gradient(ellipse at 50% 20%,#0b2732 0,#07121a 36%,#03080d 78%);color:#d9f7fb">
