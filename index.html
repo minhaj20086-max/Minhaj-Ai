@@ -20,10 +20,15 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 </style>
 
 <style id="myra-avatar-fullhd">
-#myraAvatar{width:78%;height:72%;position:relative;filter:drop-shadow(0 0 18px #68efff55);z-index:1}
-#myraAvatar:before{content:"";position:absolute;width:48%;height:50%;left:26%;top:7%;border-radius:48% 48% 43% 43%;background:radial-gradient(ellipse at 50% 32%,#b9faff88,#3e9eae55 44%,#14394799 76%,transparent 78%);filter:blur(4px)}
-#myraAvatar:after{content:"";position:absolute;left:7%;right:7%;bottom:0;height:59%;border-radius:50% 50% 10% 10% / 60% 60% 10% 10%;background:radial-gradient(ellipse at 50% 5%,#a5f6ff66,#337b8c66 42%,#0a2531 74%,transparent 76%);filter:blur(5px);clip-path:polygon(50% 0,73% 10%,100% 100%,0 100%,27% 10%)}
+#myraAvatar{width:min(82%,360px);height:min(88%,440px);position:relative;z-index:1;flex:0 0 auto;background-repeat:no-repeat;background-position:center;background-size:contain;filter:drop-shadow(0 0 20px #68efff44);border-radius:18px;overflow:hidden}
+#myraAvatar:before,#myraAvatar:after{content:"";position:absolute;pointer-events:none;opacity:0}
+#myraAvatar:before{left:25%;right:25%;top:34%;height:3.5%;border-radius:50%;background:linear-gradient(180deg,transparent,#111a1d 40%,#111a1d 65%,transparent);animation:myraBlink 5.2s infinite;opacity:.72}
+#myraAvatar:after{left:42%;top:67%;width:16%;height:1.5%;border-radius:50%;background:#241b1a;box-shadow:0 0 3px #f2b8a866;transform:scaleY(.35);transform-origin:center;opacity:.0}
+#myraAvatar.speaking:after{opacity:.72;animation:myraLipSync .19s ease-in-out infinite alternate}
+@keyframes myraBlink{0%,46%,49%,83%,86%,100%{transform:scaleY(0);opacity:.12}47%,48%,84%,85%{transform:scaleY(1);opacity:.8}}
+@keyframes myraLipSync{from{transform:scaleY(.35) scaleX(.8)}to{transform:scaleY(2.4) scaleX(1.18)}}
 .core-card{isolation:isolate}.core-status{z-index:2}
+@media(max-width:850px){#myraAvatar{width:min(82%,320px);height:270px}}
 </style>
 <style id="critical-white-screen-fix">html,body{background-color:#050b10!important;color:#d9f7fb!important}body{min-height:100vh!important}.dashboard{visibility:visible!important;opacity:1!important}.panel{background-color:#09151d!important;color:#d9f7fb!important}#legacyNodes{display:none!important}</style>
 </head>
