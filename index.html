@@ -154,7 +154,21 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 <script>
 
 (()=>{"use strict";const $=id=>document.getElementById(id);const input=$("commanderInput"),legacy=$("userInput");
-function send(){const value=input.value.trim();if(!value)return;legacy.value=value;window.MinhajAIMain?.sendMessage?.(value);input.value="";}
+// Route every MYRA text/voice command through the monitor controller before the normal assistant response.
+function connectMonitorCommandRouter(){
+ const main=window.MinhajAIMain;
+ if(!main||typeof main.sendMessage!=="function"||main.sendMessage.__myraMonitorConnected)return false;
+ const original=main.sendMessage.bind(main);
+ const routed=function(message,...args){
+   try{window.MyraMonitorControl?.handleCommand?.(message);}catch(error){console.warn("MYRA monitor command route:",error);}
+   return original(message,...args);
+ };
+ routed.__myraMonitorConnected=true;
+ main.sendMessage=routed;
+ return true;
+}
+connectMonitorCommandRouter();
+function send(){const value=input.value.trim();if(!value)return;legacy.value=value;connectMonitorCommandRouter();window.MinhajAIMain?.sendMessage?.(value);input.value="";}
 $("runCommand").addEventListener("click",send);input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();send();}});
 $("voiceToggle").addEventListener("click",()=>{$("voiceAnimation").click();});
 $("memoryBtn").addEventListener("click",()=>window.MyraSettings?.open?.());$("skillsBtn").addEventListener("click",()=>window.MyraSettings?.open?.());$("characterBtn").addEventListener("click",()=>window.MyraSettings?.open?.());$("brainSettingsBtn").addEventListener("click",()=>window.MyraSettings?.open?.());
