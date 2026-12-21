@@ -397,7 +397,9 @@
       setStatus("BOSS, MYRA-র Mithi Tiny কণ্ঠের জন্য ইন্টারনেট সংযোগ প্রয়োজন।");
       return false;
     }
-    const language = detectMessageLanguage(message);
+    const configuredLanguage = window.MyraSettings?.get?.().language || "bn";
+    const detectedLanguage = detectMessageLanguage(message);
+    const language = configuredLanguage === "syl" && detectedLanguage !== "en" ? "syl" : detectedLanguage;
     const engine = window.MyraMithiTiny;
     if (!engine?.getStatus || !engine?.speak) {
       setStatus("MYRA Mithi Tiny অনলাইন ভয়েস মডিউল পাওয়া যায়নি।");
