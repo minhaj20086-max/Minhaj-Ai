@@ -587,7 +587,7 @@
       let answer;
       const languageInstruction = "\\n\\nLANGUAGE MODE: Match BOSS's language. For Bengali, use clear, standard Bangladesh Bengali, natural sentence lengths, common words, correct spelling, and natural punctuation. Avoid bookish wording and unnecessary English mixing. Speak clearly at a steady pace. For English, use simple English.";
       const voiceInstruction = "\\n\\nMYRA CONVERSATION RULES: তুমি MYRA, BOSS-এর AI assistant। BOSS-এর কথা মনোযোগ দিয়ে শুনবে, অর্থ ও প্রসঙ্গ বুঝে উত্তর দেবে। অস্পষ্ট হলে সংক্ষেপে জিজ্ঞেস করবে। BOSS কথা শেষ না করা পর্যন্ত উত্তর শুরু করবে না। MYRA নিজের অডিও চলার সময় মাইক্রোফোন চালু করবে না। কথার আবেগ বুঝে উত্তরের ভাষা ও স্বরভঙ্গি স্বাভাবিকভাবে বদলাবে—খুশিতে উজ্জ্বল, দুঃখে কোমল, উদ্বেগে আশ্বস্তকারী, রাগ বা অভিমানে সংযত ও দৃঢ়; অতিরঞ্জন করবে না। ছোট বাক্য, পরিষ্কার উচ্চারণের উপযোগী সহজ বাংলাদেশি বাংলা, সঠিক শব্দ ও স্বাভাবিক বিরাম ব্যবহার করবে। প্রশ্নের প্রয়োজন অনুযায়ী সম্পূর্ণ উত্তর দেবে; গুরুত্বপূর্ণ তথ্য, ধাপ বা ব্যাখ্যা বাদ দেবে না। সাধারণ প্রশ্নে ৩–৬টি পরিষ্কার বাক্য ব্যবহার করবে, আর BOSS বিস্তারিত চাইলে যথেষ্ট বিস্তারিত বলবে। সবসময় BOSS বলে সম্বোধন করবে। অপ্রয়োজনীয় ব্যাখ্যা, পুনরাবৃত্তি, ইমোজি, মার্কডাউন বা আক্ষরিক newline চিহ্ন উচ্চারণ করবে না। কাজ সফল না হলে সফল হয়েছে বলবে না।";
-      let speechHandledEarly = false;
+      let speechPromise = null;
       if (window.MinhajAIChat?.ask) {
         // Two questions separated by a newline or question mark are submitted concurrently.
         const separateQuestions = text.replace(/([?؟？])\\s+/g, "$1\\n").split(/\\r?\\n/).map(item => item.trim()).filter(Boolean);
@@ -612,6 +612,19 @@
       } else {
         answer = "AI Chat Bridge লোড হয়নি। coding-assistant.js ও ai-chat-bridge.js আগে যুক্ত করো।";
       }
+      // Start Mithi Tiny synthesis immediately when the AI reply arrives.
+      // Do not wait for chat rendering, memory writes, or other UI bookkeeping.
+      if (options.speak !== false && answer) {
+        emitMyraBrainActivity("SPEECH", "speech", "MYRA উত্তর পাওয়ার সঙ্গে সঙ্গেই নারী কণ্ঠে অডিও তৈরি শুরু করছে");
+        voiceOutputBusy = true;
+        speechPromise = Promise.resolve(speak(answer)).catch(error => {
+          console.warn("MYRA background voice failed:", error);
+          return false;
+        }).finally(() => {
+          voiceOutputBusy = false;
+          if (listeningEnabled) scheduleRecognitionRestart();
+        });
+      }
       emitMyraBrainActivity("EMOTION", "emotion", "প্রসঙ্গ ও আবেগের উপযোগী উত্তর প্রস্তুত");
       addChatMessage(answer, "assistant");
       if (/^(?:the task is complete,?\s*BOSS\.?|কাজ (?:সম্পন্ন|শেষ) হয়েছে,?\s*BOSS)/i.test(String(answer || "").trim())) {
@@ -619,17 +632,7 @@
       }
       window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "MYRA / MINHAJ AI", answer, "assistant-reply");
       emitMyraBrainActivity("MEMORY", "memory", "উত্তর ও কথোপকথনের প্রসঙ্গ মেমোরিতে সংরক্ষণ");
-      if (options.speak !== false && !speechHandledEarly) {
-        emitMyraBrainActivity("SPEECH", "speech", "MYRA নারী কণ্ঠে উত্তর তৈরি ও প্লেব্যাক");
-        setStatus("উত্তর তৈরি হয়েছে — BOSS-কে বলছি…");
-        voiceOutputBusy = true;
-        Promise.resolve(speak(answer)).catch(error => {
-          console.warn("MYRA background voice failed:", error);
-        }).finally(() => {
-          voiceOutputBusy = false;
-          if (listeningEnabled) scheduleRecognitionRestart();
-        });
-      } else {
+      if (options.speak === false || !answer) {
         setStatus("প্রস্তুত");
       }
       return answer;
