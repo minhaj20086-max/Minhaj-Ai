@@ -22,11 +22,6 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 <style id="myra-avatar-fullhd">
 #myraAvatar{width:min(82%,360px);height:min(88%,440px);position:relative;z-index:1;flex:0 0 auto;background-repeat:no-repeat;background-position:center;background-size:contain;filter:drop-shadow(0 0 20px #68efff44);border-radius:18px;overflow:hidden}
 #myraAvatar:before,#myraAvatar:after{content:"";position:absolute;pointer-events:none;opacity:0}
-#myraAvatar:before{left:25%;right:25%;top:34%;height:3.5%;border-radius:50%;background:linear-gradient(180deg,transparent,#111a1d 40%,#111a1d 65%,transparent);animation:myraBlink 5.2s infinite;opacity:.72}
-#myraAvatar:after{left:42%;top:67%;width:16%;height:1.5%;border-radius:50%;background:#241b1a;box-shadow:0 0 3px #f2b8a866;transform:scaleY(.35);transform-origin:center;opacity:.0}
-#myraAvatar.speaking:after{opacity:.72;animation:myraLipSync .19s ease-in-out infinite alternate}
-@keyframes myraBlink{0%,46%,49%,83%,86%,100%{transform:scaleY(0);opacity:.12}47%,48%,84%,85%{transform:scaleY(1);opacity:.8}}
-@keyframes myraLipSync{from{transform:scaleY(.35) scaleX(.8)}to{transform:scaleY(2.4) scaleX(1.18)}}
 .core-card{isolation:isolate}.core-status{z-index:2}
 @media(max-width:850px){#myraAvatar{width:min(82%,320px);height:270px}}
 </style>
@@ -38,18 +33,7 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 @media(max-width:850px){.myra-figure#myraAvatar{width:min(82%,320px);height:270px}}
 </style>
 
-<style id="myra-uploaded-avatar-animation">
-/* Uploaded MYRA portrait: subtle eyelid blinks and audio-synchronised mouth motion. */
-.myra-figure#myraAvatar{width:min(98%,480px);height:auto;aspect-ratio:818/1178;max-height:98%;position:relative;overflow:visible;border-radius:0;background:transparent!important;filter:drop-shadow(0 0 22px #f5b8d477)}
-#myraAvatar .myra-avatar-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;display:block;border:0;border-radius:0}
-#myraAvatar .myra-eye-blink{position:absolute;z-index:3;width:7.2%;height:1.25%;border-radius:50%;left:42.7%;top:28.2%;opacity:0;transform:scaleY(.15);transform-origin:center;background:linear-gradient(180deg,#e6b5a6 0%,#c98d82 70%,#67413f 100%);box-shadow:0 1px 1px #5a353566;animation:myraUploadedBlink 5.1s infinite}
-#myraAvatar .myra-eye-right{left:55.6%;top:27.2%;animation-delay:.12s}
-#myraAvatar .myra-mouth{position:absolute;z-index:3;left:51.1%;top:37.5%;width:4.6%;height:1.1%;border-radius:50%;opacity:0;transform:scaleY(.25);transform-origin:center;background:linear-gradient(180deg,#6c343c,#a84e58 60%,#f0a3a0);box-shadow:0 0 2px #9e555588}
-#myraAvatar.speaking .myra-mouth{opacity:.9;animation:myraUploadedLipSync .17s ease-in-out infinite alternate}
-@keyframes myraUploadedBlink{0%,44%,47%,82%,85%,100%{opacity:0;transform:scaleY(.12)}45%,46%,83%,84%{opacity:.92;transform:scaleY(1.35)}}
-@keyframes myraUploadedLipSync{from{transform:scaleY(.3) scaleX(.8)}to{transform:scaleY(3.1) scaleX(1.2)}}
-@media(max-width:850px){.core-area{grid-template-columns:24% minmax(0,1fr)}.myra-figure#myraAvatar{width:min(98%,420px);max-height:98%}}
-</style>
+
 
 <style id="myra-avatar-fill-picture-area">
 /* Fill the entire MYRA picture frame with the uploaded portrait. */
