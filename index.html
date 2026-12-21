@@ -83,7 +83,7 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 #myraMonitorScreen{position:relative;overflow:hidden}#myraMonitorScreen iframe{width:100%;height:100%;min-height:clamp(220px,38vw,430px);border:0;display:block}#myraMonitorScreen.monitor-powered-off{display:grid;place-items:center;background:#000!important}#myraMonitorScreen.monitor-powered-off:after{content:"";display:block;width:9px;height:9px;border-radius:50%;background:#243039;box-shadow:0 0 8px #243039}
 </style>
 <style id="myra-monitor-wallpaper">
-/* Fill the complete monitor viewport with the supplied portrait wallpaper while idle. */
+/* Wallpaper removed: keep the monitor clean and black until media/results load. */
 #myraMonitorScreen{
   box-sizing:border-box!important;
   display:flex!important;
@@ -92,14 +92,13 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
   min-height:420px!important;
   flex:0 0 auto!important;
   overflow:hidden!important;
-  background-image:url('./4898.jpg')!important;
-  background-position:center center!important;
-  background-repeat:no-repeat!important;
-  background-size:cover!important;
-  background-position:center 28%!important;
+  background:#000!important;
+  background-image:none!important;
 }
-#myraMonitorScreen.monitor-powered-off{background:#000!important;background-image:none!important;}
-#myraMonitorScreen:has(iframe),#myraMonitorScreen:has(video),#myraMonitorScreen:has(.myra-search-results){background:#000!important;background-image:none!important;}
+#myraMonitorScreen.monitor-powered-off,
+#myraMonitorScreen:has(iframe),
+#myraMonitorScreen:has(video),
+#myraMonitorScreen:has(.myra-search-results){background:#000!important;background-image:none!important;}
 </style>
 </head>
 <body style="margin:0;min-height:100vh;background:#050b10!important;color:#d9f7fb!important;overflow-x:hidden">
@@ -179,7 +178,16 @@ let mic=false;$("voiceAnimation").addEventListener("click",async()=>{mic=!mic;co
 (function(){
 const screen=document.getElementById('myraMonitorScreen'),out=document.getElementById('monitorOutput'),url=document.getElementById('monitorVideoUrl'),query=document.getElementById('monitorSearchQuery'),status=document.getElementById('monitorStatus'),task=document.getElementById('monitorTaskState');
 if(!screen||!out)return;
-const apiHosts=['https://pipedapi.adminforge.de','https://pipedapi.leptons.xyz'];
+const searchProviders=[
+ {base:'https://pipedapi.kavin.rocks',kind:'piped'},
+ {base:'https://pipedapi.leptons.xyz',kind:'piped'},
+ {base:'https://pipedapi.nosebs.ru',kind:'piped'},
+ {base:'https://api-piped.mha.fi',kind:'piped'},
+ {base:'https://inv.nadeko.net',kind:'invidious'},
+ {base:'https://invidious.nerdvpn.de',kind:'invidious'},
+ {base:'https://yt.chocolatemoo53.com',kind:'invidious'},
+ {base:'https://invidious.tiekoetter.com',kind:'invidious'}
+];
 let monitorOn=true;
 function setPower(on){monitorOn=!!on;screen.classList.toggle('monitor-powered-off',!monitorOn);screen.innerHTML='';const button=document.getElementById('monitorPower');if(button){button.textContent=monitorOn?'MONITOR ON':'MONITOR OFF';button.setAttribute('aria-pressed',String(monitorOn));}status.textContent=monitorOn?'● READY':'● OFF';task.textContent=monitorOn?'STANDBY':'POWER OFF';if(!monitorOn)out.textContent='মনিটর বন্ধ আছে।';else out.textContent='মনিটর চালু হয়েছে।';return monitorOn;}
 function clearScreen(){screen.innerHTML='';url.value='';query.value='';showMessage('ডিসপ্লে পরিষ্কার।','WAITING');status.textContent='● READY';}
@@ -206,11 +214,35 @@ async function searchMedia(kind){
  setPower(true);
  const q=(query.value||'').trim();if(!q){showMessage('আগে ভিডিও বা গানের নাম লিখো।','SEARCH');query.focus();return;}
  screen.innerHTML='<div class="myra-search-note">সার্চ হচ্ছে…</div>';showMessage('“'+q+'” খোঁজা হচ্ছে।','SEARCHING');
- const filter=kind==='music'?'music_songs':'videos';let data=null,lastError=null;
- for(const host of apiHosts){try{const response=await fetch(host+'/search?'+new URLSearchParams({q,filter}),{headers:{'Accept':'application/json'}});if(!response.ok)throw new Error('HTTP '+response.status);const json=await response.json();if(!Array.isArray(json))throw new Error('Invalid search response');data=json;break;}catch(e){lastError=e;}}
- if(!data){screen.innerHTML='<div class="myra-search-note">এখন সার্চ সার্ভার পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করো, অথবা YouTube লিংক পেস্ট করে চালাও।</div>';showMessage('ভিডিও সার্চ সার্ভার সাময়িকভাবে কাজ করছে না।','SEARCH ERROR');return;}
- const results=data.filter(x=>x&&x.type!=='channel'&&x.url&&x.title).slice(0,24);
- if(!results.length){screen.innerHTML='<div class="myra-search-note">কোনো ফলাফল পাওয়া যায়নি। অন্য নামে সার্চ করো।</div>';showMessage('কোনো ফলাফল পাওয়া যায়নি।','NO RESULTS');return;}
+ const filter=kind==='music'?'music_songs':'videos';
+ const normalize=(items,provider)=>{
+  if(!Array.isArray(items))return [];
+  return items.map(x=>{
+   if(!x||!x.title)return null;
+   if(provider.kind==='invidious'){
+    if(x.type!=='video'||!x.videoId)return null;
+    return {title:x.title,url:'https://www.youtube.com/watch?v='+x.videoId,thumbnail:(x.videoThumbnails||[]).slice(-1)[0]?.url||'',uploader:x.author||'',duration:x.lengthSeconds?String(Math.floor(x.lengthSeconds/60))+':'+String(x.lengthSeconds%60).padStart(2,'0'):''};
+   }
+   return x;
+  }).filter(Boolean);
+ };
+ const attempts=searchProviders.map(async provider=>{
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),6500);
+  try{
+   const path=provider.kind==='invidious'?'/api/v1/search':'/search';
+   const params=provider.kind==='invidious'?{q,type:'video'}:{q,filter};
+   const response=await fetch(provider.base+path+'?'+new URLSearchParams(params),{headers:{'Accept':'application/json'},signal:controller.signal,mode:'cors'});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const json=await response.json();
+   const items=normalize(json,provider).filter(x=>x.url&&x.title);
+   if(!items.length)throw new Error('No playable results');
+   return items;
+  }finally{clearTimeout(timer);}
+ });
+ let data=[];
+ try{data=await Promise.any(attempts);}catch(error){console.warn('MYRA monitor search providers failed:',error);}
+ if(!data.length){screen.innerHTML='<div class="myra-search-note">এই মুহূর্তে কোনো সার্চ সার্ভার সাড়া দিচ্ছে না। YouTube লিংক পেস্ট করে চালাতে পারো।</div>';showMessage('সব সার্চ সার্ভার ব্যর্থ হয়েছে। পরে আবার চেষ্টা করো।','SEARCH ERROR');return;}
+ const results=data.slice(0,24);
  const grid=document.createElement('div');grid.className='myra-search-results';
  results.forEach(item=>{const itemUrl=item.url.startsWith('http')?item.url:'https://www.youtube.com'+(item.url.startsWith('/')?item.url:'/watch?v='+item.url);const id=videoId(itemUrl);if(!id)return;const card=document.createElement('button');card.type='button';card.className='myra-search-card';const img=document.createElement('img');img.loading='lazy';img.alt='';img.src=item.thumbnail||('https://i.ytimg.com/vi/'+id+'/hqdefault.jpg');const title=document.createElement('strong');title.textContent=item.title;const meta=document.createElement('small');meta.textContent=[item.uploaderName||item.uploader,item.duration].filter(Boolean).join(' • ');card.append(img,title,meta);card.addEventListener('click',()=>playId(id,item.title));grid.appendChild(card);});
  if(!grid.children.length){screen.innerHTML='<div class="myra-search-note">ফলাফল পাওয়া গেছে, কিন্তু চালানোর মতো ভিডিও আইডি পাওয়া যায়নি।</div>';showMessage('ভিডিও লিংক পাওয়া যায়নি।','NO PLAYABLE RESULTS');return;}
