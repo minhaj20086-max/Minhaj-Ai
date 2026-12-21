@@ -58,16 +58,23 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 </style>
 
 
-<style id="myra-avatar-animation-hard-stop">
-/* MYRA portrait is intentionally static: remove blink/lip-sync overlays and motion. */
-#myraAvatar, #myraAvatar *, #myraAvatar::before, #myraAvatar::after,
-#myraAvatar *::before, #myraAvatar *::after {
-  animation: none !important;
-  transition: none !important;
-  transform: none !important;
+<style id="myra-avatar-wind-motion">
+/* Gentle breeze motion on both portraits. The source photos are flattened, so the portrait moves subtly as one layer. */
+@keyframes myraBreezeSway {
+  0%,100% { transform: translate3d(0,0,0) rotate(0deg) scale(1); }
+  25% { transform: translate3d(1.1px,-.35px,0) rotate(.18deg) scale(1.002); }
+  50% { transform: translate3d(-1.4px,.2px,0) rotate(-.2deg) scale(1.003); }
+  75% { transform: translate3d(.8px,-.2px,0) rotate(.12deg) scale(1.001); }
 }
-#myraAvatar .myra-eye-blink, #myraAvatar .myra-mouth,
-.myra-eye-blink, .myra-mouth { display:none !important; visibility:hidden !important; opacity:0 !important; }
+#myraAvatar .myra-avatar-photo,
+.world .your-world-image {
+  animation: myraBreezeSway 4.8s ease-in-out infinite;
+  transform-origin: 50% 55%;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  #myraAvatar .myra-avatar-photo, .world .your-world-image { animation: none; }
+}
 </style>
 
 <style id="myra-monitor-layout">
