@@ -67,7 +67,7 @@
       <div class="myra-row"><span class="myra-muted">কম</span><input id="myraProcessingVolume" type="range" min="0" max="100" value="${Math.round((settings.processingVolume ?? 0.28)*100)}" aria-label="প্রসেসিং সাউন্ড ভলিউম"><span class="myra-muted">বেশি</span></div>
       <div class="myra-row"><label for="myraAutoSpeak">উত্তরের পর Myra স্বয়ংক্রিয়ভাবে কথা বলবে</label><input id="myraAutoSpeak" type="checkbox" ${settings.autoSpeak?"checked":""}></div>
       <div class="myra-row"><label for="myraMicEnabled">মাইক্রোফোন ব্যবহার অনুমোদন</label><input id="myraMicEnabled" type="checkbox" ${settings.microphone?"checked":""}></div>
-      <div class="myra-row"><label for="myraLanguage">কথোপকথনের ভাষা</label><select id="myraLanguage"><option value="bn" ${settings.language==="bn"?"selected":""}>বাংলা</option><option value="en" ${settings.language==="en"?"selected":""}>English</option></select></div>
+      <div class="myra-row"><label for="myraLanguage">কথোপকথনের ভাষা</label><select id="myraLanguage"><option value="bn" ${settings.language==="bn"?"selected":""}>বাংলা</option><option value="syl" ${settings.language==="syl"?"selected":""}>সিলেটি</option><option value="en" ${settings.language==="en"?"selected":""}>English</option></select></div>
       <div class="myra-row"><label for="myraAnimation">ভয়েস অ্যানিমেশন</label><input id="myraAnimation" type="checkbox" ${settings.animation?"checked":""}></div>
     </div><div class="myra-section">
       <b>🎧 পরীক্ষামূলক বাংলা নারী কণ্ঠ (শুধু নমুনা)</b>
@@ -91,7 +91,7 @@
         ? "মাইক্রোফোন অনুমোদিত। ব্যবহার করতে ভয়েস কমান্ড দিন।"
         : "মাইক্রোফোন বন্ধ; চলমান শোনা বন্ধ করা হয়েছে।";
     });
-    content.querySelector("#myraLanguage").addEventListener("change",e=>{updateSetting("language",e.target.value);localStorage.setItem("minhaj-ai-language",e.target.value);});
+    content.querySelector("#myraLanguage").addEventListener("change",e=>{updateSetting("language",e.target.value);localStorage.setItem("minhaj-ai-language",e.target.value==="en"?"en":"bn");});
     content.querySelector("#myraAnimation").addEventListener("change",e=>updateSetting("animation",e.target.checked));
     const voiceStatus = content.querySelector("#myraBundledVoiceStatus");
     const mithi = window.MyraMithiTiny;
