@@ -265,4 +265,84 @@ if(reply&&window.MutationObserver){new MutationObserver(()=>{const t=[reply.inne
 const input=document.getElementById('commanderInput');
 if(input){input.addEventListener('keydown',e=>{if(e.key==='Enter'&&input.value.trim())showMessage('কাজ চলছে: '+input.value.trim(),'PROCESSING');});}
 })();
-</script></body></html>
+</script>
+<style id="myra-monitor-diagnostics-style">
+.myra-diagnostics{margin:10px 0 4px;padding:10px;border:1px solid #25434e;border-radius:10px;background:#061018;color:#c9e8ed;font-size:11px}
+.myra-diagnostics-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.myra-diagnostics-title{font-weight:900;letter-spacing:1px;color:#79eaf2}
+.myra-diagnostics-count{color:#8daab2}
+.myra-diagnostics-list{display:grid;gap:6px;max-height:210px;overflow:auto;margin-top:8px}
+.myra-diagnostic-item{padding:7px 8px;border-left:3px solid #e6b45b;background:#0b1b24;border-radius:5px;overflow-wrap:anywhere;line-height:1.45}
+.myra-diagnostic-item[data-level="error"]{border-left-color:#ff6477}
+.myra-diagnostic-item[data-level="warning"]{border-left-color:#e6b45b}
+.myra-diagnostic-item[data-level="info"]{border-left-color:#52d9e8}
+.myra-diagnostic-time{color:#7897a1;margin-right:6px}
+.myra-diagnostic-empty{color:#77949e;padding:8px 2px}
+.myra-diagnostics button{border:1px solid #28515e;background:#0c2530;color:#bceef2;border-radius:7px;padding:5px 8px;font-size:10px}
+</style>
+<script id="myra-monitor-diagnostics">
+(function(){
+  if(window.MyraMonitorDiagnostics) return;
+  const monitor=document.querySelector('.monitor-panel');
+  const output=document.getElementById('monitorOutput');
+  if(!monitor||!output) return;
+  const panel=document.createElement('section');
+  panel.className='myra-diagnostics';
+  panel.setAttribute('aria-live','polite');
+  panel.innerHTML='<div class="myra-diagnostics-head"><span class="myra-diagnostics-title">MYRA SYSTEM DIAGNOSTICS</span><span class="myra-diagnostics-count" id="myraDiagCount">0 সমস্যা</span><div><button type="button" id="myraDiagCopy">লগ কপি</button> <button type="button" id="myraDiagClear">পরিষ্কার</button></div></div><div class="myra-diagnostics-list" id="myraDiagList"><div class="myra-diagnostic-empty">এখনো কোনো সমস্যা ধরা পড়েনি। সিস্টেম পর্যবেক্ষণ চলছে।</div></div>';
+  output.insertAdjacentElement('afterend',panel);
+  const list=panel.querySelector('#myraDiagList');
+  const count=panel.querySelector('#myraDiagCount');
+  const entries=[];
+  const clean=value=>String(value??'').replace(/https?:\/\/[^\s"'<>]+/g,u=>{try{const x=new URL(u);return x.origin+x.pathname;}catch(_){return '[URL]';}}).slice(0,420);
+  function log(level,area,message){
+    const item={time:new Date().toLocaleTimeString('bn-BD',{hour12:false}),level:String(level||'info'),area:clean(area||'SYSTEM'),message:clean(message||'অজানা সমস্যা')};
+    entries.push(item); if(entries.length>60) entries.shift();
+    count.textContent=entries.filter(x=>x.level==='error'||x.level==='warning').length+' সমস্যা';
+    list.replaceChildren();
+    entries.slice().reverse().forEach(entry=>{
+      const row=document.createElement('div');row.className='myra-diagnostic-item';row.dataset.level=entry.level;
+      const time=document.createElement('span');time.className='myra-diagnostic-time';time.textContent=entry.time;
+      const title=document.createElement('b');title.textContent='['+entry.level.toUpperCase()+'] '+entry.area+': ';
+      const msg=document.createElement('span');msg.textContent=entry.message;
+      row.append(time,title,msg);list.append(row);
+    });
+  }
+  window.MyraMonitorDiagnostics={log, getEntries:()=>entries.slice(), clear:()=>{entries.length=0;list.innerHTML='<div class="myra-diagnostic-empty">লগ পরিষ্কার করা হয়েছে। পর্যবেক্ষণ চলছে।</div>';count.textContent='0 সমস্যা';}};
+  panel.querySelector('#myraDiagClear').addEventListener('click',()=>window.MyraMonitorDiagnostics.clear());
+  panel.querySelector('#myraDiagCopy').addEventListener('click',()=>{
+    const text=entries.map(x=>x.time+' ['+x.level.toUpperCase()+'] '+x.area+': '+x.message).join('\n')||'No diagnostic events';
+    if(navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(()=>log('info','DIAGNOSTICS','লগ কপি করা হয়েছে।')).catch(()=>log('warning','DIAGNOSTICS','ক্লিপবোর্ডে কপি করা যায়নি।'));
+    else log('warning','DIAGNOSTICS','এই ব্রাউজারে clipboard অনুমতি নেই।');
+  });
+  window.addEventListener('error',event=>{
+    const target=event.target;
+    if(target&&target!==window){log('error','RESOURCE',((target.tagName||'RESOURCE')+' '+(target.src||target.href||'লোড ব্যর্থ')));return;}
+    log('error','JAVASCRIPT',(event.message||'Runtime error')+' '+(event.filename?event.filename.split('/').pop():'')+(event.lineno?':'+event.lineno:''));
+  },true);
+  window.addEventListener('unhandledrejection',event=>{
+    const reason=event.reason;log('error','PROMISE',reason?.message||reason||'Unhandled promise rejection');
+  });
+  window.addEventListener('minhaj-assistant-status',event=>{
+    const message=event.detail?.message||'';if(message)log(/সমস্যা|error|failed|ব্যর্থ|পাওয়া যাচ্ছে না/i.test(message)?'warning':'info','MYRA STATUS',message);
+  });
+  window.addEventListener('minhaj-voice-listening-error',()=>log('error','VOICE INPUT','মাইক্রোফোন বা speech recognition বন্ধ/ব্যর্থ হয়েছে।'));
+  window.addEventListener('myra-task-completed',event=>log('info','TASK',event.detail?.body||'কাজ সম্পন্ন'));
+  window.addEventListener('online',()=>log('info','NETWORK','ইন্টারনেট সংযোগ ফিরে এসেছে।'));
+  window.addEventListener('offline',()=>log('error','NETWORK','ইন্টারনেট সংযোগ বিচ্ছিন্ন।'));
+  const originalFetch=window.fetch.bind(window);
+  window.fetch=function(...args){
+    const url=typeof args[0]==='string'?args[0]:(args[0]?.url||'');
+    return originalFetch(...args).then(response=>{
+      if(!response.ok)log('error','HTTP '+response.status,url||'Request failed');
+      return response;
+    }).catch(error=>{log('error','NETWORK',clean(url)+' — '+(error?.message||'fetch failed'));throw error;});
+  };
+  const originalConsoleError=console.error.bind(console);
+  console.error=function(...args){try{log('error','CONSOLE',args.map(x=>x?.stack||x?.message||x).join(' '));}catch(_){}originalConsoleError(...args);};
+  const originalConsoleWarn=console.warn.bind(console);
+  console.warn=function(...args){try{const message=args.map(x=>x?.message||x).join(' ');if(/fail|error|সমস্যা|ব্যর্থ|unavailable|timeout/i.test(message))log('warning','CONSOLE',message);}catch(_){}originalConsoleWarn(...args);};
+  log('info','SYSTEM','মনিটর ডায়াগনস্টিক চালু। JavaScript, API, network, voice ও resource error এখানে দেখাবে।');
+})();
+</script>
+</body></html>
