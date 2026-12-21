@@ -3,7 +3,7 @@
   "use strict";
   if (window.MyraSettings) return;
   const KEY = "myra_settings_v1";
-  const defaults = { volume: 0.8, processingVolume: 0.28, autoSpeak: true, microphone: true, language: "bn", animation: true, voiceCharacter: "myra", voiceProfile: "soft16", speechSpeed: 0.90 };
+  const defaults = { volume: 0.8, processingVolume: 0.28, autoSpeak: true, microphone: true, language: "bn", animation: true, voiceCharacter: "myra", voiceProfile: "soft16", speechSpeed: 0.90, voiceStyle: "neutral" };
   const read = () => { try { return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || "{}")) }; } catch { return { ...defaults }; } };
   let settings = read();
   // MYRA keeps her own female voice selection.
@@ -61,6 +61,10 @@
       <b>🎙 Mithi Tiny — MYRA-র প্রধান নারী কণ্ঠ</b>
       <p class="myra-muted">Charvi নারী কণ্ঠে MYRA বাংলা ও English-এ কথা বলে। এটিই MYRA-র প্রধান কণ্ঠ। API Key অ্যাপে রাখা হয় না।</p>
       <div class="myra-actions"><button type="button" id="myraVoiceRefresh">মডেল অবস্থা</button><button type="button" id="myraVoiceTest">বাংলা কণ্ঠ পরীক্ষা</button><button type="button" id="myraVoiceEnglishTest">English test</button><button type="button" id="myraMithiStop">থামাও</button></div>
+      <div class="myra-row"><label for="myraVoiceStyleSetting">🗣️ MYRA-র কথা বলার কণ্ঠের ধরন</label><select id="myraVoiceStyleSetting">
+        <option value="neutral">স্বাভাবিক</option><option value="affection">মিষ্টি ও মায়াবী</option><option value="laugh">হাসিখুশি</option><option value="anger">দৃঢ় / রাগী</option><option value="sad">দুঃখী / শান্ত</option><option value="shy">লাজুক</option><option value="proud">আত্মবিশ্বাসী</option><option value="surprised">অবাক</option><option value="hurt">অভিমানী</option>
+      </select></div>
+      <p class="myra-muted">এখান থেকে পছন্দের বলার ধরন নির্বাচন করুন। কথার আবেগ শনাক্ত হলে MYRA প্রয়োজনমতো নিজে আবেগও বদলাতে পারে।</p>
       <div id="myraBundledVoiceStatus" class="myra-muted" role="status" aria-live="polite">Mithi Tiny প্রধান কণ্ঠের অবস্থা পরীক্ষা করা হয়নি।</div>
     </div>
       <div class="myra-row"><label for="myraProcessingVolume">⚙ প্রসেসিং সাউন্ডের ভলিউম</label><strong id="myraProcessingValue">${Math.round((settings.processingVolume ?? 0.28)*100)}%</strong></div>
@@ -102,6 +106,14 @@
         ? "✓ Mithi Tiny model loaded — Charvi নারী কণ্ঠ বাংলা ও English-এর জন্য প্রস্তুত।"
         : "Mithi Tiny এখনো প্রস্তুত নয়: " + (status.reason || "মডেল লোড হয়নি।");
     };
+
+    const voiceStyleSetting = content.querySelector("#myraVoiceStyleSetting");
+    voiceStyleSetting.value = settings.voiceStyle || "neutral";
+    voiceStyleSetting.addEventListener("change", e => {
+      updateSetting("voiceStyle", e.target.value);
+      const names = {neutral:"স্বাভাবিক",affection:"মিষ্টি ও মায়াবী",laugh:"হাসিখুশি",anger:"দৃঢ় / রাগী",sad:"দুঃখী / শান্ত",shy:"লাজুক",proud:"আত্মবিশ্বাসী",surprised:"অবাক",hurt:"অভিমানী"};
+      voiceStatus.textContent = "✓ " + (names[e.target.value] || "স্বাভাবিক") + " বলার ধরন সংরক্ষিত হয়েছে।";
+    });
     content.querySelector("#myraVoiceRefresh").addEventListener("click", refreshVoiceEngine);
     content.querySelector("#myraVoiceTest").addEventListener("click", async () => {
       if (!mithi) { voiceStatus.textContent = "Mithi Tiny test module পাওয়া যায়নি।"; return; }
