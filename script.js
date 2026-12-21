@@ -471,6 +471,13 @@
   async function answerUser(message, options = {}) {
     const text = String(message || "").trim();
     if (!text) return "";
+    if (window.MyraGitHubUploader?.handleCommand?.(text)) {
+      const reply = "BOSS, GitHub upload workspace খুলেছি। ফাইল বেছে নাও, গন্তব্য দেখে আপলোড অনুমোদন করো।";
+      addChatMessage(text, "user");
+      addChatMessage(reply, "assistant");
+      if (options.speak !== false) Promise.resolve(speak(reply)).catch(error => console.warn("MYRA GitHub upload voice failed:", error));
+      return reply;
+    }
     const monitorReply = window.MyraMonitorControl?.handleCommand?.(text);
     if (monitorReply) {
       addChatMessage(text, "user");
