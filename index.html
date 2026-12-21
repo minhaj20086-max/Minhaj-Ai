@@ -83,10 +83,22 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 #myraMonitorScreen{position:relative;overflow:hidden}#myraMonitorScreen iframe{width:100%;height:100%;min-height:clamp(220px,38vw,430px);border:0;display:block}#myraMonitorScreen.monitor-powered-off{display:grid;place-items:center;background:#000!important}#myraMonitorScreen.monitor-powered-off:after{content:"";display:block;width:9px;height:9px;border-radius:50%;background:#243039;box-shadow:0 0 8px #243039}
 </style>
 <style id="myra-monitor-wallpaper">
-/* MYRA Monitor shows the supplied wallpaper while idle; power-off is a true black screen. */
-#myraMonitorScreen{background:#000 url('./4898.jpg') center center / cover no-repeat!important;}
+/* Fill the complete monitor viewport with the supplied portrait wallpaper while idle. */
+#myraMonitorScreen{
+  box-sizing:border-box!important;
+  display:flex!important;
+  width:100%!important;
+  height:clamp(420px,70vw,760px)!important;
+  min-height:420px!important;
+  flex:0 0 auto!important;
+  overflow:hidden!important;
+  background-image:url('./4898.jpg')!important;
+  background-position:center center!important;
+  background-repeat:no-repeat!important;
+  background-size:100% 100%!important;
+}
 #myraMonitorScreen.monitor-powered-off{background:#000!important;background-image:none!important;}
-#myraMonitorScreen:has(iframe),#myraMonitorScreen:has(.myra-search-results){background:#000!important;background-image:none!important;}
+#myraMonitorScreen:has(iframe),#myraMonitorScreen:has(video),#myraMonitorScreen:has(.myra-search-results){background:#000!important;background-image:none!important;}
 </style>
 </head>
 <body style="margin:0;min-height:100vh;background:#050b10!important;color:#d9f7fb!important;overflow-x:hidden">
