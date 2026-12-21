@@ -19,29 +19,7 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 @media(max-width:430px){.topbar{gap:10px;padding:0 10px;font-size:9px}.dashboard{padding:8px;gap:9px}.core-area{grid-template-columns:32% 1fr;gap:8px}.brain-link{font-size:9px;padding:0 7px;gap:5px}.myra-figure{width:90%}.visual-body{padding:12px;gap:5px}.visual-copy h3{font-size:14px}.chip-art{height:145px}}
 </style>
 
-<style id="your-world-image-globe-animation">
-/* YOUR WORLD: supplied artwork with a continuously rotating Earth effect. */
-.world .globe-wrap{
-  height:230px!important; min-height:230px; position:relative; overflow:hidden;
-  background-image:linear-gradient(180deg,rgba(3,10,18,.08),rgba(3,10,18,.25)),url("Gemini_Generated_Image%20(3).jpeg");
-  background-size:cover; background-position:center 43%;
-}
-.world .globe-wrap:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(3,9,16,.12),transparent 45%,rgba(3,9,16,.12));}
-.world .globe{
-  width:116px;height:116px;z-index:1;
-  background-image:url("Gemini_Generated_Image%20(3).jpeg");
-  background-size:520% auto;background-position:56% 50%;
-  border:1px solid #a9f5ff99;
-  box-shadow:0 0 26px #50eaffaa,inset -12px -8px 18px #02080d88;
-  animation:your-world-earth-spin 16s linear infinite;
-}
-.world .globe:before{inset:0;background:repeating-linear-gradient(90deg,transparent 0 18px,#c9ffff28 19px 20px);border-radius:50%;animation:your-world-earth-lines 5s linear infinite;}
-.world .globe:after{background:radial-gradient(ellipse at 35% 35%,transparent 35%,#02080d99 100%);}
-@keyframes your-world-earth-spin{0%{transform:rotate(0deg);background-position:52% 50%}50%{background-position:60% 50%}100%{transform:rotate(360deg);background-position:52% 50%}}
-@keyframes your-world-earth-lines{from{background-position:0 0}to{background-position:40px 0}}
-@media(max-width:850px){.world .globe-wrap{height:190px!important;min-height:190px}}
-@media(prefers-reduced-motion:reduce){.world .globe,.world .globe:before{animation:none!important}}
-</style>
+
 <style id="myra-avatar-fullhd">
 #myraAvatar{width:min(82%,360px);height:min(88%,440px);position:relative;z-index:1;flex:0 0 auto;background-repeat:no-repeat;background-position:center;background-size:contain;filter:drop-shadow(0 0 20px #68efff44);border-radius:18px;overflow:hidden}
 #myraAvatar:before,#myraAvatar:after{content:"";position:absolute;pointer-events:none;opacity:0}
