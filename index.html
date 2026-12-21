@@ -20,11 +20,24 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 </style>
 
 <style id="myra-avatar-fullhd">
-#myraAvatar{width:100%;height:100%;max-width:100%;max-height:100%;position:absolute;inset:0;background-position:center 32%;background-repeat:no-repeat;background-size:cover;filter:drop-shadow(0 0 18px #35dfff88);z-index:1}
-#myraAvatar:before,#myraAvatar:after{display:none!important;content:none!important}
-.core-card{isolation:isolate}
-.core-status{z-index:2}
+#myraAvatar{width:100%;height:100%;max-width:100%;max-height:100%;position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;filter:drop-shadow(0 0 18px #35dfff88);z-index:1}
+#myraAvatar .myra-hijab{position:absolute;width:76%;height:94%;top:3%;left:12%;border-radius:48% 48% 22% 22% / 38% 38% 18% 18%;background:linear-gradient(120deg,#07121b 0%,#263b48 28%,#101f2b 55%,#03090f 100%);box-shadow:inset 8px 0 16px #9bd8e522,inset -8px 0 20px #000b,0 0 25px #62e8ff22}
+#myraAvatar .myra-face{position:absolute;width:43%;height:48%;left:28.5%;top:15%;border-radius:46% 46% 43% 43%;background:linear-gradient(145deg,#c98f76,#e5b39a 48%,#a86e60);box-shadow:inset 0 -8px 14px #74483d44;overflow:hidden}
+#myraAvatar .myra-eye{position:absolute;top:43%;width:8%;height:3%;border-radius:50%;background:#17202a;box-shadow:0 0 2px #fff8;transform-origin:center}
+#myraAvatar .myra-eye.left{left:24%}#myraAvatar .myra-eye.right{right:24%}
+#myraAvatar .myra-mouth{position:absolute;left:43%;top:76%;width:14%;height:3px;border-radius:50%;background:#743d43;transform-origin:center}
+#myraAvatar.speaking .myra-mouth{animation:myraLip .22s ease-in-out infinite alternate}
+#myraAvatar.speaking .myra-face{animation:myraTalk .8s ease-in-out infinite alternate}
+#myraAvatar .myra-eye{animation:myraBlink 5.2s infinite}
+#myraAvatar .myra-eye.right{animation-delay:.08s}
+#myraAvatar.speaking .myra-hijab{animation:myraGaze 3.8s ease-in-out infinite}
+@keyframes myraLip{from{height:2px;transform:scaleX(.7)}to{height:12px;transform:scaleX(1.08)}}
+@keyframes myraTalk{from{transform:translateY(0)}to{transform:translateY(1px)}}
+@keyframes myraBlink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
+@keyframes myraGaze{0%,100%{transform:translateX(0)}35%{transform:translateX(2px)}70%{transform:translateX(-2px)}}
+.core-card{isolation:isolate}.core-status{z-index:2}
 @media(max-width:850px){#myraAvatar{background-position:center 28%;background-size:cover}}
+@media(prefers-reduced-motion:reduce){#myraAvatar *{animation:none!important}}
 </style>
 <style id="critical-white-screen-fix">html,body{background-color:#050b10!important;color:#d9f7fb!important}body{min-height:100vh!important}.dashboard{visibility:visible!important;opacity:1!important}.panel{background-color:#09151d!important;color:#d9f7fb!important}#legacyNodes{display:none!important}</style>
 </head>
@@ -33,7 +46,7 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 <main class="dashboard" style="background:radial-gradient(ellipse at 50% 20%,#0b2732 0,#07121a 36%,#03080d 78%);color:#d9f7fb">
 <section class="panel world"><div class="panel-head"><span>YOUR WORLD</span><span class="muted">◌　▣</span></div><div class="globe-wrap"><div class="globe"></div></div><div class="world-meta"><span id="date">আজকের আপডেট</span><br><b style="color:#e1faff">Three things for you today</b><br>Recent news and useful updates</div><div class="news-list"><article class="news-card"><b>MYRA SYSTEM</b>তোমার AI সহকারী প্রস্তুত। কমান্ড বক্স থেকে কথা বলো বা কাজের নির্দেশ দাও।<small> SYSTEM UPDATE</small></article><article class="news-card"><b>AI & TECHNOLOGY</b>নতুন প্রযুক্তি, AI এবং গুরুত্বপূর্ণ আপডেট এখানে দেখা যাবে।<small> YOUR FEED</small></article><article class="news-card"><b>QUICK ACCESS</b>Memory, Skills, Character এবং Settings থেকে MYRA-র বিভিন্ন অংশ নিয়ন্ত্রণ করো।<small> WORKSPACE</small></article></div></section>
 <section class="center">
-<div class="core-area"><nav class="brain-links"><button class="brain-link" id="memoryBtn"><i>◉</i> MEMORY</button><button class="brain-link" id="skillsBtn"><i>▣</i> SKILLS</button><button class="brain-link" id="characterBtn"><i>♙</i> CHARACTER</button><button class="brain-link" id="brainSettingsBtn"><i>⚙</i> SETTINGS</button></nav><div class="core-card"><div class="myra-figure" id="myraAvatar" role="img" aria-label="MYRA female holographic core"></div><button class="core-status" id="voiceAnimation" aria-label="MYRA voice status">◉ <span id="mainStatus">SYSTEM READY</span></button></div></div>
+<div class="core-area"><nav class="brain-links"><button class="brain-link" id="memoryBtn"><i>◉</i> MEMORY</button><button class="brain-link" id="skillsBtn"><i>▣</i> SKILLS</button><button class="brain-link" id="characterBtn"><i>♙</i> CHARACTER</button><button class="brain-link" id="brainSettingsBtn"><i>⚙</i> SETTINGS</button></nav><div class="core-card"><div class="myra-figure" id="myraAvatar" role="img" aria-label="MYRA animated girl avatar wearing a black hijab and modest black clothing"><div class="myra-hijab"><div class="myra-face"><i class="myra-eye left"></i><i class="myra-eye right"></i><i class="myra-mouth"></i></div></div></div><button class="core-status" id="voiceAnimation" aria-label="MYRA voice status">◉ <span id="mainStatus">SYSTEM READY</span></button></div></div>
 <section class="panel visual"><div class="panel-head"><span>▣ VISUAL HUB <span class="muted">Ready</span></span><div class="top-actions"><button class="toolbtn" id="visualInfoBtn">Visual Info</button><button class="toolbtn" id="gestureBtn">Gesture</button></div></div><div class="visual-body"><div class="chip-art"><div class="chip-layer"></div><div class="chip-layer"></div><div class="chip-layer"></div><div class="chip-bars"><span></span><span></span><span></span><span></span><span></span></div></div><div class="visual-copy"><h3>What do you want to see?</h3><p>Ask out loud, speak or type a request and MYRA will respond.</p><div class="suggestions"><div>01　Draw a space ship blueprint</div><div>02　Show how a black hole bends light</div><div>03　Look inside a fusion reactor</div><div>04　Plan a crewed mission to Mars</div></div></div></div></section>
 </section>
 <section class="panel voice"><div class="panel-head"><div class="voice-tabs"><span>VOICE</span><span style="color:#7d929a">NOTES</span></div><div class="top-actions"><span class="muted">＋　◷　⋯</span><button class="toolbtn" id="voiceToggle">MIC</button></div></div><div class="voice-empty"><div class="bot-icon">♧</div><b id="systemState">SYSTEM READY</b><p id="reply">MYRA personal AI assistant<br>Ready to help you. BOSS, কী করতে হবে?</p><div class="chat-stream" id="reply-stream" aria-live="polite"></div></div><div class="voice-input"><input id="commanderInput" type="text" placeholder="Type to MYRA Voice..." autocomplete="off"><button id="runCommand" aria-label="Send command">➤</button></div></section>
