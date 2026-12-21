@@ -32,7 +32,48 @@
     return cachedStatus;
   }
 
-  async function synthesizeAndPlay(phrase, lang, volume, requestGeneration) {
+  // Detect the emotional intent of the sentence before synthesis.
+  // The server may use these hints for prosody; text/audio remains unchanged otherwise.
+  function detectEmotion(text) {
+    const value = String(text || "").toLowerCase();
+    const rules = [
+      ["laugh", /哈哈|হাহা|হি হি|মজা লাগছে|দারুণ মজা|খুব হাসি|lol|haha|that's funny|so funny/],
+      ["anger", /রাগ|বিরক্ত|ক্ষুব্ধ|সহ্য হচ্ছে না|চুপ কর|ধমক|angry|annoyed|furious|stop it/],
+      ["shy", /লজ্জা|লজ্জা পাচ্ছি|শরম|লাজুক|এত লজ্জা|blush|shy|embarrass/],
+      ["sad", /কষ্ট|দুঃখ|মন খারাপ|কাঁদ|কান্না|একাকী|হারিয়েছি|sad|sorry for your loss|heartbroken/],
+      ["affection", /ভালোবাসি|মায়া|আদর|প্রিয়|সোনা|মিস করছি|জড়িয়ে|love you|miss you|dear/],
+      ["proud", /গর্ব|অভিনন্দন|সফল|জিতে গেছ|চমৎকার কাজ|congratulations|well done|proud/],
+      ["surprised", /অবিশ্বাস্য|সত্যি নাকি|কি বললে|অবাক|বিশ্বাস হচ্ছে না|wow|really\?|unbelievable/],
+      ["hurt", /অভিমান|মন ভেঙে|কষ্ট পেয়েছি|ভুলে গেলে|রাগ করে আছি|hurt|you forgot|disappointed/]
+    ];
+    for (const [emotion, pattern] of rules) if (pattern.test(value)) return emotion;
+    if (/[😂🤣😄😆]/u.test(value)) return "laugh";
+    if (/[😢😭🥺]/u.test(value)) return "sad";
+    if (/[😳☺️😊]/u.test(value)) return "shy";
+    if (/[😡🤬]/u.test(value)) return "anger";
+    if (/[❤️💕🥰😘]/u.test(value)) return "affection";
+    if (/[😮😲🤯]/u.test(value)) return "surprised";
+    return "neutral";
+  }
+
+  const emotionProfiles = Object.freeze({
+    neutral:   { style: "conversational", rate: 1.0, pitch: 0 },
+    laugh:     { style: "cheerful", rate: 1.04, pitch: 2 },
+    anger:     { style: "firm", rate: 0.98, pitch: -1 },
+    shy:       { style: "shy", rate: 0.91, pitch: 1 },
+    sad:       { style: "sad", rate: 0.88, pitch: -2 },
+    affection: { style: "warm", rate: 0.94, pitch: 1 },
+    proud:     { style: "confident", rate: 1.02, pitch: 1 },
+    surprised:{ style: "surprised", rate: 1.06, pitch: 2 },
+    hurt:      { style: "hurt", rate: 0.90, pitch: -1 }
+  });
+
+  function getEmotion(text, requested) {
+    const emotion = requested && emotionProfiles[requested] ? requested : detectEmotion(text);
+    return { emotion, ...emotionProfiles[emotion] };
+  }
+
+  async function synthesizeAndPlay(phrase, lang, volume, requestGeneration, emotionHint) {
     if (requestGeneration !== generation) return { spoken: false, reason: "ভয়েস অনুরোধ বন্ধ করা হয়েছে।" };
     const controller = new AbortController();
     activeController = controller;
@@ -40,7 +81,7 @@
       const response = await fetch(ttsUrl(), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: phrase, lang: lang === "syl" ? "bn" : lang, voice: "charvi" }),
+        body: JSON.stringify({ text: phrase, lang: lang === "syl" ? "bn" : lang, voice: "charvi", emotion: emotionHint.emotion, style: emotionHint.style, speaking_rate: emotionHint.rate, pitch: emotionHint.pitch, emotion_version: 1 }),
         cache: "no-store",
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(165000)])
       });
@@ -62,7 +103,7 @@
     }
   }
 
-  function speak(text, lang = "bn", volume = 0.8) {
+  function speak(text, lang = "bn", volume = 0.8, options = {}) {
     const phrase = String(text || "").trim();
     if (!phrase) return Promise.resolve({ spoken: false, reason: "Text is empty." });
     if (phrase.length > 700) return Promise.resolve({ spoken: false, reason: "Mithi Tiny supports up to 700 characters per request." });
