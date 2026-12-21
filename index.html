@@ -50,6 +50,16 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 @keyframes myraUploadedLipSync{from{transform:scaleY(.3) scaleX(.8)}to{transform:scaleY(3.1) scaleX(1.2)}}
 @media(max-width:850px){.core-area{grid-template-columns:24% minmax(0,1fr)}.myra-figure#myraAvatar{width:min(98%,420px);max-height:98%}}
 </style>
+
+<style id="myra-avatar-fill-picture-area">
+/* Fill the entire MYRA picture frame with the uploaded portrait. */
+.core-card{position:relative;overflow:hidden}
+.myra-figure#myraAvatar{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;margin:0!important;border-radius:0!important;overflow:hidden!important;z-index:1}
+#myraAvatar .myra-avatar-photo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 24%!important;border-radius:0!important}
+.core-status{z-index:4}
+@media(max-width:850px){.core-area{grid-template-columns:24% minmax(0,1fr)!important}.core-card{min-height:0}}
+</style>
+
 </head>
 <body style="margin:0;min-height:100vh;background:#050b10!important;color:#d9f7fb!important;overflow-x:hidden">
 <header class="topbar"><span class="brand">◈ MINHAJ AI</span><span>MYRA SYSTEM</span><span>Feedback</span><span>Explore</span><span class="spacer"></span><span class="live">● ONLINE</span><span id="live-clock">--:--:--</span><button class="toolbtn" id="settingsBtn">⚙ Settings</button></header>
