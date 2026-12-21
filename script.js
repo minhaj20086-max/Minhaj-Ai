@@ -23,6 +23,48 @@
   const statusEl = $("mainStatus");
   const emotionEl = $("emotion");
   const avatar = $("myraAvatar") || $("minhajAvatar");
+  // MYRA portrait motion: gaze, natural blinks, speech lip-sync and simple expressions.
+  if (avatar) {
+    const motionStyle = document.createElement("style");
+    motionStyle.id = "myra-live-face-motion";
+    motionStyle.textContent = `
+      #myraAvatar{transform-origin:50% 75%;animation:myraIdleFloat 6s ease-in-out infinite}
+      #myraAvatar .myra-eye-gaze{position:absolute;z-index:2;width:1.15%;height:1.05%;left:45.5%;top:28.35%;border-radius:50%;background:#342522;box-shadow:0 0 1px #241614;pointer-events:none;animation:myraGaze 8s ease-in-out infinite}
+      #myraAvatar .myra-eye-gaze.right{left:58.2%;top:27.4%;animation-delay:.08s}
+      #myraAvatar .myra-eye-blink{z-index:4}
+      #myraAvatar .myra-mouth{z-index:5;left:50.5%;top:37.35%;width:5.3%;height:1.25%;border-radius:48% 48% 55% 55%;background:linear-gradient(180deg,#6d2634 0%,#9c3e50 55%,#e99a9b 100%);box-shadow:0 1px 3px #401c2588;transform-origin:50% 25%}
+      #myraAvatar.speaking .myra-mouth{opacity:.96;animation:myraRealLipSync .14s ease-in-out infinite alternate}
+      #myraAvatar .myra-smile{position:absolute;z-index:4;left:49.7%;top:38.05%;width:6.7%;height:1.15%;border-bottom:1.4px solid #a65d61;border-radius:0 0 50% 50%;opacity:.28;pointer-events:none}
+      #myraAvatar.expression-happy .myra-smile{opacity:.95;transform:scaleY(1.35)}
+      #myraAvatar.expression-surprised .myra-mouth{opacity:.8;transform:scaleY(2.3);border-radius:50%}
+      #myraAvatar.expression-angry .myra-eye-blink{filter:brightness(.8);transform:rotate(-5deg)}
+      #myraAvatar.expression-shy .myra-smile{opacity:.75}
+      @keyframes myraRealLipSync{0%{transform:scaleY(.35) scaleX(.86)}35%{transform:scaleY(1.35) scaleX(1.04)}70%{transform:scaleY(2.5) scaleX(1.12)}100%{transform:scaleY(.7) scaleX(.95)}}
+      @keyframes myraGaze{0%,18%,100%{translate:0 0}25%,34%{translate:1.1% 0}48%,58%{translate:-.8% .15%}72%,82%{translate:0 -.12%}}
+      @keyframes myraIdleFloat{0%,100%{translate:0 0}50%{translate:0 -.35%}}
+      @media(prefers-reduced-motion:reduce){#myraAvatar,#myraAvatar .myra-eye-gaze{animation:none!important}}
+    `;
+    if (!document.getElementById(motionStyle.id)) document.head.append(motionStyle);
+    if (!avatar.querySelector(".myra-eye-gaze")) {
+      const leftEye=document.createElement("span"); leftEye.className="myra-eye-gaze"; leftEye.setAttribute("aria-hidden","true");
+      const rightEye=document.createElement("span"); rightEye.className="myra-eye-gaze right"; rightEye.setAttribute("aria-hidden","true");
+      const smile=document.createElement("span"); smile.className="myra-smile"; smile.setAttribute("aria-hidden","true");
+      avatar.append(leftEye,rightEye,smile);
+    }
+    const applyExpression = () => {
+      const mood=String(emotionEl?.textContent||"").toLowerCase();
+      avatar.classList.remove("expression-happy","expression-surprised","expression-angry","expression-shy");
+      if (/হাসি|খুশি|আনন্দ|happy|smile/.test(mood)) avatar.classList.add("expression-happy");
+      else if (/অবাক|surpris|wow/.test(mood)) avatar.classList.add("expression-surprised");
+      else if (/রাগ|angry|mad/.test(mood)) avatar.classList.add("expression-angry");
+      else if (/লজ্জা|shy|blush/.test(mood)) avatar.classList.add("expression-shy");
+    };
+    if (emotionEl && !avatar.dataset.expressionObserver) {
+      new MutationObserver(applyExpression).observe(emotionEl,{childList:true,subtree:true,characterData:true});
+      avatar.dataset.expressionObserver="1";
+    }
+    applyExpression();
+  }
   const voiceAnimation = $("voiceAnimation") || document.querySelector(".core-orb");
   let recognition = null;
   let busy = false;
@@ -405,6 +447,7 @@
       setStatus("MYRA Mithi Tiny অনলাইন ভয়েস মডিউল পাওয়া যায়নি।");
       return false;
     }
+    avatar?.classList.add("speaking");
     try {
       // Do not block speech on a health preflight: the Mithi Tiny model is
       // loaded lazily and may report model_loaded=false while the TTS endpoint
@@ -444,6 +487,8 @@
       console.error("MYRA Mithi Tiny voice failed:", error);
       setStatus("Mithi Tiny অনলাইন ভয়েস সমস্যা: " + String(error?.message || "অজানা সমস্যা"));
       return false;
+    } finally {
+      avatar?.classList.remove("speaking");
     }
   }
 
