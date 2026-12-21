@@ -30,7 +30,7 @@
   `;
   document.head.append(css);
 
-  const state = { emotion: "নিরপেক্ষ", thought: "অপেক্ষায়", lastInput: "এখনো কোনো নতুন নির্দেশ নেই", events: [] };
+  const state = { emotion: "নিরপেক্ষ", thought: "অপেক্ষায়", lastInput: "এখনো কোনো নতুন নির্দেশ নেই", lastReply: "এখনো কোনো উত্তর নেই", runtimeStatus: "প্রস্তুত", events: [] };
   const safe = value => String(value ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).slice(0, 220);
   const available = obj => obj ? "সংযুক্ত" : "এখনো সংযুক্ত নয়";
   function snapshot() {
@@ -39,7 +39,8 @@
     const emotion = window.MyraEmotion;
     const voice = window.MyraMithiTiny || window.MyraVoiceEngine || window.MyraAudioPlayer;
     const net = navigator.onLine ? "অনলাইন" : "অফলাইন";
-    return { memory: available(memory), cognitive: available(cognitive), emotion: available(emotion), voice: available(voice), network: net };
+    const chat = window.MinhajAIChat, agents = window.MyraAgentHub, hybrid = window.MyraHybridMemory || window.MyraHybridMemorySystem, settings = window.MyraSettings;
+    return { memory: available(memory) + (memory?.isEnabled?.() === false ? " · বন্ধ" : " · চালু"), memoryCount: memory?.getActivity?.()?.length ?? 0, hybridMemory: available(hybrid), cognitive: available(cognitive), emotion: available(emotion), voice: available(voice), aiServer: available(chat), agents: available(agents), settings: available(settings), network: net };
   }
   function render() {
     const s = snapshot();
@@ -65,12 +66,17 @@
         </div>
         <div class="myra-mh-grid">
           <div class="myra-mh-card"><b>🧠 COGNITIVE ENGINE</b><span>${s.cognitive}</span></div>
-          <div class="myra-mh-card"><b>💾 MEMORY</b><span>${s.memory}</span></div>
+          <div class="myra-mh-card"><b>💾 LONG-TERM MEMORY</b><span>${s.memory} · ${s.memoryCount} records</span></div>
+          <div class="myra-mh-card"><b>☁ HYBRID MEMORY</b><span>${s.hybridMemory}</span></div>
           <div class="myra-mh-card"><b>💗 EMOTION MODEL</b><span>${s.emotion}</span></div>
           <div class="myra-mh-card"><b>🔊 VOICE OUTPUT</b><span>${s.voice}</span></div>
+          <div class="myra-mh-card"><b>🤖 AI CHAT / SERVER BRIDGE</b><span>${s.aiServer}</span></div>
+          <div class="myra-mh-card"><b>🧩 AGENT HUB</b><span>${s.agents}</span></div>
+          <div class="myra-mh-card"><b>⚙ SETTINGS</b><span>${s.settings}</span></div>
           <div class="myra-mh-card"><b>🌐 NETWORK</b><span>${s.network}</span></div>
           <div class="myra-mh-card"><b>⚡ CURRENT PROCESS</b><span id="myraMhThought">${safe(state.thought)}</span></div>
         </div>
+        <div class="myra-mh-log"><strong>MYRA SYSTEM STATUS</strong><div id="myraMhStatus">${safe(state.runtimeStatus)}</div><strong style="display:block;margin-top:8px">সর্বশেষ MYRA উত্তর</strong><div id="myraMhReply">${safe(state.lastReply)}</div></div>
         <div class="myra-mh-log"><strong>সর্বশেষ ইনপুট</strong><div id="myraMhInput">${safe(state.lastInput)}</div><div class="myra-mh-events" id="myraMhEvents">${state.events.slice(-8).reverse().map(x=>'<div class="myra-mh-event">'+safe(x)+'</div>').join("") || '<div class="myra-mh-event">এখনো কোনো লাইভ activity event আসেনি।</div>'}</div></div>
         <small style="display:block;color:#7195a5;margin-top:8px">এটি MYRA-র সংযুক্ত সফটওয়্যার মডিউল ও পাওয়া activity event দেখায়; মানুষের মস্তিষ্ক বা ব্যক্তিগত সচেতন চিন্তার সরাসরি দৃশ্য নয়।</small>
       </section>`;
@@ -100,6 +106,9 @@
     event("ইনপুট গ্রহণ: " + state.lastInput);
     if (screen.querySelector(".myra-mh")) render();
   }
+  window.addEventListener("myra:chat-message", e => { const d=e.detail||{}; if(d.role==="assistant") state.lastReply=String(d.message||"").slice(0,220); if(d.role==="user") state.lastInput=String(d.message||"").slice(0,220); event((d.role==="user"?"BOSS: ":"MYRA: ")+String(d.message||"")); });
+  window.addEventListener("myra:runtime-status", e => { state.runtimeStatus=String(e.detail?.message||"প্রস্তুত"); event("SYSTEM STATUS: "+state.runtimeStatus); });
+  window.addEventListener("online",()=>{state.runtimeStatus="ইন্টারনেট সংযুক্ত";event(state.runtimeStatus);}); window.addEventListener("offline",()=>{state.runtimeStatus="ইন্টারনেট সংযোগ বিচ্ছিন্ন";event(state.runtimeStatus);});
   ["myra:brain-activity","myra:task-started","myra:task-progress","myra:task-failed","myra-task-completed","myra-memory-ready"].forEach(name => {
     window.addEventListener(name, e => event(e.detail?.message || e.detail?.task || e.detail?.status || name));
   });
@@ -108,5 +117,6 @@
     event("আবেগের অবস্থা: " + state.emotion);
   });
   window.MyraMindHeartMonitor = Object.freeze({ show, observeInput, event, getState: () => ({...state, modules:snapshot()}) });
+  setInterval(() => { if (screen.querySelector(".myra-mh")) render(); }, 5000);
   console.info("MYRA Mind & Heart monitor ready.");
 })();
