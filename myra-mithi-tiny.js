@@ -40,7 +40,7 @@
       const response = await fetch(ttsUrl(), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: phrase, lang, voice: "charvi" }),
+        body: JSON.stringify({ text: phrase, lang: lang === "syl" ? "bn" : lang, voice: "charvi" }),
         cache: "no-store",
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(165000)])
       });
@@ -66,7 +66,7 @@
     const phrase = String(text || "").trim();
     if (!phrase) return Promise.resolve({ spoken: false, reason: "Text is empty." });
     if (phrase.length > 700) return Promise.resolve({ spoken: false, reason: "Mithi Tiny supports up to 700 characters per request." });
-    if (!["bn", "en"].includes(lang)) return Promise.resolve({ spoken: false, reason: "Only Bengali and English are enabled." });
+    if (!["bn", "en", "syl"].includes(lang)) return Promise.resolve({ spoken: false, reason: "Supported languages: Bengali, Sylheti, and English." });
     const requestGeneration = generation;
     const task = queue.catch(() => {}).then(() => synthesizeAndPlay(phrase, lang, volume, requestGeneration));
     queue = task.catch(() => {});
