@@ -199,6 +199,7 @@ function setPower(on){monitorOn=!!on;screen.classList.toggle('monitor-powered-of
 function clearScreen(){screen.innerHTML='';url.value='';query.value='';showMessage('ডিসপ্লে পরিষ্কার।','WAITING');status.textContent='● READY';}
 function monitorCommand(raw){
  const t=String(raw||'').trim().toLowerCase();if(!t)return null;
+ if(/(মস্তিষ্ক|ব্রেইন|brain|মন ও হৃদয়|মন-হৃদয়|হৃদয় দেখাও|mind.?heart)/i.test(t)){window.MyraMindHeartMonitor?.show(raw);return 'MYRA-র মস্তিষ্ক ও হৃদয়ের live view মনিটরে দেখাচ্ছি।';}
  if(!/(গান|ভিডিও|music|song|play|চালাও|search|সার্চ)/.test(t)&&(/(মনিটর|ডিসপ্লে|স্ক্রিন).*(বন্ধ|অফ|off)|\b(turn|switch|power)\s+(off|down)\s+(the\s+)?(monitor|screen)\b/.test(t))){setPower(false);return 'মনিটর বন্ধ করেছি।';}
  if(!/(গান|ভিডিও|music|song|play|চালাও|search|সার্চ)/.test(t)&&(/(মনিটর|ডিসপ্লে|স্ক্রিন).*(চালু|অন|on)|\b(turn|switch|power)\s+on\s+(the\s+)?(monitor|screen)\b/.test(t))){setPower(true);return 'মনিটর চালু করেছি।';}
  if(/(মনিটর|ডিসপ্লে|স্ক্রিন).*(পরিষ্কার|ক্লিয়ার|clear)|\b(clear|clean)\s+(the\s+)?(monitor|screen)\b/.test(t)){setPower(true);clearScreen();return 'মনিটর পরিষ্কার করেছি।';}
@@ -394,4 +395,5 @@ if(input){input.addEventListener('keydown',e=>{if(e.key==='Enter'&&input.value.t
   log('info','SYSTEM','মনিটর ডায়াগনস্টিক চালু। JavaScript, API, network, voice ও resource error এখানে দেখাবে।');
 })();
 </script>
+<script src="myra-mind-heart-monitor.js"></script>
 </body></html>
