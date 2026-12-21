@@ -55,17 +55,6 @@
     return panel;
   }
 
-  async function openAndroidYouTube(url) {
-    const bridge = window.Capacitor?.Plugins?.MyraCommander;
-    if (!bridge?.openYouTube) return false;
-    try {
-      const result = await bridge.openYouTube({ url });
-      return result?.opened === true;
-    } catch (error) {
-      console.warn("Native YouTube launch failed:", error);
-      return false;
-    }
-  }
 
   async function play(query, options = {}) {
     // Final safety gate: no caller (including an AI-generated action) can
@@ -166,12 +155,11 @@
         button.addEventListener("click", () => playVideo(item));
         list.appendChild(button);
       });
-      const isAndroid = /Android/i.test(navigator.userAgent || "") || window.Capacitor?.getPlatform?.() === "android";
       await playVideo(results[0]);
       return { ok: true, autoplayAttempted: true, monitorPlayback: true, query: title, videoId: results[0].videoId, title: results[0].title, url: "https://www.youtube.com/watch?v=" + encodeURIComponent(results[0].videoId) };
     } catch (error) {
       panel.querySelector(".myra-yt-results").textContent = "সার্চ চালু হয়নি: " + String(error.message || error);
-      return { ok: false, query: title, error: String(error.message || error), url: panel.querySelector("[data-yt-open]").href };
+      return { ok: false, query: title, error: String(error.message || error) };
     }
   }
   async function openChannelSetup() {
