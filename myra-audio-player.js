@@ -110,7 +110,7 @@
       audio.volume = outputVolume;
       audio.muted = false;
       audio.src = objectUrl;
-      audio.onplay = () => animation?.classList.add("active");
+      audio.onplay = () => { animation?.classList.add("active"); document.getElementById("myraAvatar")?.classList.add("speaking"); };
       await new Promise((resolve, reject) => {
         audio.onended = resolve;
         audio.onerror = () => reject(new Error("অডিও ফাইল চালানো যায়নি"));
@@ -120,10 +120,12 @@
       });
       if (currentAudio === audio) cleanupAudio();
       animation?.classList.remove("active");
+      document.getElementById("myraAvatar")?.classList.remove("speaking");
       return true;
     } catch (mediaError) {
       cleanupAudio();
       animation?.classList.remove("active");
+      document.getElementById("myraAvatar")?.classList.remove("speaking");
       console.warn("MYRA media playback failed; trying unlocked WebAudio:", mediaError);
       await playWithWebAudio(blob);
       return true;
