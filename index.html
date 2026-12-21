@@ -20,6 +20,13 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 </style>
 
 
+<style id="your-world-restore-original-force">
+/* Restore the original static YOUR WORLD globe; override any stale animation styles. */
+.world .globe-wrap{background-image:none!important;background-color:transparent!important}
+.world .globe{animation:none!important;transform:none!important;background-image:radial-gradient(circle at 38% 32%,#1c6371,#0a2935 55%,#06121a 72%)!important;background-size:auto!important;background-position:center!important}
+.world .globe:before{animation:none!important;transform:none!important}
+.world .globe:after{animation:none!important;transform:none!important}
+</style>
 <style id="myra-avatar-fullhd">
 #myraAvatar{width:min(82%,360px);height:min(88%,440px);position:relative;z-index:1;flex:0 0 auto;background-repeat:no-repeat;background-position:center;background-size:contain;filter:drop-shadow(0 0 20px #68efff44);border-radius:18px;overflow:hidden}
 #myraAvatar:before,#myraAvatar:after{content:"";position:absolute;pointer-events:none;opacity:0}
