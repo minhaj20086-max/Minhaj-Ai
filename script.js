@@ -475,6 +475,8 @@
       if (options.speak !== false) Promise.resolve(speak(monitorReply)).catch(error => console.warn("MYRA monitor voice failed:", error));
       return monitorReply;
     }
+    window.MyraMindHeartMonitor?.observeInput?.(text);
+    window.MyraMindHeartMonitor?.event?.("BOSS-এর নতুন কথা গ্রহণ করা হয়েছে; প্রসঙ্গ ও উদ্দেশ্য বিশ্লেষণ শুরু।");
     emitMyraBrainActivity("LANGUAGE", "language", "BOSS-এর ইনপুট ও ভাষা বিশ্লেষণ শুরু");
     if (busy) {
       const notice = "BOSS, আগের প্রশ্নের উত্তর তৈরি হচ্ছে। একটু পর আবার পাঠাও।";
@@ -574,13 +576,16 @@
     addChatMessage(text, "user");
     emitMyraBrainActivity("MEMORY", "memory", "প্রাসঙ্গিক কথোপকথন ও স্মৃতি প্রস্তুত করা হচ্ছে");
     window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "BOSS", text, "user-message");
+    window.MyraMindHeartMonitor?.event?.("স্মৃতি থেকে প্রাসঙ্গিক তথ্য খোঁজা হচ্ছে।");
     if (input) input.value = "";
     if (emotionEl && window.MyraEmotion) {
       const detectedEmotion = window.MyraEmotion.detectEmotion(text);
       emotionEl.textContent = detectedEmotion;
     }
     setStatus("শুনছি, BOSS…");
+    window.MyraMindHeartMonitor?.event?.("প্রশ্নের অর্থ, আগের প্রসঙ্গ ও সম্ভাব্য উদ্দেশ্য বিশ্লেষণ হচ্ছে।");
     emitMyraBrainActivity("REASONING", "reason", "প্রশ্ন বিশ্লেষণ ও উত্তর তৈরির যুক্তি-প্রক্রিয়া শুরু");
+    window.MyraMindHeartMonitor?.event?.("উত্তরের তথ্য ও ধাপ সাজানো হচ্ছে।");
     emitMyraBrainActivity("PLANNING", "plan", "উত্তরের ধাপ ও প্রয়োজনীয় তথ্য সাজানো হচ্ছে");
     window.MinhajUISounds?.startProcessing?.();
     busy = true;
@@ -632,6 +637,7 @@
         notifyTaskCompleted("BOSS, তোমার দেওয়া কাজটি সম্পন্ন হয়েছে।");
       }
       window.MyraMemory?.record?.("MINHAJ AI MAIN CHAT", "MYRA / MINHAJ AI", answer, "assistant-reply");
+      window.MyraMindHeartMonitor?.event?.("উত্তর তৈরি সম্পন্ন; BOSS-কে উত্তর দেওয়া হচ্ছে।");
       emitMyraBrainActivity("MEMORY", "memory", "উত্তর ও কথোপকথনের প্রসঙ্গ মেমোরিতে সংরক্ষণ");
       if (options.speak === false || !answer) {
         setStatus("প্রস্তুত");
