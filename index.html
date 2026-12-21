@@ -60,6 +60,7 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 <style id="myra-monitor-layout">
 .monitor-panel{grid-column:1/-1!important;width:100%!important}
 .monitor-panel .myra-monitor-screen{min-height:clamp(220px,38vw,430px);background:#000!important;border:1px solid #111!important;}
+#myraMonitorScreen{position:relative;overflow:hidden}#myraMonitorScreen iframe{width:100%;height:100%;min-height:clamp(220px,38vw,430px);border:0;display:block}#myraMonitorScreen.monitor-powered-off{display:grid;place-items:center;background:#000!important}#myraMonitorScreen.monitor-powered-off:after{content:"";display:block;width:9px;height:9px;border-radius:50%;background:#243039;box-shadow:0 0 8px #243039}
 </style></head>
 <body style="margin:0;min-height:100vh;background:#050b10!important;color:#d9f7fb!important;overflow-x:hidden">
 <header class="topbar"><span class="brand">◈ MINHAJ AI</span><span>MYRA SYSTEM</span><span>Feedback</span><span>Explore</span><span class="spacer"></span><span class="live">● ONLINE</span><span id="live-clock">--:--:--</span><button class="toolbtn" id="settingsBtn">⚙ Settings</button></header>
@@ -91,7 +92,7 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 .myra-monitor-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:3px 2px 8px;color:#b9eefa;font-size:12px;letter-spacing:1px}
 .myra-monitor-led{color:#62efbd}
 </style>
-<div class="panel-head"><span>▣ MYRA MONITOR <span class="muted">LIVE WORKSPACE</span></span><div class="top-actions"><span class="muted myra-monitor-led" id="monitorStatus">● READY</span></div></div>
+<div class="panel-head"><span>MYRA MONITOR</span><div class="top-actions"><span class="muted myra-monitor-led" id="monitorStatus">● READY</span><button type="button" class="toolbtn" id="monitorPower" aria-pressed="true">MONITOR ON</button></div></div>
 <div class="visual-body">
 <div class="myra-monitor-screen" id="myraMonitorScreen"></div>
 <div class="myra-monitor-tools"><input id="monitorSearchQuery" type="search" placeholder="ভিডিও বা গানের নাম লিখে সার্চ করো"><button type="button" id="monitorSearchVideo">ভিডিও সার্চ</button><button type="button" id="monitorSearchMusic">গান সার্চ ♫</button></div>
@@ -125,6 +126,24 @@ let mic=false;$("voiceAnimation").addEventListener("click",async()=>{mic=!mic;co
 const screen=document.getElementById('myraMonitorScreen'),out=document.getElementById('monitorOutput'),url=document.getElementById('monitorVideoUrl'),query=document.getElementById('monitorSearchQuery'),status=document.getElementById('monitorStatus'),task=document.getElementById('monitorTaskState');
 if(!screen||!out)return;
 const apiHosts=['https://pipedapi.adminforge.de','https://pipedapi.leptons.xyz'];
+let monitorOn=true;
+function setPower(on){monitorOn=!!on;screen.classList.toggle('monitor-powered-off',!monitorOn);screen.innerHTML='';const button=document.getElementById('monitorPower');if(button){button.textContent=monitorOn?'MONITOR ON':'MONITOR OFF';button.setAttribute('aria-pressed',String(monitorOn));}status.textContent=monitorOn?'● READY':'● OFF';task.textContent=monitorOn?'STANDBY':'POWER OFF';if(!monitorOn)out.textContent='মনিটর বন্ধ আছে।';else out.textContent='মনিটর চালু হয়েছে।';return monitorOn;}
+function clearScreen(){screen.innerHTML='';url.value='';query.value='';showMessage('ডিসপ্লে পরিষ্কার।','WAITING');status.textContent='● READY';}
+function monitorCommand(raw){
+ const t=String(raw||'').trim().toLowerCase();if(!t)return null;
+ if(/(মনিটর|ডিসপ্লে|স্ক্রিন).*(বন্ধ|অফ|off)|\b(turn|switch|power)\s+(off|down)\s+(the\s+)?(monitor|screen)\b/.test(t)){setPower(false);return 'মনিটর বন্ধ করেছি।';}
+ if(/(মনিটর|ডিসপ্লে|স্ক্রিন).*(চালু|অন|on)|\b(turn|switch|power)\s+on\s+(the\s+)?(monitor|screen)\b/.test(t)){setPower(true);return 'মনিটর চালু করেছি।';}
+ if(/(মনিটর|ডিসপ্লে|স্ক্রিন).*(পরিষ্কার|ক্লিয়ার|clear)|\b(clear|clean)\s+(the\s+)?(monitor|screen)\b/.test(t)){setPower(true);clearScreen();return 'মনিটর পরিষ্কার করেছি।';}
+ if(/(মনিটর|ডিসপ্লে|স্ক্রিন).*(ফুল.?স্ক্রিন|বড় কর)|\b(full.?screen)\b/.test(t)){setPower(true);try{screen.requestFullscreen?.();}catch(e){}return 'মনিটর ফুলস্ক্রিন করার চেষ্টা করছি।';}
+ const music=/(গান|মিউজিক|music|song)/.test(t),video=/(ভিডিও|video|চালাও|প্লে|play|দেখাও|খুঁজ|সার্চ|search)/.test(t);
+ if((music||video)&&/(মনিটর|ডিসপ্লে|স্ক্রিন|গান|ভিডিও|music|video|play|চালাও|দেখাও|সার্চ|search)/.test(t)){
+   const q=String(raw).replace(/(মায়রা|মায়রা|মায়রাকে|মনিটরে|মনিটর|ডিসপ্লেতে|ডিসপ্লে|স্ক্রিনে|স্ক্রিন|গান|ভিডিও|মিউজিক|চালাও|দেখাও|খুঁজে|সার্চ করো|সার্চ|প্লে করো|প্লে|play|music|song|video|on|the)/ig,' ').replace(/\s+/g,' ').trim();
+   if(q){setPower(true);query.value=q;searchMedia(music?'music':'video');return 'মনিটরে '+(music?'গান':'ভিডিও')+' খুঁজছি: '+q;}
+ }
+ return null;
+}
+window.MyraMonitorControl={power:setPower,clear:clearScreen,search:(q,kind='video')=>{setPower(true);query.value=String(q||'');return searchMedia(kind);},play:(raw)=>{setPower(true);url.value=String(raw||'');playVideo();},handleCommand:monitorCommand,getState:()=>({powered:monitorOn})};
+document.getElementById('monitorPower')?.addEventListener('click',()=>setPower(!monitorOn));
 function showMessage(msg,label){out.textContent=msg;task.textContent=label||'UPDATED';status.textContent='● ACTIVE';}
 function videoId(raw){let id='';try{const u=new URL(raw);if(u.hostname.includes('youtu.be'))id=u.pathname.slice(1);else if(u.hostname.includes('youtube.com')){const embedded=u.pathname.split('/embed/')[1]||'';id=u.searchParams.get('v')||embedded.split('/')[0];}}catch(e){}return /^[A-Za-z0-9_-]{11}$/.test(id)?id:'';}
 function playId(id,title){if(!/^[A-Za-z0-9_-]{11}$/.test(id))return;screen.innerHTML='';const frame=document.createElement('iframe');frame.title=title||'MYRA media player';frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;screen.appendChild(frame);showMessage((title||'ভিডিও')+' মনিটরে চালু হয়েছে।','PLAYING');}
@@ -146,7 +165,7 @@ document.getElementById('monitorPlay')?.addEventListener('click',playVideo);
 document.getElementById('monitorSearchVideo')?.addEventListener('click',()=>searchMedia('video'));
 document.getElementById('monitorSearchMusic')?.addEventListener('click',()=>searchMedia('music'));
 query?.addEventListener('keydown',e=>{if(e.key==='Enter')searchMedia('video');});
-document.getElementById('monitorClear')?.addEventListener('click',()=>{screen.innerHTML='';url.value='';query.value='';showMessage('ডিসপ্লে পরিষ্কার।','WAITING');status.textContent='● READY';});
+document.getElementById('monitorClear')?.addEventListener('click',clearScreen);
 document.querySelectorAll('[data-monitor-task]').forEach(b=>b.addEventListener('click',()=>showMessage(b.dataset.monitorTask,'TASK INFO')));
 const reply=document.getElementById('reply'),stream=document.getElementById('reply-stream');
 if(reply&&window.MutationObserver){new MutationObserver(()=>{const t=[reply.innerText,stream?stream.innerText:''].filter(Boolean).join('\\n').trim();if(t)showMessage(t,'MYRA RESPONSE');}).observe(reply,{childList:true,subtree:true,characterData:true});}
