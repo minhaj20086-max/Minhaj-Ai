@@ -109,9 +109,10 @@
     if (phrase.length > 700) return Promise.resolve({ spoken: false, reason: "Mithi Tiny supports up to 700 characters per request." });
     if (!["bn", "en", "syl"].includes(lang)) return Promise.resolve({ spoken: false, reason: "Supported languages: Bengali, Sylheti, and English." });
     const requestGeneration = generation;
-    const task = queue.catch(() => {}).then(() => synthesizeAndPlay(phrase, lang, volume, requestGeneration));
+    const emotionHint = getEmotion(phrase, options?.emotion);
+    const task = queue.catch(() => {}).then(() => synthesizeAndPlay(phrase, lang, volume, requestGeneration, emotionHint));
     queue = task.catch(() => {});
-    return task;
+    return task.then(result => ({ ...result, emotion: emotionHint.emotion }));
   }
 
   function stop() {
