@@ -85,7 +85,7 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 <div class="panel-head"><span>▣ MYRA MONITOR <span class="muted">LIVE WORKSPACE</span></span><div class="top-actions"><span class="muted myra-monitor-led" id="monitorStatus">● READY</span></div></div>
 <div class="visual-body">
 <div class="myra-monitor-head"><span>DISPLAY / VIDEO PREVIEW</span><span id="monitorMode">STANDBY</span></div>
-<div class="myra-monitor-screen" id="myraMonitorScreen"><div class="myra-monitor-idle" id="monitorIdle"><div style="font-size:34px">▣</div><strong>MYRA DISPLAY</strong><span>এখানে MYRA-র ভিডিও, ভিজ্যুয়াল ও কাজের ফলাফল দেখা যাবে।</span></div></div>
+<div class="myra-monitor-screen" id="myraMonitorScreen"><div class="myra-monitor-idle" id="monitorIdle"><div style="font-size:34px">▣</div><strong>MYRA DISPLAY</strong></div></div>
 <div class="myra-monitor-tools"><input id="monitorVideoUrl" type="url" placeholder="YouTube ভিডিও লিংক পেস্ট করো"><button type="button" id="monitorPlay">ভিডিও দেখাও ▶</button><button type="button" id="monitorClear">Clear</button></div>
 <div class="myra-monitor-head"><span>MYRA TASK OUTPUT</span><span id="monitorTaskState">WAITING</span></div>
 <div class="myra-monitor-tasklist"><button class="myra-monitor-task" data-monitor-task="ভিডিও প্রিভিউ প্রস্তুত। YouTube লিংক পেস্ট করে ভিডিও দেখাও।">ভিডিও</button><button class="myra-monitor-task" data-monitor-task="MYRA-র কাজের ফলাফল এখানে দেখানো হবে।">কাজের ফলাফল</button><button class="myra-monitor-task" data-monitor-task="ডায়াগ্রাম বা ভিজ্যুয়াল আউটপুট এখানে দেখানো হবে, যখন সংশ্লিষ্ট ফিচার সংযুক্ত থাকবে।">ভিজ্যুয়াল</button></div>
@@ -124,7 +124,7 @@ function playVideo(){
  mode.textContent='VIDEO PLAYING';showMessage('ভিডিও মনিটরে লোড হয়েছে।','VIDEO'); 
 }
 document.getElementById('monitorPlay').addEventListener('click',playVideo);
-document.getElementById('monitorClear').addEventListener('click',()=>{screen.innerHTML='<div class="myra-monitor-idle" id="monitorIdle"><div style="font-size:34px">▣</div><strong>MYRA DISPLAY</strong><span>এখানে MYRA-র ভিডিও, ভিজ্যুয়াল ও কাজের ফলাফল দেখা যাবে।</span></div>';url.value='';mode.textContent='STANDBY';showMessage('মনিটর পরিষ্কার। নতুন কাজের জন্য প্রস্তুত।','WAITING');status.textContent='● READY';});
+document.getElementById('monitorClear').addEventListener('click',()=>{screen.innerHTML='<div class="myra-monitor-idle" id="monitorIdle"><div style="font-size:34px">▣</div><strong>MYRA DISPLAY</strong></div>';url.value='';mode.textContent='STANDBY';showMessage('মনিটর পরিষ্কার। নতুন কাজের জন্য প্রস্তুত।','WAITING');status.textContent='● READY';});
 document.querySelectorAll('[data-monitor-task]').forEach(b=>b.addEventListener('click',()=>showMessage(b.dataset.monitorTask,'TASK INFO')));
 const reply=document.getElementById('reply'),stream=document.getElementById('reply-stream');
 if(reply&&window.MutationObserver){new MutationObserver(()=>{const t=[reply.innerText,stream?stream.innerText:''].filter(Boolean).join('\n').trim();if(t)showMessage(t,'MYRA RESPONSE');}).observe(reply,{childList:true,subtree:true,characterData:true});}
