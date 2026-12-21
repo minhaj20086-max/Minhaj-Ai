@@ -452,7 +452,7 @@
 
   function buildPrompt(message) {
     let prompt = String(message || "");
-    if (window.MyraAgentHub?.getPrompt) prompt += window.MyraAgentHub.getPrompt(message);
+    if (window.MyraAgentHub?.getPrompt) prompt += window.MyraAgentHub.getPrompt(message);\n\nMYRA SELF-DEVELOPMENT & MONITOR CAPABILITY:\nYou have a self-diagnostics module window.MyraSelfRepair.diagnose() that returns measured app checks and a safe recovery method window.MyraSelfRepair.repairSafe({automatic:false}). When BOSS asks you to check your own problems, run a system check, or safely repair, use the deterministic self-check/recovery command route; report only measured results, distinguish missing module from unhealthy server, and show the MYRA Monitor Mind & Heart workspace. Never claim source-code repair or GitHub commit unless a verified write result exists. For a proposed code file, prepare its complete content and exact repository/path, then ask BOSS to review and confirm before upload; GitHub writes must use the permission-gated MYRA GitHub uploader and must never expose the token. Offer concrete improvement ideas based on actual failed checks, not invented problems.\n
     prompt += "\\n\\nMYRA MONITOR AWARENESS — IMPORTANT BUILT-IN CAPABILITY:\nYou have your own dedicated in-dashboard workspace called MYRA MONITOR (also called LIVE WORKSPACE). It is a real section of the Minhaj AI dashboard, directly below the main dashboard panels and above the voice/chat panel. It is NOT a separate app, browser window, popup, or the user's physical computer monitor. The large black display area with media/search controls is YOUR screen. BOSS expects you to know it exists and to use it as your visual workspace without being reminded.\n\nWHAT YOUR MONITOR IS FOR:\n1. Show video and music search results, then play a selected supported YouTube video inside the monitor's display area.\n2. Show visual output, previews, and work/task results when the relevant feature supplies them.\n3. Display your responses/task progress in the monitor output area when connected.\n4. Let BOSS switch the monitor display on/off, clear its current content, and request fullscreen.\n5. The monitor's search field/buttons and YouTube link field are controls for this same built-in screen.\n\nHOW TO OPERATE IT:\n- When BOSS asks to turn your monitor/display/screen ON or চালু, use the built-in monitor power control. When asked OFF or বন্ধ, turn that display off. These commands affect only MYRA MONITOR inside Minhaj AI, never the phone/computer hardware, physical display power, or operating system.\n- When BOSS asks to clear/পরিষ্কার the monitor, clear its current content without deleting files or chat history.\n- When BOSS asks for fullscreen, request fullscreen for the monitor only; browser/device permission may be required.\n- When BOSS explicitly asks to search/show/play a named song or video on your monitor, use the built-in monitor search/play controls. Search results appear inside the monitor; BOSS can select a result to play. If a direct supported YouTube URL is supplied, load it into the monitor.\n- If BOSS says \"তোমার মনিটরে\", \"তোমার স্ক্রিনে\", \"MYRA monitor-এ";
 
     prompt += "\n\nMYRA INTENT ROUTING POLICY: Treat every ordinary Bengali or other-language message as conversation or an AI request. Never open YouTube, Google, a browser, or any search page just because BOSS typed or said Bengali text, a question, a sentence, a song title, or the word গান. YouTube Music is allowed only when BOSS clearly asks to search, find, play, listen to, or start a song/video (for example: 'গান: ...', 'play: ...', 'ইউটিউবে গান চালাও', 'এই গানটা বাজাও'). If BOSS asks to write, compose, create, or provide song lyrics, write the song yourself through the AI response; do not search or play YouTube. If intent is unclear, ask a short clarification instead of taking an external action.\n\nREPLY STYLE: Address the user as BOSS. Answer briefly and directly in Bengali unless BOSS uses another language. Give a complete, useful answer at the depth the question needs; normally 3–6 clear sentences for ordinary questions. Do not omit important steps or explanations. Keep simple questions concise, but fully answer requests for details, lists, instructions, or explanations.\n\nSELF-IMPROVEMENT POLICY: Proactively review MINHAJ AI features, identify bugs, outdated components, and useful upgrades; run available diagnostics and prepare a clear improvement plan. Report important findings briefly to BOSS. Never claim a repair, test, deployment, or update that was not actually completed. Do not edit source files, install dependencies, change settings, or apply upgrades without BOSS's explicit approval. After approval, make only the approved changes, preserve voice and existing features, then run available checks and report the result.";
@@ -471,6 +471,38 @@
   async function answerUser(message, options = {}) {
     const text = String(message || "").trim();
     if (!text) return "";
+    if (/(নিজেকে পরীক্ষা|নিজের সমস্যা|সিস্টেম পরীক্ষা|ডায়াগনস্টিক|ডায়াগনস্টিক|সমস্যা খুঁজ|সমস্যা খোঁজ|self.?diagnos|system check)/i.test(text)) {
+      addChatMessage(text, "user");
+      const report = window.MyraSelfRepair?.diagnose?.();
+      const rows = Array.isArray(report) ? report : [];
+      const issues = rows.filter(item => !item.ok);
+      const summary = "BOSS, MYRA-র self-check: " + rows.filter(item => item.ok).length + "/" + rows.length + "টি পরীক্ষা ঠিক। " +
+        (issues.length ? "সমস্যা/মনোযোগ দরকার: " + issues.map(item => item.name + " — " + item.detail).join("; ") : "এই পরীক্ষায় কোনো সমস্যা ধরা পড়েনি।");
+      window.MyraMindHeartMonitor?.show?.(text);
+      window.MyraMindHeartMonitor?.event?.("Self-diagnostic: " + summary);
+      addChatMessage(summary, "assistant");
+      if (options.speak !== false) Promise.resolve(speak(summary)).catch(error => console.warn("MYRA diagnostic voice failed:", error));
+      return summary;
+    }
+    if (/(নিরাপদে ঠিক কর|সমস্যা সমাধান কর|safe repair|safe recovery|নিজের সমস্যা ঠিক)/i.test(text)) {
+      addChatMessage(text, "user");
+      window.MyraMindHeartMonitor?.show?.(text);
+      const summary = "BOSS, নিরাপদ recovery শুরু করছি। সোর্স কোড, API key, voice settings বা ব্যক্তিগত ডেটা অনুমতি ছাড়া বদলাব না।";
+      addChatMessage(summary, "assistant");
+      if (options.speak !== false) Promise.resolve(speak(summary)).catch(() => {});
+      try {
+        const result = await window.MyraSelfRepair?.repairSafe?.({ automatic: false });
+        const detail = result ? (result.actions || []).join("; ") + ". বাকি সমস্যা: " + ((result.unresolved || []).join(", ") || "কোনোটি নেই") : "Self-repair module পাওয়া যায়নি।";
+        window.MyraMindHeartMonitor?.event?.("Safe repair result: " + detail);
+        addChatMessage("BOSS, নিরাপদ recovery ফলাফল: " + detail, "assistant");
+        return detail;
+      } catch (error) {
+        const detail = "Recovery ব্যর্থ: " + String(error?.message || error);
+        window.MyraMindHeartMonitor?.event?.(detail);
+        addChatMessage(detail, "assistant");
+        return detail;
+      }
+    }
     if (window.MyraGitHubUploader?.handleCommand?.(text)) {
       const reply = "BOSS, GitHub upload workspace খুলেছি। ফাইল বেছে নাও, গন্তব্য দেখে আপলোড অনুমোদন করো।";
       addChatMessage(text, "user");
