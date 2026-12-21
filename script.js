@@ -465,6 +465,13 @@
   async function answerUser(message, options = {}) {
     const text = String(message || "").trim();
     if (!text) return "";
+    const monitorReply = window.MyraMonitorControl?.handleCommand?.(text);
+    if (monitorReply) {
+      addChatMessage(text, "user");
+      addChatMessage(monitorReply, "assistant");
+      if (options.speak !== false) Promise.resolve(speak(monitorReply)).catch(error => console.warn("MYRA monitor voice failed:", error));
+      return monitorReply;
+    }
     emitMyraBrainActivity("LANGUAGE", "language", "BOSS-এর ইনপুট ও ভাষা বিশ্লেষণ শুরু");
     if (busy) {
       const notice = "BOSS, আগের প্রশ্নের উত্তর তৈরি হচ্ছে। একটু পর আবার পাঠাও।";
