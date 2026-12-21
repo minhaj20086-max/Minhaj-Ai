@@ -308,6 +308,55 @@ if(input){input.addEventListener('keydown',e=>{if(e.key==='Enter'&&input.value.t
       row.append(time,title,msg);list.append(row);
     });
   }
+
+  // Central MYRA workspace: show live task flow and accept commands directly here.
+  const commandBar=document.createElement('form');
+  commandBar.className='myra-monitor-commandbar';
+  commandBar.style.cssText='display:flex;gap:7px;margin-top:9px;align-items:center';
+  const commandInput=document.createElement('input');
+  commandInput.type='text';commandInput.placeholder='BOSS, এখানে MYRA-কে যেকোনো কাজের নির্দেশ দাও…';
+  commandInput.setAttribute('aria-label','MYRA monitor command');
+  commandInput.style.cssText='min-width:0;flex:1;background:#071923;color:#e4fbff;border:1px solid #28515e;border-radius:8px;padding:10px;font-size:12px';
+  const commandButton=document.createElement('button');
+  commandButton.type='submit';commandButton.textContent='কাজ শুরু ▶';
+  commandButton.style.cssText='white-space:nowrap;padding:9px 11px';
+  commandBar.append(commandInput,commandButton);
+  panel.insertBefore(commandBar,list);
+  commandBar.addEventListener('submit',event=>{
+    event.preventDefault();
+    const command=commandInput.value.trim();if(!command)return;
+    const main=window.MinhajAIMain;
+    if(!main?.sendMessage){log('error','WORKSPACE','MYRA command engine এখনো প্রস্তুত নয়।');return;}
+    log('info','BOSS COMMAND',command);
+    commandButton.disabled=true;commandButton.textContent='কাজ চলছে…';
+    try{
+      const result=main.sendMessage(command);
+      Promise.resolve(result).catch(error=>log('error','TASK',error?.message||error)).finally(()=>{commandButton.disabled=false;commandButton.textContent='কাজ শুরু ▶';});
+    }catch(error){log('error','TASK',error?.message||error);commandButton.disabled=false;commandButton.textContent='কাজ শুরু ▶';}
+    commandInput.value='';
+  });
+  window.addEventListener('myra:brain-activity',event=>{
+    const d=event.detail||{};log('info','MYRA '+(d.module||'BRAIN'),d.message||d.region||'কাজের ধাপ পরিবর্তন');
+  });
+  window.addEventListener('myra:task-started',event=>log('info','TASK START',event.detail?.task||event.detail?.message||'কাজ শুরু'));
+  window.addEventListener('myra:task-progress',event=>log('info','TASK PROGRESS',event.detail?.message||event.detail?.status||'কাজ এগোচ্ছে'));
+  window.addEventListener('myra:task-failed',event=>log('error','TASK FAILED',event.detail?.message||event.detail?.error||'কাজ ব্যর্থ'));
+  window.addEventListener('minhaj-ai:task-proposed',event=>log('info','AGENT PROPOSAL',event.detail?.task||event.detail?.specialty||'এজেন্ট প্রস্তাব দিয়েছে'));
+  window.addEventListener('minhaj-ai:task-approved',event=>log('info','AGENT APPROVAL','অনুমোদিত কাজ শুরু করার জন্য প্রস্তুত'));
+  const replyStream=document.getElementById('reply-stream');
+  if(replyStream&&window.MutationObserver){
+    let previous='';
+    new MutationObserver(()=>{
+      const current=replyStream.innerText.trim();
+      if(current&&current!==previous){previous=current;log('info','CHAT / REPLY',current.slice(-850));}
+    }).observe(replyStream,{childList:true,subtree:true,characterData:true});
+  }
+  const monitorScreen=document.getElementById('myraMonitorScreen');
+  if(monitorScreen&&window.MutationObserver){
+    new MutationObserver(()=>{
+      if(monitorScreen.querySelector('iframe,video'))log('info','DISPLAY','মনিটরে মিডিয়া/ভিডিও প্রদর্শিত হচ্ছে।');
+    }).observe(monitorScreen,{childList:true,subtree:true});
+  }
   window.MyraMonitorDiagnostics={log, getEntries:()=>entries.slice(), clear:()=>{entries.length=0;list.innerHTML='<div class="myra-diagnostic-empty">লগ পরিষ্কার করা হয়েছে। পর্যবেক্ষণ চলছে।</div>';count.textContent='0 সমস্যা';}};
   panel.querySelector('#myraDiagClear').addEventListener('click',()=>window.MyraMonitorDiagnostics.clear());
   panel.querySelector('#myraDiagCopy').addEventListener('click',()=>{
