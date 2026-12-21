@@ -39,10 +39,17 @@
     // meeting rooms and ROOM 03. Avoid appending the same memory twice.
     const sharedMemory = global.MyraMemory?.getPrompt?.() || "";
     const selectedLanguage = global.MyraSettings?.get?.().language || "bn";
-    const sylhetiPrompt = selectedLanguage === "syl"
-      ? "ভাষার নিয়ম: BOSS-এর সঙ্গে স্বাভাবিক স্থানীয় সিলেটি কথ্য রীতিতে কথা বলবে। সহজ, প্রচলিত সিলেটি শব্দ ও বাক্যগঠন ব্যবহার করবে; কৃত্রিম বা অতিরঞ্জিত উপভাষা নয়। BOSS অন্য ভাষা চাইলে সেটি অনুসরণ করবে। উত্তর বাংলা লিপিতে লিখবে, রোমান হরফে নয়।\\n\\n"
-      : "";
-    const activePrompt = sylhetiPrompt + songwritingPrompt;
+    const languagePrompt = selectedLanguage === "syl"
+      ? "ভাষার নিয়ম: BOSS-এর সঙ্গে স্বাভাবিক সিলেটি কথ্য ভাষায় কথা বলবে। প্রচলিত সিলেটি শব্দ ও বাক্যগঠন ব্যবহার করবে; কৃত্রিম বা অতিরঞ্জিত উপভাষা নয়। উত্তর বাংলা লিপিতে লিখবে।"
+      : selectedLanguage === "en"
+        ? "Language rule: Reply in clear, natural English unless BOSS asks for another language."
+        : "ভাষার নিয়ম: প্রমিত, স্বাভাবিক ও সহজবোধ্য বাংলা ব্যবহার করবে। বাংলা বানান, কার-ফলা, যুক্তাক্ষর, বিরামচিহ্ন ও বাক্যগঠন শুদ্ধ রাখবে। অপ্রয়োজনীয় ইংরেজি মেশাবে না; প্রয়োজনীয় ইংরেজি শব্দের প্রচলিত বানান ব্যবহার করবে। কথ্য উত্তর সংক্ষিপ্ত, সম্পূর্ণ ও স্বাভাবিক হবে।";
+    const pronunciationPrompt = [
+      "উচ্চারণ ও ভাষার মান: বাংলা শব্দের প্রচলিত শুদ্ধ উচ্চারণ মাথায় রেখে বাক্য লিখবে। বানান দেখে অস্বাভাবিকভাবে অক্ষর-অক্ষর পড়ার মতো লেখা তৈরি করবে না। সংখ্যা, সময়, সংক্ষিপ্ত রূপ ও ইংরেজি নাম এমনভাবে লিখবে যাতে TTS সহজে স্বাভাবিকভাবে বলতে পারে।",
+      "একই উত্তরে বাংলা, সিলেটি ও ইংরেজি অকারণে মিশাবে না। ব্যবহারকারী যে ভাষায় কথা বলছেন বা Settings-এ যে ভাষা নির্বাচিত, সেটিই অনুসরণ করবে। ব্যবহারকারী ভাষা বদলালে সঙ্গে সঙ্গে বদলাবে।",
+      "BOSS-কে 'BOSS' বলবে; অক্ষর ধরে 'বি-ও-এস-এস' লিখবে না।"
+    ].join("\n");
+    const activePrompt = languagePrompt + "\n" + pronunciationPrompt + "\n" + songwritingPrompt;
     const finalPrompt = sharedMemory && !activePrompt.includes("MYRA-র শেয়ার্ড মেমোরি")
       ? activePrompt + "\n\n" + sharedMemory + "\n\nনেটওয়ার্ক নিয়ম: আগের কথোপকথন ও কাজকে সব টিমের যৌথ প্রেক্ষাপট হিসেবে ধরো। BOSS-এর নির্দেশ, সিদ্ধান্ত ও পছন্দ মনে রেখে নিজের নির্দিষ্ট দায়িত্ব অনুযায়ী উত্তর দাও। অন্য সদস্যের কাজ সম্পর্কে তথ্য থাকলে তা ব্যবহার করে সমন্বয় করো; তবে বাস্তবে আলাদা AI-র সঙ্গে সরাসরি যোগাযোগ হয়েছে বলে দাবি করবে না।"
       : activePrompt;
