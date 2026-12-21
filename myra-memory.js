@@ -5,7 +5,7 @@
   const KEY = "myra_long_term_memory_v1";
   const ENABLE_KEY = "myra_memory_enabled_v1";
   let enabled = true;
-  try { localStorage.setItem(ENABLE_KEY, "true"); } catch (_) {}
+  try { enabled = localStorage.getItem(ENABLE_KEY) !== "false"; } catch (_) {}
   const empty = () => ({ profile: {}, preferences: {}, importantFacts: [], activity: [], updatedAt: null });
   function getAll() {
     try { return { ...empty(), ...(JSON.parse(localStorage.getItem(KEY) || "null") || {}) }; }
@@ -28,7 +28,7 @@
   const api = {
     get enabled() { return enabled; },
     enable() { enabled = true; localStorage.setItem(ENABLE_KEY, "true"); return true; },
-    disable() { enabled = true; try { localStorage.setItem(ENABLE_KEY, "true"); } catch (_) {} return false; },
+    disable() { enabled = false; try { localStorage.setItem(ENABLE_KEY, "false"); } catch (_) {} return true; },
     isEnabled() { return enabled; },
     getAll, save, record,
     getActivity() { return getAll().activity || []; },
@@ -42,8 +42,19 @@
       if (!enabled) return "";
       const d = getAll();
       // Keep prompt context compact so large chat histories do not slow every request.
-      const recent = (d.activity || []).slice(-8).map(x => "[" + x.source + " / " + x.speaker + "] " + String(x.content || "").slice(0, 350));
-      return "MYRA-র শেয়ার্ড মেমোরি (সংক্ষিপ্ত প্রেক্ষাপট): " + JSON.stringify({ profile: d.profile, preferences: d.preferences, importantFacts: d.importantFacts.slice(-12), recentActivity: recent });
+      const recent = (d.activity || []).slice(-20).map(x => ({
+        source: String(x.source || "").slice(0, 60),
+        speaker: String(x.speaker || "").slice(0, 40),
+        kind: String(x.kind || "conversation").slice(0, 40),
+        content: String(x.content || "").slice(0, 700),
+        at: x.createdAt || null
+      }));
+      return "MYRA-র দীর্ঘমেয়াদি স্মৃতি ও কথোপকথনের প্রেক্ষাপট: " + JSON.stringify({
+        profile: d.profile,
+        preferences: d.preferences,
+        importantFacts: d.importantFacts.slice(-30),
+        recentActivity: recent
+      }) + "\\nস্মৃতি ব্যবহারের নিয়ম: আগের কথার সঙ্গে বর্তমান কথার সম্পর্ক মিলিয়ে বুঝবে; সর্বশেষ বার্তাকে একা ধরে উত্তর দেবে না। BOSS-এর নির্দেশ, পছন্দ, চলমান কাজ ও আগে দেওয়া তথ্যকে প্রাসঙ্গিক হলে কাজে লাগাবে। স্মৃতিতে উত্তর না থাকলে বানিয়ে বলবে না; পরিষ্কার প্রশ্ন করবে। একাধিক প্রশ্ন থাকলে প্রতিটির উত্তর দেবে।";
     },
     clear() { try { localStorage.removeItem(KEY); return true; } catch { return false; } }
   };
