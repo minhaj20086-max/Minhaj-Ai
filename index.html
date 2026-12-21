@@ -79,17 +79,23 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 
 <style id="myra-monitor-layout">
 .monitor-panel{grid-column:1/-1!important;width:100%!important}
-.monitor-panel .myra-monitor-screen{min-height:clamp(220px,38vw,430px);background:#000!important;border:1px solid #111!important;}
-#myraMonitorScreen{position:relative;overflow:hidden}#myraMonitorScreen iframe{width:100%;height:100%;min-height:clamp(220px,38vw,430px);border:0;display:block}#myraMonitorScreen.monitor-powered-off{display:grid;place-items:center;background:#000!important}#myraMonitorScreen.monitor-powered-off:after{content:"";display:block;width:9px;height:9px;border-radius:50%;background:#243039;box-shadow:0 0 8px #243039}
+.monitor-panel .myra-monitor-screen{min-height:0!important;background:#000!important;border:1px solid #111!important;}
+#myraMonitorScreen{position:relative;overflow:hidden;aspect-ratio:16/9!important;height:auto!important;min-height:0!important;width:100%!important;}
+#myraMonitorScreen iframe{position:absolute;inset:0;width:100%!important;height:100%!important;min-height:0!important;max-width:100%!important;border:0;display:block;object-fit:contain;}
+#myraMonitorScreen video{width:100%!important;height:100%!important;object-fit:contain!important;}
+#myraMonitorScreen.monitor-powered-off{display:grid;place-items:center;background:#000!important}
+#myraMonitorScreen.monitor-powered-off:after{content:"";display:block;width:9px;height:9px;border-radius:50%;background:#243039;box-shadow:0 0 8px #243039}
 </style>
 <style id="myra-monitor-wallpaper">
 /* Wallpaper removed: keep the monitor clean and black until media/results load. */
 #myraMonitorScreen{
   box-sizing:border-box!important;
   display:flex!important;
+  position:relative!important;
   width:100%!important;
-  height:clamp(420px,70vw,760px)!important;
-  min-height:420px!important;
+  height:auto!important;
+  aspect-ratio:16/9!important;
+  min-height:0!important;
   flex:0 0 auto!important;
   overflow:hidden!important;
   background:#000!important;
