@@ -59,7 +59,7 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 
 <style id="myra-monitor-layout">
 .monitor-panel{grid-column:1/-1!important;width:100%!important}
-.monitor-panel .myra-monitor-screen{min-height:clamp(220px,38vw,430px)}
+.monitor-panel .myra-monitor-screen{min-height:clamp(220px,38vw,430px);background:#000!important;border:1px solid #111!important;}
 </style></head>
 <body style="margin:0;min-height:100vh;background:#050b10!important;color:#d9f7fb!important;overflow-x:hidden">
 <header class="topbar"><span class="brand">◈ MINHAJ AI</span><span>MYRA SYSTEM</span><span>Feedback</span><span>Explore</span><span class="spacer"></span><span class="live">● ONLINE</span><span id="live-clock">--:--:--</span><button class="toolbtn" id="settingsBtn">⚙ Settings</button></header>
@@ -84,8 +84,7 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 </style>
 <div class="panel-head"><span>▣ MYRA MONITOR <span class="muted">LIVE WORKSPACE</span></span><div class="top-actions"><span class="muted myra-monitor-led" id="monitorStatus">● READY</span></div></div>
 <div class="visual-body">
-<div class="myra-monitor-head"><span>DISPLAY / VIDEO PREVIEW</span><span id="monitorMode">STANDBY</span></div>
-<div class="myra-monitor-screen" id="myraMonitorScreen"><div class="myra-monitor-idle" id="monitorIdle"><div style="font-size:34px">▣</div><strong>MYRA DISPLAY</strong></div></div>
+<div class="myra-monitor-screen" id="myraMonitorScreen"></div>
 <div class="myra-monitor-tools"><input id="monitorVideoUrl" type="url" placeholder="YouTube ভিডিও লিংক পেস্ট করো"><button type="button" id="monitorPlay">ভিডিও দেখাও ▶</button><button type="button" id="monitorClear">Clear</button></div>
 <div class="myra-monitor-head"><span>MYRA TASK OUTPUT</span><span id="monitorTaskState">WAITING</span></div>
 <div class="myra-monitor-tasklist"><button class="myra-monitor-task" data-monitor-task="ভিডিও প্রিভিউ প্রস্তুত। YouTube লিংক পেস্ট করে ভিডিও দেখাও।">ভিডিও</button><button class="myra-monitor-task" data-monitor-task="MYRA-র কাজের ফলাফল এখানে দেখানো হবে।">কাজের ফলাফল</button><button class="myra-monitor-task" data-monitor-task="ডায়াগ্রাম বা ভিজ্যুয়াল আউটপুট এখানে দেখানো হবে, যখন সংশ্লিষ্ট ফিচার সংযুক্ত থাকবে।">ভিজ্যুয়াল</button></div>
@@ -113,7 +112,7 @@ let mic=false;$("voiceAnimation").addEventListener("click",async()=>{mic=!mic;co
 </script>
 <script id="myra-monitor-controller">
 (function(){
-const screen=document.getElementById('myraMonitorScreen'),out=document.getElementById('monitorOutput'),url=document.getElementById('monitorVideoUrl'),status=document.getElementById('monitorStatus'),mode=document.getElementById('monitorMode'),task=document.getElementById('monitorTaskState');
+const screen=document.getElementById('myraMonitorScreen'),out=document.getElementById('monitorOutput'),url=document.getElementById('monitorVideoUrl'),status=document.getElementById('monitorStatus'),task=document.getElementById('monitorTaskState');
 if(!screen||!out)return;
 function showMessage(msg,label){out.textContent=msg;task.textContent=label||'UPDATED';status.textContent='● ACTIVE';}
 function playVideo(){
@@ -121,10 +120,10 @@ function playVideo(){
  try{const u=new URL(raw);if(u.hostname.includes('youtu.be'))id=u.pathname.slice(1);else if(u.hostname.includes('youtube.com'))id=u.searchParams.get('v')||((u.pathname.match(/\/embed\/([^/]+)/)||[])[1])||'';}catch(e){}
  if(!/^[A-Za-z0-9_-]{11}$/.test(id)){showMessage('সঠিক YouTube ভিডিও লিংক দাও।','INVALID LINK');return;}
  screen.innerHTML='<iframe title="MYRA video monitor" src="https://www.youtube-nocookie.com/embed/'+id+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';
- mode.textContent='VIDEO PLAYING';showMessage('ভিডিও মনিটরে লোড হয়েছে।','VIDEO'); 
+ showMessage('ভিডিও মনিটরে লোড হয়েছে।','VIDEO'); 
 }
 document.getElementById('monitorPlay').addEventListener('click',playVideo);
-document.getElementById('monitorClear').addEventListener('click',()=>{screen.innerHTML='<div class="myra-monitor-idle" id="monitorIdle"><div style="font-size:34px">▣</div><strong>MYRA DISPLAY</strong></div>';url.value='';mode.textContent='STANDBY';showMessage('মনিটর পরিষ্কার। নতুন কাজের জন্য প্রস্তুত।','WAITING');status.textContent='● READY';});
+document.getElementById('monitorClear').addEventListener('click',()=>{screen.innerHTML='';url.value='';showMessage('মনিটর পরিষ্কার। নতুন কাজের জন্য প্রস্তুত।','WAITING');status.textContent='● READY';});
 document.querySelectorAll('[data-monitor-task]').forEach(b=>b.addEventListener('click',()=>showMessage(b.dataset.monitorTask,'TASK INFO')));
 const reply=document.getElementById('reply'),stream=document.getElementById('reply-stream');
 if(reply&&window.MutationObserver){new MutationObserver(()=>{const t=[reply.innerText,stream?stream.innerText:''].filter(Boolean).join('\n').trim();if(t)showMessage(t,'MYRA RESPONSE');}).observe(reply,{childList:true,subtree:true,characterData:true});}
