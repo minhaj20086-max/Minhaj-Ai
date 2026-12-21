@@ -47,6 +47,7 @@
   function setStatus(message) {
     if (statusEl) statusEl.textContent = message;
     window.dispatchEvent(new CustomEvent("minhaj-assistant-status", { detail: { message: String(message || "") } }));
+    window.dispatchEvent(new CustomEvent("myra:runtime-status", { detail: { message: String(message || "") } }));
   }
 
   let taskNotificationPermissionRequested = false;
@@ -121,6 +122,8 @@
       while (liveReply.children.length > 80) liveReply.firstElementChild.remove();
       liveReply.scrollTop = liveReply.scrollHeight;
     }
+    window.dispatchEvent(new CustomEvent("myra:chat-message", { detail: { message: String(message), role, at: Date.now() } }));
+    window.dispatchEvent(new CustomEvent("myra:brain-activity", { detail: { module: role === "user" ? "INPUT" : "RESPONSE", region: "chat", message: (role === "user" ? "BOSS: " : "MYRA: ") + String(message).slice(0, 180), at: Date.now() } }));
     if (typeof window.addMessage === "function") {
       window.addMessage(message, role);
       return;
@@ -463,7 +466,7 @@
     return prompt;
   }
 
-  function emitMyraBrainActivity(module, region, message) { try { window.dispatchEvent(new CustomEvent("myra:brain-activity", { detail: { module, region, message, at: Date.now() } })); } catch (_) {} }
+  function emitMyraBrainActivity(module, region, message) { try { window.dispatchEvent(new CustomEvent("myra:brain-activity", { detail: { module, region, message, at: Date.now() } })); window.dispatchEvent(new CustomEvent("myra:task-progress", { detail: { module, region, message, at: Date.now() } })); } catch (_) {} }
 
   async function answerUser(message, options = {}) {
     const text = String(message || "").trim();
