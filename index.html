@@ -137,7 +137,7 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 .myra-monitor-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:3px 2px 8px;color:#b9eefa;font-size:12px;letter-spacing:1px}
 .myra-monitor-led{color:#62efbd}
 </style>
-<div class="panel-head"><span>MYRA MONITOR</span><div class="top-actions"><span class="muted myra-monitor-led" id="monitorStatus">● READY</span><button type="button" class="toolbtn" id="monitorPower" aria-pressed="true">MONITOR ON</button></div></div>
+<div class="panel-head"><span>MYRA MONITOR</span><div class="top-actions"><span class="muted myra-monitor-led" id="monitorStatus">● READY</span><button type="button" class="toolbtn" id="monitorMindHeart" title="MYRA-র মস্তিষ্ক ও হৃদয়ের লাইভ অবস্থা">🧠 MIND & HEART</button><button type="button" class="toolbtn" id="monitorPower" aria-pressed="true">MONITOR ON</button></div></div>
 <div class="visual-body">
 <div class="myra-monitor-screen" id="myraMonitorScreen"></div>
 <div class="myra-monitor-tools"><input id="monitorSearchQuery" type="search" placeholder="ভিডিও বা গানের নাম লিখে সার্চ করো"><button type="button" id="monitorSearchVideo">ভিডিও সার্চ</button><button type="button" id="monitorSearchMusic">গান সার্চ ♫</button></div>
@@ -409,4 +409,24 @@ if(input){input.addEventListener('keydown',e=>{if(e.key==='Enter'&&input.value.t
 })();
 </script>
 <script src="myra-mind-heart-monitor.js"></script>
+<script>
+(() => {
+  const button = document.getElementById("monitorMindHeart");
+  if (!button || button.dataset.bound) return;
+  button.dataset.bound = "true";
+  button.addEventListener("click", () => {
+    try {
+      if (document.getElementById("myraMonitorScreen")?.classList.contains("monitor-powered-off")) window.MyraMonitorControl?.power?.(true);
+      const shown = window.MyraMindHeartMonitor?.show?.("BOSS মনিটরের MIND & HEART বাটন থেকে লাইভ ভিউ খুলেছেন।");
+      if (!shown) {
+        const screen = document.getElementById("myraMonitorScreen");
+        if (screen) {
+          screen.classList.remove("monitor-powered-off");
+          screen.innerHTML = '<section style="width:100%;min-height:100%;box-sizing:border-box;padding:16px;background:radial-gradient(ellipse at center,#12364a,#050b12 72%);color:#dffaff;font:13px system-ui"><b style="color:#8ceeff">MYRA MIND & HEART</b><h2>🧠 Brain · 💗 Heart</h2><p>লাইভ মডিউল লোড হচ্ছে না। পেজ রিফ্রেশ করে আবার চেষ্টা করো।</p></section>';
+        }
+      }
+    } catch (error) { console.error("MYRA Mind & Heart open failed", error); }
+  });
+})();
+</script>
 </body></html>
