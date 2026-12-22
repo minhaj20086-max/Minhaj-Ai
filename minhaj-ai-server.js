@@ -72,7 +72,7 @@ function chatRateLimited(ip) {
 function send(res, status, body, type = "application/json; charset=utf-8") {
   res.writeHead(status, {
     "Content-Type": type,
-    "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(String(res.req?.headers?.origin || "null")) ? String(res.req?.headers?.origin || "null") : "null",
+    "Access-Control-Allow-Origin": "*",
     "Vary": "Origin",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, X-Minhaj-Admin-Key",
@@ -799,7 +799,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, {
         "Content-Type": "audio/wav",
         "Content-Length": audio.length,
-        "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(String(req.headers.origin || "null")) ? String(req.headers.origin || "null") : "null",
+        "Access-Control-Allow-Origin": "*",
         "Vary": "Origin",
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff"
@@ -881,7 +881,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, {
         "Content-Type": outputMimeType,
         "Content-Length": audio.length,
-        "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(String(req.headers.origin || "null")) ? String(req.headers.origin || "null") : "null",
+        "Access-Control-Allow-Origin": "*",
         "Vary": "Origin",
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff"
@@ -914,7 +914,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, {
         "Content-Type": "audio/mpeg",
         "Content-Length": audio.length,
-        "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(String(req.headers.origin || "null")) ? String(req.headers.origin || "null") : "null",
+        "Access-Control-Allow-Origin": "*",
         "Vary": "Origin",
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff"
@@ -956,7 +956,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, {
         "Content-Type": "audio/mpeg",
         "Content-Length": audio.length,
-        "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(String(req.headers.origin || "null")) ? String(req.headers.origin || "null") : "null",
+        "Access-Control-Allow-Origin": "*",
         "Vary": "Origin",
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff"
@@ -1007,7 +1007,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, {
         "Content-Type": "audio/mpeg",
         "Content-Length": audio.length,
-        "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(String(req.headers.origin || "null")) ? String(req.headers.origin || "null") : "null",
+        "Access-Control-Allow-Origin": "*",
         "Vary": "Origin",
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff"
