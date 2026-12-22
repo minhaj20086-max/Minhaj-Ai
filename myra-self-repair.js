@@ -55,7 +55,13 @@
       { name: "MYRA কণ্ঠ", ok: !!window.MyraMithiTiny?.speak && voiceConfigured, detail: window.MyraMithiTiny?.speak && voiceConfigured ? "Mithi Tiny API ও সার্ভার ঠিকানা পাওয়া গেছে; অডিও পরীক্ষা আলাদা করে করতে হবে" : "Mithi Tiny API বা সার্ভার ঠিকানা পাওয়া যায়নি; কণ্ঠের সেটিংস বদলানো হয়নি" },
       { name: "Web Worker", ok: typeof Worker === "function", detail: typeof Worker === "function" ? "Worker সমর্থিত" : "এই পরিবেশে Worker নেই" },
       { name: "Voice Recognition", ok: !!(window.SpeechRecognition || window.webkitSpeechRecognition || window.Capacitor?.Plugins?.MyraCommander?.recognizeOnce), detail: "ডিভাইসের voice recognition API পরীক্ষা" },
-      { name: "Voice Output", ok: !!window.MyraMithiTiny?.speak || ("speechSynthesis" in window), detail: "Mithi Tiny বা ডিভাইসের কণ্ঠ চালানোর API উপস্থিতি পরীক্ষা" }
+      { name: "Voice Output", ok: !!window.MyraMithiTiny?.speak || ("speechSynthesis" in window), detail: "Mithi Tiny বা ডিভাইসের কণ্ঠ চালানোর API উপস্থিতি পরীক্ষা" },
+      { name: "MYRA MONITOR Screen", ok: !!document.getElementById("myraMonitorScreen"), detail: document.getElementById("myraMonitorScreen") ? "লাইভ মনিটর স্ক্রিন DOM-এ পাওয়া গেছে" : "myraMonitorScreen element পাওয়া যায়নি" },
+      { name: "Mind & Heart Monitor", ok: !!window.MyraMindHeartMonitor?.show, detail: window.MyraMindHeartMonitor?.show ? "Brain/Heart live view API প্রস্তুত" : "Mind & Heart monitor API পাওয়া যায়নি" },
+      { name: "Agent Hub", ok: !!window.MyraAgentHub?.classify && !!window.MyraAgentHub?.execute, detail: window.MyraAgentHub?.classify ? "Specialist routing API প্রস্তুত" : "Agent Hub API পাওয়া যায়নি" },
+      { name: "GitHub Uploader", ok: !!window.MyraGitHubUploader?.open, detail: window.MyraGitHubUploader?.open ? "অনুমতিনির্ভর GitHub uploader প্রস্তুত" : "GitHub uploader API পাওয়া যায়নি" },
+      { name: "MYRA Command Bridge", ok: !!window.MinhajAIMain?.sendMessage, detail: window.MinhajAIMain?.sendMessage ? "Monitor থেকে chat/task পাঠানোর bridge প্রস্তুত" : "Main sendMessage bridge পাওয়া যায়নি" },
+      { name: "Monitor Control", ok: !!window.MyraMonitorControl?.handleCommand, detail: window.MyraMonitorControl?.handleCommand ? "Monitor power/media command API প্রস্তুত" : "Monitor control API পাওয়া যায়নি" }
     ];
     results.push({
       name: "সাম্প্রতিক JavaScript সমস্যা",

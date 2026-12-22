@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const refs = new Set(["index.html"]);
 for (const match of html.matchAll(/(?:src|href)=["']([^"']+)["']/gi)) {
-  const value = match[1].split(/[?#]/)[0];
+  const value = decodeURIComponent(match[1].split(/[?#]/)[0]);
   if (!value || /^(?:[a-z]+:|\/\/|#|data:)/i.test(value) || value.startsWith("/")) continue;
   refs.add(value);
 }
