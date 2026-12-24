@@ -150,6 +150,9 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 </section>
 <section class="panel voice"><div class="panel-head"><div class="voice-tabs"><span>VOICE</span><span style="color:#7d929a">NOTES</span></div><div class="top-actions"><span class="muted">＋　◷　⋯</span><button class="toolbtn" id="voiceToggle">MIC</button></div></div><div class="voice-empty"><div class="bot-icon">♧</div><b id="systemState">SYSTEM READY</b><p id="reply">MYRA personal AI assistant<br>Ready to help you. BOSS, কী করতে হবে?</p><div class="chat-stream" id="reply-stream" aria-live="polite"></div></div><div class="voice-input"><input id="commanderInput" type="text" placeholder="Type to MYRA Voice..." autocomplete="off"><button id="runCommand" aria-label="Send command">➤</button></div></section>
 </main>
+<button id="cartoonTeamBtn" type="button" style="position:fixed;right:16px;bottom:88px;z-index:9000;border:1px solid #247b98;border-radius:999px;padding:11px 15px;background:#092334;color:#e9fbff;font-weight:700;box-shadow:0 6px 24px #0008">🎬 Cartoon Team</button>
+<section id="cartoonTeamPage" hidden style="position:fixed;inset:3vh 3vw;z-index:9500;overflow:auto;padding:18px;border:1px solid #28758b;border-radius:18px;background:#06121df7;color:#eafaff;box-shadow:0 18px 70px #000b">
+</section>
 <div id="legacyNodes" aria-hidden="true">
 <input id="userInput"><div id="legacyNodes-extra"><span id="mic-label">MIC OFF</span><span id="code-mic-state">STANDBY_BLUE</span><div id="emotion"></div><div id="systemLog"></div><div id="activityProgress"></div><span id="voiceState">STANDBY</span><span id="commandState">READY</span><span id="fileState">WAITING</span><span id="fileInfo"></span><span id="networkState">CONNECTING</span><span id="coreState">STANDBY</span><input id="anyFileInput" type="file"><button id="chooseFile"></button><button id="clearCommand"></button><input id="chatImageInput" type="file"><input id="chatAudioInput" type="file"><div id="chatAttachmentStatus"></div><div id="chatAttachmentPreview"></div><button id="attachImageButton"></button><button id="attachAudioButton"></button><button id="recordVoiceButton"></button><div id="process-stream"></div><div id="console-logs"></div><button id="clearConsoleButton"></button><button id="demoErrorButton"></button><span id="uptime-val"></span><span id="cpu-val"></span><div id="waveform"></div><span id="clock"></span></div>
 </div>
@@ -431,4 +434,7 @@ if(input){input.addEventListener('keydown',e=>{if(e.key==='Enter'&&input.value.t
   });
 })();
 </script>
+<script src="cartoon-team.js"></script>
+<script src="cartoon-free-studio.js"></script>
+<script src="cartoon-motion-studio.js"></script>
 </body></html>
