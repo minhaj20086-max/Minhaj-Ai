@@ -3,6 +3,7 @@
   "use strict";
   let audioContext = null;
   let currentSource = null;
+  let finishCurrentSource = null;
   let currentAudio = null;
   let currentObjectUrl = null;
   let outputVolume = 0.8;
@@ -54,6 +55,9 @@
       source.onended = null;
       try { source.stop(); } catch (_) {}
       try { source.disconnect(); } catch (_) {}
+      const finish = finishCurrentSource;
+      finishCurrentSource = null;
+      finish?.();
     }
     document.getElementById("voiceAnimation")?.classList.remove("active");
     document.getElementById("myraAvatar")?.classList.remove("speaking");
@@ -81,27 +85,38 @@
     document.getElementById("myraAvatar")?.classList.add("speaking");
 
     await new Promise((resolve, reject) => {
-      source.onended = () => {
+      let settled = false;
+      const finish = (error) => {
+        if (settled) return;
+        settled = true;
         if (currentSource === source) currentSource = null;
+        if (finishCurrentSource === finish) finishCurrentSource = null;
         animation?.classList.remove("active");
         document.getElementById("myraAvatar")?.classList.remove("speaking");
-        resolve();
+        if (error) reject(error); else resolve();
       };
+      finishCurrentSource = () => finish();
+      source.onended = () => finish();
       try { source.start(0); }
-      catch (error) {
-        if (currentSource === source) currentSource = null;
-        animation?.classList.remove("active");
-        reject(error);
-      }
+      catch (error) { finish(error); }
     });
   }
 
   async function playBlob(blob) {
     if (!blob || !blob.size) throw new Error("অডিও ফাইল খালি");
     stop();
-    const animation = document.getElementById("voiceAnimation");
+    // Prefer the already-unlocked WebAudio context. Android WebView may reject
+    // HTMLAudio.play() after a network request because the user gesture expired.
     try {
-      const audio = new Audio();
+      await playWithWebAudio(blob);
+      return true;
+    } catch (webAudioError) {
+      console.warn("MYRA WebAudio playback unavailable; trying media element:", webAudioError);
+    }
+    const animation = document.getElementById("voiceAnimation");
+    let audio = null;
+    try {
+      audio = new Audio();
       const objectUrl = URL.createObjectURL(blob);
       currentAudio = audio;
       currentObjectUrl = objectUrl;
@@ -110,7 +125,10 @@
       audio.volume = outputVolume;
       audio.muted = false;
       audio.src = objectUrl;
-      audio.onplay = () => { animation?.classList.add("active"); document.getElementById("myraAvatar")?.classList.add("speaking"); };
+      audio.onplay = () => {
+        animation?.classList.add("active");
+        document.getElementById("myraAvatar")?.classList.add("speaking");
+      };
       await new Promise((resolve, reject) => {
         audio.onended = resolve;
         audio.onerror = () => reject(new Error("অডিও ফাইল চালানো যায়নি"));
@@ -122,13 +140,11 @@
       animation?.classList.remove("active");
       document.getElementById("myraAvatar")?.classList.remove("speaking");
       return true;
-    } catch (mediaError) {
-      cleanupAudio();
+    } catch (error) {
+      if (currentAudio === audio) cleanupAudio();
       animation?.classList.remove("active");
       document.getElementById("myraAvatar")?.classList.remove("speaking");
-      console.warn("MYRA media playback failed; trying unlocked WebAudio:", mediaError);
-      await playWithWebAudio(blob);
-      return true;
+      throw error;
     }
   }
 
