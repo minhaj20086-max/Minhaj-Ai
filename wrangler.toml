@@ -1,7 +1,6 @@
-name = "minhaj-ai-free-server"
+name = "minhaj-ai"
 main = "cloudflare-worker.js"
-account_id = "dcc6581e975385c437d1b11cbaf4a79b"
-compatibility_date = "2026-12-08"
+compatibility_date = "2026-12-24"
 
 [ai]
 binding = "AI"
