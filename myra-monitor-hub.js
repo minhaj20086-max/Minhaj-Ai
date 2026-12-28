@@ -17,6 +17,7 @@
     .myra-hub-btn:hover,.myra-hub-btn[aria-pressed=true]{background:#ffffff24;border-color:#ffffff55}
     .myra-hub-btn .ico{display:block;font-size:24px;margin-bottom:4px;filter:drop-shadow(0 2px 2px #0008)}
     .myra-window{position:absolute;left:7%;right:7%;top:19%;bottom:56px;display:flex;flex-direction:column;min-height:90px;border:1px solid #d5e3f1;border-radius:7px;background:#f3f6fa;color:#1b2734;box-shadow:0 12px 35px #0008;overflow:hidden}
+    .myra-window.is-hidden{display:none}
     .myra-window-titlebar{height:31px;flex:0 0 31px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:linear-gradient(90deg,#eaf2fb,#d8e6f5);border-bottom:1px solid #c2d1e0;font-weight:650}
     .myra-window-actions{display:flex;gap:5px}.myra-window-actions button{border:0;border-radius:3px;padding:3px 8px;background:#d8e4f0;color:#26394c;cursor:pointer}
     .myra-hub-content{padding:12px;overflow:auto;min-height:0;flex:1;background:#f8fafc;color:#233244;font-size:12px}
@@ -51,9 +52,10 @@
     const screen=$(SCREEN_ID); if(!screen || screen.classList.contains("monitor-powered-off")) return;
     screen.innerHTML = `<style>${styles}</style><main class="myra-hub"><div class="myra-desktop-wallpaper"></div><header class="myra-desktop-top"><span class="myra-os-brand">⊞ MINHAJ OS · MYRA DESKTOP</span><span class="myra-os-status">● Connected · MYRA Workspace</span></header><nav class="myra-desktop-icons" aria-label="Desktop apps">${modules.map(([id,ico,name])=>`<button class="myra-hub-btn" type="button" data-myra-hub="${id}" aria-pressed="${id===active}"><span class="ico">${ico}</span>${name}</button>`).join("")}</nav><section class="myra-window"><div class="myra-window-titlebar"><span id="myraWindowTitle">MYRA Desktop</span><div class="myra-window-actions"><button type="button" data-myra-desktop>Desktop</button><button type="button" aria-label="Minimize" data-myra-desktop>—</button></div></div><section class="myra-hub-content" id="myraHubContent" aria-live="polite"></section></section><footer class="myra-taskbar"><button class="myra-start-button" type="button" data-myra-desktop title="Desktop">⊞</button><span class="myra-task-label">MYRA CONTROL CENTER</span><span class="myra-task-clock" id="myraDesktopClock"></span></footer></main>`;
     screen.querySelectorAll("[data-myra-hub]").forEach(btn=>btn.addEventListener("click",()=>open(btn.dataset.myraHub)));
-    screen.querySelectorAll("[data-myra-desktop]").forEach(btn=>btn.addEventListener("click",()=>{active="brain";render("brain");}));
+    const windowPanel=screen.querySelector(".myra-window");
+    windowPanel?.classList.add("is-hidden");
+    screen.querySelectorAll("[data-myra-desktop]").forEach(btn=>btn.addEventListener("click",()=>windowPanel?.classList.add("is-hidden")));
     const clock=screen.querySelector("#myraDesktopClock");if(clock)clock.textContent=new Date().toLocaleString("en-BD",{hour:"2-digit",minute:"2-digit",weekday:"short",day:"2-digit",month:"short"});
-    render(active);
   }
   function panel(title,body){const host=$("myraHubContent");if(host)host.innerHTML=`<h3>${title}</h3>${body}`;}
   function stat(label,value,sub=""){return `<div class="myra-hub-stat"><span>${label}</span><b>${value}</b><span class="myra-hub-muted">${sub}</span></div>`;}
@@ -78,6 +80,11 @@
   }
   function render(id){
     active=id;const screen=$(SCREEN_ID);if(!screen)return;
+    const windowPanel=screen.querySelector(".myra-window");
+    windowPanel?.classList.remove("is-hidden");
+    const title=screen.querySelector("#myraWindowTitle");
+    const selected=modules.find(m=>m[0]===id);
+    if(title)title.textContent=selected?selected[2]:"MYRA Desktop";
     screen.querySelectorAll("[data-myra-hub]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.myraHub===id)));
     const now=new Date();
     switch(id){
