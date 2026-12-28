@@ -37,11 +37,13 @@
 
     // One shared context for every AI module: main chat, both teams, advisors,
     // meeting rooms and ROOM 03. Avoid appending the same memory twice.
-    let sharedMemory = global.MyraMemory?.getPrompt?.() || "";
+    // Bound historical memory so the Worker never receives oversized prompts.
+    let sharedMemory = String(global.MyraMemory?.getPrompt?.() || "").slice(-10000);
     try {
       const recalled = await global.MyraMemoryV2?.recall?.(text, 6);
-      if (recalled?.length) sharedMemory += "\\n\\nপ্রাসঙ্গিক পুরোনো স্মৃতি (অর্থের মিল অনুযায়ী): " + JSON.stringify(recalled.map(x => ({ kind:x.kind, content:String(x.content||"").slice(0,700), at:x.createdAt })));
+      if (recalled?.length) sharedMemory += "\\n\\nপ্রাসঙ্গিক পুরোনো স্মৃতি (অর্থের মিল অনুযায়ী): " + JSON.stringify(recalled.map(x => ({ kind:x.kind, content:String(x.content||"").slice(0,500), at:x.createdAt })));
     } catch (memoryError) { console.warn("[MYRA] memory recall unavailable:", memoryError); }
+    sharedMemory = sharedMemory.slice(-14000);
     const selectedLanguage = global.MyraSettings?.get?.().language || "bn";
     const languagePrompt = selectedLanguage === "syl"
       ? "ভাষার নিয়ম: BOSS-এর সঙ্গে স্বাভাবিক সিলেটি কথ্য ভাষায় কথা বলবে। প্রচলিত সিলেটি শব্দ ও বাক্যগঠন ব্যবহার করবে; কৃত্রিম বা অতিরঞ্জিত উপভাষা নয়। উত্তর বাংলা লিপিতে লিখবে।"
@@ -54,9 +56,18 @@
       "BOSS-কে 'BOSS' বলবে; অক্ষর ধরে 'বি-ও-এস-এস' লিখবে না।"
     ].join("\n");
     const activePrompt = languagePrompt + "\n" + pronunciationPrompt + "\n" + songwritingPrompt;
-    const finalPrompt = sharedMemory && !activePrompt.includes("MYRA-র শেয়ার্ড মেমোরি")
-      ? activePrompt + "\n\n" + sharedMemory + "\n\nনেটওয়ার্ক নিয়ম: আগের কথোপকথন ও কাজকে সব টিমের যৌথ প্রেক্ষাপট হিসেবে ধরো। BOSS-এর নির্দেশ, সিদ্ধান্ত ও পছন্দ মনে রেখে নিজের নির্দিষ্ট দায়িত্ব অনুযায়ী উত্তর দাও। অন্য সদস্যের কাজ সম্পর্কে তথ্য থাকলে তা ব্যবহার করে সমন্বয় করো; তবে বাস্তবে আলাদা AI-র সঙ্গে সরাসরি যোগাযোগ হয়েছে বলে দাবি করবে না।"
+    let finalPrompt = sharedMemory && !activePrompt.includes("MYRA-র শেয়ার্ড মেমোরি")
+      ? activePrompt + "\\n\\n" + sharedMemory + "\\n\\nনেটওয়ার্ক নিয়ম: আগের কথোপকথন ও কাজকে সব টিমের যৌথ প্রেক্ষাপট হিসেবে ধরো। BOSS-এর নির্দেশ, সিদ্ধান্ত ও পছন্দ মনে রেখে নিজের নির্দিষ্ট দায়িত্ব অনুযায়ী উত্তর দাও। অন্য সদস্যের কাজ সম্পর্কে তথ্য থাকলে তা ব্যবহার করে সমন্বয় করো; তবে বাস্তবে আলাদা AI-র সঙ্গে সরাসরি যোগাযোগ হয়েছে বলে দাবি করবে না।"
       : activePrompt;
+    // Keep the request below the backend's 30,000-character limit.
+    if (finalPrompt.length > 28000) {
+      const memoryBudget = Math.max(0, 28000 - activePrompt.length - 500);
+      sharedMemory = sharedMemory.slice(-memoryBudget);
+      finalPrompt = sharedMemory ? activePrompt + "\\n\\n" + sharedMemory : activePrompt;
+    }
+    if (finalPrompt.length > 28000) {
+      finalPrompt = activePrompt.slice(0, 8000) + "\\n\\nBOSS-এর বর্তমান অনুরোধ (শেষ অংশ অগ্রাধিকার):\\n" + text.slice(-19000);
+    }
 
     // Log the new message once into the shared local memory so other modules
     // can use it on their next request.
