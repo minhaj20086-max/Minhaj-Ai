@@ -53,6 +53,20 @@
     try{const r=await fetch(HEALTH_URL,{method:"GET",cache:"no-store"});const d=await r.json();log("Server health: "+(r.ok?"OK":"HTTP "+r.status));panel("☁️ Server Control Room",`<div class="myra-hub-stats">${stat("Connection",r.ok?"ONLINE":"ERROR")}${stat("Provider",escapeHtml(d.provider||"Unknown"))}${stat("Chat",d.chatConfigured?"Configured":"Not confirmed")}</div><p class="myra-hub-muted">Health endpoint: ${escapeHtml(HEALTH_URL)}</p><p>${r.ok?"সার্ভার health endpoint সাড়া দিয়েছে।":"সার্ভার থেকে সফল health response পাওয়া যায়নি।"}</p>`);}
     catch(e){log("Server health failed: "+(e.message||"network error"));panel("☁️ Server Control Room",`<p>সংযোগ ব্যর্থ: ${escapeHtml(e.message||"Network error")}</p><p class="myra-hub-muted">এটি health check; chat generation আলাদাভাবে পরীক্ষা করতে হবে।</p>`);}
   }
+  async function voiceHealth(){
+    const url=window.MINHAJ_AI_MITHI_HEALTH_ENDPOINT;
+    panel("🎙️ MYRA Voice Studio", '<p>Mithi Tiny voice service পরীক্ষা চলছে…</p>');
+    if(!url){panel("🎙️ MYRA Voice Studio", '<p>Mithi Tiny health endpoint configured নয়।</p>');return;}
+    try{const r=await fetch(url,{cache:"no-store"});let d={};try{d=await r.json();}catch(_){}log("Mithi Tiny voice health: "+(r.ok?"OK":"HTTP "+r.status));
+      panel("🎙️ MYRA Voice Studio", '<div class="myra-hub-stats">'+stat("Voice API",r.ok?"RESPONDED":"ERROR")+stat("Model",escapeHtml(d.model||d.service||"Not reported"))+stat("Model loaded",d.model_loaded===true?"YES":d.model_loaded===false?"NO":"Unknown")+'</div><p class="myra-hub-muted">Endpoint: '+escapeHtml(url)+'</p><p>এটি শুধু health check; অডিও তৈরি ও playback আলাদা পরীক্ষা।</p>');
+    }catch(e){log("Mithi Tiny voice health failed: "+(e.message||"network error"));panel("🎙️ MYRA Voice Studio", '<p>Voice service health check ব্যর্থ: '+escapeHtml(e.message||"Network error")+'</p><p class="myra-hub-muted">Railway voice service-এর সংযোগ সমস্যা হতে পারে।</p>');}
+  }
+  async function worldWeather(){
+    panel("🌍 Live World", '<p>সিলেটের লাইভ আবহাওয়া আনা হচ্ছে…</p>');
+    try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=24.8949&longitude=91.8687&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&timezone=Asia%2FDhaka",{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();const w=d.current||{};log("Sylhet live weather updated");
+      panel("🌍 Live World", '<div class="myra-hub-stats">'+stat("Temperature",w.temperature_2m??"—","°C")+stat("Feels like",w.apparent_temperature??"—","°C")+stat("Humidity",w.relative_humidity_2m??"—","%")+stat("Wind",w.wind_speed_10m??"—","km/h")+stat("Rain",w.precipitation??"—","mm")+stat("Updated",escapeHtml(w.time||"Live"))+'</div><p><a class="myra-hub-link" href="https://www.google.com/search?q=Bangladesh+weather" target="_blank" rel="noopener">Bangladesh weather ↗</a></p><p class="myra-hub-muted">Source: Open-Meteo · Sylhet · current conditions</p>');
+    }catch(e){log("Sylhet weather failed: "+(e.message||"network error"));panel("🌍 Live World", '<p>লাইভ আবহাওয়া পাওয়া যায়নি: '+escapeHtml(e.message||"Network error")+'</p>');}
+  }
   function render(id){
     active=id;const screen=$(SCREEN_ID);if(!screen)return;
     screen.querySelectorAll("[data-myra-hub]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.myraHub===id)));
@@ -64,10 +78,10 @@
       case "video": panel("▶️ MYRA Video Screen",'<p>মনিটরের বিদ্যমান ভিডিও সার্চ ও প্লে কন্ট্রোল ব্যবহার করো।</p><p>ভিডিও/গান সার্চের ইনপুট মনিটরের নিচে রয়েছে।</p>');break;
       case "code": panel("💻 MYRA Coding Lab",`<p>Project repository: <a class="myra-hub-link" href="${REPO_URL}" target="_blank" rel="noopener">Minhaj-Ai on GitHub ↗</a></p><p>MYRA-র কোড পরিবর্তন ও GitHub upload-এর আগে BOSS-এর অনুমতি নিতে হবে।</p>`);break;
       case "server": health();break;
-      case "voice": panel("🎙️ MYRA Voice Studio",'<p>Voice playback ও microphone permission-এর অবস্থা।</p><div class="myra-hub-stats">'+stat("Speech synthesis",window.speechSynthesis?"Browser available":"Unavailable")+stat("Microphone",navigator.mediaDevices?.getUserMedia?"Permission-gated":"Unavailable")+stat("Voice engine","MYRA service","সার্ভিস health আলাদাভাবে যাচাই করতে হবে")+'</div>');break;
+      case "voice": voiceHealth();break;
       case "tasks": panel("☑️ MYRA Task Center",'<p>চলমান কাজ ও ফলাফল এখানে দেখানো হবে।</p><p>নতুন কাজের নির্দেশ দিতে নিচের MYRA command/chat box ব্যবহার করো।</p>');break;
-      case "world": panel("🌍 Live World",`<div class="myra-hub-stats">${stat("Local time",now.toLocaleTimeString())}${stat("Date",now.toLocaleDateString())}</div><p><a class="myra-hub-link" href="https://www.google.com/search?q=weather+Sylhet+Bangladesh" target="_blank" rel="noopener">Sylhet weather ↗</a> · <a class="myra-hub-link" href="https://www.google.com/search?q=Bangladesh+weather" target="_blank" rel="noopener">Bangladesh weather ↗</a></p><p class="myra-hub-muted">লাইভ আবহাওয়া ডেটা সংযুক্ত না হওয়া পর্যন্ত এখানে সরাসরি পূর্বাভাস দেখানো হবে না।</p>`);break;
-      case "memory": panel("🧠 MYRA Memory",'<p>এই monitor session-এর activity log রাখা হয়। ব্যক্তিগত কথোপকথনের memory বা server database এখানে নিজে থেকে পড়া হয় না।</p><p>এটি monitor-এর local session history, স্থায়ী AI memory নয়।</p>');break;
+      case "world": worldWeather();break;
+      case "memory": {const m=window.MyraMemory;const data=m?.getAll?.()||{};const activity=m?.getActivity?.()||[];const facts=data.importantFacts||[];panel("🧠 MYRA Memory", '<div class="myra-hub-stats">'+stat("Memory",m?(m.isEnabled?.()===false?"OFF":"ON"):"Not loaded")+stat("Activity records",activity.length)+stat("Important facts",facts.length)+'</div><p>Memory storage: এই ব্রাউজারের MYRA local memory.</p><p class="myra-hub-muted">ব্যক্তিগত তথ্য স্ক্রিনে প্রকাশ না করে শুধু রেকর্ড সংখ্যা দেখানো হয়।</p>');break;}
       case "avatar": panel("✨ MYRA Avatar",'<p>MYRA-র বর্তমান visual workspace.</p><div class="myra-hub-stats">'+stat("Visual Core","READY","UI module")+stat("Motion","CSS","Browser animation")+stat("Face","Hidden","No face display")+'</div>');break;
       case "activity": panel("📜 Activity History",logs.length?logs.map(x=>`<p>[${escapeHtml(x.time)}] ${escapeHtml(x.message)}</p>`).join(""):'<p>এখনো কোনো activity log নেই। Server check চালালে এখানে দেখা যাবে।');break;
       default: panel("MYRA MONITOR","<p>Workspace unavailable.</p>");
