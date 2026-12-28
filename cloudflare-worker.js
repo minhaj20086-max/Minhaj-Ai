@@ -7,7 +7,7 @@ export default {
     const headers = {"Access-Control-Allow-Origin":corsOrigin,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Vary":"Origin","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
     if (request.method === "OPTIONS") return new Response(null,{status:204,headers});
     const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{...headers,"Content-Type":"application/json; charset=utf-8"}});
-    if(request.method==="GET"&&url.pathname==="/health") return json({ok:true,service:"minhaj-ai-cloudflare-worker",provider:"Cloudflare Workers AI",chatConfigured:!!env.AI,models:["@cf/zai-org/glm-5.3","@cf/deepseek-ai/deepseek-v4.1-flash-1214","@cf/google/gemma-4-26b-a4b-it"]});
+    if(request.method==="GET"&&url.pathname==="/health") return json({ok:true,service:"minhaj-ai-cloudflare-worker",provider:"Cloudflare Workers AI",chatConfigured:!!env.AI,models:["@cf/zai-org/glm-5.3","@cf/deepseek-ai/deepseek-v4.1-flash-1214","@cf/google/gemma-4-26b-a4b-it"],selfRepairConfigured:!!(env.MYRA_REPAIR_TOKEN&&env.GITHUB_TOKEN),selfRepairMode:env.MYRA_REPAIR_TOKEN&&env.GITHUB_TOKEN?"PR-only":"locked"});
     if (url.pathname === "/api/memory/status" && request.method === "GET") return json({ok:true,localFirst:true,cloudEnabled:!!env.MYRA_MEMORY_DB,features:["episodic","knowledge-graph","vector-search"]});
     if (url.pathname.startsWith("/api/memory/")) {
       if (!["POST","GET"].includes(request.method)) return json({error:"Method not allowed"},405);
