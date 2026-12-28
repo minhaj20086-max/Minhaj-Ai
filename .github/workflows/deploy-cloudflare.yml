@@ -13,6 +13,11 @@ on:
 permissions:
   contents: read
 
+# Only one deployment may publish this Worker at a time.
+concurrency:
+  group: minhaj-ai-cloudflare-worker-production
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -30,8 +35,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error https://minhaj-ai.minhaj20086.workers.dev/health
-          echo
+          health=$(curl --fail --silent --show-error https://minhaj-ai.minhaj20086.workers.dev/health)
+          echo "$health"
+          HEALTH="$health" python -c 'import json,os; d=json.loads(os.environ["HEALTH"]); models=d.get("models", []); assert "@cf/meta/llama-3.1-8b-instruct" not in models, d; assert "@cf/zai-org/glm-5.3" in models, d'
           response=$(curl --fail --silent --show-error -X POST https://minhaj-ai.minhaj20086.workers.dev/api/chat -H 'Content-Type: application/json' -d '{"message":"বাংলায় শুধু বলো: MYRA সংযুক্ত।","fast":true}')
           echo "$response"
           RESPONSE="$response" python -c 'import json,os; data=json.loads(os.environ["RESPONSE"]); assert isinstance(data.get("reply"), str) and data["reply"].strip(), data'
