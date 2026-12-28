@@ -106,6 +106,27 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 #myraMonitorScreen:has(video),
 #myraMonitorScreen:has(.myra-search-results){background:#000!important;background-image:none!important;}
 </style>
+<style id="myra-real-pc-monitor">
+/* Real desktop-monitor hardware treatment; existing screen controller remains intact. */
+.monitor-panel .visual-body{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:13px!important;padding:clamp(12px,2.5vw,28px)!important}
+.physical-monitor-assembly{width:min(100%,1120px);margin:2px auto 8px;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 18px 22px #000b)}
+.physical-monitor-frame{width:100%;padding:clamp(7px,1.15vw,13px) clamp(7px,1.15vw,13px) 0;background:linear-gradient(145deg,#343b42 0%,#151a20 18%,#090c10 72%,#303840 100%);border:1px solid #65717b;border-radius:15px 15px 9px 9px;box-shadow:inset 0 1px 1px #ffffff55,inset 0 -2px 5px #000,0 2px 5px #0009}
+.physical-monitor-top-bezel{height:13px;display:flex;justify-content:center;align-items:center;gap:7px}
+.monitor-webcam{width:5px;height:5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a7d8e7 0 10%,#172d3b 35%,#020406 75%);box-shadow:0 0 0 1px #52616b}
+.monitor-mic-dot{width:3px;height:3px;border-radius:50%;background:#3c4b55}
+#myraMonitorScreen{width:100%!important;aspect-ratio:16/9!important;height:auto!important;min-height:0!important;flex:0 0 auto!important;border:1px solid #020304!important;border-radius:2px!important;background:#000!important;box-shadow:inset 0 0 2px #000,0 0 0 1px #030609;overflow:hidden!important}
+#myraMonitorScreen iframe{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;border:0!important}
+#myraMonitorScreen video{width:100%!important;height:100%!important;object-fit:contain!important}
+.physical-monitor-bottom-bezel{height:31px;display:flex;align-items:center;justify-content:center;position:relative;color:#8b969e;font-size:9px;letter-spacing:2.4px;text-shadow:0 1px #000}
+.monitor-brand-mark{font-weight:900;opacity:.78}
+.monitor-control-mark{position:absolute;right:25px;font-size:9px;letter-spacing:1px;color:#56616a}
+.monitor-power-led{position:absolute;right:9px;width:5px;height:5px;border-radius:50%;background:#54e9a2;box-shadow:0 0 6px #54e9a2}
+#myraMonitorScreen.monitor-powered-off~.physical-monitor-bottom-bezel .monitor-power-led{background:#39434a;box-shadow:none}
+.physical-monitor-neck{width:clamp(65px,12%,125px);height:42px;background:linear-gradient(90deg,#11161b,#68717a 45%,#242a30 75%,#090c10);border-left:1px solid #69737c;border-right:1px solid #050709;transform:perspective(100px) rotateX(-3deg);margin-top:-1px}
+.physical-monitor-base{width:clamp(160px,28%,280px);height:13px;border-radius:50% 50% 8px 8px;background:linear-gradient(180deg,#59636d 0%,#252b32 38%,#090c10 100%);border:1px solid #4d5861;box-shadow:0 6px 9px #0009}
+.monitor-panel .myra-monitor-tools,.monitor-panel .myra-monitor-head,.monitor-panel .myra-monitor-tasklist,.monitor-panel .myra-monitor-output{width:min(100%,1120px);margin-left:auto;margin-right:auto}
+@media(max-width:600px){.physical-monitor-frame{border-radius:9px 9px 6px 6px;padding:6px 6px 0}.physical-monitor-top-bezel{height:10px}.physical-monitor-bottom-bezel{height:24px}.monitor-control-mark{right:17px;font-size:8px}.monitor-power-led{right:6px}.physical-monitor-neck{height:29px}.physical-monitor-base{height:10px}}
+</style>
 </head>
 <body style="margin:0;min-height:100vh;background:#050b10!important;color:#d9f7fb!important;overflow-x:hidden">
 <header class="topbar"><span class="brand">◈ MINHAJ AI</span><span>MYRA SYSTEM</span><span>Feedback</span><span>Explore</span><span class="spacer"></span><span class="live">● ONLINE</span><span id="live-clock">--:--:--</span><button class="toolbtn" id="settingsBtn">⚙ Settings</button></header>
@@ -139,7 +160,19 @@ button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}.topbar{h
 </style>
 <div class="panel-head"><span>MYRA MONITOR</span><div class="top-actions"><span class="muted myra-monitor-led" id="monitorStatus">● READY</span><button type="button" class="toolbtn" id="monitorMindHeart" title="MYRA-র মস্তিষ্ক ও হৃদয়ের লাইভ অবস্থা">🧠 MIND & HEART</button><button type="button" class="toolbtn" id="monitorPower" aria-pressed="true">MONITOR ON</button></div></div>
 <div class="visual-body">
-<div class="myra-monitor-screen" id="myraMonitorScreen"></div>
+<div class="physical-monitor-assembly" aria-label="বাস্তব PC মনিটর">
+  <div class="physical-monitor-frame">
+    <div class="physical-monitor-top-bezel"><span class="monitor-webcam"></span><span class="monitor-mic-dot"></span></div>
+    <div class="myra-monitor-screen" id="myraMonitorScreen"></div>
+    <div class="physical-monitor-bottom-bezel">
+      <span class="monitor-brand-mark">MINHAJ</span>
+      <span class="monitor-control-mark">◉　▮　▮　▮</span>
+      <span class="monitor-power-led" aria-hidden="true"></span>
+    </div>
+  </div>
+  <div class="physical-monitor-neck" aria-hidden="true"></div>
+  <div class="physical-monitor-base" aria-hidden="true"></div>
+</div>
 <div class="myra-monitor-tools"><input id="monitorSearchQuery" type="search" placeholder="ভিডিও বা গানের নাম লিখে সার্চ করো"><button type="button" id="monitorSearchVideo">ভিডিও সার্চ</button><button type="button" id="monitorSearchMusic">গান সার্চ ♫</button></div>
 <div class="myra-monitor-tools"><input id="monitorVideoUrl" type="url" placeholder="YouTube লিংক পেস্ট করেও চালাতে পারো"><button type="button" id="monitorPlay">লিংক প্লে ▶</button><button type="button" id="monitorClear">Clear</button></div>
 <div class="myra-monitor-head"><span>MYRA TASK OUTPUT</span><span id="monitorTaskState">WAITING</span></div>
