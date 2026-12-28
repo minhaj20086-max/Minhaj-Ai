@@ -7,6 +7,9 @@
   if (window.MyraSelfRepair) return;
   let lastBackend = null;
   let lastReport = null;
+  let lastRepair = null;
+  let lastRepairAt = 0;
+  let repairAttempts = 0;
   const runtimeErrors = [];
   const rememberError = (kind, message) => {
     runtimeErrors.push({ kind, message: String(message || "Unknown error").slice(0, 500), at: new Date().toISOString() });
@@ -107,9 +110,21 @@
         actions.push("সার্ভার পরীক্ষা সম্পন্ন হয়নি: " + String(error.message || error));
       }
     } else actions.push("ইন্টারনেট নেই অথবা health-check ব্যবস্থা নেই; পরে আবার চেষ্টা হবে");
-    actions.push("কণ্ঠ, API key, সোর্স ফাইল, অনুমতি ও ব্যক্তিগত সেটিংস অপরিবর্তিত রাখা হয়েছে");
+    const voiceHealthUrl = String(window.MINHAJ_AI_MITHI_HEALTH_ENDPOINT || "").trim();
+    if (navigator.onLine && voiceHealthUrl) {
+      try {
+        const response = await fetch(voiceHealthUrl, { method: "GET", cache: "no-store", signal: AbortSignal.timeout(12000) });
+        actions.push("Mithi voice health-check: " + (response.ok ? "সফল" : "HTTP " + response.status));
+      } catch (error) {
+        actions.push("Mithi voice service এখনো সাড়া দিচ্ছে না: " + String(error.message || error));
+      }
+    } else actions.push("Mithi voice health endpoint নেই অথবা ডিভাইস অফলাইন");
+    actions.push("কণ্ঠের মডেল, API key, সোর্স ফাইল, অনুমতি ও ব্যক্তিগত সেটিংস অপরিবর্তিত রাখা হয়েছে");
     const results = diagnose();
-    return { automatic, actions, results, unresolved: results.filter(item => !item.ok).map(item => item.name) };
+    const report = { automatic, reason: options.reason || "manual", checkedAt: new Date().toISOString(), actions, results, unresolved: results.filter(item => !item.ok).map(item => item.name) };
+    lastRepair = report;
+    window.dispatchEvent(new CustomEvent("myra-safe-repair-complete", { detail: report }));
+    return report;
   }
   async function testPython() {
     if (!window.MyraPython) throw new Error("Python engine পাওয়া যায়নি");
@@ -122,41 +137,44 @@
   function startAutoDiagnostics() {
     if (window.__myraAutoDiagnosticsStarted) return;
     window.__myraAutoDiagnosticsStarted = true;
-    const run = () => { try { diagnose(); } catch (error) { rememberError("Diagnostics", error.message || error); } };
+    const run = () => { try { return diagnose(); } catch (error) { rememberError("Diagnostics", error.message || error); return []; } };
     const recover = async reason => {
-      if (!navigator.onLine || window.__myraAutoRepairRunning) return;
+      if (!navigator.onLine || window.__myraAutoRepairRunning || Date.now() - lastRepairAt < 60000) return;
+      const results = run();
+      const hasRecoverableIssue = results.some(item => !item.ok && /AI সার্ভার|Python ইঞ্জিন|MYRA কণ্ঠ|Web Worker|সাম্প্রতিক JavaScript সমস্যা/.test(item.name));
+      if (!hasRecoverableIssue) return;
+      if (repairAttempts >= 3) {
+        window.dispatchEvent(new CustomEvent("myra-self-management-blocked", { detail: { reason, unresolved: results.filter(item => !item.ok).map(item => item.name), message: "স্বয়ংক্রিয় নিরাপদ recovery limit reached" } }));
+        return;
+      }
       window.__myraAutoRepairRunning = true;
+      lastRepairAt = Date.now();
+      repairAttempts += 1;
       try {
         const report = await repairSafe({ automatic: true, reason });
-        window.dispatchEvent(new CustomEvent("myra-safe-repair-complete", { detail: report }));
+        window.dispatchEvent(new CustomEvent("myra-self-management-status", { detail: { state: report.unresolved.length ? "needs_attention" : "recovered", attempt: repairAttempts, report } }));
       } catch (error) {
         rememberError("Safe recovery", error.message || error);
       } finally {
         window.__myraAutoRepairRunning = false;
       }
     };
-    // Run a first diagnosis and safe recovery automatically after app startup.
-    const startup = () => {
-      run();
-      setTimeout(() => recover("startup"), 5000);
-    };
+    const startup = () => { run(); setTimeout(() => recover("startup"), 5000); };
     if (document.readyState === "complete") setTimeout(startup, 2500);
     else window.addEventListener("load", () => setTimeout(startup, 2500), { once: true });
-    // Periodic checks also attempt only narrowly-scoped, reversible recovery.
-    setInterval(() => {
+    setInterval(() => { run(); recover("scheduled"); }, 5 * 60 * 1000);
+    window.addEventListener("online", () => { run(); setTimeout(() => recover("online"), 1500); });
+    window.addEventListener("offline", () => {
+      window.dispatchEvent(new CustomEvent("myra-self-management-status", { detail: { state: "offline", message: "ইন্টারনেট ফিরে এলে নিজে আবার পরীক্ষা করবে।" } }));
       run();
-      recover("scheduled");
-    }, 15 * 60 * 1000);
-    window.addEventListener("online", () => {
-      run();
-      recover("online");
     });
-    window.addEventListener("offline", run);
   }
   window.MyraSelfRepair = Object.freeze({
     diagnose, repairSafe, testPython,
     getLastReport: () => lastReport ? JSON.parse(JSON.stringify(lastReport)) : null,
     getRecentErrors: () => runtimeErrors.slice(),
+    getLastRepair: () => lastRepair ? JSON.parse(JSON.stringify(lastRepair)) : null,
+    getStatus: () => ({ running: !!window.__myraAutoRepairRunning, attempts: repairAttempts, lastRepairAt: lastRepairAt || null, lastReport: lastReport ? JSON.parse(JSON.stringify(lastReport)) : null, lastRepair: lastRepair ? JSON.parse(JSON.stringify(lastRepair)) : null }),
     startAutoDiagnostics
   });
   startAutoDiagnostics();
