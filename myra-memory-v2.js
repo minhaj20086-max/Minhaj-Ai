@@ -57,6 +57,8 @@
     for(const re of patterns){for(const m of s.matchAll(re)){const name=m[0].trim();if(name.length>2&&!entities.includes(name))entities.push(name);if(entities.length>=12)break;}}
     if(!entities.length)return {entities:0,relations:0};
     const relations=[];for(let i=1;i<entities.length;i++)relations.push({from:entities[0],to:entities[i],label:"mentioned_together",source});
+    for(const name of entities) await ingest("knowledge-graph","MYRA","Entity: "+name,"graph-entity");
+    for(const rel of relations) await ingest("knowledge-graph","MYRA","Relation: "+rel.from+" -> "+rel.to+" ("+rel.label+")","graph-relation");
     if(API&&navigator.onLine){try{await fetch(API+"/api/memory/graph",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({entities:entities.map(name=>({name,type:"mentioned"})),relations}),signal:AbortSignal.timeout(8000)});}catch(_){}}
     return {entities:entities.length,relations:relations.length};
   }
