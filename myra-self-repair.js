@@ -103,13 +103,20 @@
       }
     } else actions.push("Python ইঞ্জিন অনুপস্থিত; স্বয়ংক্রিয়ভাবে ইনস্টল/পরিবর্তন করা হয়নি");
     if (navigator.onLine && window.MinhajConnectionHealth?.check) {
-      try {
-        await window.MinhajConnectionHealth.check();
-        actions.push("AI সার্ভারের health-check পুনরায় চালানো হয়েছে");
-      } catch (error) {
-        actions.push("সার্ভার পরীক্ষা সম্পন্ন হয়নি: " + String(error.message || error));
+      // Retry transient network/provider failures automatically with bounded backoff.
+      let healthy = false;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          await window.MinhajConnectionHealth.check();
+          healthy = window.MyraSelfRepair ? diagnose().some(x => x.name === "AI সার্ভার" && x.ok) : false;
+          if (healthy) break;
+        } catch (error) {
+          actions.push("AI সার্ভার retry " + attempt + ": " + String(error.message || error).slice(0, 160));
+        }
+        if (attempt < 3) await new Promise(resolve => setTimeout(resolve, attempt * 2500));
       }
-    } else actions.push("ইন্টারনেট নেই অথবা health-check ব্যবস্থা নেই; পরে আবার চেষ্টা হবে");
+      actions.push(healthy ? "AI সার্ভার পুনরায় সংযোগ সফল" : "AI সার্ভার এখনো অনুপলব্ধ; স্বয়ংক্রিয় retry চালু থাকবে");
+    } else actions.push("ইন্টারনেট নেই অথবা health-check ব্যবস্থা নেই; সংযোগ ফিরলে নিজে আবার চেষ্টা হবে");
     const voiceHealthUrl = String(window.MINHAJ_AI_MITHI_HEALTH_ENDPOINT || "").trim();
     if (navigator.onLine && voiceHealthUrl) {
       try {
@@ -137,24 +144,47 @@
   function startAutoDiagnostics() {
     if (window.__myraAutoDiagnosticsStarted) return;
     window.__myraAutoDiagnosticsStarted = true;
-    const run = () => { try { return diagnose(); } catch (error) { rememberError("Diagnostics", error.message || error); return []; } };
+    let failureStreak = 0;
+    let lastAttemptAt = 0;
+    const run = () => {
+      try { return diagnose(); }
+      catch (error) { rememberError("Diagnostics", error.message || error); return []; }
+    };
     const recover = async reason => {
-      if (!navigator.onLine || window.__myraAutoRepairRunning || Date.now() - lastRepairAt < 60000) return;
+      if (!navigator.onLine || window.__myraAutoRepairRunning || Date.now() - lastAttemptAt < 60000) return;
       const results = run();
-      const hasRecoverableIssue = results.some(item => !item.ok && /AI সার্ভার|Python ইঞ্জিন|MYRA কণ্ঠ|Web Worker|সাম্প্রতিক JavaScript সমস্যা/.test(item.name));
-      if (!hasRecoverableIssue) return;
-      if (repairAttempts >= 3) {
-        window.dispatchEvent(new CustomEvent("myra-self-management-blocked", { detail: { reason, unresolved: results.filter(item => !item.ok).map(item => item.name), message: "স্বয়ংক্রিয় নিরাপদ recovery limit reached" } }));
-        return;
-      }
+      const recoverable = results.filter(item =>
+        !item.ok && /AI সার্ভার|Python ইঞ্জিন|MYRA কণ্ঠ|Web Worker|সাম্প্রতিক JavaScript সমস্যা/.test(item.name)
+      );
+      if (!recoverable.length) { failureStreak = 0; return; }
+      // Continue periodic recovery instead of permanently stopping after a few failures.
+      // Back off after repeated failures to avoid hammering an unavailable free service.
+      failureStreak = Math.min(failureStreak + 1, 6);
+      const cooldown = Math.min(5 * 60 * 1000, 60000 * Math.pow(2, Math.max(0, failureStreak - 1)));
+      if (Date.now() - lastAttemptAt < cooldown) return;
       window.__myraAutoRepairRunning = true;
-      lastRepairAt = Date.now();
+      lastAttemptAt = Date.now();
+      lastRepairAt = lastAttemptAt;
       repairAttempts += 1;
       try {
         const report = await repairSafe({ automatic: true, reason });
-        window.dispatchEvent(new CustomEvent("myra-self-management-status", { detail: { state: report.unresolved.length ? "needs_attention" : "recovered", attempt: repairAttempts, report } }));
+        const fresh = run();
+        const unresolved = fresh.filter(item => !item.ok && /AI সার্ভার|Python ইঞ্জিন|MYRA কণ্ঠ|Web Worker|সাম্প্রতিক JavaScript সমস্যা/.test(item.name));
+        if (!unresolved.length) failureStreak = 0;
+        window.dispatchEvent(new CustomEvent("myra-self-management-status", {
+          detail: {
+            state: unresolved.length ? "retrying" : "recovered",
+            attempt: repairAttempts,
+            automatic: true,
+            asksUser: false,
+            report: { ...report, unresolved: unresolved.map(item => item.name) },
+            message: unresolved.length
+              ? "সমস্যা শনাক্ত হয়েছে। MYRA নিজে নিরাপদ recovery ও retry চালিয়ে যাবে; ব্যবহারকারীকে প্রশ্ন করা হবে না।"
+              : "স্বয়ংক্রিয় recovery সফল।"
+          }
+        }));
       } catch (error) {
-        rememberError("Safe recovery", error.message || error);
+        rememberError("Autonomous recovery", error.message || error);
       } finally {
         window.__myraAutoRepairRunning = false;
       }
@@ -162,10 +192,14 @@
     const startup = () => { run(); setTimeout(() => recover("startup"), 5000); };
     if (document.readyState === "complete") setTimeout(startup, 2500);
     else window.addEventListener("load", () => setTimeout(startup, 2500), { once: true });
-    setInterval(() => { run(); recover("scheduled"); }, 5 * 60 * 1000);
-    window.addEventListener("online", () => { run(); setTimeout(() => recover("online"), 1500); });
+
+    // Frequent lightweight checks; recovery itself is rate-limited and backs off.
+    window.setInterval(() => { run(); recover("scheduled"); }, 60000);
+    window.addEventListener("online", () => { run(); setTimeout(() => recover("internet-restored"), 1500); });
     window.addEventListener("offline", () => {
-      window.dispatchEvent(new CustomEvent("myra-self-management-status", { detail: { state: "offline", message: "ইন্টারনেট ফিরে এলে নিজে আবার পরীক্ষা করবে।" } }));
+      window.dispatchEvent(new CustomEvent("myra-self-management-status", {
+        detail: { state: "offline", automatic: true, asksUser: false, message: "ইন্টারনেট ফিরলে MYRA নিজে পুনরায় সংযোগের চেষ্টা করবে।" }
+      }));
       run();
     });
   }
