@@ -45,7 +45,7 @@ export default {
     // Secure, PR-only autonomous repair executor. Secrets are configured in Cloudflare;
     // the browser never receives a GitHub token and cannot write directly to main.
     if (request.method === "POST" && url.pathname === "/api/self-repair/propose") {
-      const supplied = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+      const supplied = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
       const expected = String(env.MYRA_REPAIR_TOKEN || "");
       const githubToken = String(env.GITHUB_TOKEN || "");
       const safeEqual = (a, b) => {
@@ -116,7 +116,7 @@ export default {
           title: "MYRA autonomous repair proposal",
           head: branch,
           base: "main",
-          body: "## MYRA self-repair proposal\\n\\nFiles: " + committed.map(x => "`" + x + "`").join(", ") + "\\n\\nThis change was created by the restricted MYRA executor. It is **not deployed automatically**. Review the diff and CI checks before merging. The executor cannot modify secrets, workflows, dependencies, or arbitrary repository paths."
+          body: "## MYRA self-repair proposal\n\nFiles: " + committed.map(x => "`" + x + "`").join(", ") + "\n\nThis change was created by the restricted MYRA executor. It is **not deployed automatically**. Review the diff and CI checks before merging. The executor cannot modify secrets, workflows, dependencies, or arbitrary repository paths."
         });
         return json({ ok: true, state: "pull_request_created", branch, files: committed, pullRequest: pr.html_url, message: "Repair proposal created; merge only after review and passing checks." }, 201);
       } catch (error) {
