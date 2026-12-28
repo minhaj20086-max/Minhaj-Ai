@@ -37,7 +37,11 @@
 
     // One shared context for every AI module: main chat, both teams, advisors,
     // meeting rooms and ROOM 03. Avoid appending the same memory twice.
-    const sharedMemory = global.MyraMemory?.getPrompt?.() || "";
+    let sharedMemory = global.MyraMemory?.getPrompt?.() || "";
+    try {
+      const recalled = await global.MyraMemoryV2?.recall?.(text, 6);
+      if (recalled?.length) sharedMemory += "\\n\\nপ্রাসঙ্গিক পুরোনো স্মৃতি (অর্থের মিল অনুযায়ী): " + JSON.stringify(recalled.map(x => ({ kind:x.kind, content:String(x.content||"").slice(0,700), at:x.createdAt })));
+    } catch (memoryError) { console.warn("[MYRA] memory recall unavailable:", memoryError); }
     const selectedLanguage = global.MyraSettings?.get?.().language || "bn";
     const languagePrompt = selectedLanguage === "syl"
       ? "ভাষার নিয়ম: BOSS-এর সঙ্গে স্বাভাবিক সিলেটি কথ্য ভাষায় কথা বলবে। প্রচলিত সিলেটি শব্দ ও বাক্যগঠন ব্যবহার করবে; কৃত্রিম বা অতিরঞ্জিত উপভাষা নয়। উত্তর বাংলা লিপিতে লিখবে।"
