@@ -45,7 +45,7 @@ export default {
     // AI-assisted repair agent: analyzes bounded diagnostics and supplied source snapshots,
     // then opens a review-only PR. It never merges, deploys, or edits secrets/workflows.
     if (request.method === "POST" && url.pathname === "/api/self-repair/agent") {
-      const supplied = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+      const supplied = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
       const expected = String(env.MYRA_REPAIR_TOKEN || "");
       const githubToken = String(env.GITHUB_TOKEN || "");
       const safeEqual = (a, b) => {
@@ -83,7 +83,7 @@ export default {
           "If evidence is insufficient or the issue is outside the supplied files, return {\\"summary\\":\\"insufficient_evidence\\",\\"changes\\":[]}.",
           "Return ONLY valid JSON: {\\"summary\\":string,\\"changes\\":[{\\"path\\":string,\\"content\\":string}]}",
           "Each content value must be the complete replacement content for exactly one supplied file. Do not use markdown fences."
-        ].join("\\n");
+        ].join("\n");
         const userPrompt = JSON.stringify({ incident, diagnostics, files });
         const models = ["@cf/zai-org/glm-5.3", "@cf/deepseek-ai/deepseek-v4.1-flash-1214", "@cf/google/gemma-4-26b-a4b-it"];
         let generated = "";
@@ -102,7 +102,7 @@ export default {
           } catch (error) { modelErrors.push(model + ": " + String(error?.message || error).slice(0, 180)); }
         }
         if (!generated) return json({ error: "Repair model did not return a proposal.", detail: modelErrors.join(" | ") }, 502);
-        const cleaned = generated.replace(/^\`\`\`(?:json)?\\s*/i, "").replace(/\\s*\`\`\`$/, "");
+        const cleaned = generated.replace(/^\`\`\`(?:json)?\s*/i, "").replace(/\s*\`\`\`$/, "");
         let proposal;
         try { proposal = JSON.parse(cleaned); } catch (_) { return json({ error: "Repair model returned invalid JSON; no files were changed." }, 502); }
         const changes = Array.isArray(proposal?.changes) ? proposal.changes : [];
@@ -143,7 +143,7 @@ export default {
         const pr = await gh(repoPath + "/pulls", "POST", {
           title: "MYRA AI self-repair: " + String(proposal.summary || "diagnostic fix").slice(0, 100),
           head: branch, base: "main",
-          body: "## MYRA AI repair proposal\\n\\n" + String(proposal.summary || "Automated diagnosis").slice(0, 1500) + "\\n\\n**Incident:** " + incident + "\\n\\n**Files:** " + changes.map(x => "`" + x.path + "`").join(", ") + "\\n\\nGenerated from bounded diagnostics by Workers AI. This is a proposal only: it is not merged or deployed. Review the full diff and require passing CI before merging. No secrets, workflows, dependencies, or arbitrary paths are accessible to this agent."
+          body: "## MYRA AI repair proposal\n\n" + String(proposal.summary || "Automated diagnosis").slice(0, 1500) + "\n\n**Incident:** " + incident + "\n\n**Files:** " + changes.map(x => "`" + x.path + "`").join(", ") + "\n\nGenerated from bounded diagnostics by Workers AI. This is a proposal only: it is not merged or deployed. Review the full diff and require passing CI before merging. No secrets, workflows, dependencies, or arbitrary paths are accessible to this agent."
         });
         return json({ ok: true, state: "pull_request_created", summary: String(proposal.summary || "").slice(0, 1000), files: changes.map(x => x.path), pullRequest: pr.html_url, message: "AI repair proposal created; human review and passing CI are required." }, 201);
       } catch (error) {
