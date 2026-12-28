@@ -83,7 +83,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: finalPrompt, mode: isCoding ? "coding" : (isSongwriting ? "songwriting" : "chat"), fast: !isCoding && !isSongwriting && !(options && options.fast === false) }),
         // Prevent a stalled upstream provider from leaving MYRA waiting forever.
-        signal: (options && options.signal) || AbortSignal.timeout(35000)
+        signal: (options && options.signal) || AbortSignal.timeout(90000)
       });
     } finally {
       processingSound?.stopProcessing?.();
