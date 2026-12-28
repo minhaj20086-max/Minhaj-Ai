@@ -42,7 +42,8 @@
     ["world","🌍","Live World","সময়, আবহাওয়া ও বাইরের তথ্যের দ্রুত লিংক।"],
     ["memory","🧠","Memory","এই ডিভাইসে সংরক্ষিত MYRA monitor activity history।"],
     ["avatar","✨","Avatar","MYRA-র visual state ও animation display।"],
-    ["activity","📜","Activity","মনিটর ও সার্ভার চেকের সাম্প্রতিক activity log।"]
+    ["activity","📜","Activity","মনিটর ও সার্ভার চেকের সাম্প্রতিক activity log।"],
+    ["selfcare","🛠️","Self Care","MYRA-র নিজস্ব health check, নিরাপদ recovery ও উন্নতির অবস্থা।"]
   ];
   let logs = [];
   let active = "brain";
@@ -100,10 +101,23 @@
       case "memory": {const m=window.MyraMemory;const data=m?.getAll?.()||{};const activity=m?.getActivity?.()||[];const facts=data.importantFacts||[];panel("🧠 MYRA Memory", '<div class="myra-hub-stats">'+stat("Memory",m?(m.isEnabled?.()===false?"OFF":"ON"):"Not loaded")+stat("Activity records",activity.length)+stat("Important facts",facts.length)+'</div><p>Memory storage: এই ব্রাউজারের MYRA local memory.</p><p class="myra-hub-muted">ব্যক্তিগত তথ্য স্ক্রিনে প্রকাশ না করে শুধু রেকর্ড সংখ্যা দেখানো হয়।</p>');break;}
       case "avatar": panel("✨ MYRA Avatar",'<p>MYRA-র বর্তমান visual workspace.</p><div class="myra-hub-stats">'+stat("Visual Core","READY","UI module")+stat("Motion","CSS","Browser animation")+stat("Face","Hidden","No face display")+'</div>');break;
       case "activity": panel("📜 Activity History",logs.length?logs.map(x=>`<p>[${escapeHtml(x.time)}] ${escapeHtml(x.message)}</p>`).join(""):'<p>এখনো কোনো activity log নেই। Server check চালালে এখানে দেখা যাবে।');break;
+      case "selfcare": {
+        const report=window.MyraSelfRepair?.getStatus?.()||{};
+        const last=report.lastRepair||{};
+        const unresolved=last.unresolved||[];
+        const state=report.running?"RECOVERING":unresolved.length?"NEEDS ATTENTION":"MONITORING";
+        const body='<div class="myra-hub-stats">'+stat("Status",state,"স্বয়ংক্রিয় পর্যবেক্ষণ")+stat("Recovery attempts",report.attempts??0,"এই সেশনে")+stat("Last check",last.checkedAt?new Date(last.checkedAt).toLocaleTimeString():"Pending")+'</div><p>MYRA প্রতি ৫ মিনিটে runtime, AI সার্ভার, Python worker ও Mithi voice health পরীক্ষা করে। নিরাপদ recovery নিজে চেষ্টা করে; সোর্স কোড, API key, voice settings বা ব্যক্তিগত তথ্য নিজে থেকে বদলায় না।</p><p><b>বাকি সমস্যা:</b> '+(unresolved.length?escapeHtml(unresolved.join(", ")):"সর্বশেষ রিপোর্টে কোনো অমীমাংসিত সমস্যা নেই।")+'</p><button type="button" id="myraSelfCheckNow" style="padding:8px 12px;border:1px solid #9ab7ce;border-radius:5px;background:#e5eef7;color:#18364d">এখনই পরীক্ষা ও নিরাপদ recovery</button><p class="myra-hub-muted">বাইরের অনুমতি বা সার্ভার-অ্যাক্সেস লাগলে কারণ লগ করবে।</p>';
+        panel("🛠️ MYRA SELF-MANAGEMENT",body);
+        screen.querySelector("#myraSelfCheckNow")?.addEventListener("click",async()=>{const button=screen.querySelector("#myraSelfCheckNow");if(button){button.disabled=true;button.textContent="পরীক্ষা চলছে…";}try{await window.MyraSelfRepair?.repairSafe?.({automatic:false,reason:"monitor-manual"});}catch(error){log("Self repair failed: "+(error.message||error));}render("selfcare");});
+        break;
+      }
       default: panel("MYRA MONITOR","<p>Workspace unavailable.</p>");
     }
   }
   function open(id){if(!modules.some(m=>m[0]===id))return;active=id;log("Opened "+id+" workspace");render(id);}
+  window.addEventListener("myra-safe-repair-complete",event=>{const d=event.detail||{};log("Self repair completed: "+((d.unresolved||[]).length?d.unresolved.join(", "):"no unresolved issue"));});
+  window.addEventListener("myra-self-management-status",event=>{const d=event.detail||{};log("Self management: "+(d.state||"updated"));});
+  window.addEventListener("myra-self-management-blocked",event=>{const d=event.detail||{};log("Automatic recovery limit reached: "+((d.unresolved||[]).join(", ")||"unknown"));});
   window.MyraMonitorHub={open,refresh:()=>{if(!$(SCREEN_ID))return;shell();},log};
   function start(){
     const screen=$(SCREEN_ID);if(!screen)return;
