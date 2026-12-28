@@ -7,7 +7,7 @@ export default {
     const headers = {"Access-Control-Allow-Origin":corsOrigin,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Vary":"Origin","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
     if (request.method === "OPTIONS") return new Response(null,{status:204,headers});
     const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{...headers,"Content-Type":"application/json; charset=utf-8"}});
-    if(request.method==="GET"&&url.pathname==="/health") return json({ok:true,service:"minhaj-ai-cloudflare-worker",provider:"Cloudflare Workers AI",chatConfigured:!!env.AI,models:["@cf/zai-org/glm-4.7-flash","@cf/meta/llama-3.1-8b-instruct"]});
+    if(request.method==="GET"&&url.pathname==="/health") return json({ok:true,service:"minhaj-ai-cloudflare-worker",provider:"Cloudflare Workers AI",chatConfigured:!!env.AI,models:["@cf/zai-org/glm-5.3","@cf/deepseek-ai/deepseek-v4.1-flash-1214","@cf/google/gemma-4-26b-a4b-it"]});
     if (url.pathname === "/api/memory/status" && request.method === "GET") return json({ok:true,localFirst:true,cloudEnabled:!!env.MYRA_MEMORY_DB,features:["episodic","knowledge-graph","vector-search"]});
     if (url.pathname.startsWith("/api/memory/")) {
       if (!["POST","GET"].includes(request.method)) return json({error:"Method not allowed"},405);
@@ -52,15 +52,16 @@ export default {
       const fast=input.fast===true;
       const system="তুমি MINHAJ AI। BOSS-কে বাংলায় সহজ, সম্মানজনক ও বাস্তবসম্মতভাবে সাহায্য করবে। দেওয়া শেয়ার্ড মেমোরি ও টিমের ভূমিকা প্রাসঙ্গিক হলে ব্যবহার করবে। নিজেকে আলাদা বাহ্যিক AI সিস্টেম বলে দাবি করবে না."+(fast?" সাধারণ প্রশ্নে সরাসরি মূল উত্তর দেবে; সাধারণত ১–৩টি ছোট বাক্য। অপ্রয়োজনীয় ভূমিকা বাদ দেবে। জটিল প্রশ্নে প্রয়োজনীয় গুরুত্বপূর্ণ ধাপ বাদ দেবে না.":"");
       const messages=[{role:"system",content:system},{role:"user",content:message}];
-      const models=["@cf/zai-org/glm-4.7-flash","@cf/meta/llama-3.1-8b-instruct"];
+      const models=["@cf/zai-org/glm-5.3","@cf/deepseek-ai/deepseek-v4.1-flash-1214","@cf/google/gemma-4-26b-a4b-it"];
       const errors=[];
       for(const model of models){
         try{
           const result=await env.AI.run(model,{messages,temperature:fast?0.35:0.7,max_tokens:fast?512:1200});
           const candidates=[
             result?.response,
-            result?.choices?.[0]?.message?.content,
             result?.result?.response,
+            result?.choices?.[0]?.message?.content,
+            result?.result?.choices?.[0]?.message?.content,
             result?.output_text,
             result?.reply,
             Array.isArray(result?.content)?result.content.map(x=>x?.text||"").join("\\n"):""
