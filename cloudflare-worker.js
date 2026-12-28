@@ -4,7 +4,7 @@ export default {
     const origin = request.headers.get("Origin") || "";
     const allowed = new Set(["https://minhaj20086-max.github.io","https://localhost","http://localhost","null"]);
     const corsOrigin = allowed.has(origin) ? origin : "https://minhaj20086-max.github.io";
-    const headers = {"Access-Control-Allow-Origin":corsOrigin,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Vary":"Origin","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
+    const headers = {"Access-Control-Allow-Origin":corsOrigin,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Vary":"Origin","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
     if (request.method === "OPTIONS") return new Response(null,{status:204,headers});
     const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{...headers,"Content-Type":"application/json; charset=utf-8"}});
     if(request.method==="GET"&&url.pathname==="/health") return json({ok:true,service:"minhaj-ai-cloudflare-worker",provider:"Cloudflare Workers AI",chatConfigured:!!env.AI,models:["@cf/zai-org/glm-5.3","@cf/deepseek-ai/deepseek-v4.1-flash-1214","@cf/google/gemma-4-26b-a4b-it"]});
@@ -41,6 +41,88 @@ export default {
         }
         return json({error:"Memory route not found"},404);
       } catch(error) { console.error("MYRA memory API error",error?.stack||error); return json({error:"MYRA memory operation failed",detail:String(error?.message||error).slice(0,250)},500); }
+    }
+    // Secure, PR-only autonomous repair executor. Secrets are configured in Cloudflare;
+    // the browser never receives a GitHub token and cannot write directly to main.
+    if (request.method === "POST" && url.pathname === "/api/self-repair/propose") {
+      const supplied = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+      const expected = String(env.MYRA_REPAIR_TOKEN || "");
+      const githubToken = String(env.GITHUB_TOKEN || "");
+      const safeEqual = (a, b) => {
+        if (!a || !b || a.length !== b.length) return false;
+        let diff = 0;
+        for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+        return diff === 0;
+      };
+      if (!expected || !githubToken) return json({ error: "Self-repair executor is locked: required Cloudflare secrets are not configured." }, 503);
+      if (!safeEqual(supplied, expected)) return json({ error: "Unauthorized" }, 401);
+      try {
+        const body = await request.json();
+        const changes = Array.isArray(body?.changes) ? body.changes : [];
+        const allowedPaths = new Set(["myra-self-repair.js", "ai-chat-bridge.js", "connection-health.js"]);
+        if (!changes.length || changes.length > 3) return json({ error: "Provide 1–3 allowlisted file changes." }, 400);
+        const seen = new Set();
+        for (const change of changes) {
+          if (!allowedPaths.has(change?.path) || seen.has(change.path)) return json({ error: "File path is not allowlisted or duplicated." }, 400);
+          if (typeof change.content !== "string" || !change.content.trim() || change.content.length > 100000) return json({ error: "Invalid or oversized file content." }, 400);
+          seen.add(change.path);
+        }
+        const api = "https://api.github.com";
+        const gh = async (path, method = "GET", payload) => {
+          const response = await fetch(api + path, {
+            method,
+            headers: {
+              "Authorization": "Bearer " + githubToken,
+              "Accept": "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+              "User-Agent": "MYRA-Self-Repair-Executor",
+              ...(payload ? { "Content-Type": "application/json" } : {})
+            },
+            body: payload ? JSON.stringify(payload) : undefined
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error("GitHub API " + response.status + ": " + String(data.message || "request failed").slice(0, 180));
+          return data;
+        };
+        const repoPath = "/repos/minhaj20086-max/Minhaj-Ai";
+        const base = await gh(repoPath + "/git/ref/heads/main");
+        const branch = "myra/auto-repair-" + Date.now().toString(36);
+        await gh(repoPath + "/git/refs", "POST", { ref: "refs/heads/" + branch, sha: base.object.sha });
+        const encodeBase64 = value => {
+          const bytes = new TextEncoder().encode(value);
+          let binary = "";
+          for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+          return btoa(binary);
+        };
+        const committed = [];
+        for (const change of changes) {
+          let currentSha;
+          try {
+            const existing = await gh(repoPath + "/contents/" + change.path.split("/").map(encodeURIComponent).join("/") + "?ref=" + encodeURIComponent(branch));
+            currentSha = existing.sha;
+          } catch (error) {
+            if (!String(error.message).includes("404")) throw error;
+          }
+          const payload = {
+            message: "MYRA safe self-repair proposal: " + change.path,
+            content: encodeBase64(change.content),
+            branch
+          };
+          if (currentSha) payload.sha = currentSha;
+          await gh(repoPath + "/contents/" + change.path.split("/").map(encodeURIComponent).join("/"), "PUT", payload);
+          committed.push(change.path);
+        }
+        const pr = await gh(repoPath + "/pulls", "POST", {
+          title: "MYRA autonomous repair proposal",
+          head: branch,
+          base: "main",
+          body: "## MYRA self-repair proposal\\n\\nFiles: " + committed.map(x => "`" + x + "`").join(", ") + "\\n\\nThis change was created by the restricted MYRA executor. It is **not deployed automatically**. Review the diff and CI checks before merging. The executor cannot modify secrets, workflows, dependencies, or arbitrary repository paths."
+        });
+        return json({ ok: true, state: "pull_request_created", branch, files: committed, pullRequest: pr.html_url, message: "Repair proposal created; merge only after review and passing checks." }, 201);
+      } catch (error) {
+        console.error("MYRA self-repair executor failed:", error?.stack || error);
+        return json({ error: "Self-repair proposal failed", detail: String(error?.message || error).slice(0, 250) }, 502);
+      }
     }
     if(request.method!=="POST"||url.pathname!=="/api/chat") return json({error:"Not found"},404);
     try {
