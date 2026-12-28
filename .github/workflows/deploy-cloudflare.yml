@@ -27,12 +27,11 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy --config wrangler.toml
       - name: Smoke test MYRA Worker health and chat
+        shell: bash
         run: |
           set -euo pipefail
           curl --fail --silent --show-error https://minhaj-ai.minhaj20086.workers.dev/health
           echo
-          response=$(curl --fail --silent --show-error https://minhaj-ai.minhaj20086.workers.dev/api/chat \\
-            -H 'Content-Type: application/json' \\
-            -d '{"message":"বাংলায় শুধু বলো: MYRA সংযুক্ত।","fast":true}')
+          response=$(curl --fail --silent --show-error -X POST https://minhaj-ai.minhaj20086.workers.dev/api/chat -H 'Content-Type: application/json' -d '{"message":"বাংলায় শুধু বলো: MYRA সংযুক্ত।","fast":true}')
           echo "$response"
           RESPONSE="$response" python -c 'import json,os; data=json.loads(os.environ["RESPONSE"]); assert isinstance(data.get("reply"), str) and data["reply"].strip(), data'
