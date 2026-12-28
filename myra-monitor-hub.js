@@ -8,19 +8,26 @@
   const $ = (id) => document.getElementById(id);
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const styles = `
-    .myra-hub{box-sizing:border-box;width:100%;height:100%;min-height:0;padding:clamp(9px,1.5vw,18px);overflow:auto;background:radial-gradient(ellipse at 50% 0%,#102d3b 0,#07111b 52%,#03070c 100%);color:#e5faff;font:12px/1.45 system-ui,sans-serif}
-    .myra-hub-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
-    .myra-hub-brand{font-weight:800;letter-spacing:2px;color:#b8f5ff}.myra-hub-live{color:#73e9b9;font-size:10px}
-    .myra-hub-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-    .myra-hub-btn{min-height:62px;padding:8px 5px;border:1px solid #244c5b;border-radius:9px;background:linear-gradient(145deg,#102a38,#08131d);color:#d9f7ff;text-align:center;font:600 11px system-ui;cursor:pointer}
-    .myra-hub-btn:active,.myra-hub-btn[aria-pressed=true]{border-color:#68dff2;background:#123b4a;box-shadow:0 0 12px #25c4e433}
-    .myra-hub-btn .ico{display:block;font-size:19px;margin-bottom:3px}
-    .myra-hub-content{margin-top:10px;padding:clamp(10px,1.5vw,16px);min-height:78px;border:1px solid #1a3a48;border-radius:10px;background:#061019dd}
-    .myra-hub-content h3{margin:0 0 6px;color:#9cecff;font-size:14px}.myra-hub-content p{margin:4px 0;color:#c3dce3}
+    .myra-hub{box-sizing:border-box;width:100%;height:100%;min-height:0;position:relative;overflow:hidden;background:linear-gradient(135deg,#0b2540 0%,#164c70 42%,#09233c 100%);color:#f4f8ff;font:12px/1.4 "Segoe UI",system-ui,sans-serif}
+    .myra-desktop-wallpaper{position:absolute;inset:0;background:radial-gradient(ellipse at 78% 18%,#78d9ee55,transparent 25%),radial-gradient(ellipse at 18% 72%,#367fc455,transparent 34%),linear-gradient(135deg,#0a2039,#145477 55%,#081c36)}
+    .myra-desktop-top{position:absolute;top:9px;left:13px;right:13px;display:flex;justify-content:space-between;align-items:center;text-shadow:0 1px 4px #000}
+    .myra-os-brand{font-weight:700;letter-spacing:.6px}.myra-os-status{font-size:10px;color:#d4f7ff}
+    .myra-desktop-icons{position:absolute;top:45px;left:10px;bottom:48px;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(65px,auto);align-content:start;gap:5px;padding:3px 8px;overflow:auto}
+    .myra-hub-btn{min-width:0;min-height:62px;padding:6px 3px;border:1px solid transparent;border-radius:5px;background:transparent;color:#fff;text-align:center;font:11px "Segoe UI",system-ui;cursor:pointer;text-shadow:0 1px 3px #000}
+    .myra-hub-btn:hover,.myra-hub-btn[aria-pressed=true]{background:#ffffff24;border-color:#ffffff55}
+    .myra-hub-btn .ico{display:block;font-size:24px;margin-bottom:4px;filter:drop-shadow(0 2px 2px #0008)}
+    .myra-window{position:absolute;left:7%;right:7%;top:19%;bottom:56px;display:flex;flex-direction:column;min-height:90px;border:1px solid #d5e3f1;border-radius:7px;background:#f3f6fa;color:#1b2734;box-shadow:0 12px 35px #0008;overflow:hidden}
+    .myra-window-titlebar{height:31px;flex:0 0 31px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:linear-gradient(90deg,#eaf2fb,#d8e6f5);border-bottom:1px solid #c2d1e0;font-weight:650}
+    .myra-window-actions{display:flex;gap:5px}.myra-window-actions button{border:0;border-radius:3px;padding:3px 8px;background:#d8e4f0;color:#26394c;cursor:pointer}
+    .myra-hub-content{padding:12px;overflow:auto;min-height:0;flex:1;background:#f8fafc;color:#233244;font-size:12px}
+    .myra-hub-content h3{margin:0 0 7px;color:#143c5b;font-size:15px}.myra-hub-content p{margin:5px 0;color:#354b5e}
     .myra-hub-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
-    .myra-hub-stat{padding:8px;border:1px solid #193846;border-radius:8px;background:#0a1b26}.myra-hub-stat b{display:block;color:#a8efff;font-size:14px}
-    .myra-hub-link{color:#8eeaff;text-decoration:underline}.myra-hub-muted{color:#8caab5!important;font-size:10px}
-    @media(max-width:520px){.myra-hub-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.myra-hub-btn{min-height:58px}.myra-hub-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .myra-hub-stat{padding:8px;border:1px solid #d7e2ec;border-radius:5px;background:#fff}.myra-hub-stat b{display:block;color:#12618a;font-size:14px}.myra-hub-muted{color:#718395!important;font-size:10px}
+    .myra-hub-link{color:#0876b9;text-decoration:underline}
+    .myra-taskbar{position:absolute;left:0;right:0;bottom:0;height:39px;display:flex;align-items:center;gap:9px;padding:0 10px;background:#101d2bdc;border-top:1px solid #ffffff30;backdrop-filter:blur(14px)}
+    .myra-start-button{height:28px;width:34px;border:1px solid #ffffff35;border-radius:5px;background:#ffffff16;color:white;font-size:17px;cursor:pointer}
+    .myra-task-label{font-size:10px;color:#e3f5ff}.myra-task-clock{margin-left:auto;text-align:right;color:#fff;font-size:10px}
+    @media(max-width:520px){.myra-desktop-icons{grid-template-columns:repeat(3,minmax(0,1fr));top:39px}.myra-window{left:3%;right:3%;top:22%;bottom:49px}.myra-hub-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.myra-taskbar{height:35px}}
   `;
   const modules = [
     ["brain","🧠","Brain","MYRA-র AI সংযোগ, উত্তর তৈরির অবস্থা ও উপলব্ধ মডিউল।"],
@@ -42,8 +49,10 @@
   try { const saved=JSON.parse(sessionStorage.getItem("myraMonitorActivity")||"[]"); if(Array.isArray(saved)) logs=saved.slice(0,30); } catch(_){}
   function shell() {
     const screen=$(SCREEN_ID); if(!screen || screen.classList.contains("monitor-powered-off")) return;
-    screen.innerHTML = `<style>${styles}</style><main class="myra-hub"><div class="myra-hub-top"><span class="myra-hub-brand">MINHAJ · MYRA CONTROL</span><span class="myra-hub-live">● MONITOR READY</span></div><nav class="myra-hub-grid" aria-label="MYRA workspaces">${modules.map(([id,ico,name])=>`<button class="myra-hub-btn" type="button" data-myra-hub="${id}" aria-pressed="${id===active}"><span class="ico">${ico}</span>${name}</button>`).join("")}</nav><section class="myra-hub-content" id="myraHubContent" aria-live="polite"></section></main>`;
+    screen.innerHTML = `<style>${styles}</style><main class="myra-hub"><div class="myra-desktop-wallpaper"></div><header class="myra-desktop-top"><span class="myra-os-brand">⊞ MINHAJ OS · MYRA DESKTOP</span><span class="myra-os-status">● Connected · MYRA Workspace</span></header><nav class="myra-desktop-icons" aria-label="Desktop apps">${modules.map(([id,ico,name])=>`<button class="myra-hub-btn" type="button" data-myra-hub="${id}" aria-pressed="${id===active}"><span class="ico">${ico}</span>${name}</button>`).join("")}</nav><section class="myra-window"><div class="myra-window-titlebar"><span id="myraWindowTitle">MYRA Desktop</span><div class="myra-window-actions"><button type="button" data-myra-desktop>Desktop</button><button type="button" aria-label="Minimize" data-myra-desktop>—</button></div></div><section class="myra-hub-content" id="myraHubContent" aria-live="polite"></section></section><footer class="myra-taskbar"><button class="myra-start-button" type="button" data-myra-desktop title="Desktop">⊞</button><span class="myra-task-label">MYRA CONTROL CENTER</span><span class="myra-task-clock" id="myraDesktopClock"></span></footer></main>`;
     screen.querySelectorAll("[data-myra-hub]").forEach(btn=>btn.addEventListener("click",()=>open(btn.dataset.myraHub)));
+    screen.querySelectorAll("[data-myra-desktop]").forEach(btn=>btn.addEventListener("click",()=>{active="brain";render("brain");}));
+    const clock=screen.querySelector("#myraDesktopClock");if(clock)clock.textContent=new Date().toLocaleString("en-BD",{hour:"2-digit",minute:"2-digit",weekday:"short",day:"2-digit",month:"short"});
     render(active);
   }
   function panel(title,body){const host=$("myraHubContent");if(host)host.innerHTML=`<h3>${title}</h3>${body}`;}
