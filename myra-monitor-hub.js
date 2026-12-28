@@ -50,7 +50,7 @@
   try { const saved=JSON.parse(sessionStorage.getItem("myraMonitorActivity")||"[]"); if(Array.isArray(saved)) logs=saved.slice(0,30); } catch(_){}
   function shell() {
     const screen=$(SCREEN_ID); if(!screen || screen.classList.contains("monitor-powered-off")) return;
-    screen.innerHTML = `<style>${styles}</style><main class="myra-hub"><div class="myra-desktop-wallpaper"></div><header class="myra-desktop-top"><span class="myra-os-brand">⊞ MINHAJ OS · MYRA DESKTOP</span><span class="myra-os-status">● Connected · MYRA Workspace</span></header><nav class="myra-desktop-icons" aria-label="Desktop apps">${modules.map(([id,ico,name])=>`<button class="myra-hub-btn" type="button" data-myra-hub="${id}" aria-pressed="${id===active}"><span class="ico">${ico}</span>${name}</button>`).join("")}</nav><section class="myra-window"><div class="myra-window-titlebar"><span id="myraWindowTitle">MYRA Desktop</span><div class="myra-window-actions"><button type="button" data-myra-desktop>Desktop</button><button type="button" aria-label="Minimize" data-myra-desktop>—</button></div></div><section class="myra-hub-content" id="myraHubContent" aria-live="polite"></section></section><footer class="myra-taskbar"><button class="myra-start-button" type="button" data-myra-desktop title="Desktop">⊞</button><span class="myra-task-label">MYRA CONTROL CENTER</span><span class="myra-task-clock" id="myraDesktopClock"></span></footer></main>`;
+    screen.innerHTML = `<style>${styles}</style><main class="myra-hub"><div class="myra-desktop-wallpaper"></div><nav class="myra-desktop-icons" aria-label="Desktop apps">${modules.map(([id,ico,name])=>`<button class="myra-hub-btn" type="button" data-myra-hub="${id}" aria-pressed="${id===active}"><span class="ico">${ico}</span>${name}</button>`).join("")}</nav><section class="myra-window"><div class="myra-window-titlebar"><span id="myraWindowTitle"></span><div class="myra-window-actions"><button type="button" aria-label="Minimize" data-myra-desktop>—</button></div></div><section class="myra-hub-content" id="myraHubContent" aria-live="polite"></section></section><footer class="myra-taskbar"><button class="myra-start-button" type="button" data-myra-desktop title="Desktop">⊞</button><span class="myra-task-label">MYRA CONTROL CENTER</span><span class="myra-task-clock" id="myraDesktopClock"></span></footer></main>`;
     screen.querySelectorAll("[data-myra-hub]").forEach(btn=>btn.addEventListener("click",()=>open(btn.dataset.myraHub)));
     const windowPanel=screen.querySelector(".myra-window");
     windowPanel?.classList.add("is-hidden");
@@ -84,7 +84,7 @@
     windowPanel?.classList.remove("is-hidden");
     const title=screen.querySelector("#myraWindowTitle");
     const selected=modules.find(m=>m[0]===id);
-    if(title)title.textContent=selected?selected[2]:"MYRA Desktop";
+    if(title)title.textContent=selected?selected[2]:"";
     screen.querySelectorAll("[data-myra-hub]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.myraHub===id)));
     const now=new Date();
     switch(id){
