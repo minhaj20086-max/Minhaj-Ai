@@ -25,6 +25,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Sync optional MYRA self-repair secrets
+        shell: bash
+        env:
+          MYRA_REPAIR_TOKEN: ${{ secrets.MYRA_REPAIR_TOKEN }}
+          MYRA_GITHUB_TOKEN: ${{ secrets.MYRA_GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$MYRA_REPAIR_TOKEN" && -n "$MYRA_GITHUB_TOKEN" ]]; then
+            printf '%s' "$MYRA_REPAIR_TOKEN" | npx wrangler secret put MYRA_REPAIR_TOKEN --config wrangler.toml
+            printf '%s' "$MYRA_GITHUB_TOKEN" | npx wrangler secret put GITHUB_TOKEN --config wrangler.toml
+            echo "MYRA self-repair secrets synced to Worker."
+          else
+            echo "MYRA self-repair remains locked: add repository Actions secrets MYRA_REPAIR_TOKEN and MYRA_GITHUB_TOKEN to enable it."
+          fi
       - name: Deploy Worker
         uses: cloudflare/wrangler-action@v3
         with:
