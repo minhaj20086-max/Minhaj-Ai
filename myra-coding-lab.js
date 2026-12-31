@@ -62,7 +62,7 @@
       <select id="myraCodePath" style="display:block;max-width:100%;padding:7px;margin:5px 0 9px">${FILES.map(f => '<option value="' + f + '">' + f + '</option>').join("")}</select>
       <label for="myraCodePatch">প্রস্তাবিত সম্পূর্ণ ফাইল কোড</label>
       <textarea id="myraCodePatch" rows="10" style="box-sizing:border-box;width:100%;margin-top:5px;padding:8px;font:11px/1.45 monospace" placeholder="এখানে AI-প্রস্তাবিত সম্পূর্ণ JavaScript ফাইল বসাও…"></textarea>
-      <p><button type="button" id="myraCodeValidate">Patch syntax পরীক্ষা</button> <button type="button" id="myraCodePublish" disabled>অনুমতি নিয়ে GitHub-এ সংরক্ষণ</button></p>
+      <p><button type="button" id="myraCodeValidate">Patch syntax পরীক্ষা</button> <button type="button" id="myraCodePublish" disabled>অনুমতি নিয়ে GitHub-এ সংরক্ষণ</button> <button type="button" id="myraCodeToken">GitHub token প্রস্তুত</button></p>
       <div id="myraCodePatchStatus" role="status" aria-live="polite">Patch এখনো পরীক্ষা করা হয়নি।</div>
       <p class="myra-hub-muted">GitHub সংরক্ষণের আগে uploader-এর token/session ও অতিরিক্ত confirmation লাগবে। এই Lab নিজে deploy, secret পরিবর্তন বা file delete করে না।</p>`;
     const $ = id => host.querySelector("#" + id);
@@ -76,6 +76,7 @@
         ).join("");
       } finally { $("myraCodeScan").disabled = false; $("myraCodeScan").textContent = "আবার পরীক্ষা করো"; }
     });
+    $("myraCodeToken").addEventListener("click", () => { if (window.MyraGitHubUploader?.open) window.MyraGitHubUploader.open(); else $("myraCodePatchStatus").textContent = "GitHub uploader module লোড হয়নি।"; });
     $("myraCodeValidate").addEventListener("click", () => {
       const path = $("myraCodePath").value;
       const source = $("myraCodePatch").value;
