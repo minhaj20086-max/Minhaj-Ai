@@ -118,6 +118,45 @@
   window.addEventListener("myra-safe-repair-complete",event=>{const d=event.detail||{};log("Self repair completed: "+((d.unresolved||[]).length?d.unresolved.join(", "):"no unresolved issue"));});
   window.addEventListener("myra-self-management-status",event=>{const d=event.detail||{};log("Self management: "+(d.state||"updated"));});
   window.addEventListener("myra-self-management-blocked",event=>{const d=event.detail||{};log("Automatic recovery limit reached: "+((d.unresolved||[]).join(", ")||"unknown"));});
+
+  // Unified event bridge: every connected MYRA module can publish status to one monitor.
+  const liveState = { events: 0, lastEvent: null, errors: [], tasks: [] };
+  function track(module, message, detail = {}) {
+    const item = { module: String(module || "MYRA").slice(0, 60), message: String(message || "").slice(0, 320), at: new Date().toISOString() };
+    liveState.events++;
+    liveState.lastEvent = item;
+    if (/error|failed|ব্যর্থ|সমস্যা|blocked/i.test(item.message)) liveState.errors.unshift(item);
+    if (/task|কাজ|প্রস্তাব/i.test(item.module + " " + item.message)) liveState.tasks.unshift(item);
+    liveState.errors = liveState.errors.slice(0, 30);
+    liveState.tasks = liveState.tasks.slice(0, 40);
+    log(item.module + ": " + item.message);
+    window.dispatchEvent(new CustomEvent("myra:monitor-event", { detail: item }));
+    return item;
+  }
+  const monitoredEvents = [
+    "myra:chat-message", "minhaj-chat-message", "myra:runtime-status",
+    "minhaj-assistant-status", "myra-processing-start", "myra-processing-stop",
+    "myra-self-diagnostic-complete", "myra-safe-repair-complete",
+    "myra-self-management-status", "myra-self-management-blocked",
+    "minhaj-ai:task-proposals-ready", "minhaj-ai:task-approved", "minhaj-ai:task-rejected",
+    "myra:github-upload-complete", "myra:github-upload-failed",
+    "myra:emotion-changed", "myra:brain-activity", "myra:voice-start",
+    "myra:voice-end", "myra:voice-error", "minhaj-backend-health",
+    "myra-diagnostic-issue"
+  ];
+  monitoredEvents.forEach(name => window.addEventListener(name, event => {
+    const d = event.detail || {};
+    const message = d.message || d.task || d.status || d.error ||
+      (d.role ? d.role + ": " + (d.message || "") : "event received");
+    track(name, message, d);
+  }));
+  window.addEventListener("error", event => track("JavaScript Error", event.message || "Unknown error"));
+  window.addEventListener("unhandledrejection", event => track("Promise Error", event.reason?.message || event.reason || "Unhandled rejection"));
+  window.MyraMonitorHub = Object.assign(window.MyraMonitorHub || {}, {
+    track,
+    getLiveState: () => ({ events: liveState.events, lastEvent: liveState.lastEvent, errors: liveState.errors.slice(), tasks: liveState.tasks.slice() })
+  });
+
   window.MyraMonitorHub={open,refresh:()=>{if(!$(SCREEN_ID))return;shell();},log};
   function start(){
     const screen=$(SCREEN_ID);if(!screen)return;
